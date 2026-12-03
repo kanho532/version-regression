@@ -1,0 +1,110 @@
+package edu.graduation.regression;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import edu.graduation.regression.GitVersions.FileChange;
+import edu.graduation.regression.ImpactAnalysis.Impact;
+import edu.graduation.regression.ImpactAnalysis.TypeChange;
+
+public final class Main {
+    public static void main(String[] args) {
+        try {
+            if (args.length < 4 || args.length > 5) {
+                throw new IllegalArgumentException("Usage: java -jar version-regression.jar <repo> <base> <target> "
+                        + "<catalog.json> [max-depth]");
+            }
+            int depth = args.length == 5 ? Integer.parseInt(args[4]) : 3;
+            if (depth < 0 || depth > 20) {
+                throw new IllegalArgumentException("Depth must be between 0 and 20");
+            }
+            var json = new ObjectMapper();
+            var catalog = json.readValue(Path.of(args[3]).toFile(), Catalog.class);
+            catalog.validate();
+            var report = analyze(Path.of(args[0]), args[1], args[2], catalog, depth);
+            System.out.write(json.writerWithDefaultPrettyPrinter().writeValueAsBytes(report));
+            System.out.println();
+        } catch (IOException | IllegalArgumentException e) {
+            System.err.println(e.getMessage());
+            System.exit(1);
+        }
+    }
+
+    static Report analyze(Path repository, String baseRef, String targetRef, Catalog catalog, int depth)
+            throws IOException {
+        try (var git = new GitVersions(repository)) {
+            var base = git.resolve(baseRef);
+            var target = git.resolve(targetRef);
+            var files = git.diff(base, target);
+            var before = JavaSnapshot.read(git, base);
+            var after = base.equals(target) ? before : JavaSnapshot.read(git, target);
+            var analyzer = new ImpactAnalysis();
+            var changes = analyzer.changes(before, after, files);
+            var impacts = new ArrayList<>(analyzer.walk(before, changes, "BASE", depth));
+            impacts.addAll(analyzer.walk(after, changes, "TARGET", depth));
+
+            var recommendations = new ArrayList<Recommendation>();
+            var fileBaseline = new ArrayList<String>();
+            var bound = new HashSet<String>();
+            for (var item : catalog.cases()) {
+                var reasons = impacts.stream()
+                        .filter(impact -> item.types().contains(impact.affectedType()))
+                        .filter(impact -> after.types().containsKey(impact.affectedType())).toList();
+                if (!reasons.isEmpty()) {
+                    bound.addAll(item.types());
+                    recommendations.add(new Recommendation(item.id(), item.title(), item.revision(), reasons));
+                }
+                if (item.types().stream().anyMatch(type -> mappedFileChanged(type, files, before, after))) {
+                    fileBaseline.add(item.id());
+                }
+            }
+            recommendations.sort(Comparator.comparingInt(item -> item.reasons().stream()
+                    .mapToInt(Impact::distance).min().orElseThrow()));
+            var unbound = impacts.stream().map(Impact::affectedType).distinct()
+                    .filter(after.types()::containsKey).filter(name -> !bound.contains(name)).sorted().toList();
+            var retired = changes.stream().filter(change -> change.kind().equals("DELETED"))
+                    .map(TypeChange::type).toList();
+            var diagnostics = new Diagnostics(before.diagnostics(), after.diagnostics(), files.stream()
+                    .filter(f -> !GitVersions.isJava(f.oldPath()) && !GitVersions.isJava(f.newPath())).toList());
+            return new Report("1.0", base.name(), target.name(), depth, files, changes, impacts, recommendations,
+                    fileBaseline, unbound, retired, diagnostics);
+        }
+    }
+
+    private static boolean mappedFileChanged(String type, List<FileChange> changes, JavaSnapshot before,
+                                             JavaSnapshot after) {
+        var oldType = before.types().get(type);
+        var newType = after.types().get(type);
+        return changes.stream().anyMatch(change -> (oldType != null && oldType.path().equals(change.oldPath()))
+                || (newType != null && newType.path().equals(change.newPath())));
+    }
+
+    public record Catalog(List<TestCase> cases) {
+        void validate() {
+            if (cases == null) {
+                throw new IllegalArgumentException("Catalog requires a cases array");
+            }
+            var ids = new HashSet<String>();
+            for (var item : cases) {
+                if (item == null || item.id() == null || !item.id().matches("[A-Za-z0-9_-]+")
+                        || !ids.add(item.id()) || item.revision() < 1 || item.title() == null
+                        || item.title().isBlank() || item.types() == null || item.types().isEmpty()
+                        || item.types().stream().anyMatch(type -> type == null || type.isBlank())) {
+                    throw new IllegalArgumentException("Invalid or duplicate catalog case: " + item);
+                }
+            }
+        }
+    }
+
+    public record TestCase(String id, String title, int revision, List<String> types) {}
+    record Recommendation(String caseId, String title, int revision, List<Impact> reasons) {}
+    record Diagnostics(List<String> base, List<String> target, List<FileChange> outsideJavaScope) {}
+    record Report(String schemaVersion, String baseSha, String targetSha, int maxDepth, List<FileChange> files,
+                  List<TypeChange> changes, List<Impact> impacts, List<Recommendation> recommendations,
+                  List<String> fileBaseline, List<String> unboundTypes, List<String> removedTypes,
+                  Diagnostics diagnostics) {}
+}

@@ -1,1 +1,46 @@
-# autopw3
+# 版本回归测试工作台
+
+毕业设计《面向软件版本演化的代码变更分析与测试管理系统设计与实现》的第一阶段原型。输入两个 Git 提交和一份用例目录，输出文件差异、Java 类变化、各版本的依赖路径、推荐用例与映射缺口。Playwright 验证脚本从固定提交编译订单应用，在真实浏览器里执行推荐的结算用例并留存证据。
+
+## 安装与运行
+
+需要 JDK 21 或更新版本、Maven 3.9、Git 和 Node.js 20 或更新版本。请让 `JAVA_HOME` 指向 JDK，或确保 `java` 与 `javac` 都来自同一个 JDK。
+
+```powershell
+mvn -B package
+npm ci
+npx playwright install chromium
+npm run demo:analyze
+npm run demo:browser
+```
+
+Windows 若已经安装 Microsoft Edge，可用 `$env:PLAYWRIGHT_CHANNEL = 'msedge'` 后执行 `npm run demo:browser`。此时使用 Edge 的 Chromium 引擎，浏览器实际版本写入结果。
+
+## 分析其他本地版本
+
+```powershell
+$repo = node scripts/create-fixture.mjs
+java -jar target/version-regression.jar $repo baseline defect fixtures/catalog.json 3
+```
+
+参数依次为仓库目录、基线、目标、用例目录及可选的传播层数。前两项版本会解析为完整 SHA。当前分析范围为单模块项目的 `src/main/java/`，类标识使用全限定名。用例目录的每项须有唯一 `id`、`title`、正整数 `revision` 和非空的 `types`。报告中的行区间为一基编号、尾端不包含。
+
+每个版本独立提取项目内类型与调用依赖。证据路径沿“使用者 → 被依赖类”展示，标注 `BASE` 或 `TARGET`。未解析符号、源码读取或语法问题、范围外的文件变化均进入诊断。接口分派依赖运行时配置时，需要后续扩展来缩小候选范围。当前浏览器运行入口只构建和执行本仓库的演示样例。
+
+## 验证与结果
+
+- `demo:analyze` 检查两端 SHA、两级影响路径、深度限制、被删除类的旧路径，以及工作区的未提交变化是否被排除。报告写到 `.local/fixtures/`。
+- `demo:browser` 比较基线和缺陷提交，将同一用例集合用于对照运行。在本地独立启动 Java 进程并读取构建 SHA。结算页和订单详情接口分别核对业务金额。普通订单提供正常对照。
+- 浏览器脚本要求 `baseline` 和 `fixed` 得到 0.09 元，`defect` 两个独立运行均观察到 0.10 元，库存用例不进入推荐范围。舍入缺陷由项目主动构造，运行结果体现浏览器的实际观察。
+- 每次执行生成一个 `.local/runs/checkout-*/` 目录。包含推荐清单 `plan.json`、各版本 `run.json`、逐用例结果、截图和 Playwright 轨迹。可用 `npx playwright show-trace` 打开单条 `trace.zip`。
+
+## 项目目录
+
+| 路径 | 职责 |
+| --- | --- |
+| `src/main/java` | JGit 双提交比较、JavaParser 快照、反向依赖传播、用例推荐 |
+| `fixtures/order-app` | 可构造出基线、缺陷、修复、旧类替换四个提交的订单应用 |
+| `fixtures/catalog.json` | 业务用例与 Java 类型的关联 |
+| `scripts` | 创建样例、分析验收、浏览器执行和证据归档 |
+
+之后按总体设计接入计划冻结与结果管理，再提供工作台和 Agent MCP 工具。原型中的 JSON 报告可作为这两个入口共用的数据合同。

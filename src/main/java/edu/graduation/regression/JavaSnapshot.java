@@ -1,0 +1,167 @@
+package edu.graduation.regression;
+
+import com.github.javaparser.JavaParser;
+import com.github.javaparser.ParserConfiguration;
+import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.Node;
+import com.github.javaparser.ast.body.TypeDeclaration;
+import com.github.javaparser.ast.expr.MethodCallExpr;
+import com.github.javaparser.ast.type.ClassOrInterfaceType;
+import com.github.javaparser.resolution.UnsolvedSymbolException;
+import com.github.javaparser.symbolsolver.JavaSymbolSolver;
+import com.github.javaparser.symbolsolver.resolution.typesolvers.CombinedTypeSolver;
+import com.github.javaparser.symbolsolver.resolution.typesolvers.JavaParserTypeSolver;
+import com.github.javaparser.symbolsolver.resolution.typesolvers.ReflectionTypeSolver;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.eclipse.jgit.revwalk.RevCommit;
+
+record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> diagnostics,
+                    Set<String> unavailablePaths) {
+
+    static JavaSnapshot read(GitVersions git, RevCommit commit) throws IOException {
+        var root = Files.createTempDirectory("regression-snapshot-");
+        try {
+            return parse(git, commit, root);
+        } finally {
+            try (var paths = Files.walk(root)) {
+                for (var path : paths.sorted(Comparator.reverseOrder()).toList()) {
+                    Files.delete(path);
+                }
+            }
+        }
+    }
+
+    private static JavaSnapshot parse(GitVersions git, RevCommit commit, Path root) throws IOException {
+        var diagnostics = new ArrayList<String>();
+        var unavailablePaths = new HashSet<String>();
+        var sources = git.materializeSources(commit, root, diagnostics, unavailablePaths);
+        var configuration = new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_21);
+        var solver = new CombinedTypeSolver(new ReflectionTypeSolver(), new JavaParserTypeSolver(root, configuration));
+        configuration.setSymbolResolver(new JavaSymbolSolver(solver));
+        var parser = new JavaParser(configuration);
+        var declarations = new LinkedHashMap<String, TypeDeclaration<?>>();
+        var types = new LinkedHashMap<String, JavaType>();
+        var duplicateNames = new HashSet<String>();
+        for (var source : sources) {
+            var result = parser.parse(root.resolve(source.substring(GitVersions.SOURCE_ROOT.length())));
+            if (!result.isSuccessful()) {
+                diagnostics.add("Parse failed: " + source + " " + result.getProblems());
+                unavailablePaths.add(source);
+                continue;
+            }
+            var unit = result.getResult().orElseThrow();
+            unit.walk(node -> {
+                if (!(node instanceof TypeDeclaration<?> type)) {
+                    return;
+                }
+                type.getFullyQualifiedName().ifPresent(name -> {
+                    if (duplicateNames.contains(name) || types.containsKey(name)) {
+                        duplicateNames.add(name);
+                        diagnostics.add("Duplicate Java type: " + name + " in " + source);
+                        unavailablePaths.add(source);
+                        if (types.containsKey(name)) {
+                            unavailablePaths.add(types.get(name).path());
+                        }
+                        types.remove(name);
+                        declarations.remove(name);
+                        return;
+                    }
+                    var start = type.getBegin().orElseThrow().line;
+                    var end = type.getEnd().orElseThrow().line;
+                    types.put(name, new JavaType(source, start, end, fingerprint(type, unit)));
+                    declarations.put(name, type);
+                });
+            });
+        }
+
+        var edges = new ArrayList<Edge>();
+        for (var entry : declarations.entrySet()) {
+            String from = entry.getKey();
+            var declaration = entry.getValue();
+            var path = types.get(from).path();
+            for (var call : declaration.findAll(MethodCallExpr.class)) {
+                if (owner(call) != declaration) {
+                    continue;
+                }
+                int line = call.getBegin().orElseThrow().line;
+                try {
+                    addEdge(edges, types, from, call.resolve().declaringType().getQualifiedName(), "CALL", path, line);
+                } catch (UnsolvedSymbolException | UnsupportedOperationException | IllegalStateException e) {
+                    diagnostics.add("Unresolved call " + path + ":" + line + " " + call.getNameAsString()
+                            + " (" + e.getClass().getSimpleName() + ")");
+                }
+            }
+            for (var reference : declaration.findAll(ClassOrInterfaceType.class)) {
+                if (owner(reference) != declaration) {
+                    continue;
+                }
+                int line = reference.getBegin().orElseThrow().line;
+                try {
+                    var resolved = reference.resolve();
+                    if (resolved.isReferenceType()) {
+                        addEdge(edges, types, from, resolved.asReferenceType().getQualifiedName(), "TYPE", path, line);
+                    }
+                } catch (UnsolvedSymbolException | UnsupportedOperationException | IllegalStateException e) {
+                    diagnostics.add("Unresolved type " + path + ":" + line + " " + reference.getNameAsString()
+                            + " (" + e.getClass().getSimpleName() + ")");
+                }
+            }
+        }
+        return new JavaSnapshot(types, edges.stream().distinct().toList(), diagnostics, unavailablePaths);
+    }
+
+    private static void addEdge(List<Edge> edges, Map<String, JavaType> types,
+                                String from, String to, String kind, String path, int line) {
+        if (!from.equals(to) && types.containsKey(to)) {
+            edges.add(new Edge(from, to, kind, path, line));
+        }
+    }
+
+    private static Node owner(Node node) {
+        var parent = node.getParentNode();
+        while (parent.isPresent()) {
+            var current = parent.orElseThrow();
+            if (current instanceof TypeDeclaration<?>) {
+                return current;
+            }
+            parent = current.getParentNode();
+        }
+        return null;
+    }
+
+    private static String fingerprint(TypeDeclaration<?> declaration, CompilationUnit unit) {
+        var copy = declaration.clone();
+        copy.getMembers().removeIf(member -> member instanceof TypeDeclaration<?>);
+        copy.getAllContainedComments().forEach(Node::remove);
+        copy.walk(Node::removeComment);
+        return unit.getImports().stream().map(item -> item.getNameAsString() + ":"
+                + item.isStatic() + ":" + item.isAsterisk()).sorted().toList() + "\n" + copy;
+    }
+
+    Map<String, List<Edge>> reverseEdges() {
+        var reverse = new HashMap<String, List<Edge>>();
+        for (var edge : edges) {
+            reverse.computeIfAbsent(edge.to(), key -> new ArrayList<>()).add(edge);
+        }
+        return reverse;
+    }
+
+    record JavaType(String path, int startLine, int endLine, String fingerprint) {
+        Location location() {
+            return new Location(path, startLine, endLine);
+        }
+    }
+
+    record Location(String path, int startLine, int endLine) {}
+    record Edge(String from, String to, String kind, String path, int line) {}
+}

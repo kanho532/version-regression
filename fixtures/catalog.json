@@ -1,0 +1,7 @@
+{
+  "cases": [
+    { "id": "TC-ROUND", "title": "订单折扣在合计后舍入", "revision": 1, "types": ["demo.order.CheckoutServer"] },
+    { "id": "TC-NORMAL", "title": "普通结算金额", "revision": 1, "types": ["demo.order.CheckoutService"] },
+    { "id": "TC-STOCK", "title": "库存余量", "revision": 1, "types": ["demo.order.InventoryService"] }
+  ]
+}

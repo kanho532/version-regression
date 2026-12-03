@@ -1,0 +1,79 @@
+package edu.graduation.regression;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.TreeSet;
+import edu.graduation.regression.GitVersions.FileChange;
+import edu.graduation.regression.JavaSnapshot.Edge;
+import edu.graduation.regression.JavaSnapshot.Location;
+
+final class ImpactAnalysis {
+    List<TypeChange> changes(JavaSnapshot base, JavaSnapshot target, List<FileChange> files) {
+        var names = new TreeSet<>(base.types().keySet());
+        names.addAll(target.types().keySet());
+        var result = new ArrayList<TypeChange>();
+        for (var name : names) {
+            var oldType = base.types().get(name);
+            var newType = target.types().get(name);
+            if (oldType == null) {
+                boolean uncertain = base.unavailablePaths().contains(newType.path()) || files.stream()
+                        .anyMatch(file -> newType.path().equals(file.newPath()) && file.oldPath() != null
+                                && base.unavailablePaths().contains(file.oldPath()));
+                result.add(new TypeChange(name, uncertain ? "UNKNOWN" : "ADDED", null, newType.location()));
+            } else if (newType == null) {
+                boolean uncertain = target.unavailablePaths().contains(oldType.path()) || files.stream()
+                        .anyMatch(file -> oldType.path().equals(file.oldPath()) && file.newPath() != null
+                                && target.unavailablePaths().contains(file.newPath()));
+                result.add(new TypeChange(name, uncertain ? "UNKNOWN" : "DELETED", oldType.location(), null));
+            } else if (!oldType.fingerprint().equals(newType.fingerprint())) {
+                result.add(new TypeChange(name, "MODIFIED", oldType.location(), newType.location()));
+            } else if (!oldType.path().equals(newType.path())) {
+                result.add(new TypeChange(name, "MOVED", oldType.location(), newType.location()));
+            }
+        }
+        return result;
+    }
+
+    List<Impact> walk(JavaSnapshot snapshot, List<TypeChange> changes, String side, int maxDepth) {
+        var reverse = snapshot.reverseEdges();
+        var result = new ArrayList<Impact>();
+        for (var change : changes) {
+            var seed = change.type();
+            if (!snapshot.types().containsKey(seed)) {
+                continue;
+            }
+            var queued = new ArrayDeque<Visit>();
+            var visited = new HashSet<String>();
+            queued.add(new Visit(seed, List.of()));
+            visited.add(seed);
+            while (!queued.isEmpty()) {
+                var current = queued.remove();
+                var incoming = reverse.getOrDefault(current.type(), List.of());
+                int depth = current.path().size();
+                boolean hasMore = depth == maxDepth
+                        && incoming.stream().anyMatch(edge -> !visited.contains(edge.from()));
+                result.add(new Impact(side, seed, current.type(), depth, current.path(), hasMore));
+                if (depth == maxDepth) {
+                    continue;
+                }
+                for (var edge : incoming) {
+                    if (visited.add(edge.from())) {
+                        var path = new ArrayList<>(current.path());
+                        path.addFirst(edge);
+                        queued.add(new Visit(edge.from(), Collections.unmodifiableList(path)));
+                    }
+                }
+            }
+        }
+        return result.stream().sorted(Comparator.comparingInt(Impact::distance)
+                .thenComparing(Impact::affectedType).thenComparing(Impact::seed)).toList();
+    }
+
+    record TypeChange(String type, String kind, Location before, Location after) {}
+    record Impact(String side, String seed, String affectedType, int distance, List<Edge> path, boolean depthLimited) {}
+    private record Visit(String type, List<Edge> path) {}
+}
