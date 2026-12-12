@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PlanStore } from './plans.mjs';
 import { history } from './history.mjs';
-import { importReports, parseReport } from './surefire.mjs';
+import { importReports, parseReport, importDocuments } from './surefire.mjs';
 
 const folder = mkdtempSync(join(tmpdir(), 'surefire-'));
 const store = new PlanStore(join(folder, 'plans'));
@@ -18,6 +18,12 @@ writeFileSync(xml, '<testsuites><testsuite><testcase classname="Order" name="pay
   '<testcase classname="Order" name="total"><failure message="wrong &amp; low"/></testcase>' +
   '<testcase classname="Other" name="unused"><skipped/></testcase></testsuite></testsuites>');
 const input = { planId, sha, executionId: 'build-1', bindings: { A: 'Order#pay', B: 'Order#total' }, files: [xml, xml] };
+const preview = importDocuments({ ...input, preview: true, documents: [
+  Buffer.from('<testsuite><testcase classname="Order" name="pay"/></testsuite>')
+] }, options);
+assert.deepEqual(preview.tests, [{ test: 'Order#pay', status: 'PASS' }]);
+assert.equal(preview.cases.length, 3);
+assert.equal(history(options).reports.length, 0);
 const first = importReports(input, options);
 assert.deepEqual(first.counts, { PASS: 1, FAIL: 1, ERROR: 0, SKIPPED: 0, MISSING: 1 });
 assert.equal(first.unmatched[0].status, 'SKIPPED');

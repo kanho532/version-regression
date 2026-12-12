@@ -74,3 +74,4 @@ const directory = join(root, '.local', 'experiments', 'junit-' + batch);
 mkdirSync(directory, { recursive: true });
 writeJson(join(directory, 'execution.json'), { runs, comparisons });
 console.log('Full-suite evidence:', directory);
+console.log('Web import test worktree:', repo + '-defect');

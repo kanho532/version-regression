@@ -174,6 +174,7 @@ async function perform(message, operation) {
   byId('choices').disabled = true;
   byId('confirm').disabled = true;
   byId('execute').disabled = true;
+  byId('import-fields').disabled = true;
   try {
     await operation();
   } catch (error) {
@@ -185,10 +186,15 @@ async function perform(message, operation) {
     byId('choices').disabled = Boolean(confirmed);
     byId('confirm').disabled = false;
     byId('execute').disabled = false;
+    byId('import-fields').disabled = false;
   }
 }
 
 function clearReview() {
+  resetImport();
+  byId('import-panel').hidden = true;
+  byId('import-panel').open = false;
+  byId('import-form').reset();
   draft = null;
   confirmed = null;
   byId('review').hidden = true;
@@ -317,6 +323,8 @@ byId('review').onsubmit = event => {
     confirmed = { ...plan, requestId: crypto.randomUUID() };
     byId('confirm').hidden = true;
     feedback.textContent = '已确认计划　' + plan.planId;
+    byId('import-panel').hidden = false;
+    byId('import-target').textContent = plan.targetSha;
     byId('execute').hidden = false;
   });
 };
@@ -328,13 +336,85 @@ byId('execute').onclick = () => perform('正在执行订单样例，请稍候…
     return;
   }
   if (run.status === 'INTERRUPTED') throw new Error('执行进程已中断，请重新生成计划。');
+  await openResult(run);
+});
+
+async function openResult(run) {
   selectedId = run.runId;
   byId('search').value = '';
   byId('status').value = '';
   clearReview();
   workflow.close();
   await refresh();
-});
+}
+
+let upload;
+function resetImport() {
+  upload = null;
+  byId('bindings').replaceChildren();
+  byId('import-button').textContent = '预览测试方法';
+}
+
+function encodeReport(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(reader.error);
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.readAsDataURL(file);
+  });
+}
+
+byId('xml-files').onchange = resetImport;
+byId('build-id').oninput = resetImport;
+byId('import-form').onsubmit = event => {
+  event.preventDefault();
+  if (!confirmed) return;
+  perform(upload ? '正在导入…' : '正在核对报告…', async () => {
+    if (upload) {
+      const bindings = [...byId('bindings').querySelectorAll('select')]
+        .filter(s => s.value).map(s => [s.dataset.id, s.value]);
+      if (!bindings.length) throw Error('请至少绑定一个测试方法');
+      if (new Set(bindings.map(b => b[1])).size !== bindings.length) throw Error('同一方法只能绑定一个用例');
+      const result = await submit('surefire', { ...upload, preview: false, bindings });
+      await openResult(result);
+      return;
+    }
+    const files = [...byId('xml-files').files];
+    if (files.length > 30 || files.reduce((n, f) => n + f.size, 0) > 8388608 || files.some(f => !f.size)) {
+      throw Error('请选择 1 至 30 份非空报告，合计不超过 8 MiB');
+    }
+    const data = { planId: confirmed.planId, sha: confirmed.targetSha,
+      executionId: byId('build-id').value.trim(), documents: await Promise.all(files.map(encodeReport)) };
+    const preview = await submit('surefire', { ...data, preview: true, bindings: [] });
+    if (!preview.tests.length) throw Error('报告中没有测试方法');
+    const block = byId('bindings');
+    const methods = new Map();
+    for (const t of preview.tests) methods.set(t.test, methods.has(t.test) ? 'DUPLICATE' : t.status);
+    block.append(element('p', '共 ' + preview.tests.length + ' 条结果。重复方法无法绑定，未绑定的用例记为缺失。'));
+    for (const item of preview.cases) {
+      const label = element('label', item.title + ' · ' + item.caseId + ' · v' + item.revision);
+      const select = element('select');
+      select.dataset.id = item.caseId;
+      select.add(new Option('未绑定', ''));
+      for (const [method, status] of methods) {
+        const option = new Option((names[status] ?? '重复') + ' · ' + method, method);
+        option.disabled = status === 'DUPLICATE';
+        select.add(option);
+      }
+      label.append(select);
+      block.append(label);
+    }
+    const check = element('input');
+    check.type = 'checkbox';
+    check.required = true;
+    const label = element('label');
+    label.append(check, ' 已核对构建对应上述目标提交');
+    block.append(label);
+    upload = data;
+    byId('import-button').textContent = '确认导入';
+    feedback.textContent = '报告已解析，请核对方法与用例的对应关系。';
+  });
+};
 
 const lab = byId('lab');
 const batch = byId('batch');

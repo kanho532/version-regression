@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { analyzeVersions, draftPlan, projects, revisions, sourceDiff, projectCatalog, reviseCase } from './analysis-service.mjs';
 import { PlanStore } from './plans.mjs';
 import { runPlan } from './execution-service.mjs';
+import { importDocuments } from './surefire.mjs';
 
 import { experiments, comparison } from './experiment-reader.mjs';
 
@@ -23,9 +24,22 @@ async function post(path, request) {
   request.setEncoding('utf8');
   for await (const chunk of request) {
     body += chunk;
-    if (body.length > 100000) throw new Error('请求过大');
+    if (body.length > (path === '/api/surefire' ? 12000000 : 100000)) throw new Error('请求过大');
   }
   const input = JSON.parse(body);
+  if (path === '/api/surefire') {
+    const data = z.object({
+      planId, sha: z.string().regex(/^[a-f0-9]{40}$/), executionId: revision,
+      bindings: z.array(z.tuple([z.string(), z.string()])), preview: z.boolean(),
+      documents: z.array(z.string().min(1).base64()).min(1).max(30)
+    }).strict().parse(input);
+    const bindings = Object.fromEntries(data.bindings);
+    if (Object.keys(bindings).length !== data.bindings.length) throw Error('重复用例编号');
+    const documents = data.documents.map(value => Buffer.from(value, 'base64'));
+    if (documents.reduce((n, b) => n + b.length, 0) > 8388608) throw Error('报告总大小超过 8 MiB');
+    if (!data.preview && !data.bindings.length) throw Error('请至少绑定一个测试方法');
+    return importDocuments({ ...data, bindings, documents });
+  }
   if (path === '/api/catalog') return reviseCase(input);
   if (path === '/api/analyze') {
     const options = z.object({ projectId: revision, base: revision, target: revision,

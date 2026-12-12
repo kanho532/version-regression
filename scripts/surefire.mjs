@@ -42,7 +42,12 @@ export function parseReport(xml) {
   return records;
 }
 
-export function importReports({ planId, sha, executionId, bindings, files },
+export function importReports({ files, ...input }, options) {
+  if (!Array.isArray(files) || !files.length) throw new Error('No XML reports provided');
+  return importDocuments({ ...input, documents: files.map(file => readFileSync(file)) }, options);
+}
+
+export function importDocuments({ planId, sha, executionId, bindings, documents: buffers, preview = false },
     { store = new PlanStore(), directory = join(root, '.local', 'runs') } = {}) {
   if (!/^[a-f0-9]{40}$/.test(sha) || typeof executionId !== 'string' || !executionId.trim()) {
     throw new Error('Expected complete SHA and a build execution ID');
@@ -58,10 +63,9 @@ export function importReports({ planId, sha, executionId, bindings, files },
     }
     mapping.set(test, item);
   }
-  if (!Array.isArray(files) || !files.length) throw new Error('No XML reports provided');
+  if (!Array.isArray(buffers) || !buffers.length) throw new Error('No XML reports provided');
   const documents = new Map();
-  for (const file of files) {
-    const bytes = readFileSync(file);
+  for (const bytes of buffers) {
     documents.set(hash(bytes), bytes);
   }
   const hashes = [...documents.keys()].sort();
@@ -75,6 +79,11 @@ export function importReports({ planId, sha, executionId, bindings, files },
   }
   const source = { executionId, hashes, bindings: Object.entries(bindings).sort(), versionSource: 'USER_DECLARED' };
   const report = { planId, sha, dataset: 'surefire', source, results, finishedAt: new Date().toISOString() };
+  const { status, counts, unmatched } = reconcile(plan, report);
+  if (preview) {
+    return { status, counts, tests: results.map(({ test, status }) => ({ test, status })),
+      cases: selected.map(({ caseId, revision, title }) => ({ caseId, revision, title })) };
+  }
   const group = 'surefire-' + hash(JSON.stringify([planId, executionId]));
   mkdirSync(directory, { recursive: true });
   const destination = join(directory, group);
@@ -95,6 +104,5 @@ export function importReports({ planId, sha, executionId, bindings, files },
   } finally {
     rmSync(staging, { force: true, recursive: true });
   }
-  const { status, counts, unmatched } = reconcile(plan, report);
   return { runId: group + '/target', status, counts, unmatched };
 }

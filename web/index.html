@@ -27,6 +27,19 @@
     </form>
     <p id="feedback" role="status"></p>
     <button id="execute" class="primary" hidden>执行已确认计划</button>
+    <details id="import-panel" hidden>
+      <summary>导入 JUnit XML 报告</summary>
+      <form id="import-form">
+        <fieldset id="import-fields">
+          <p>请核对报告对应的实际提交。XML 通常无法自动证明构建版本。</p>
+          <code id="import-target"></code>
+          <label>构建编号<input id="build-id" required maxlength="256" placeholder="例如 CI-128"></label>
+          <label>报告文件（UTF-8，最多 30 份，合计 8 MiB）<input id="xml-files" type="file" accept=".xml" multiple required></label>
+          <div id="bindings"></div>
+          <button id="import-button" class="primary">预览测试方法</button>
+        </fieldset>
+      </form>
+    </details>
   </dialog>
   <dialog id="lab" aria-labelledby="lab-title">
     <div class="pair"><h2 id="lab-title">策略实验对比</h2><button id="lab-close">关闭</button></div>
