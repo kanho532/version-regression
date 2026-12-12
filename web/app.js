@@ -248,6 +248,23 @@ function scheduleReplay(data) {
   return block;
 }
 
+function dependencyRoutes(item) {
+  if (!item?.dependencyPaths?.length) return document.createDocumentFragment();
+  const details = element('details', null, 'test-routes');
+  details.append(element('summary', '查看测试依赖路径 · ' + item.changedDependencies.length + ' 个文件'),
+    element('p', '每版展示一条最短静态引用路径，仅供复核。'));
+  for (const { file, base, target } of item.dependencyPaths) {
+    details.append(element('strong', file));
+    for (const [label, path] of [['基线', base], ['目标', target]]) {
+      details.append(element('p', label + '　' + (path ? path.join(' → ') : '未发现可达路径')));
+    }
+  }
+  if (item.dependencyPaths.length < item.changedDependencies.length) {
+    details.append(element('p', '仅展开前 ' + item.dependencyPaths.length + ' 个文件的路径。'));
+  }
+  return details;
+}
+
 function schedulePanel(schedule, cases = [], replay) {
   const panel = element('details', null, 'schedule');
   panel.append(element('summary', '执行前排序 · ' + (schedule.strategy === 'TOTAL' ? '总覆盖行优先' : '新增覆盖行优先')),
@@ -271,6 +288,7 @@ function schedulePanel(schedule, cases = [], replay) {
       '　基线' + (names[before] ?? '结果未记录') + verdict +
       (!comparison && exclusions[binding?.sourceCheck] ? ' · ' + exclusions[binding.sourceCheck] : '') +
       (dependencies.length ? ' · ' + dependencies.join('、') : '')));
+    list.lastElementChild.append(dependencyRoutes(binding));
   }
   panel.append(list);
   return panel;
@@ -1015,19 +1033,25 @@ byId('discover-junit').onclick = () => perform('正在读取两版测试源码�
     const info = element('small');
     label.append(select, info);
     panel.append(label);
-    return { caseId, revision, select, info, requiredTest };
+    const routes = element('div');
+    panel.append(routes);
+    return { caseId, revision, select, info, requiredTest, routes };
   });
   const notice = element('p');
   const save = element('button', '下载方法绑定 JSON');
   save.type = 'button';
   function validate() {
     const used = new Set();
-    for (const { select, info, requiredTest } of fields) {
+    for (const { select, info, requiredTest, routes } of fields) {
       const method = data.methods.find(m => m.test === select.value);
       info.textContent = method ? method.framework + ' · ' + method.path + ':' + method.line +
         (method.inBaseline ? ' · ' + (exclusions[method.sourceCheck] ?? '方法与共享源码摘要一致') : ' · 基线未发现同名方法') +
         (method.changedDependencies.length ? ' · ' + method.changedDependencies.join('、') : '')
         : requiredTest ? '未找到计划指定的方法 ' + requiredTest : '';
+      if (routes.dataset.method !== select.value) {
+        routes.replaceChildren(dependencyRoutes(method));
+        routes.dataset.method = select.value;
+      }
       if (method) used.add(method.test);
     }
     save.disabled = used.size !== fields.length;

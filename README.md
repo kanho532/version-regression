@@ -419,3 +419,9 @@ npm run maven:plan -- $ordered.planId .local/methods.json --execute $sha --cover
 新版测试快照在 sources 中保存 src/test/java 下各编译单元的源码摘要和文件引用。分析器根据顶层类型、同包名称、显式导入、静态导入、通配导入和全限定引用构建候选关系。对每个测试文件追踪可达的测试辅助文件，比较两版的路径和摘要。辅助文件增加、删除或修改时，工作台和 discover_junit 返回 changedDependencies，排序计划也会保存这些路径。直接方法和共享上下文均相同时，依赖差异会令对照结果标为 TEST_DEPENDENCY_CHANGED。实际断言仍保留。
 
 该检查以测试文件为粒度，同一文件中的用例共享依赖集合。未使用的导入和同名标识符可能引入额外候选，反射、其他源码根、外部依赖及解析失败的文件可能遗漏。生产源码变更仍由影响分析处理。若仅一侧快照有依赖信息，按证据不足处理。两侧均是旧快照时沿用原规则。
+
+### 查看测试依赖路径
+
+工作台「绑定 Maven 测试方法」和新排序计划的「执行前排序」可展开「查看测试依赖路径」。Agent 工具 discover_junit 的方法记录与 explain_schedule 的 baseline 证据中，dependencyPaths 按变化文件返回 file、base 和 target。每一侧从测试源码开始，沿文件引用逐步到达变化文件。某一侧不可达时对应值为 null，不能据此断言文件已删除。
+
+路径采用广度优先搜索。邻接文件按路径排序，等长时取先发现的一条。每个方法最多列出前 20 个变化文件的路径，changedDependencies 仍保留完整路径名列表。旧排序计划没有路径时仍展示原有证据。运行 `npm run test:test-source -- --browser` 验证双版本路径、循环引用、MCP 查询和移动端切换。

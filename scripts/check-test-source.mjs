@@ -9,7 +9,7 @@ import { discoverTests } from './analysis-service.mjs';
 import { compareReports, explainRun, explainSchedule } from './queries.mjs';
 import { prepareSchedule, saveSchedule } from './baseline-order.mjs';
 import { importDocuments } from './surefire.mjs';
-import { changedDependencies, sourceCheck, testIndex } from './test-source.mjs';
+import { changedDependencies, dependencyEvidence, sourceCheck, testIndex } from './test-source.mjs';
 
 const repo = createFixture();
 git(repo, 'checkout', '--detach', 'defect');
@@ -130,7 +130,79 @@ for (const name of ['Inherit', 'StaticCase', 'Qualified', 'Cyclic', 'Separate'])
   assert.equal(base.unitHash, target.unitHash);
   const expected = name === 'Separate' ? [] : ['src/test/java/support/' + (name === 'Cyclic' ? 'Peer' : 'Rules') + '.java'];
   assert.deepEqual(changedDependencies(base, target), expected, name);
+  const { dependencyPaths } = dependencyEvidence(base, target);
+  if (expected.length) {
+    const via = { Inherit: 'Fixture', Cyclic: 'Cycle' }[name];
+    const intermediate = via ? ['src/test/java/support/' + via + '.java'] : [];
+    const path = [base.path, ...intermediate, expected[0]];
+    assert.deepEqual(dependencyPaths, [{ file: expected[0], base: path, target: path }]);
+  } else assert.deepEqual(dependencyPaths, []);
   assert.equal(sourceCheck(base, target), expected.length ? 'TEST_DEPENDENCY_CHANGED' : 'UNCHANGED');
   assert.equal(sourceCheck({ ...base, dependencies: undefined }, target), 'TEST_SOURCE_UNKNOWN');
 }
 console.log('Verified test base classes, static imports, qualified calls, cyclic helpers and unrelated packages.');
+
+function indexed(references) {
+  const sources = Object.fromEntries(Object.entries(references).map(([path, refs]) => [path, { hash: path, references: refs }]));
+  return testIndex({ sources, methods: [{ path: 'Suite', test: 'Suite#run' }] }).get('Suite#run');
+}
+const left = indexed({ Suite: ['Z', 'A'], Z: ['Old'], A: ['Old'], Old: ['Suite'] });
+const right = indexed({ Suite: ['Z', 'A', 'New'], Z: ['New'], A: ['New'], New: [] });
+assert.deepEqual(dependencyEvidence(left, right).dependencyPaths, [
+  { file: 'New', base: null, target: ['Suite', 'New'] },
+  { file: 'Old', base: ['Suite', 'A', 'Old'], target: null }
+]);
+
+if (process.argv.includes('--browser')) {
+  const { chromium } = await import('playwright');
+  const { once } = await import('node:events');
+  const { workbench } = await import('./workbench.mjs');
+  const analysis = analyze(repo, 'HEAD^', 'HEAD');
+  const snapshot = store.draft({ ...analysis, projectId }, catalog);
+  const confirmed = store.confirm(snapshot.planId, [{ caseId: 'TC-ROUND', selected: true, reason: '检查依赖路径' }]);
+  const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
+  const { StdioClientTransport } = await import('@modelcontextprotocol/sdk/client/stdio.js');
+  const client = new Client({ name: 'dependency-path-check', version: '1.0.0' });
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'scripts/agent.mjs')],
+    env: { ...process.env, REGRESSION_PROJECTS: process.env.REGRESSION_PROJECTS } }));
+  try {
+    const response = await client.callTool({ name: 'discover_junit', arguments: { planId: confirmed.planId } });
+    const method = response.structuredContent.methods.find(m => m.test === 'checks.Inherit#check');
+    assert.equal(method.sourceCheck, 'TEST_DEPENDENCY_CHANGED');
+    assert.deepEqual(method.dependencyPaths[0].target, ['src/test/java/checks/Inherit.java',
+      'src/test/java/support/Fixture.java', 'src/test/java/support/Rules.java']);
+  } finally {
+    await client.close();
+  }
+  const server = workbench();
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  let browser;
+  try {
+    browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    page.setDefaultTimeout(10000);
+    await page.goto('http://127.0.0.1:' + server.address().port);
+    const click = name => page.getByRole('button', { name, exact: true }).click();
+    await click('计划历史');
+    await page.getByLabel('搜索计划').fill(confirmed.planId);
+    await click('查询');
+    await page.locator('#archive-list button[data-id="' + confirmed.planId + '"]').click();
+    await page.getByText('绑定 Maven 测试方法').click();
+    await click('查找 JUnit 方法');
+    const select = page.locator('#junit-methods select');
+    await select.selectOption('checks.Inherit#check');
+    const routes = page.locator('#junit-methods .test-routes');
+    await routes.locator('summary').click();
+    for (const side of ['基线', '目标']) {
+      await routes.getByText(side + '　src/test/java/checks/Inherit.java → src/test/java/support/Fixture.java → src/test/java/support/Rules.java').waitFor();
+    }
+    assert.ok(await routes.evaluate(node => node.scrollWidth <= node.clientWidth));
+    await select.selectOption('checks.Separate#check');
+    assert.equal(await routes.count(), 0);
+    console.log('Verified mobile dependency paths and clearing after selection changes.');
+  } finally {
+    await browser?.close();
+    server.close();
+  }
+}

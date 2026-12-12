@@ -82,3 +82,15 @@ assert.throws(() => replay('FAIL', { planId: plan.planId }), /不匹配/);
 assert.throws(() => replay('FAIL', { sha: analysis.baseSha }), /不匹配/);
 assert.throws(() => replay('FAIL', { role: 'BASE' }), /不匹配/);
 console.log('Verified baseline coordinates, revision checks, identity and immutable scheduled order.');
+
+function snapshot(hash) {
+  return { methods: cases.map(item => ({ test: 'Suite#' + item.id, path: 'Suite.java', unitHash: 's', methodHash: item.id })),
+    sources: { 'Suite.java': { hash: 's', references: ['Rules.java'] }, 'Rules.java': { hash, references: [] } } };
+}
+const linked = store.confirm(store.draft({ ...analysis, baseTests: snapshot('old'), targetTests: snapshot('new') }, { cases }).planId);
+writeJson(file, { sha: analysis.baseSha, pairs });
+const frozen = schedule(store, linked.planId, file);
+const inspected = explainSchedule({ planId: frozen.planId, caseId: 'A' }, store);
+assert.equal(inspected.rows[0].baseline.sourceCheck, 'TEST_DEPENDENCY_CHANGED');
+assert.deepEqual(inspected.rows[0].baseline.dependencyPaths, [{ file: 'Rules.java',
+  base: ['Suite.java', 'Rules.java'], target: ['Suite.java', 'Rules.java'] }]);

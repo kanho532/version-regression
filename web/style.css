@@ -131,3 +131,5 @@ header div { flex-wrap:wrap; }
 
 #junit-methods label, #junit-methods small { display:block; margin:10px 0; overflow-wrap:anywhere; }
 #junit-methods select { width:100%; margin-top:6px; }
+.test-routes { overflow-wrap:anywhere; margin:10px 0; }
+.test-routes p { font-size:13px; }
