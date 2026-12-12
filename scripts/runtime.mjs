@@ -19,7 +19,7 @@ export function git(repo, ...args) {
 export function analyze(repo, base, target, depth = 3, catalog = join(root, 'fixtures', 'catalog.json')) {
   const args = ['-jar', join(root, 'target', 'version-regression.jar'), repo, base, target,
     catalog, String(depth)];
-  return JSON.parse(run(java, args));
+  return JSON.parse(run(java, args, { maxBuffer: 64 * 1024 * 1024 }));
 }
 
 export function writeJson(path, data) {

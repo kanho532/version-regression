@@ -134,3 +134,20 @@ node scripts/import-results.mjs $planId $sha build-001 bindings.json @reports
 确保 mvn 在 PATH 中并已打包分析器，运行 `npm run demo:maven`。脚本在独立 Git 工作树分别构建 baseline、defect 和 fixed，各执行两条 JUnit Jupiter 用例。用于回测基线的计划从 defect 反向比较至 baseline，确保导入的 SHA 始终是对应计划的目标提交。
 
 每次测试都从本次工作树读取 Surefire XML，重复导入并核对运行编号，再通过工作台共用的查询服务检查实际结果。验收要求基线和修复版均通过，缺陷版只有金额边界失败，失败消息包含期望 0.09 和实测 0.10。缺陷来自可控样例，适合与 Playwright 观察交叉验证。
+
+## 批量比较回归用例选择策略
+
+构建分析器后运行 `npm run experiment` 生成订单样例，或运行
+`npm run experiment -- <本地仓库路径> <用例目录JSON> <样本JSON>`。样本结构见 fixtures/samples.json。
+在分析前独立标注每对版本应复测的用例 relevant 及理由 reason，同一批共用一份用例目录。
+
+每对提交只分析一次。从最短依赖路径筛选出七组结果，包括全量、文件映射、直接类关联、
+目标版本三层、双版本一至三层。各组共享解析结果，不能据此比较运行耗时。
+.local/experiments/batch-* 保存输入快照、各样本原始分析报告、含用例 ID 明细的 results.json
+及逐样本 metrics.csv。召回率为命中数除以标注数，精确率为命中数除以选中数，
+缩减率为未选数除以总数。分母为零时 JSON 为 null，CSV 留空。
+diagnostics 统计两版诊断和分析范围外的变更，解释结果前需检查原始报告。
+
+订单样本为人工构造，标注表示复测需求。用例被选中不代表会失败。
+当前样本中目标版本三层和双版本三层的选择结果一致，不能据此断言双版本更优。
+运行 `npm run test:experiment` 验证指标和用例明细。

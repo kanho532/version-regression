@@ -1,0 +1,6 @@
+[
+  {"base":"baseline","target":"defect","relevant":["TC-ROUND","TC-NORMAL"],"reason":"折扣算法改变，复核舍入边界与普通结算"},
+  {"base":"defect","target":"fixed","relevant":["TC-ROUND","TC-NORMAL"],"reason":"修复舍入后复核两种结算场景"},
+  {"base":"fixed","target":"replacement","relevant":["TC-ROUND","TC-NORMAL"],"reason":"替换折扣实现，复核结算入口及服务"},
+  {"base":"fixed","target":"fixed","relevant":[],"reason":"相同提交作为阴性对照"}
+]

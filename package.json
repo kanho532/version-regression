@@ -19,7 +19,9 @@
     "demo:browser": "node scripts/verify-browser.mjs",
     "test:agent": "node scripts/check-agent.mjs",
     "start": "node scripts/workbench.mjs",
-    "test:web": "node scripts/check-workbench.mjs"
+    "test:web": "node scripts/check-workbench.mjs",
+    "experiment": "node scripts/experiment.mjs",
+    "test:experiment": "node scripts/check-experiment.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"
