@@ -29,10 +29,14 @@ try {
   await page.goto(url);
   const click = name => page.getByRole('button', { name, exact: true }).click();
   await click('新建分析');
+  await page.locator('#commits option[value="' + target + '"]').waitFor({ state: 'attached' });
   await page.locator('#base').fill('baseline');
   await page.locator('#target').fill('defect');
   await click('生成推荐计划');
   await page.locator('#choices .path').first().waitFor();
+  await page.locator('.diff summary').filter({ hasText: 'DiscountPolicy.java' }).click();
+  await page.locator('.diff .added').filter({ hasText: 'RoundingMode.HALF_UP' }).waitFor();
+  await page.locator('.diff .removed').filter({ hasText: 'BigDecimal.valueOf(quantity)' }).waitFor();
   await page.getByRole('checkbox', { name: /库存余量/ }).check();
   await page.getByPlaceholder('填写调整理由').filter({ visible: true }).fill('验证库存');
   await click('确认计划');

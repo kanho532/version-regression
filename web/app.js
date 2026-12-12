@@ -180,11 +180,52 @@ byId('new').onclick = () => {
     const ids = await query('/api/projects');
     byId('project').replaceChildren(...ids.map(id => new Option(id, id)));
     feedback.textContent = ids.length ? '' : '请先在 .local/projects.json 登记项目，详见 README。';
+    if (ids.length) await loadRevisions();
   });
 };
 byId('close').onclick = () => workflow.close();
 workflow.oncancel = event => { if (pending) event.preventDefault(); };
 byId('compare').oninput = clearReview;
+
+async function loadRevisions() {
+  byId('commits').replaceChildren();
+  const projectId = byId('project').value;
+  const commits = await query('/api/revisions?' + new URLSearchParams({ projectId }));
+  byId('commits').replaceChildren(...commits.map(commit =>
+    new Option([commit.date, commit.refs, commit.subject].filter(Boolean).join('　'), commit.sha)));
+  feedback.textContent = '';
+}
+
+byId('project').onchange = () => {
+  byId('base').value = '';
+  byId('target').value = '';
+  perform('正在读取提交…', loadRevisions);
+};
+
+function diffPanel(analysisId, file, index) {
+  const paths = [...new Set([file.oldPath, file.newPath].filter(Boolean))];
+  const title = file.kind + '　' + paths.join(' → ');
+  if (!paths.every(path => path.startsWith('src/main/java/') && path.endsWith('.java'))) {
+    return element('p', title);
+  }
+  const panel = element('details', null, 'diff');
+  const code = element('pre', '正在读取差异…');
+  panel.append(element('summary', title), code);
+  panel.ontoggle = async () => {
+    if (!panel.open || panel.dataset.loaded) return;
+    try {
+      const { patch } = await query('/api/diff?' + new URLSearchParams({ analysisId, index }));
+      code.replaceChildren(...patch.split('\n').map(line => {
+        const style = line.startsWith('+') ? 'added' : line.startsWith('-') ? 'removed' : '';
+        return element('span', line + '\n', style);
+      }));
+      panel.dataset.loaded = 'true';
+    } catch (error) {
+      code.textContent = error.message;
+    }
+  };
+  return panel;
+}
 
 function choice(item) {
   const block = element('div', null, 'choice');
@@ -229,7 +270,8 @@ byId('compare').onsubmit = event => {
       summary.append(element('p', '解析诊断 ' + issues.length + ' 条，范围外文件 ' +
         diagnostics.outsideJavaScope.length + ' 个，请复核测试范围。', 'mismatch'));
     }
-    byId('choices').replaceChildren(summary, ...draft.items.map(choice));
+    const diffs = result.analysis.files.map((file, index) => diffPanel(result.analysis.analysisId, file, index));
+    byId('choices').replaceChildren(summary, ...diffs, ...draft.items.map(choice));
     byId('review').hidden = false;
     feedback.textContent = '已勾选推荐用例，可调整后确认。';
   });

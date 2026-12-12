@@ -6,7 +6,7 @@ import { root } from './runtime.mjs';
 import { history } from './history.mjs';
 import { explainRun } from './queries.mjs';
 import { z } from 'zod';
-import { analyzeVersions, draftPlan, projects } from './analysis-service.mjs';
+import { analyzeVersions, draftPlan, projects, revisions, sourceDiff } from './analysis-service.mjs';
 import { PlanStore } from './plans.mjs';
 import { runPlan } from './execution-service.mjs';
 
@@ -77,6 +77,12 @@ export function workbench() {
       response.setHeader('Content-Type', 'application/json; charset=utf-8');
       if (url.pathname === '/api/projects') {
         response.end(JSON.stringify((await projects()).map(project => project.id)));
+      } else if (url.pathname === '/api/revisions') {
+        response.end(JSON.stringify(await revisions(url.searchParams.get('projectId'))));
+      } else if (url.pathname === '/api/diff') {
+        const id = planId.parse(url.searchParams.get('analysisId'));
+        const index = z.string().regex(/^\d+$/).parse(url.searchParams.get('index'));
+        response.end(JSON.stringify(await sourceDiff(id, Number(index))));
       } else if (url.pathname === '/api/runs') {
         const { reports, warnings } = history();
         const runs = reports.map(({ runId, recordedAt, sha, role, status, counts }) =>

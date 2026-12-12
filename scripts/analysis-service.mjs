@@ -45,7 +45,8 @@ export async function analyzeVersions({ projectId, base, target, depth = 3 }) {
     const analysis = { ...JSON.parse(stdout), projectId };
     const { planId: analysisId } = analyses.save({ analysis, catalog });
     const { baseSha, targetSha, changes, unboundTypes, diagnostics } = analysis;
-    return { analysisId, projectId, baseSha, targetSha, changes, unboundTypes, diagnostics };
+    const files = analysis.files.map(({ kind, oldPath, newPath }) => ({ kind, oldPath, newPath }));
+    return { analysisId, projectId, baseSha, targetSha, changes, files, unboundTypes, diagnostics };
   } finally {
     await rm(task, { recursive: true, force: true });
   }
@@ -55,4 +56,40 @@ export function draftPlan({ analysisId }) {
   const { analysis, catalog } = analyses.read(analysisId);
   const { planId, items, status } = plans.draft({ ...analysis, analysisId }, catalog);
   return { planId, status, analysisId, items };
+}
+
+async function repositoryCommand(projectId, args) {
+  const project = (await projects()).find(entry => entry.id === projectId);
+  if (!project) throw new Error('未登记该项目');
+  const repo = await realpath(resolve(root, project.repo));
+  await realpath(join(repo, '.git'));
+  const { stdout } = await execute('git', ['--no-replace-objects', '-C', repo, ...args], {
+    windowsHide: true, timeout: 15000, maxBuffer: 4 * 1024 * 1024,
+  });
+  return stdout;
+}
+
+export async function revisions(projectId) {
+  const output = await repositoryCommand(projectId, [
+    'log', '--all', '--max-count=100', '--format=%H%x00%cs%x00%D%x00%s',
+  ]);
+  return output.split(/\r?\n/).filter(Boolean).map(line => {
+    const [sha, date, refs, subject] = line.split('\0');
+    return { sha, date, refs, subject };
+  });
+}
+
+export async function sourceDiff(analysisId, index) {
+  const { analysis } = analyses.read(analysisId);
+  const file = analysis.files[index];
+  if (!file) throw new Error('找不到该文件变更');
+  const paths = [...new Set([file.oldPath, file.newPath].filter(Boolean))];
+  if (!paths.every(path => path.startsWith('src/main/java/') && path.endsWith('.java'))) {
+    throw new Error('只支持生产 Java 源码预览');
+  }
+  const patch = await repositoryCommand(analysis.projectId, [
+    '--literal-pathspecs', 'diff', '--no-ext-diff', '--no-textconv', '--no-color', '--find-renames',
+    '--unified=3', analysis.baseSha, analysis.targetSha, '--', ...paths,
+  ]);
+  return { patch };
 }

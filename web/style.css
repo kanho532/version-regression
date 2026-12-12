@@ -55,6 +55,11 @@ fieldset { min-width:0; border:0; padding:0; margin:16px 0; }
 .choice input { accent-color:#087567; }
 .choice p { margin-left:22px; }
 #feedback { margin:12px 0; }
+.diff { margin:12px 0; padding:10px; font-size:13px; }
+.diff summary { justify-content:flex-start; }
+.diff pre { overflow:auto; max-height:300px; background:#f6f8fa; padding:10px; }
+.diff .added { background:#d8f7e2; color:#175b32; }
+.diff .removed { background:#ffdfdf; color:#862223; }
 @media(max-width:540px) {
   #inputs { grid-template-columns:1fr; }
   header { flex-wrap:wrap; }
