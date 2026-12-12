@@ -8,7 +8,7 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <header><div><strong>版本回归工作台</strong></div><div><button id="reload">刷新记录</button><button id="new">新建分析</button></div></header>
+  <header><div><strong>版本回归工作台</strong></div><div><button id="experiments">实验对比</button><button id="reload">刷新记录</button><button id="new">新建分析</button></div></header>
   <dialog id="workflow" aria-labelledby="workflow-title">
     <div class="pair"><h2 id="workflow-title">版本分析与测试计划</h2><button id="close">关闭</button></div>
     <form id="compare">
@@ -27,6 +27,14 @@
     </form>
     <p id="feedback" role="status"></p>
     <button id="execute" class="primary" hidden>执行已确认计划</button>
+  </dialog>
+  <dialog id="lab" aria-labelledby="lab-title">
+    <div class="pair"><h2 id="lab-title">策略实验对比</h2><button id="lab-close">关闭</button></div>
+    <div class="selectors">
+      <label>实验批次<select id="batch"></select></label>
+      <label>版本对<select id="sample"></select></label>
+    </div>
+    <div id="metrics" aria-live="polite"></div>
   </dialog>
   <main>
     <aside>

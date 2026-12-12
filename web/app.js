@@ -315,3 +315,104 @@ byId('execute').onclick = () => perform('正在执行订单样例，请稍候…
   workflow.close();
   await refresh();
 });
+
+const lab = byId('lab');
+const batch = byId('batch');
+const sample = byId('sample');
+const metrics = byId('metrics');
+const strategies = { full: '全量', file: '文件映射', direct: '直接类关联', target3: '目标版三层',
+  dual1: '双版本一层', dual2: '双版本两层', dual3: '双版本三层' };
+const percent = value => value == null ? '—' : Number((100 * value).toFixed(1)) + '%';
+const caseList = ids => ids.join('、') || '无';
+let samples = [];
+let labRequest = 0;
+
+function renderSample() {
+  const item = samples[sample.value];
+  if (!item) return;
+  const summary = element('section');
+  summary.append(element('code', item.baseSha + ' → ' + item.targetSha));
+  if (item.targetRun) {
+    summary.append(element('p', '新增失败　' + caseList(item.relevant) + '　　已修复　' + caseList(item.repaired)));
+    for (const [label, id] of [['查看基线运行', item.baseRun], ['查看目标运行', item.targetRun]]) {
+      const button = element('button', label);
+      button.onclick = () => {
+        lab.close();
+        byId('search').value = id;
+        byId('status').value = '';
+        selectedId = id;
+        refresh();
+      };
+      summary.append(button);
+    }
+  } else {
+    summary.append(element('p', '应复测　' + caseList(item.relevant) + '　·　' + item.reason));
+    if (item.warnings) summary.append(element('p', '分析报告含 ' + item.warnings + ' 条诊断，请核对原始报告。', 'mismatch'));
+  }
+  const grid = element('div', null, 'scroll-table');
+  const table = element('table');
+  grid.append(table);
+  const head = table.createTHead().insertRow();
+  for (const name of ['策略', '选中数', '召回率', '精确率', '缩减率', '漏选用例']) head.append(element('th', name));
+  const body = table.createTBody();
+  const detail = element('section');
+  for (const r of item.rows) {
+    const row = body.insertRow();
+    const name = strategies[r.strategy] || r.strategy;
+    const button = element('button', name);
+    button.onclick = () => {
+      for (const b of body.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === button));
+      detail.replaceChildren(element('strong', name + ' · 用例明细'),
+        element('p', '选中　' + caseList(r.selected)),
+        element('p', '漏选　' + caseList(r.missed), r.missed.length ? 'mismatch' : ''),
+        element('p', (item.targetRun ? '选中但未新增失败　' : '标注范围外　') + caseList(r.extra)));
+    };
+    row.insertCell().append(button);
+    row.append(element('td', r.selected.length), element('td', percent(r.recall)),
+      element('td', percent(r.precision)), element('td', percent(r.reduction)),
+      element('td', caseList(r.missed), r.missed.length ? 'mismatch' : ''));
+    if (!detail.childElementCount) button.click();
+  }
+  metrics.replaceChildren(summary, element('p', '召回率按' + (item.targetRun ? '新增失败' : '应复测') +
+    '用例计算。分母为零时显示 —。点击策略查看明细。'), grid, detail);
+}
+
+async function loadSamples() {
+  const request = ++labRequest;
+  sample.replaceChildren();
+  metrics.textContent = '正在加载实验…';
+  try {
+    const data = await query('/api/experiments?' + new URLSearchParams({ id: batch.value }));
+    if (request !== labRequest) return;
+    samples = data;
+    sample.replaceChildren(...data.map((s, i) => new Option(s.base + ' → ' + s.target, i)));
+    renderSample();
+  } catch (error) {
+    if (request === labRequest) metrics.textContent = error.message;
+  }
+}
+
+byId('experiments').onclick = async () => {
+  const request = ++labRequest;
+  batch.replaceChildren();
+  sample.replaceChildren();
+  metrics.textContent = '正在读取批次…';
+  lab.showModal();
+  try {
+    const data = await query('/api/experiments');
+    if (request !== labRequest) return;
+    if (!data.length) {
+      metrics.textContent = '暂无实验。运行 npm run experiment 或 npm run demo:maven 后重新打开。';
+      return;
+    }
+    batch.replaceChildren(...data.map(({ id, time }) => new Option(
+      (id.startsWith('junit-') ? 'JUnit 全量执行' : '人工标注') + ' · ' +
+      new Date(time).toLocaleString('zh-CN') + ' · ' + id.slice(6, 12), id)));
+    await loadSamples();
+  } catch (error) {
+    if (request === labRequest) metrics.textContent = error.message;
+  }
+};
+byId('lab-close').onclick = () => lab.close();
+batch.onchange = loadSamples;
+sample.onchange = renderSample;

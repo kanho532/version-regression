@@ -10,6 +10,8 @@ import { analyzeVersions, draftPlan, projects, revisions, sourceDiff } from './a
 import { PlanStore } from './plans.mjs';
 import { runPlan } from './execution-service.mjs';
 
+import { experiments, comparison } from './experiment-reader.mjs';
+
 const plans = new PlanStore();
 const revision = z.string().trim().min(1).max(256);
 const planId = z.string().regex(/^[a-f0-9]{64}$/);
@@ -75,7 +77,10 @@ export function workbench() {
         return;
       }
       response.setHeader('Content-Type', 'application/json; charset=utf-8');
-      if (url.pathname === '/api/projects') {
+      if (url.pathname === '/api/experiments') {
+        const id = url.searchParams.get('id');
+        response.end(JSON.stringify(id === null ? await experiments() : await comparison(id)));
+      } else if (url.pathname === '/api/projects') {
         response.end(JSON.stringify((await projects()).map(project => project.id)));
       } else if (url.pathname === '/api/revisions') {
         response.end(JSON.stringify(await revisions(url.searchParams.get('projectId'))));

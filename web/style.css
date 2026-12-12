@@ -64,3 +64,18 @@ fieldset { min-width:0; border:0; padding:0; margin:16px 0; }
   #inputs { grid-template-columns:1fr; }
   header { flex-wrap:wrap; }
 }
+#lab { width:min(930px,95vw); }
+.selectors { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:12px; margin:18px 0; }
+.selectors label { min-width:0; font-size:13px; }
+.selectors select { width:100%; margin-top:4px; }
+.scroll-table { overflow:auto; }
+.scroll-table table { min-width:700px; background:white; font-variant-numeric:tabular-nums; }
+.scroll-table th:last-child { width:23%; }
+.scroll-table button { padding:4px 7px; border-color:transparent; color:#087567; }
+.scroll-table button[aria-pressed=true] { background:#087567; color:white; }
+#metrics section button { margin:10px 8px 0 0; }
+@media(max-width:540px) {
+  header div { gap:6px; flex-wrap:wrap; }
+  header button { padding:7px 9px; }
+  #lab { padding:14px; }
+}
