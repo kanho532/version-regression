@@ -23,7 +23,8 @@
     "experiment": "node scripts/experiment.mjs",
     "test:experiment": "node scripts/check-experiment.mjs",
     "test:references": "node scripts/check-references.mjs",
-    "test:lab": "node scripts/check-lab.mjs"
+    "test:lab": "node scripts/check-lab.mjs",
+    "test:browser-errors": "node scripts/check-browser-errors.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

@@ -52,6 +52,7 @@ export function explainRun({ runId, caseId }) {
       ...item, status: execution?.status ?? 'NOT_SELECTED', reason: execution?.reason,
       oracle: result?.oracle, assertions: result?.assertions ?? [], error: result?.error, evidence,
       test: result?.test, fingerprint: result?.fingerprint,
+      diagnostics: result?.diagnostics ?? [],
     };
   });
   const { items, ...summary } = report;

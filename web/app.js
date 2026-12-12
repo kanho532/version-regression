@@ -33,6 +33,9 @@ function caseView(item, runId) {
   if (item.test) panel.append(element('p', '测试方法　' + item.test));
   if (item.adjustmentReason) panel.append(element('p', '人工调整　' + item.adjustmentReason));
   if (item.error || item.reason) panel.append(element('p', item.error || item.reason, 'mismatch'));
+  for (const event of item.diagnostics ?? []) {
+    panel.append(element('p', event.kind + '　' + event.message, 'mismatch'));
+  }
   if (item.assertions.length) {
     const table = element('table');
     const head = table.createTHead().insertRow();

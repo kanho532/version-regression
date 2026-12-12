@@ -46,16 +46,20 @@ async function startApplication(classes, sha) {
   }
 }
 
-async function checkCase(browser, origin, planCase, directory) {
+export async function checkCase(browser, origin, planCase, directory) {
   const spec = checkoutCases[planCase.caseId];
   assert.equal(spec?.revision, planCase.revision, 'Expected a fixture runner for the selected case revision');
   mkdirSync(directory, { recursive: true });
   const context = await browser.newContext();
   const trace = join(directory, 'trace.zip');
   let tracing = false;
+  let page;
   const result = {
     caseId: planCase.caseId, revision: spec.revision, oracle: spec.oracle,
-    expectedCents: spec.expectedCents, status: 'ERROR',
+    expectedCents: spec.expectedCents, status: 'ERROR', diagnostics: [],
+  };
+  const record = (kind, message) => {
+    if (result.diagnostics.length < 20) result.diagnostics.push({ kind, message: message.slice(0, 500) });
   };
 
   try {
@@ -69,7 +73,15 @@ async function checkCase(browser, origin, planCase, directory) {
       result.status = stock === 12 ? 'PASS' : 'FAIL';
       return result;
     }
-    const page = await context.newPage();
+    page = await context.newPage();
+    page.on('pageerror', error => record('SCRIPT', error.message));
+    page.on('response', response => {
+      if (response.status() >= 400) {
+        record('HTTP', response.status() + ' ' + response.request().method() + ' ' + new URL(response.url()).pathname);
+      }
+    });
+    page.on('requestfailed', request => record('NETWORK',
+      request.method() + ' ' + new URL(request.url()).pathname + ' ' + request.failure()?.errorText));
     page.setDefaultTimeout(8_000);
     await page.goto(origin);
     await page.getByLabel('Unit price').selectOption(spec.price);
@@ -93,22 +105,31 @@ async function checkCase(browser, origin, planCase, directory) {
       { field: 'apiTotalCents', expected: spec.expectedCents, actual: result.apiTotalCents },
     ];
     result.status = result.assertions.every(({ expected, actual }) => expected === actual) ? 'PASS' : 'FAIL';
-    if (result.status === 'FAIL') {
-      await page.screenshot({ path: join(directory, 'failure.png') });
-      result.screenshot = 'failure.png';
-    }
   } catch (error) {
     result.error = error.message;
   } finally {
+    if (page && !page.isClosed() && result.status !== 'PASS') {
+      try {
+        await page.screenshot({ path: join(directory, 'failure.png'), timeout: 3000 });
+        result.screenshot = 'failure.png';
+      } catch (error) {
+        record('SCREENSHOT', error.message);
+      }
+    }
     try {
       if (tracing) {
         await context.tracing.stop({ path: trace });
         result.trace = 'trace.zip';
       }
-    } finally {
-      await context.close();
-      writeJson(join(directory, 'result.json'), result);
+    } catch (error) {
+      record('TRACE', error.message);
     }
+    try {
+      await context.close();
+    } catch (error) {
+      record('CONTEXT', error.message);
+    }
+    writeJson(join(directory, 'result.json'), result);
   }
   return result;
 }

@@ -169,3 +169,9 @@ diagnostics 统计两版诊断和分析范围外的变更，解释结果前需�
 执行 `npm run demo:browser` 后，在工作台按「断言失败」筛选，展开 TC-ROUND 可预览失败截图、下载 PNG 和 Playwright 追踪包。下载后在本地执行 `npx playwright show-trace <trace.zip 路径>` 查看操作时间线和网络请求。追踪包可能含页面内容及请求数据，分享前请核对。
 
 工作台仅提供归档结果已登记的 failure.png 和 trace.zip。文件缺失或链接指向其他位置时显示不可用。运行 `npm run test:web` 验证截图解码、追踪包下载与无效证据请求。
+
+### 浏览器执行异常
+
+订单页面执行时记录脚本异常、HTTP 错误响应及网络失败，每条用例最多记录 20 条诊断，每条消息最多 500 个字符。HTTP 和网络事件保留路径，省略查询参数。事件供排查使用，测试状态仍由断言与执行结果决定。页面可用时 FAIL 与 ERROR 都尝试截图。截图和追踪包写入失败会追加诊断，保留原始结果。工作台和 MCP 的 explain_run 均显示 diagnostics。
+
+运行 `npm run test:browser-errors` 在临时本地站点验证订单请求返回 503、页面抛出异常、订单编号异常以及证据写入失败。
