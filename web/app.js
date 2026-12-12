@@ -206,13 +206,55 @@ function comparisonPanel(target) {
   return panel;
 }
 
-function schedulePanel(schedule, cases = []) {
+function scheduleReplay(data) {
+  if (data.unavailable) return element('p', data.unavailable, 'mismatch');
+  const block = element('div', null, 'schedule-replay');
+  block.append(element('strong', '原计划与排序计划回放'),
+    element('p', '假设换序不改变目标测试结果。位次按用例数计算，实际执行顺序和耗时未经验证。'));
+  function first(label, valid, before, after, missing) {
+    const message = !valid ? missing : before === null ? '未发现' : '原计划第 ' + before + ' 位 → 排序后第 ' + after + ' 位';
+    block.append(element('p', label + '　' + message));
+  }
+  first('首个断言失败', data.complete, data.originalFirstFailure, data.scheduledFirstFailure, '目标结果不完整');
+  first('首个新增失败', data.comparable, data.originalFirstNewFailure, data.scheduledFirstNewFailure, '基线与目标结果无法完整比较');
+  if (!data.complete) return block;
+  const label = element('label', '模拟执行用例数');
+  const slider = element('input');
+  slider.type = 'range';
+  slider.min = '1';
+  slider.max = String(data.rows.length);
+  slider.value = '1';
+  label.append(slider);
+  const output = element('div');
+  output.setAttribute('aria-live', 'polite');
+  const orders = ['original', 'scheduled'].map(key => [...data.rows].sort((a, b) => a[key] - b[key]));
+  function update() {
+    const count = slider.valueAsNumber;
+    output.replaceChildren(element('strong', '执行前 ' + count + ' / ' + data.rows.length + ' 条用例'));
+    orders.forEach((order, index) => {
+      const selected = order.slice(0, count);
+      const failures = selected.filter(row => row.failed);
+      const added = failures.filter(row => row.newFailure);
+      const title = (index ? '排序后' : '原计划') + '　断言失败 ' + failures.length +
+        (data.comparable ? '，其中新增 ' + added.length : '');
+      output.append(element('p', title), element('small', selected.map(row => row.caseId +
+        (row.newFailure ? '（新增失败）' : row.failed ? '（失败）' : '')).join(' → ')));
+    });
+  }
+  slider.oninput = update;
+  update();
+  block.append(label, output);
+  return block;
+}
+
+function schedulePanel(schedule, cases = [], replay) {
   const panel = element('details', null, 'schedule');
   panel.append(element('summary', '执行前排序 · ' + (schedule.strategy === 'TOTAL' ? '总覆盖行优先' : '新增覆盖行优先')),
     element('p', '基线提交　' + schedule.baseSha),
     element('p', '原计划　' + schedule.parentPlanId),
     element('p', '按基线报告中的变更行命中数安排，以下为计划顺序。'));
   const list = element('ol');
+  if (replay) panel.append(scheduleReplay(replay));
   const bindings = new Map(schedule.evidence.map(item => [item.caseId, item]));
   const results = new Map(cases.map(item => [item.caseId, item]));
   for (const step of schedule.steps) {
@@ -300,7 +342,7 @@ async function show(run) {
     section.append(heading, element('p', '运行编号　' + report.runId),
       element('p', '实际提交　' + report.sha), element('p', '测试计划　' + report.planId),
       element('p', Object.entries(report.counts).map(([key, count]) => names[key] + ' ' + count).join('　')));
-    if (report.schedule) section.append(schedulePanel(report.schedule, report.cases));
+    if (report.schedule) section.append(schedulePanel(report.schedule, report.cases, report.scheduleReplay));
     if (report.dataset === 'surefire') {
       section.append(element('p', 'Surefire 导入　' + report.source.executionId + '　提交由导入者声明'));
       if (report.coverage) section.append(coveragePanel(report.coverage));

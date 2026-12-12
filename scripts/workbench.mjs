@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { root } from './runtime.mjs';
 import { history } from './history.mjs';
-import { compareRuns, explainRun } from './queries.mjs';
+import { compareRuns, explainRun, explainSchedule } from './queries.mjs';
 import { z } from 'zod';
 import { analyzeVersions, draftPlan, projects, revisions, sourceDiff, projectCatalog, reviseCase } from './analysis-service.mjs';
 import { PlanStore } from './plans.mjs';
@@ -190,6 +190,17 @@ export function workbench() {
       } else if (url.pathname === '/api/detail') {
         const runId = url.searchParams.get('runId');
         const report = explainRun({ runId });
+        if (report.schedule && report.role === 'TARGET') {
+          try {
+            const { replay, rows } = explainSchedule({ runId, planId: report.planId }, plans, () => report);
+            report.scheduleReplay = { ...replay, rows: rows.map(row => ({
+              caseId: row.caseId, original: row.originalPosition, scheduled: row.scheduledPosition,
+              failed: row.target.status === 'FAIL', newFailure: row.comparison.outcome === 'NEW_FAILURE'
+            })) };
+          } catch {
+            report.scheduleReplay = { unavailable: '无法核对原计划与目标运行，排序回放不可用。' };
+          }
+        }
         response.end(JSON.stringify(report));
       } else {
         response.writeHead(404).end();

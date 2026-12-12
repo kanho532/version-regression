@@ -93,6 +93,29 @@ try {
     await page.locator('#detail .schedule summary').click();
     await page.locator('#detail .schedule li').filter({ hasText: /TC-ROUND.*基线通过.*新增失败/ }).waitFor();
     assert.equal(await page.locator('#detail .schedule li').filter({ hasText: '持续通过' }).count(), 2);
+    const replay = page.locator('#detail .schedule-replay');
+    await replay.getByText('首个新增失败　原计划第 2 位 → 排序后第 1 位').waitFor();
+    const counts = replay.locator('[aria-live] p');
+    assert.deepEqual(await counts.allTextContents(), ['原计划　断言失败 0，其中新增 0', '排序后　断言失败 1，其中新增 1']);
+    await replay.getByRole('slider', { name: '模拟执行用例数' }).press('ArrowRight');
+    assert.deepEqual(await counts.allTextContents(), ['原计划　断言失败 1，其中新增 1', '排序后　断言失败 1，其中新增 1']);
+    assert.equal(await replay.evaluate(node => node.scrollWidth <= node.clientWidth), true);
+    const partial = (await imported).request().postDataJSON();
+    partial.executionId = randomUUID();
+    partial.pairs = partial.pairs.slice(0, 1);
+    const savedPartial = await fetch(url + '/api/isolated', {
+      method: 'POST', headers: { Origin: url, 'Content-Type': 'application/json' },
+      body: JSON.stringify(partial)
+    });
+    assert.ok(savedPartial.ok);
+    const incomplete = await savedPartial.json();
+    assert.equal(incomplete.counts.MISSING, 2);
+    await page.reload();
+    await page.getByLabel('查找运行').fill(incomplete.runId);
+    await page.locator('#detail').getByText('运行编号　' + incomplete.runId).waitFor();
+    await page.locator('#detail .schedule summary').click();
+    await replay.getByText(/首个断言失败.*目标结果不完整/).waitFor();
+    assert.equal(await replay.getByRole('slider').count(), 0);
     console.log('Verified isolated target import', result.runId);
   }
   assert.deepEqual(errors, []);

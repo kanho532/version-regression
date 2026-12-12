@@ -115,3 +115,8 @@ header div { flex-wrap:wrap; }
 :is(#schedule-fields, #isolated-fields) label { display:block; margin:12px 0; }
 :is(#schedule-fields, #isolated-fields) input { width:100%; }
 #schedule-preview section { margin-top:12px; }
+.schedule-replay { background:#f1f7f6; padding:14px; border-left:3px solid #087567; overflow-wrap:anywhere; }
+.schedule-replay p { margin:8px 0; }
+.schedule-replay label { display:block; margin:14px 0; }
+.schedule-replay input { display:block; width:100%; padding:0; accent-color:#087567; }
+.schedule-replay small { display:block; color:#354b56; }

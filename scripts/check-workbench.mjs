@@ -61,6 +61,11 @@ try {
     await page.locator('article').getByText('运行编号　' + process.argv[2]).waitFor();
     if (process.argv.includes('--scheduled')) {
       await page.getByText(/执行前排序 · 新增覆盖行优先/).click();
+      if (process.argv.includes('--legacy-schedule')) {
+        const replay = page.locator('.schedule-replay');
+        await replay.getByText(/首个新增失败.*无法完整比较/).waitFor();
+        assert.doesNotMatch(await replay.locator('[aria-live]').innerText(), /其中新增/);
+      }
       assert.deepEqual(await page.locator('.schedule li').evaluateAll(nodes =>
         nodes.map(n => n.textContent.split('　')[0])), ['TC-ROUND', 'TC-STOCK', 'TC-NORMAL']);
       await page.getByText(/执行前排序 · 新增覆盖行优先/).click();
