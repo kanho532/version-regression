@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import { explainRun } from './queries.mjs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
@@ -59,6 +61,37 @@ try {
   assert.deepEqual(await ids(page.locator('#choices .schedule')), [round, stock, normal]);
   assert.equal((await plan(planId)).schedule.parentPlanId, id);
   assert.deepEqual(await plan(id), original);
+  if (process.argv[4]) {
+    const target = JSON.parse(readFileSync(process.argv[4], 'utf8'));
+    assert.equal(target.planId, planId);
+    target.executionId = randomUUID();
+    await page.getByText('导入逐用例覆盖率报告').click();
+    const setManifest = () => page.locator('#isolated-manifest').setInputFiles({
+      name: 'manifest.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(target))
+    });
+    await page.locator('#isolated-files').setInputFiles(target.pairs.flatMap(p => [p.junit, p.jacoco]));
+    target.pairs[0].revision++;
+    await setManifest();
+    await click('预览逐用例结果');
+    await page.locator('#feedback').filter({ hasText: '修订号与计划不符' }).waitFor();
+    target.pairs[0].revision--;
+    await setManifest();
+    await click('预览逐用例结果');
+    const rows = page.locator('#isolated-preview li');
+    await rows.first().waitFor();
+    assert.equal(await rows.count(), 3);
+    assert.match(await rows.allTextContents().then(lines => lines.join(' ')), /TC-ROUND　断言失败　变更行 2\/2/);
+    const imported = page.waitForResponse(r => r.url() === url + '/api/isolated' && !r.request().postDataJSON().preview);
+    await click('确认导入逐用例报告');
+    const result = await (await imported).json();
+    assert.equal(result.status, 'FAIL');
+    assert.equal(result.counts.PASS, 2);
+    const report = explainRun({ runId: result.runId });
+    assert.equal(report.source.isolated.length, 3);
+    assert.equal(report.cases.find(c => c.caseId === stock).coverage.hit, 0);
+    await page.locator('#detail').getByText(/0\.09.*0\.10/).first().waitFor();
+    console.log('Verified isolated target import', result.runId);
+  }
   assert.deepEqual(errors, []);
   console.log('Verified preview, stale token rejection and immutable schedule', planId);
 } finally {

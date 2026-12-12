@@ -49,23 +49,32 @@ export function importReports({ files, coverageFile, ...input }, options) {
     documents: files.map(file => readFileSync(file)) }, options);
 }
 
-export function importIsolated({ planId, sha, executionId, pairs }, options) {
+export function importIsolated(input, options) {
+  return importIsolatedDocuments(input, path => readFileSync(path), options);
+}
+
+export function importIsolatedDocuments({ planId, sha, executionId, pairs, preview = false }, read, options) {
   if (!Array.isArray(pairs) || !pairs.length) throw Error('Expected isolated report pairs');
   const bindings = new Map();
+  const store = options?.store ?? new PlanStore();
+  const selected = store.execution(planId, sha);
   const isolated = new Map();
   const documents = [];
-  for (const { caseId, test, junit, jacoco } of pairs) {
+  for (const { caseId, revision, test, junit, jacoco } of pairs) {
+    if (revision !== undefined && !selected.some(item => item.caseId === caseId && item.revision === revision)) {
+      throw Error('用例或修订号与计划不符　' + caseId);
+    }
     if (bindings.has(caseId) || isolated.has(test)) throw Error('Duplicate isolated binding');
-    const xml = readFileSync(junit);
+    const xml = read(junit);
     const records = parseReport(new TextDecoder('utf-8', { fatal: true }).decode(xml));
     if (records.length !== 1 || records[0].test !== test || records[0].status === 'SKIPPED') {
       throw Error('Expected one executed test matching ' + test);
     }
     bindings.set(caseId, test);
-    isolated.set(test, readFileSync(jacoco));
+    isolated.set(test, read(jacoco));
     documents.push(xml);
   }
-  return importDocuments({ planId, sha, executionId, bindings: Object.fromEntries(bindings), isolated, documents }, options);
+  return importDocuments({ planId, sha, executionId, bindings: Object.fromEntries(bindings), isolated, documents, preview }, { ...options, store });
 }
 
 export function importDocuments({ planId, sha, executionId, bindings, documents: buffers, coverageBytes, isolated, preview = false },
@@ -114,7 +123,8 @@ export function importDocuments({ planId, sha, executionId, bindings, documents:
   const report = { planId, sha, dataset: 'surefire', source, results, coverage, finishedAt: new Date().toISOString() };
   const { status, counts, unmatched } = reconcile(plan, report);
   if (preview) {
-    return { status, counts, coverage, tests: results.map(({ test, status }) => ({ test, status })),
+    return { status, counts, coverage, tests: results.map(({ test, status, caseId, coverage }) =>
+      isolated ? { test, status, caseId, coverage } : { test, status }),
       cases: selected.map(({ caseId, revision, title }) => ({ caseId, revision, title })) };
   }
   const group = 'surefire-' + hash(JSON.stringify([planId, executionId]));

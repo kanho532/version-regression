@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { analyzeVersions, draftPlan, projects, revisions, sourceDiff, projectCatalog, reviseCase } from './analysis-service.mjs';
 import { PlanStore } from './plans.mjs';
 import { runPlan, executionOptions } from './execution-service.mjs';
-import { importDocuments } from './surefire.mjs';
+import { importDocuments, importIsolatedDocuments } from './surefire.mjs';
 import { prepareSchedule, saveSchedule } from './baseline-order.mjs';
 
 import { experiments, comparison } from './experiment-reader.mjs';
@@ -25,24 +25,32 @@ async function post(path, request) {
   request.setEncoding('utf8');
   for await (const chunk of request) {
     body += chunk;
-    if (body.length > (['/api/surefire', '/api/schedule'].includes(path) ? 12000000 : 100000)) throw new Error('请求过大');
+    if (body.length > (['/api/surefire', '/api/schedule', '/api/isolated'].includes(path) ? 12000000 : 100000)) throw new Error('请求过大');
   }
   const input = JSON.parse(body);
-  if (path === '/api/schedule') {
+  if (path === '/api/schedule' || path === '/api/isolated') {
     const xml = z.string().min(1).base64();
-    const data = z.object({
+    const common = {
       planId, sha: z.string().regex(/^[a-f0-9]{40}$/),
       pairs: z.array(z.object({ caseId: revision, revision: z.number().int().positive(),
-        test: revision, junit: xml, jacoco: xml }).strict()).min(1).max(100),
-      strategy: z.enum(['TOTAL', 'ADDITIONAL']).optional(), token: planId.optional()
+        test: revision, junit: xml, jacoco: xml }).strict()).min(1).max(100)
+    };
+    const data = z.object(path === '/api/isolated' ? {
+      ...common, executionId: revision, preview: z.boolean()
+    } : {
+      ...common, strategy: z.enum(['TOTAL', 'ADDITIONAL']).optional(), token: planId.optional()
     }).strict().parse(input);
     let size = 0;
-    const prepared = prepareSchedule(plans, data.planId, data, value => {
+    const decode = value => {
       const bytes = Buffer.from(value, 'base64');
       size += bytes.length;
       if (size > 8388608) throw Error('报告总大小超过 8 MiB');
       return bytes;
-    });
+    };
+    if (path === '/api/isolated') {
+      return importIsolatedDocuments(data, decode, { store: plans });
+    }
+    const prepared = prepareSchedule(plans, data.planId, data, decode);
     if (!data.strategy) return { ...prepared.ranking, token: prepared.token, baseSha: data.sha };
     if (data.token !== prepared.token) throw Error('预览已失效，请重新核对排序');
     const saved = saveSchedule(plans, prepared, data.strategy);

@@ -303,3 +303,13 @@ Agent 的 explain_run 返回 stacks 与 observedPaths。只匹配当前提交对
 在工作台打开「计划历史」，搜索演示输出的 original plan 编号，展开「用基线覆盖率重新排序」。选择 baseline.json 和清单引用的全部 XML 文件（最多 100 对，合计 8 MiB）。浏览器按文件名匹配，重名文件需先改名并同步修改清单。服务端接收报告内容，不读取清单里的本机路径。
 
 预览中可对照三种顺序的逐步覆盖情况。核对基线来源后，选择总覆盖行优先或新增覆盖行优先，保存为独立的已确认计划。更换文件需重新预览。使用 `npm run test:web-schedule -- <original计划编号> <baseline.json路径>` 可复测上述演示的移动端布局下的操作流程。
+
+### 在工作台导入目标版本逐用例报告
+
+完成上面的演示后，打开新增覆盖行优先计划，展开「导入逐用例覆盖率报告」。选择目标工作树的 manifest.json 和清单中全部 JUnit、JaCoCo XML。目标清单须包含 planId、sha、executionId 和 pairs。网页要求每组提供 caseId、revision、test、junit 和 jacoco。命令行兼容未提供 revision 的旧清单，提供时同样校验。
+
+预览逐条列出断言状态和变更行命中数。缺报用例会标出，确认后才写入运行历史。报告由用户提供，仍需人工核实每份覆盖率文件确实来自对应测试的独立执行。演示可用以下命令连测基线排序、修订号校验、目标导入和订单金额断言。测试为每次导入创建独立构建编号。
+
+```powershell
+npm run test:web-schedule -- <原计划编号> <基线工作树>/baseline.json <目标工作树>/manifest.json
+```

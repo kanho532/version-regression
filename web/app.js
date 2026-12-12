@@ -372,6 +372,7 @@ async function perform(message, operation) {
   byId('execute').disabled = true;
   byId('import-fields').disabled = true;
   byId('schedule-fields').disabled = true;
+  byId('isolated-fields').disabled = true;
   try {
     await operation();
   } catch (error) {
@@ -386,10 +387,15 @@ async function perform(message, operation) {
     byId('execute').disabled = false;
     byId('import-fields').disabled = false;
     byId('schedule-fields').disabled = false;
+    byId('isolated-fields').disabled = false;
   }
 }
 
 function clearReview() {
+  byId('isolated-panel').hidden = true;
+  byId('isolated-panel').open = false;
+  byId('isolated-form').reset();
+  byId('isolated-preview').replaceChildren();
   byId('schedule-panel').hidden = true;
   byId('schedule-panel').open = false;
   byId('schedule-form').reset();
@@ -889,6 +895,7 @@ function renderConfirmed(plan) {
   byId('save-review').hidden = true;
   feedback.textContent = '已确认计划　' + plan.planId;
   byId('import-panel').hidden = false;
+  byId('isolated-panel').hidden = false;
   byId('schedule-panel').hidden = false;
   byId('import-target').textContent = plan.targetSha;
   const { registered, unsupported, canRun } = plan.options;
@@ -920,6 +927,61 @@ function displaySnapshot(plan) {
   if (plan.status === 'CONFIRMED') renderConfirmed(plan);
 }
 
+async function readPairs(prefix) {
+  const manifest = byId(prefix + '-manifest').files[0];
+  if (manifest.size > 512000) throw Error('清单过大');
+  const { sha, pairs, planId, executionId } = JSON.parse(await manifest.text());
+  if (!Array.isArray(pairs) || !pairs.length || pairs.length > 100) throw Error('清单应包含 1 至 100 组报告');
+  const files = [...byId(prefix + '-files').files];
+  if (files.reduce((n, file) => n + file.size, 0) > 8388608) throw Error('报告总大小超过 8 MiB');
+  const byName = new Map(files.map(file => [file.name, file]));
+  if (byName.size !== files.length) throw Error('报告文件名重复');
+  function take(path) {
+    const name = String(path).split(/[\\/]/).at(-1);
+    const file = byName.get(name);
+    if (!file?.size) throw Error('报告缺失、为空或重复使用　' + name);
+    byName.delete(name);
+    return encodeReport(file);
+  }
+  const data = { planId: confirmed.planId, sha, pairs: [] };
+  if (prefix === 'isolated') {
+    if (planId !== confirmed.planId || sha !== confirmed.targetSha) throw Error('清单与当前计划或目标提交不符');
+    data.executionId = executionId;
+  }
+  for (const { caseId, revision, test, junit, jacoco } of pairs) {
+    data.pairs.push({ caseId, revision, test, junit: await take(junit), jacoco: await take(jacoco) });
+  }
+  if (byName.size) throw Error('请移除清单外的报告　' + [...byName.keys()].join('、'));
+  return data;
+}
+
+const isolatedPreview = byId('isolated-preview');
+byId('isolated-form').onchange = () => isolatedPreview.replaceChildren();
+byId('isolated-form').onsubmit = event => {
+  event.preventDefault();
+  if (!confirmed) return;
+  isolatedPreview.replaceChildren();
+  perform('正在核对逐用例报告…', async () => {
+    const data = await readPairs('isolated');
+    const result = await submit('isolated', { ...data, preview: true });
+    isolatedPreview.append(element('p', '目标提交　' + data.sha), element('p', '构建编号　' + data.executionId));
+    const list = element('ul');
+    for (const item of result.cases) {
+      const record = result.tests.find(t => t.caseId === item.caseId);
+      list.append(element('li', item.caseId + '　' + (record
+        ? names[record.status] + '　变更行 ' + record.coverage.hit + '/' + record.coverage.total + '　' + record.test
+        : '未提供报告')));
+    }
+    const save = element('button', '确认导入逐用例报告');
+    save.type = 'button';
+    save.onclick = () => perform('正在导入…', async () => {
+      await openResult(await submit('isolated', { ...data, preview: false }));
+    });
+    isolatedPreview.append(list, save);
+    feedback.textContent = '已核对 ' + result.tests.length + '/' + result.cases.length + ' 条用例，请确认报告来源。';
+  });
+};
+
 const preview = byId('schedule-preview');
 byId('schedule-form').onchange = () => preview.replaceChildren();
 byId('schedule-form').onsubmit = event => {
@@ -927,26 +989,7 @@ byId('schedule-form').onsubmit = event => {
   if (!confirmed) return;
   preview.replaceChildren();
   perform('正在核对基线和用例修订…', async () => {
-    const manifest = byId('baseline-manifest').files[0];
-    if (manifest.size > 512000) throw Error('基线清单过大');
-    const { sha, pairs } = JSON.parse(await manifest.text());
-    if (!Array.isArray(pairs) || !pairs.length || pairs.length > 100) throw Error('清单应包含 1 至 100 组报告');
-    const files = [...byId('baseline-files').files];
-    if (files.reduce((n, file) => n + file.size, 0) > 8388608) throw Error('报告总大小超过 8 MiB');
-    const byName = new Map(files.map(file => [file.name, file]));
-    if (byName.size !== files.length) throw Error('报告文件名重复');
-    function take(path) {
-      const name = String(path).split(/[\\/]/).at(-1);
-      const file = byName.get(name);
-      if (!file?.size) throw Error('报告缺失、为空或重复使用　' + name);
-      byName.delete(name);
-      return encodeReport(file);
-    }
-    const data = { planId: confirmed.planId, sha, pairs: [] };
-    for (const { caseId, revision, test, junit, jacoco } of pairs) {
-      data.pairs.push({ caseId, revision, test, junit: await take(junit), jacoco: await take(jacoco) });
-    }
-    if (byName.size) throw Error('请移除清单外的报告　' + [...byName.keys()].join('、'));
+    const data = await readPairs('baseline');
     const result = await submit('schedule', data);
     preview.append(element('p', '基线提交　' + result.baseSha),
       element('p', '请核对基线报告归属。保存会生成独立计划，原计划保持不变。'));

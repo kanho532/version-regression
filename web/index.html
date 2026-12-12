@@ -51,6 +51,18 @@
         </fieldset>
       </form>
     </details>
+    <details id="isolated-panel" hidden>
+      <summary>导入逐用例覆盖率报告</summary>
+      <form id="isolated-form">
+        <fieldset id="isolated-fields">
+          <p>每条用例须独立执行。请核对目标提交和构建来源，XML 无法证明报告归属。</p>
+          <label>目标清单 JSON<input id="isolated-manifest" type="file" accept=".json" required></label>
+          <label>目标 JUnit 与 JaCoCo XML（共 8 MiB 以内）<input id="isolated-files" type="file" accept=".xml" multiple required></label>
+          <button class="primary">预览逐用例结果</button>
+          <div id="isolated-preview"></div>
+        </fieldset>
+      </form>
+    </details>
     <details id="import-panel" hidden>
       <summary>导入 JUnit XML 报告</summary>
       <form id="import-form">

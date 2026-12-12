@@ -112,6 +112,6 @@ header div { flex-wrap:wrap; }
 #archive-list button { width:100%; text-align:left; display:block; margin-bottom:8px; overflow-wrap:anywhere; }
 #archive-list button:hover { border-color:#087567; background:#f2faf9; }
 #archive-list small { display:block; }
-#schedule-fields label { display:block; margin:12px 0; }
-#schedule-fields input { width:100%; }
+:is(#schedule-fields, #isolated-fields) label { display:block; margin:12px 0; }
+:is(#schedule-fields, #isolated-fields) input { width:100%; }
 #schedule-preview section { margin-top:12px; }
