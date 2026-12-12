@@ -204,7 +204,7 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
         for (var call : calls) {
             for (var candidate : candidates.getOrDefault(call.to(), List.of())) {
                 if (!candidate.equals(call.from())) {
-                    edges.add(new Edge(call.from(), candidate, "INTERFACE_DISPATCH", call.path(), call.line()));
+                    edges.add(new Edge(call.from(), candidate, "INTERFACE_DISPATCH", call.path(), call.line(), call.to()));
                 }
             }
         }
@@ -253,5 +253,9 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
     }
 
     record Location(String path, int startLine, int endLine) {}
-    record Edge(String from, String to, String kind, String path, int line) {}
+    record Edge(String from, String to, String kind, String path, int line, String receiver) {
+        Edge(String from, String to, String kind, String path, int line) {
+            this(from, to, kind, path, line, null);
+        }
+    }
 }

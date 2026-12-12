@@ -208,10 +208,16 @@ Agent 的 `list_plans` 和工作台 GET /api/plans 支持按项目编号、计�
 
 运行 `npm run test:dispatch` 在临时 Git 仓库中编译并运行三个版本。ServiceLoader 选取的优惠实现先返回 90 分，修改后返回 95 分，删除后由默认实现返回 100 分。保留的 report.json 对比首尾版本。实验同时检查方法引用、静态调用、具体类调用和共享父接口的另一子接口。
 
-分析器为项目内接口实例方法及方法引用添加 INTERFACE_DISPATCH 候选边。沿项目内 extends 与 implements 查找非抽象实现，尽量用接收者静态类型限制范围。依赖图没有运行时注入信息，无法解析接收者时按声明接口保守估计。普通类型引用不会自动展开为实现类。服务配置文件仍归入 Java 源码范围外的诊断。
+分析器为项目内接口实例方法及方法引用添加 INTERFACE_DISPATCH 候选边。沿项目内 extends 与 implements 查找非抽象实现，尽量用接收者静态类型限制范围。依赖图没有运行时注入信息，无法解析接收者时按声明接口保守估计。普通类型引用不会自动展开为实现类。报告 1.1 将识别的服务配置单列为 serviceChanges。
 
 删除优惠实现的受控样例中，目标图已无被删类型，基线图仍保留结算入口到该类型的调用路径。仅目标图会漏选 Checkout，双版本可选中。Probe 对三个版本分别执行五条用例，Checkout 和 ReferenceClient 均以 90 分为预期值，另三条对照预期 100 分。按基线通过、目标失败计算新增失败。该样例用于展示差异，不能据此推断一般项目的召回率。
 
-每次成功运行会生成 .local/experiments/dispatch-*/execution.json 与两份原始分析报告。两组样本共用原始版本作基线，分别比较修改实现与删除实现。Agent 使用 list_experiments 取得 DISPATCH 批次后，调用 compare_strategies 并指定 sample 为 2、caseId 为 Checkout 即可检查删除场景的实测值、基线调用位置和漏选策略。
+每次成功运行会生成 .local/experiments/dispatch-*/execution.json 与三份原始分析报告。三组样本共用原始版本作基线，分别比较修改实现、删除实现和仅调整服务顺序。Agent 使用 list_experiments 取得 DISPATCH 批次后，调用 compare_strategies 并指定 sample 为 2、caseId 为 Checkout 即可检查删除场景的实测值、基线调用位置和漏选策略。
 
 工作台「实验对比」选择「接口调用实验」，切换到「原始实现 → 删除优惠实现」。表格列出五条用例的预期值与两端实测值。展开「查看接口候选路径」可查看旧版 Checkout.java 与 ReferenceClient.java 的调用位置。点击「目标版三层」和「双版本三层」对比漏选名单。
+
+### ServiceLoader 配置变更
+
+分析器从两端 Git 提交直接读取 src/main/resources/META-INF/services 下以服务全限定名命名的 UTF-8 文件。按首次出现顺序保留提供者，忽略空行、注释和重复项。增删提供者时比较各自版本的注册集合，共同提供者相对次序改变时保守纳入全部提供者。仅由配置触发的传播首先匹配服务接口与调用接收者的静态类型，再沿反向依赖传播。无法读取的配置保留诊断。
+
+此规则覆盖项目内可解析的接口与提供者，不追踪外部 JAR、运行时注入、模块描述符或跨接口转型。匹配接口的调用未必实际使用 ServiceLoader，仍需复核推荐。仅调整服务顺序样例中，Java 类型变化为零，实际失败两条，另外三条对照保持通过。

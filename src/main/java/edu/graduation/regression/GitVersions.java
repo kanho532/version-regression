@@ -19,6 +19,7 @@ import org.eclipse.jgit.treewalk.TreeWalk;
 
 final class GitVersions implements AutoCloseable {
     static final String SOURCE_ROOT = "src/main/java/";
+    static final String SERVICES = "src/main/resources/META-INF/services/";
     private final Repository repository;
 
     GitVersions(Path path) throws IOException {
@@ -56,6 +57,27 @@ final class GitVersions implements AutoCloseable {
                         path(entry.getNewPath()), edits));
             }
             return changes;
+        }
+    }
+
+    List<String> providers(RevCommit commit, String path) throws IOException {
+        try (var tree = TreeWalk.forPath(repository, path, commit.getTree())) {
+            if (tree == null) return List.of();
+            var mode = tree.getFileMode(0);
+            if (!mode.equals(FileMode.REGULAR_FILE) && !mode.equals(FileMode.EXECUTABLE_FILE)) {
+                throw new IOException("Unsupported service entry");
+            }
+            var blob = repository.open(tree.getObjectId(0));
+            if (blob.getSize() > 2_000_000) throw new IOException("Service descriptor exceeds 2 MB");
+            var text = StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(blob.getBytes())).toString();
+            var providers = new java.util.LinkedHashSet<String>();
+            for (var line : text.lines().toList()) {
+                var name = line.split("#", 2)[0].trim();
+                if (name.isEmpty()) continue;
+                if (!javax.lang.model.SourceVersion.isName(name)) throw new IOException("Invalid provider name");
+                providers.add(name);
+            }
+            return List.copyOf(providers);
         }
     }
 

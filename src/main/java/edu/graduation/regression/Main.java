@@ -44,8 +44,18 @@ public final class Main {
             var after = base.equals(target) ? before : JavaSnapshot.read(git, target);
             var analyzer = new ImpactAnalysis();
             var changes = analyzer.changes(before, after, files);
-            var impacts = new ArrayList<>(analyzer.walk(before, changes, "BASE", depth));
-            impacts.addAll(analyzer.walk(after, changes, "TARGET", depth));
+            var handled = new HashSet<String>();
+            var warnings = new ArrayList<>(after.diagnostics());
+            var services = ServiceChange.compare(git, base, target, files, handled, warnings);
+            for (var service : services) {
+                for (var provider : service.affectedProviders()) {
+                    if (!before.types().containsKey(provider) && !after.types().containsKey(provider)) {
+                        warnings.add("Provider outside project graph: " + provider + " in " + service.path());
+                    }
+                }
+            }
+            var impacts = new ArrayList<>(analyzer.walk(before, changes, services, "BASE", depth));
+            impacts.addAll(analyzer.walk(after, changes, services, "TARGET", depth));
 
             var recommendations = new ArrayList<Recommendation>();
             var fileBaseline = new ArrayList<String>();
@@ -68,9 +78,11 @@ public final class Main {
                     .filter(after.types()::containsKey).filter(name -> !bound.contains(name)).sorted().toList();
             var retired = changes.stream().filter(change -> change.kind().equals("DELETED"))
                     .map(TypeChange::type).toList();
-            var diagnostics = new Diagnostics(before.diagnostics(), after.diagnostics(), files.stream()
-                    .filter(f -> !GitVersions.isJava(f.oldPath()) && !GitVersions.isJava(f.newPath())).toList());
-            return new Report("1.0", base.name(), target.name(), depth, files, changes, impacts, recommendations,
+            var diagnostics = new Diagnostics(before.diagnostics(), warnings, files.stream()
+                    .filter(f -> !GitVersions.isJava(f.oldPath()) && !GitVersions.isJava(f.newPath()))
+                    .filter(f -> (f.oldPath() != null && !handled.contains(f.oldPath()))
+                            || (f.newPath() != null && !handled.contains(f.newPath()))).toList());
+            return new Report("1.1", base.name(), target.name(), depth, files, changes, services, impacts, recommendations,
                     fileBaseline, unbound, retired, diagnostics);
         }
     }
@@ -104,7 +116,7 @@ public final class Main {
     record Recommendation(String caseId, String title, int revision, List<Impact> reasons) {}
     record Diagnostics(List<String> base, List<String> target, List<FileChange> outsideJavaScope) {}
     record Report(String schemaVersion, String baseSha, String targetSha, int maxDepth, List<FileChange> files,
-                  List<TypeChange> changes, List<Impact> impacts, List<Recommendation> recommendations,
+                  List<TypeChange> changes, List<ServiceChange> serviceChanges, List<Impact> impacts, List<Recommendation> recommendations,
                   List<String> fileBaseline, List<String> unboundTypes, List<String> removedTypes,
                   Diagnostics diagnostics) {}
 }

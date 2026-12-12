@@ -65,19 +65,31 @@ function commit(message, providers) {
   return { sha: git(repo, 'rev-parse', 'HEAD').trim(), actual };
 }
 const baseline = commit('before', 'shop.Promo\nshop.DefaultRate\n');
+const reordered = commit('reordered', 'shop.DefaultRate\nshop.Promo\n');
+const commented = commit('comments', '# preferred\nshop.Promo # first\nshop.DefaultRate\nshop.Promo\n');
 source('Promo', 'public class Promo implements SpecialRate { public int cents() { return 95; } }');
 const changed = commit('changed', 'shop.Promo\nshop.DefaultRate\n');
 unlinkSync(join(src, 'Promo.java'));
 const target = commit('after', 'shop.DefaultRate\n');
-for (const [run, cents] of [[baseline, 90], [changed, 95], [target, 100]]) {
+for (const [run, cents] of [[baseline, 90], [changed, 95], [target, 100], [reordered, 100], [commented, 90]]) {
   assert.deepEqual(run.actual, { ...expected, Checkout: cents, ReferenceClient: cents });
 }
 const catalog = join(repo, 'catalog.json');
 writeJson(catalog, { cases: ids.map(id => ({ id, title: id, revision: 1, types: ['shop.' + id] })) });
-const modified = analyze(repo, 'HEAD~2', 'HEAD~1', 3, catalog);
+const config = analyze(repo, baseline.sha, reordered.sha, 3, catalog);
+assert.deepEqual(config.changes, []);
+assert.deepEqual(config.recommendations.map(r => r.caseId).sort(), ['Checkout', 'ReferenceClient']);
+assert.deepEqual(config.diagnostics.outsideJavaScope, []);
+assert.deepEqual(config.fileBaseline, []);
+assert.deepEqual(config.serviceChanges[0].before, ['shop.Promo', 'shop.DefaultRate']);
+assert.deepEqual(config.serviceChanges[0].after, ['shop.DefaultRate', 'shop.Promo']);
+const cosmetic = analyze(repo, baseline.sha, commented.sha, 3, catalog);
+assert.deepEqual(cosmetic.serviceChanges, []);
+assert.deepEqual(cosmetic.recommendations, []);
+const modified = analyze(repo, baseline.sha, changed.sha, 3, catalog);
 assert.deepEqual(modified.recommendations.map(r => r.caseId).sort(), ['Checkout', 'ReferenceClient']);
 assert.deepEqual(modified.recommendations[0].reasons.map(r => r.side), ['BASE', 'TARGET']);
-const report = analyze(repo, 'HEAD~2', 'HEAD', 3, catalog);
+const report = analyze(repo, baseline.sha, target.sha, 3, catalog);
 writeJson(join(repo, 'report.json'), report);
 console.log('Actual checkout cents:', baseline.actual.Checkout, '->', changed.actual.Checkout, '->', target.actual.Checkout, repo);
 assert.deepEqual(report.removedTypes, ['shop.Promo']);
@@ -99,14 +111,17 @@ function sample(analysis, version, label) {
   const paths = analysis.recommendations.flatMap(r => r.reasons.map(reason =>
     ({ id: r.caseId, side: reason.side, edges: reason.path })));
   return { base: '原始实现', target: label, baseSha: baseline.sha, targetSha: version.sha,
-    observations, paths, relevant, rows, outsideJavaScope: analysis.diagnostics.outsideJavaScope.length };
+    observations, paths, relevant, rows, serviceChanges: analysis.serviceChanges,
+    outsideJavaScope: analysis.diagnostics.outsideJavaScope.length };
 }
-const samples = [sample(modified, changed, '修改优惠实现'), sample(report, target, '删除优惠实现')];
+const samples = [sample(modified, changed, '修改优惠实现'), sample(report, target, '删除优惠实现'),
+  sample(config, reordered, '仅调整服务顺序')];
 const experiments = join(root, '.local', 'experiments');
 mkdirSync(experiments, { recursive: true });
 const directory = mkdtempSync(join(experiments, 'dispatch-'));
 writeJson(join(directory, 'analysis-1.json'), modified);
 writeJson(join(directory, 'analysis-2.json'), report);
+writeJson(join(directory, 'analysis-3.json'), config);
 writeJson(join(directory, 'execution.json'), samples);
 console.log('Experiment:', directory);
 console.log('Verified deleted provider, interface dispatch, method reference, static and concrete controls.');

@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeSet;
 import edu.graduation.regression.GitVersions.FileChange;
 import edu.graduation.regression.JavaSnapshot.Edge;
@@ -38,11 +39,25 @@ final class ImpactAnalysis {
         return result;
     }
 
-    List<Impact> walk(JavaSnapshot snapshot, List<TypeChange> changes, String side, int maxDepth) {
+    List<Impact> walk(JavaSnapshot snapshot, List<TypeChange> changes, List<ServiceChange> services,
+                      String side, int maxDepth) {
         var reverse = snapshot.reverseEdges();
         var result = new ArrayList<Impact>();
-        for (var change : changes) {
-            var seed = change.type();
+        var seeds = new java.util.LinkedHashSet<String>();
+        changes.forEach(change -> seeds.add(change.type()));
+        var sourceSeeds = Set.copyOf(seeds);
+        var bindings = new java.util.HashMap<String, Set<String>>();
+        for (var service : services) {
+            var providers = new HashSet<>(side.equals("BASE") ? service.before() : service.after());
+            var contract = service.path().substring(GitVersions.SERVICES.length());
+            for (var provider : service.affectedProviders()) {
+                if (providers.contains(provider)) {
+                    seeds.add(provider);
+                    bindings.computeIfAbsent(provider, key -> new HashSet<>()).add(contract);
+                }
+            }
+        }
+        for (var seed : seeds) {
             if (!snapshot.types().containsKey(seed)) {
                 continue;
             }
@@ -54,6 +69,10 @@ final class ImpactAnalysis {
                 var current = queued.remove();
                 var incoming = reverse.getOrDefault(current.type(), List.of());
                 int depth = current.path().size();
+                if (depth == 0 && !sourceSeeds.contains(seed)) {
+                    incoming = incoming.stream().filter(edge -> edge.kind().equals("INTERFACE_DISPATCH")
+                            && bindings.get(seed).contains(edge.receiver())).toList();
+                }
                 boolean hasMore = depth == maxDepth
                         && incoming.stream().anyMatch(edge -> !visited.contains(edge.from()));
                 result.add(new Impact(side, seed, current.type(), depth, current.path(), hasMore));
