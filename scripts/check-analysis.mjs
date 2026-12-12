@@ -9,6 +9,9 @@ const report = analyze(repo, 'baseline', 'defect');
 assert.deepEqual(report.changes.map(({ type, kind }) => [type, kind]),
   [['demo.order.DiscountPolicy', 'MODIFIED']]);
 assert.equal(report.targetSha, git(repo, 'rev-parse', 'defect').trim());
+const total = report.changes[0].methods[0];
+assert.equal(total.signature, 'total(BigDecimal, int)');
+assert.deepEqual([total.before.startLine, total.after.endLine], [7, 10]);
 assert.equal(report.baseSha, git(repo, 'rev-parse', 'baseline').trim());
 assert.notEqual(report.targetSha, git(repo, 'rev-parse', 'HEAD').trim());
 
@@ -45,6 +48,7 @@ assert.ok(incomplete.diagnostics.target.some((item) => item.includes('Parse fail
 assert.ok(incomplete.changes.some(({ type, kind }) =>
   type === 'demo.order.CheckoutServer' && kind === 'UNKNOWN'));
 assert.ok(!incomplete.removedTypes.includes('demo.order.CheckoutServer'));
+assert.deepEqual(incomplete.changes.find(c => c.type === 'demo.order.CheckoutServer').methods, []);
 
 writeJson(join(repo, '..', 'analysis.json'), report);
 writeJson(join(repo, '..', 'replacement-analysis.json'), replacement);

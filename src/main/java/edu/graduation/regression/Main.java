@@ -82,7 +82,7 @@ public final class Main {
                     .filter(f -> !GitVersions.isJava(f.oldPath()) && !GitVersions.isJava(f.newPath()))
                     .filter(f -> (f.oldPath() != null && !handled.contains(f.oldPath()))
                             || (f.newPath() != null && !handled.contains(f.newPath()))).toList());
-            return new Report("1.1", base.name(), target.name(), depth, files, changes, services, impacts, recommendations,
+            return new Report("1.2", base.name(), target.name(), depth, files, changes, services, impacts, recommendations,
                     fileBaseline, unbound, retired, diagnostics);
         }
     }

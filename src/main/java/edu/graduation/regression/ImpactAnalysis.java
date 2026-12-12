@@ -11,6 +11,7 @@ import java.util.TreeSet;
 import edu.graduation.regression.GitVersions.FileChange;
 import edu.graduation.regression.JavaSnapshot.Edge;
 import edu.graduation.regression.JavaSnapshot.Location;
+import edu.graduation.regression.JavaSnapshot.JavaType;
 
 final class ImpactAnalysis {
     List<TypeChange> changes(JavaSnapshot base, JavaSnapshot target, List<FileChange> files) {
@@ -24,16 +25,16 @@ final class ImpactAnalysis {
                 boolean uncertain = base.unavailablePaths().contains(newType.path()) || files.stream()
                         .anyMatch(file -> newType.path().equals(file.newPath()) && file.oldPath() != null
                                 && base.unavailablePaths().contains(file.oldPath()));
-                result.add(new TypeChange(name, uncertain ? "UNKNOWN" : "ADDED", null, newType.location()));
+                result.add(change(name, uncertain ? "UNKNOWN" : "ADDED", null, newType));
             } else if (newType == null) {
                 boolean uncertain = target.unavailablePaths().contains(oldType.path()) || files.stream()
                         .anyMatch(file -> oldType.path().equals(file.oldPath()) && file.newPath() != null
                                 && target.unavailablePaths().contains(file.newPath()));
-                result.add(new TypeChange(name, uncertain ? "UNKNOWN" : "DELETED", oldType.location(), null));
+                result.add(change(name, uncertain ? "UNKNOWN" : "DELETED", oldType, null));
             } else if (!oldType.fingerprint().equals(newType.fingerprint())) {
-                result.add(new TypeChange(name, "MODIFIED", oldType.location(), newType.location()));
+                result.add(change(name, "MODIFIED", oldType, newType));
             } else if (!oldType.path().equals(newType.path())) {
-                result.add(new TypeChange(name, "MOVED", oldType.location(), newType.location()));
+                result.add(change(name, "MOVED", oldType, newType));
             }
         }
         return result;
@@ -92,7 +93,30 @@ final class ImpactAnalysis {
                 .thenComparing(Impact::affectedType).thenComparing(Impact::seed)).toList();
     }
 
-    record TypeChange(String type, String kind, Location before, Location after) {}
+    private TypeChange change(String type, String kind, JavaType before, JavaType after) {
+        var methods = new ArrayList<MethodChange>();
+        var signatures = new TreeSet<String>();
+        if (!kind.equals("UNKNOWN")) {
+            if (before != null) signatures.addAll(before.methods().keySet());
+            if (after != null) signatures.addAll(after.methods().keySet());
+        }
+        for (var signature : signatures) {
+            var oldMethod = before == null ? null : before.methods().get(signature);
+            var newMethod = after == null ? null : after.methods().get(signature);
+            if (oldMethod == null) {
+                methods.add(new MethodChange(signature, "ADDED", null, newMethod.location()));
+            } else if (newMethod == null) {
+                methods.add(new MethodChange(signature, "DELETED", oldMethod.location(), null));
+            } else if (!oldMethod.fingerprint().equals(newMethod.fingerprint())) {
+                methods.add(new MethodChange(signature, "MODIFIED", oldMethod.location(), newMethod.location()));
+            }
+        }
+        return new TypeChange(type, kind, before == null ? null : before.location(),
+                after == null ? null : after.location(), methods);
+    }
+
+    record MethodChange(String signature, String kind, Location before, Location after) {}
+    record TypeChange(String type, String kind, Location before, Location after, List<MethodChange> methods) {}
     record Impact(String side, String seed, String affectedType, int distance, List<Edge> path, boolean depthLimited) {}
     private record Visit(String type, List<Edge> path) {}
 }

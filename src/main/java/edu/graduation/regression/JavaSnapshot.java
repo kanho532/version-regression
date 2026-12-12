@@ -4,6 +4,10 @@ import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Node;
+import com.github.javaparser.ast.body.CallableDeclaration;
+import com.github.javaparser.ast.body.CompactConstructorDeclaration;
+import com.github.javaparser.ast.body.ConstructorDeclaration;
+import com.github.javaparser.ast.body.RecordDeclaration;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.nodeTypes.NodeWithImplements;
 import com.github.javaparser.ast.nodeTypes.NodeWithExtends;
@@ -88,7 +92,7 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
                     }
                     var start = type.getBegin().orElseThrow().line;
                     var end = type.getEnd().orElseThrow().line;
-                    types.put(name, new JavaType(source, start, end, fingerprint(type, unit)));
+                    types.put(name, describe(type, unit, source, start, end));
                     declarations.put(name, type);
                 });
             });
@@ -229,13 +233,34 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
         return null;
     }
 
-    private static String fingerprint(TypeDeclaration<?> declaration, CompilationUnit unit) {
+    private static JavaType describe(TypeDeclaration<?> declaration, CompilationUnit unit,
+                                     String path, int start, int end) {
         var copy = declaration.clone();
         copy.getMembers().removeIf(member -> member instanceof TypeDeclaration<?>);
         copy.getAllContainedComments().forEach(Node::remove);
         copy.walk(Node::removeComment);
-        return unit.getImports().stream().map(item -> item.getNameAsString() + ":"
+        var fingerprint = unit.getImports().stream().map(item -> item.getNameAsString() + ":"
                 + item.isStatic() + ":" + item.isAsterisk()).sorted().toList() + "\n" + copy;
+        var methods = new LinkedHashMap<String, MethodSnapshot>();
+        for (var member : copy.getMembers()) {
+            String signature;
+            if (member instanceof CallableDeclaration<?> callable) {
+                var name = callable instanceof ConstructorDeclaration ? "<init>" : callable.getNameAsString();
+                signature = name + parameters(callable.getParameters());
+            } else if (member instanceof CompactConstructorDeclaration && copy instanceof RecordDeclaration record) {
+                signature = "<init>" + parameters(record.getParameters());
+            } else {
+                continue;
+            }
+            var location = new Location(path, member.getBegin().orElseThrow().line, member.getEnd().orElseThrow().line);
+            methods.put(signature, new MethodSnapshot(location, member.toString()));
+        }
+        return new JavaType(path, start, end, fingerprint, methods);
+    }
+
+    private static String parameters(List<com.github.javaparser.ast.body.Parameter> parameters) {
+        return parameters.stream().map(p -> p.getType().asString() + (p.isVarArgs() ? "[]" : ""))
+                .collect(java.util.stream.Collectors.joining(", ", "(", ")"));
     }
 
     Map<String, List<Edge>> reverseEdges() {
@@ -246,7 +271,8 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
         return reverse;
     }
 
-    record JavaType(String path, int startLine, int endLine, String fingerprint) {
+    record MethodSnapshot(Location location, String fingerprint) {}
+    record JavaType(String path, int startLine, int endLine, String fingerprint, Map<String, MethodSnapshot> methods) {
         Location location() {
             return new Location(path, startLine, endLine);
         }
