@@ -206,6 +206,32 @@ function comparisonPanel(target) {
   return panel;
 }
 
+function priorityPanel(data) {
+  const panel = element('details', null, 'priority');
+  panel.append(element('summary', '用例优先级回放'));
+  if (data.unavailable) {
+    panel.append(element('p', data.unavailable, 'mismatch'));
+    return panel;
+  }
+  const labels = { PLAN: '计划顺序', TOTAL: '总覆盖行优先', ADDITIONAL: '新增覆盖行优先' };
+  panel.append(element('p', '基于本次执行后采集的覆盖数据，回放不同顺序。相同分数沿用计划顺序，未改变实际执行。'),
+    element('p', '每一步统计已覆盖的变更行占全部 ' + data.totalLines + ' 条可执行变更行的比例，再取平均。'));
+  if (!data.validVerdicts) panel.append(element('p', '存在无有效结论的用例，无法计算首次失败位置。'));
+  for (const order of data.orders) {
+    const block = element('details');
+    const failure = !data.validVerdicts ? '首次失败未知' :
+      order.firstFailure ? '第 ' + order.firstFailure + ' 条首次失败' : '无失败';
+    block.append(element('summary', labels[order.strategy] + ' · 平均 ' + percent(order.meanPrefixCoverage) + ' · ' + failure));
+    const list = element('ol');
+    for (const step of order.steps) {
+      list.append(element('li', step.caseId + '　新增 ' + step.added + ' 行，累计 ' + step.cumulative + '/' + data.totalLines));
+    }
+    block.append(list);
+    panel.append(block);
+  }
+  return panel;
+}
+
 function coveragePanel(data, isolated = false) {
   const panel = element('details', null, 'coverage');
   const ratio = data.ratio == null ? '无可计算行' : percent(data.ratio);
@@ -254,6 +280,7 @@ async function show(run) {
     if (report.dataset === 'surefire') {
       section.append(element('p', 'Surefire 导入　' + report.source.executionId + '　提交由导入者声明'));
       if (report.coverage) section.append(coveragePanel(report.coverage));
+      if (report.priority) section.append(priorityPanel(report.priority));
     }
     if (report.error) section.append(element('p', report.error, 'mismatch'));
     if (report.unmatched.length) section.append(element('p', '未匹配结果 ' + report.unmatched.length + ' 条', 'mismatch'));

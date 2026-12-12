@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { history } from './history.mjs';
 import { PlanStore } from './plans.mjs';
 import { root } from './runtime.mjs';
+import { replayCoverage } from './priority.mjs';
 
 function evidenceFile(runId, caseId, name) {
   const parts = [...runId.split('/'), caseId];
@@ -76,7 +77,8 @@ export function explainRun({ runId, caseId }, { reports, warnings } = history())
   const seeds = new Set(selection.flatMap(item => item.reasons.map(reason => reason.seed)));
   const methodChanges = (plan.analysis.changes ?? []).filter(c => seeds.has(c.type) && c.methods?.length)
     .map(({ type, methods }) => ({ type, methods }));
-  return { ...summary, baseSha: plan.analysis.baseSha, methodChanges, cases };
+  const priority = !caseId && report.source?.isolated ? replayCoverage(cases) : undefined;
+  return { ...summary, baseSha: plan.analysis.baseSha, methodChanges, priority, cases };
 }
 
 export function compareRuns({ baseRun, targetRun }) {

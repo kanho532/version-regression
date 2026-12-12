@@ -59,6 +59,10 @@ try {
     await page.getByLabel('按结果筛选').selectOption('');
     await page.getByLabel('查找运行').fill(process.argv[2]);
     await page.locator('article').getByText('运行编号　' + process.argv[2]).waitFor();
+    await page.getByText('用例优先级回放').click();
+    await page.getByText(/新增覆盖行优先.*平均 100%/).click();
+    await page.locator('.priority').getByText(/TC-ROUND.*新增 2 行/).filter({ visible: true }).waitFor();
+    await page.getByText('用例优先级回放').click();
     await page.getByText('TC-STOCK', { exact: false }).filter({ visible: true }).first().click();
     await page.getByText('单用例变更行覆盖率 · 0%（0/2）').click();
     await page.getByText(/第 9 行 · 未覆盖/).waitFor();
