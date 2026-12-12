@@ -13,8 +13,11 @@ writeFileSync(join(repo, 'src/test/java/demo/order/HelperTest.java'), [
   'class HelperTest {',
   '    @org.junit.jupiter.api.Test void throughHelper() { checkStock(); }',
   '    void checkStock() { new InventoryService().stock(); }',
+  '    @org.junit.jupiter.api.Test void acrossFiles() { OrderChecks.verify(); }',
   '}'
 ].join('\n'));
+writeFileSync(join(repo, 'src/test/java/demo/order/OrderChecks.java'),
+  'package demo.order; class OrderChecks { static void verify() { new InventoryService().stock(); } }');
 git(repo, 'add', 'src/test/java');
 git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Test helper discovery');
 const helperSha = git(repo, 'rev-parse', 'HEAD').trim();
@@ -108,11 +111,14 @@ try {
   await page.locator('#catalog-commits option[value="' + target + '"]').waitFor({ state: 'attached' });
   await page.locator('#catalog-sha').fill(helperSha);
   await click('扫描测试源码');
-  await catalog.getByText(/发现 4 个唯一方法/).waitFor();
+  await catalog.getByText(/发现 5 个唯一方法/).waitFor();
   await page.locator('#catalog-method').selectOption('demo.order.HelperTest#throughHelper');
   const indirect = page.locator('#catalog-targets .target-hint');
   await indirect.getByText(/同类辅助调用.*throughHelper.*第 3 行.*checkStock/).waitFor();
   assert.match(await indirect.innerText(), /demo\.order\.InventoryService/);
+  await page.locator('#catalog-method').selectOption('demo.order.HelperTest#acrossFiles');
+  await indirect.getByText(/HelperTest.java:5.*OrderChecks#verify/).waitFor();
+  await indirect.getByText(/引用位置.*OrderChecks.java:1/).waitFor();
   await page.locator('#catalog-sha').fill(target);
   await click('扫描测试源码');
   await catalog.getByText(/发现 3 个唯一方法/).waitFor();

@@ -997,7 +997,14 @@ function showMethod() {
       if (target.via?.length) {
         const path = target.via.map(hop => hop.caller + '（第 ' + hop.line + ' 行）');
         path.push(target.via.at(-1).callee);
-        label.append(element('small', '同类辅助调用　' + path.join(' → ')));
+        const cross = target.via.some(hop => hop.calleePath !== method.path || (hop.calleeType && hop.calleeType !== method.test.split('#')[0]));
+        if (cross) {
+          for (const hop of target.via) {
+            label.append(element('small', hop.callerPath + ':' + hop.line + ' · ' + hop.caller +
+              ' → ' + hop.calleeType + '#' + hop.callee));
+          }
+          label.append(element('small', '引用位置　' + target.via.at(-1).calleePath + ':' + target.testLine));
+        } else label.append(element('small', '同类辅助调用　' + path.join(' → ')));
       }
       targets.append(label);
     }

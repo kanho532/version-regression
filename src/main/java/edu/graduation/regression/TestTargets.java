@@ -21,9 +21,13 @@ import java.util.Map;
 import java.util.Set;
 
 final class TestTargets {
-    record Hop(String caller, String callee, int line) {}
+    record Hop(String caller, String callee, int line, String callerPath, String calleePath, String calleeType) {}
+    record Owner(TestTargets context, ClassOrInterfaceDeclaration type) {}
     record Hint(String type, String path, int declarationLine, int testLine, String kind, List<Hop> via) {}
-    private record Visit(MethodDeclaration method, List<Hop> via) {}
+    private record Visit(Owner owner, MethodDeclaration method, List<Hop> via) {}
+
+    private final String path;
+    private final Map<String, Owner> helpers;
 
     private final Map<String, JavaSnapshot.JavaType> production;
     private final String prefix;
@@ -31,7 +35,16 @@ final class TestTargets {
     private final Set<String> stars = new HashSet<>();
     private final Map<String, String> staticMethods = new HashMap<>();
 
-    TestTargets(CompilationUnit unit, JavaSnapshot snapshot) {
+    TestTargets(String path, CompilationUnit unit, JavaSnapshot snapshot, Map<String, Owner> helpers) {
+        this.path = path;
+        this.helpers = helpers;
+        for (var declaration : unit.getTypes()) {
+            if (declaration.isClassOrInterfaceDeclaration()) {
+                var type = declaration.asClassOrInterfaceDeclaration();
+                var name = type.getFullyQualifiedName().orElseThrow();
+                helpers.put(name, helpers.containsKey(name) ? null : new Owner(this, type));
+            }
+        }
         production = snapshot.types();
         prefix = unit.getPackageDeclaration().map(p -> p.getNameAsString() + ".").orElse("");
         for (var entry : unit.getImports()) {
@@ -50,11 +63,15 @@ final class TestTargets {
         }
     }
 
+    private boolean known(String name) {
+        return production.containsKey(name) || helpers.containsKey(name);
+    }
+
     private String resolve(String name) {
         if (name.contains(".")) return name;
         if (imports.containsKey(name)) return imports.get(name);
-        if (production.containsKey(prefix + name)) return prefix + name;
-        var matches = stars.stream().map(p -> p + name).filter(production::containsKey).toList();
+        if (known(prefix + name)) return prefix + name;
+        var matches = stars.stream().map(p -> p + name).filter(this::known).toList();
         return matches.size() == 1 ? matches.getFirst() : "";
     }
 
@@ -66,21 +83,22 @@ final class TestTargets {
 
     List<Hint> find(ClassOrInterfaceDeclaration owner, MethodDeclaration method) {
         var hints = new LinkedHashMap<String, Hint>();
-        var fields = new HashMap<String, VariableDeclarator>();
-        owner.getFields().forEach(f -> f.getVariables().forEach(v -> fields.put(v.getNameAsString(), v)));
         var pending = new ArrayDeque<Visit>();
         var visited = Collections.newSetFromMap(new IdentityHashMap<MethodDeclaration, Boolean>());
-        pending.add(new Visit(method, List.of()));
+        pending.add(new Visit(new Owner(this, owner), method, List.of()));
         visited.add(method);
         while (!pending.isEmpty()) {
             var visit = pending.removeFirst();
-            collect(owner, fields, visit, hints, pending, visited);
+            visit.owner().context().collect(visit, hints, pending, visited);
         }
         return List.copyOf(hints.values());
     }
 
-    private void collect(ClassOrInterfaceDeclaration owner, Map<String, VariableDeclarator> fields, Visit visit,
+    private void collect(Visit visit,
                          Map<String, Hint> hints, ArrayDeque<Visit> pending, Set<MethodDeclaration> visited) {
+        var owner = visit.owner().type();
+        var fields = new HashMap<String, VariableDeclarator>();
+        owner.getFields().forEach(f -> f.getVariables().forEach(v -> fields.put(v.getNameAsString(), v)));
         var method = visit.method();
         var via = visit.via();
         var locals = new HashSet<String>();
@@ -99,30 +117,57 @@ final class TestTargets {
             }
         });
         method.findAll(MethodCallExpr.class).forEach(call -> {
-            boolean local = call.getScope().isEmpty() || call.getScope().get().isThisExpr()
-                    || call.getScope().get().isNameExpr() && call.getScope().get().toString().equals(owner.getNameAsString());
-            if (local && call.findAncestor(MethodDeclaration.class).orElse(null) == method) {
-                var matches = owner.getMethodsByName(call.getNameAsString()).stream()
+            if (call.findAncestor(MethodDeclaration.class).orElse(null) != method) return;
+            var name = call.getNameAsString();
+            var scope = call.getScope().orElse(null);
+            Owner destination = null;
+            boolean staticOnly = false;
+            if (scope == null || scope.isThisExpr()) {
+                destination = visit.owner();
+                if (scope == null && owner.getMethodsByName(name).isEmpty()) {
+                    destination = helpers.get(staticMethods.get(name));
+                    staticOnly = true;
+                }
+            } else if (scope.isObjectCreationExpr()) {
+                destination = helpers.get(resolve(scope.asObjectCreationExpr().getType().getNameWithScope()));
+            } else if (scope.isNameExpr() || scope.isFieldAccessExpr()) {
+                var receiver = scope.toString();
+                boolean explicit = scope.isFieldAccessExpr() && scope.asFieldAccessExpr().getScope().isThisExpr();
+                var field = explicit ? scope.asFieldAccessExpr().getNameAsString() : receiver;
+                if (!explicit && locals.contains(receiver)) return;
+                if (fields.containsKey(field)) {
+                    var type = fields.get(field).getType();
+                    if (type.isClassOrInterfaceType()) {
+                        destination = helpers.get(resolve(type.asClassOrInterfaceType().getNameWithScope()));
+                    }
+                } else if (!explicit) {
+                    destination = helpers.get(resolve(receiver));
+                    staticOnly = true;
+                }
+            }
+            if (destination != null) {
+                var matches = destination.type().getMethodsByName(name).stream()
                         .filter(m -> m.getParameters().size() == call.getArguments().size()
                                 || !m.getParameters().isEmpty() && m.getParameters().getLast().orElseThrow().isVarArgs()
                                 && call.getArguments().size() >= m.getParameters().size() - 1)
                         .toList();
-                if (!matches.isEmpty()) {
-                    if (matches.size() == 1 && matches.getFirst().getBody().isPresent() && visited.add(matches.getFirst())) {
+                if (matches.size() == 1) {
+                    var callee = matches.getFirst();
+                    if ((!staticOnly || callee.isStatic()) && callee.getBody().isPresent() && visited.add(callee)) {
                         var next = new ArrayList<>(via);
-                        next.add(new Hop(method.getNameAsString(), call.getNameAsString(), call.getName().getBegin().orElseThrow().line));
-                        pending.addLast(new Visit(matches.getFirst(), List.copyOf(next)));
+                        next.add(new Hop(method.getNameAsString(), name, call.getName().getBegin().orElseThrow().line,
+                                path, destination.context().path, destination.type().getFullyQualifiedName().orElseThrow()));
+                        pending.addLast(new Visit(destination, callee, List.copyOf(next)));
                     }
-                    return;
                 }
+                return;
             }
             if (call.getScope().isEmpty()) {
                 add(hints, staticMethods.getOrDefault(call.getNameAsString(), ""), call, "STATIC_IMPORT", via);
             } else {
-                var scope = call.getScope().get();
-                var name = scope.toString();
-                if ((scope.isNameExpr() || scope.isFieldAccessExpr()) && !locals.contains(name) && !fields.containsKey(name)) {
-                    add(hints, resolve(name), call, "CALL_SCOPE", via);
+                var receiver = scope.toString();
+                if ((scope.isNameExpr() || scope.isFieldAccessExpr()) && !locals.contains(receiver) && !fields.containsKey(receiver)) {
+                    add(hints, resolve(receiver), call, "CALL_SCOPE", via);
                 }
             }
         });

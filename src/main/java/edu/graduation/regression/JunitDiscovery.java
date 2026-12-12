@@ -63,6 +63,9 @@ final class JunitDiscovery {
         var warnings = new ArrayList<String>();
         var methods = new ArrayList<Candidate>();
         var dependencies = new TestDependencies();
+        var units = new java.util.LinkedHashMap<String, CompilationUnit>();
+        var helpers = new java.util.HashMap<String, TestTargets.Owner>();
+        var contexts = new java.util.HashMap<String, TestTargets>();
         git.visitTests(commit, warnings, (path, source) -> {
             var parsed = parser.parse(source);
             if (!parsed.isSuccessful()) {
@@ -70,10 +73,14 @@ final class JunitDiscovery {
                 return;
             }
             var unit = parsed.getResult().orElseThrow();
+            units.put(path, unit);
+            contexts.put(path, new TestTargets(path, unit, production, helpers));
+        });
+        units.forEach((path, unit) -> {
             var unitHash = digest(unit.toString());
             dependencies.add(path, unit, unitHash);
             var context = contextHash(unit);
-            var targets = new TestTargets(unit, production);
+            var targets = contexts.get(path);
             for (var type : unit.getTypes()) {
                 if (!type.isClassOrInterfaceDeclaration()) continue;
                 var owner = type.asClassOrInterfaceDeclaration();

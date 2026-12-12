@@ -62,6 +62,17 @@ write('Helpers', [
   '  void toString(int n) { first.Rates.rate(); }',
   '}'
 ].join('\n'));
+write('Tools', 'package support; import first.Rates; public class Tools { ' +
+  'public static void verify() { Rates.rate(); } public void instance() { Bridge.run(); } }');
+write('OtherTools', 'package different; class Tools { static void verify() { second.Rates.rate(); } }');
+write('Bridge', 'package support; import second.Rates; class Bridge { static void run() { Rates.rate(); new Tools().instance(); } }');
+write('Cross', 'package checks; import support.Tools; import static support.Tools.verify; class Cross { ' +
+  'private final Tools tools = new Tools(); ' +
+  '@org.junit.jupiter.api.Test void field() { this.tools.instance(); } ' +
+  '@org.junit.jupiter.api.Test void qualified() { Tools.verify(); } ' +
+  '@org.junit.jupiter.api.Test void imported() { verify(); } ' +
+  '@org.junit.jupiter.api.Test void shadowed() { Object tools = null; tools.toString(); } ' +
+  '@org.junit.jupiter.api.Test void created() { new Tools().instance(); } }');
 git(repo, 'add', 'src');
 git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Add type resolution cases');
 const scanned = scan('HEAD');
@@ -73,9 +84,24 @@ console.log('Verified static and explicit imports, ambiguous wildcards, fully qu
 
 const targets = name => scanned.methods.find(m => m.test === 'Helpers#' + name).targets;
 assert.deepEqual(targets('usage').map(t => t.type), ['first.Rates', 'second.Rates']);
-assert.deepEqual(targets('usage')[0].via, [{ caller: 'usage', callee: 'shorter', line: 2 }]);
-assert.deepEqual(targets('usage')[1].via[1], { caller: 'shorter', callee: 'next', line: 5 });
+const hops = target => target.via.map(({ caller, callee, line }) => ({ caller, callee, line }));
+assert.deepEqual(hops(targets('usage')[0]), [{ caller: 'usage', callee: 'shorter', line: 2 }]);
+assert.deepEqual(hops(targets('usage')[1])[1], { caller: 'shorter', callee: 'next', line: 5 });
 assert.deepEqual(targets('direct')[0].via, []);
 assert.deepEqual(targets('ambiguous'), []);
 assert.deepEqual(targets('other'), []);
 console.log('Verified shortest helper routes, cycles, direct evidence and overload ambiguity.');
+
+const cross = name => scanned.methods.find(m => m.test === 'checks.Cross#' + name).targets;
+for (const name of ['qualified', 'imported']) {
+  assert.deepEqual(cross(name).map(t => t.type), ['first.Rates']);
+  assert.equal(cross(name)[0].via[0].calleeType, 'support.Tools');
+}
+for (const name of ['field', 'created']) {
+  assert.deepEqual(cross(name).map(t => t.type), ['second.Rates']);
+  assert.deepEqual(cross(name)[0].via.map(hop => hop.calleeType), ['support.Tools', 'support.Bridge']);
+  assert.equal(cross(name)[0].via[1].callerPath, 'src/test/java/Tools.java');
+  assert.equal(cross(name)[0].via[1].calleePath, 'src/test/java/Bridge.java');
+}
+assert.deepEqual(cross('shadowed'), []);
+console.log('Verified cross-class helper calls, package isolation, typed fields and cyclic construction.');
