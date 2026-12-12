@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { explainRun } from './queries.mjs';
+import { comparisonEvidence, explainRun } from './queries.mjs';
 
 const escape = value => String(value ?? '—').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
@@ -40,21 +40,29 @@ function caseBlock(item) {
   return parts.join('') + '</section>';
 }
 
-export function renderReport(report) {
-  const source = report.dataset === 'surefire'
-    ? report.source?.versionSource === 'LOCAL_MAVEN' ? '本机 Maven · 已核对检出提交' : '外部 Surefire · 提交由导入者声明'
-    : report.dataset;
-  const parts = [`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+function header(title) {
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>版本回归测试报告</title><style>
+<title>${escape(title)}</title><style>
 body{max-width:960px;margin:auto;padding:4%;font:15px/1.6 system-ui,sans-serif;color:#19304a;overflow-wrap:anywhere}
 h1,h2{border-bottom:2px solid #127466;padding-bottom:.35em} h3{color:#075e54}
 p{margin:.4em 0;white-space:pre-wrap}section{border-left:3px solid #a9c8cf;padding-left:1em;margin:1.4em 0}
 table{width:100%;border-collapse:collapse;margin:1em 0;table-layout:fixed}td,th{padding:.45em;border:1px solid #adc1ce;text-align:left}
 th{background:#eef5f7}tr,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}
 @media print{body{font-size:10pt;padding:0}section{break-inside:avoid}}@page{margin:16mm}
-</style></head><body><h1>版本回归测试报告</h1>`,
+</style></head><body><h1>${escape(title)}</h1>`;
+}
+
+function provenance(report) {
+  return report.dataset === 'surefire'
+    ? report.source?.versionSource === 'LOCAL_MAVEN' ? '本机 Maven · 已核对检出提交' : '外部 Surefire · 提交由导入者声明'
+    : report.dataset;
+}
+
+export function renderReport(report) {
+  const source = provenance(report);
+  const parts = [header('版本回归测试报告'),
     line('运行状态', report.status), line('记录时间', report.recordedAt), line('运行编号', report.runId),
     line('计划编号', report.planId), line('结果来源', source), line('基线提交', report.baseSha),
     line('目标提交', report.targetSha), line('实际执行提交 · ' + report.role, report.sha),
@@ -73,11 +81,63 @@ th{background:#eef5f7}tr,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}
   return parts.join('\n');
 }
 
+export function renderComparison({ base, target, comparison }) {
+  const labels = { NEW_FAILURE: '新增失败', PERSISTENT_FAILURE: '持续失败', FIXED: '已修复',
+    STABLE_PASS: '持续通过', UNCOMPARABLE: '不可比较' };
+  const exclusions = { CATALOG_CHANGED: '目录增删', REVISION_CHANGED: '用例修订变化',
+    NO_VERDICT: '缺少可比结论', CONTRACT_CHANGED: '用例定义或判定规则变化',
+    TEST_CONTEXT_CHANGED: '测试共享上下文已变化', TEST_METHOD_CHANGED: '测试方法已变化',
+    TEST_SOURCE_UNKNOWN: '测试源码缺失或方法不唯一', TEST_DEPENDENCY_CHANGED: '跨文件测试依赖已变化' };
+  const index = report => new Map(report.cases.map(c => [c.caseId, c]));
+  const left = index(base);
+  const right = index(target);
+  const runs = [base, target];
+  const keys = Object.keys(labels);
+  const parts = [header('版本回归对比报告'), line('归档范围', comparison.scope),
+    table(['证据', '基线运行', '目标运行'], [
+      ['运行编号', base.runId, target.runId], ['记录时间', base.recordedAt, target.recordedAt],
+      ['实际提交', base.sha, target.sha], ['计划编号', base.planId, target.planId],
+      ['来源', ...runs.map(provenance)], ['运行状态', base.status, target.status]
+    ]),
+    '<h2>结果变化</h2>',
+    table(Object.values(labels), [keys.map(k => comparison.counts[k])]),
+    '<p>方向由所选运行决定。只有判定条件一致且两侧都有通过或失败结论的用例才参与分类。已修复表示本次转为通过，持续失败未必源自同一个缺陷。</p>'];
+  if (base.sha === target.sha) parts.push(line('注意', '两次运行来自同一提交，结果变化不能归因于代码版本变化。'));
+  for (const c of comparison.cases) {
+    const sides = [left.get(c.caseId), right.get(c.caseId)];
+    const rows = [];
+    function add(label, value) {
+      const values = sides.map(item => item && value(item));
+      if (values.some(v => v != null && v !== '')) rows.push([label, ...values]);
+    }
+    add('标题', i => i.title);
+    add('修订', i => i.revision);
+    rows.push(['状态', c.before, c.after]);
+    add('测试方法', i => i.test ?? i.junit);
+    add('人工调整', i => i.adjustmentReason);
+    add('异常或缺失原因', i => i.error || i.reason);
+    add('诊断', i => i.diagnostics?.map(d => d.message).join(' · '));
+    add('单用例变更行命中', i => i.coverage && (i.coverage.total ? i.coverage.hit + '/' + i.coverage.total : '无可计算行'));
+    parts.push('<section><h3>' + escape(c.caseId + ' · ' + labels[c.outcome]) + '</h3>');
+    if (c.reason) parts.push(line('排除原因', (exclusions[c.reason] ?? c.reason) + ' · ' + c.reason));
+    parts.push(table(['检查项', '基线', '目标'], rows));
+    const assertions = sides.flatMap((item, side) => (item?.assertions ?? []).map(a =>
+      [side ? '目标' : '基线', a.field, a.expected, a.actual]));
+    parts.push(table(['运行', '断言', '预期', '实测'], assertions), '</section>');
+  }
+  parts.push('<p>变更行命中按各自计划的代码范围计算。报告未包含本地截图和追踪文件。</p></body></html>');
+  return parts.join('\n');
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const [, , runId, file] = process.argv;
-    if (!runId || !file || !/\.html$/i.test(file) || process.argv.length !== 4) throw Error('请提供运行编号和新的 .html 文件路径');
-    writeFileSync(file, renderReport(explainRun({ runId })), { flag: 'wx' });
+    const args = process.argv.slice(2);
+    const compare = args[0] === '--compare';
+    const file = args.at(-1);
+    if (!file || !/\.html$/i.test(file) || args.length !== (compare ? 4 : 2)) throw Error('请提供运行编号和新的 .html 文件路径');
+    const html = compare ? renderComparison(comparisonEvidence({ baseRun: args[1], targetRun: args[2] }))
+      : renderReport(explainRun({ runId: args[0] }));
+    writeFileSync(file, html, { flag: 'wx' });
     console.log(file);
   } catch (error) {
     console.error(error.message);

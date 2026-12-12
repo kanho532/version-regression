@@ -89,10 +89,16 @@ export function explainRun({ runId, caseId }, { reports, warnings } = history())
   return { ...summary, baseSha: plan.analysis.baseSha, schedule: plan.schedule, methodChanges, priority, cases };
 }
 
-export function compareRuns({ baseRun, targetRun }) {
+export function compareRuns(input) {
+  return comparisonEvidence(input).comparison;
+}
+
+export function comparisonEvidence({ baseRun, targetRun }) {
   if (baseRun === targetRun) throw Error('请选择两次不同的运行');
   const archive = history();
-  return compareReports(explainRun({ runId: baseRun }, archive), explainRun({ runId: targetRun }, archive));
+  const base = explainRun({ runId: baseRun }, archive);
+  const target = explainRun({ runId: targetRun }, archive);
+  return { base, target, comparison: compareReports(base, target) };
 }
 
 function classify(before, after, reason) {

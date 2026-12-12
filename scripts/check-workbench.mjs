@@ -45,6 +45,21 @@ try {
   await baseline.selectOption(group + '/baseline');
   await comparison.getByText(/新增失败 1.*持续通过 1.*不可比较 1/).waitFor();
   await comparison.getByText('缺少可比结论').waitFor();
+  const link = comparison.getByText('下载离线对比报告（HTML）');
+  const pendingReport = page.waitForEvent('download');
+  await link.click();
+  const report = await pendingReport;
+  const offline = await browser.newPage({ offline: true, viewport: { width: 375, height: 800 } });
+  await offline.setContent(await readFile(await report.path(), 'utf8'));
+  assert.equal(await offline.title(), '版本回归对比报告');
+  const content = await offline.locator('body').innerText();
+  for (const expected of [group + '/baseline', group + '/defect-first', 'TC-ROUND · 新增失败',
+    '缺少可比结论', '0.09', '0.10']) assert.ok(content.includes(expected), expected);
+  assert.ok(await offline.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await offline.close();
+  const invalidReport = new URL(await link.getAttribute('href'), page.url());
+  invalidReport.searchParams.set('baseRun', invalidReport.searchParams.get('targetRun'));
+  assert.equal((await fetch(invalidReport)).status, 400);
   await comparison.getByText('查看基线运行证据').click();
   await page.locator('article h2').filter({ hasText: '基线版本' }).waitFor();
   await page.getByLabel('按结果筛选').selectOption('FAIL');

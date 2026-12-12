@@ -32,3 +32,21 @@ for (const report of archive.reports) {
   count++;
 }
 console.log('Verified escaping, provenance, coverage and offline rendering of', count, 'archived runs.');
+
+const { compareReports } = await import('./queries.mjs');
+const { renderComparison } = await import('./report.mjs');
+const base = { ...sample, scope: 'project:sample', cases: sample.cases.map(c => ({
+  ...c, types: ['Shop'], status: 'PASS', assertions: c.assertions.map(a => ({ ...a, actual: a.expected }))
+})) };
+const target = { ...sample, scope: base.scope, cases: sample.cases.map(c => ({ ...c, types: ['Shop'] })) };
+const compare = () => renderComparison({ base, target, comparison: compareReports(base, target) });
+const change = compare();
+assert.match(change, /TEST · 新增失败/);
+assert.match(change, /来自同一提交/);
+assert.doesNotMatch(change, /<img|PRIVATE_PATH/);
+target.sha = 'c'.repeat(40);
+target.cases[0].revision++;
+assert.match(compare(), /用例修订变化 · REVISION_CHANGED/);
+assert.doesNotMatch(compare(), /来自同一提交/);
+target.cases = [];
+assert.match(compare(), /目录增删 · CATALOG_CHANGED/);

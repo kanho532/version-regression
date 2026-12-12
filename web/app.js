@@ -189,6 +189,9 @@ function comparisonPanel(target) {
         row.append(element('td', item.caseId), element('td', verdict(item.before, item.beforeRevision)),
           element('td', verdict(item.after, item.afterRevision)), cell);
       }
+      const download = element('a', '下载离线对比报告（HTML）');
+      download.href = '/api/comparison-report?' + new URLSearchParams({ baseRun: data.baseRun, targetRun: data.targetRun });
+      download.download = '';
       const open = element('button', '查看基线运行证据');
       open.onclick = () => {
         byId('search').value = data.baseRun;
@@ -200,7 +203,7 @@ function comparisonPanel(target) {
       wrap.append(table);
       results.replaceChildren(element('code', data.baseSha.slice(0, 10) + ' → ' + data.targetSha.slice(0, 10)),
         element('p', Object.entries(data.counts).map(([key, count]) => outcomes[key] + ' ' + count).join('　')),
-        wrap, open);
+        wrap, open, element('br'), download);
     } catch (error) {
       if (request === current) results.textContent = error.message;
     }
