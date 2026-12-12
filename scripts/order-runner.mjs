@@ -12,6 +12,10 @@ const checkoutCases = {
   'TC-NORMAL': { revision: 1, price: '1.00', expectedCents: 180, oracle: 'R-07 total then round' },
 };
 
+export function supportsOrderCase({ caseId, revision }) {
+  return Object.hasOwn(checkoutCases, caseId) && checkoutCases[caseId].revision === revision;
+}
+
 function buildVersion(repo, sha, directory) {
   const classes = join(directory, 'classes');
   mkdirSync(classes, { recursive: true });

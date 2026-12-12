@@ -10,7 +10,7 @@ import { explainRun } from './queries.mjs';
 import { z } from 'zod';
 import { analyzeVersions, draftPlan, projects, revisions, sourceDiff, projectCatalog, reviseCase } from './analysis-service.mjs';
 import { PlanStore } from './plans.mjs';
-import { runPlan } from './execution-service.mjs';
+import { runPlan, executionOptions } from './execution-service.mjs';
 import { importDocuments } from './surefire.mjs';
 
 import { experiments, comparison } from './experiment-reader.mjs';
@@ -52,7 +52,7 @@ async function post(path, request) {
       caseId: z.string(), selected: z.boolean(), reason: z.string().trim().min(1),
     })) }).parse(input);
     const confirmed = plans.confirm(draftId, adjustments);
-    return { planId: confirmed.planId, targetSha: confirmed.analysis.targetSha };
+    return { planId: confirmed.planId, targetSha: confirmed.analysis.targetSha, options: await executionOptions(confirmed) };
   }
   if (path === '/api/execute') {
     return runPlan(z.object({ planId, requestId: z.string().uuid(),

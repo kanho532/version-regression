@@ -41,6 +41,8 @@ try {
   await page.getByRole('checkbox', { name: /外部库存复核/ }).check();
   await page.getByPlaceholder('填写调整理由').filter({ visible: true }).fill('全量核对');
   await click('确认计划');
+  await page.getByText(/内置执行器不支持.*TC-EXTERNAL v2/).waitFor();
+  assert.equal(await page.locator('#execute').isVisible(), false);
   await page.getByText('导入 JUnit XML 报告').click();
   assert.equal(await page.locator('#import-target').textContent(), sha);
   await page.locator('#build-id').fill(randomUUID());

@@ -325,7 +325,11 @@ byId('review').onsubmit = event => {
     feedback.textContent = '已确认计划　' + plan.planId;
     byId('import-panel').hidden = false;
     byId('import-target').textContent = plan.targetSha;
-    byId('execute').hidden = false;
+    const { registered, unsupported, canRun } = plan.options;
+    byId('execute').hidden = !canRun;
+    if (!registered) feedback.append(element('p', '目标提交未登记为订单样例，可导入外部测试结果。'));
+    if (unsupported.length) feedback.append(element('p', '内置执行器不支持以下用例，请导入外部报告。' +
+      unsupported.map(c => c.caseId + ' v' + c.revision).join('、')));
   });
 };
 

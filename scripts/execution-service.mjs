@@ -3,7 +3,7 @@ import { existsSync, linkSync, mkdirSync, readFileSync, unlinkSync, writeFileSyn
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { projects } from './analysis-service.mjs';
-import { runVersion } from './order-runner.mjs';
+import { runVersion, supportsOrderCase } from './order-runner.mjs';
 import { PlanStore } from './plans.mjs';
 import { git, root, writeJson } from './runtime.mjs';
 import { reconcile } from './history.mjs';
@@ -37,6 +37,21 @@ export function requestStatus({ requestId }) {
   return { runId, planId, targetSha, status: 'RUNNING' };
 }
 
+async function runnerFor(plan, selected) {
+  const project = (await projects()).find(entry => entry.id === plan.analysis.projectId);
+  const registered = Array.isArray(project?.orderFixtureCommits)
+    && project.orderFixtureCommits.includes(plan.analysis.targetSha);
+  const unsupported = selected.filter(item => !supportsOrderCase(item)).map(({ caseId, revision }) => ({ caseId, revision }));
+  return { project, registered, unsupported };
+}
+
+export async function executionOptions({ planId }) {
+  const plan = plans.read(planId);
+  const selected = plans.execution(planId, plan.analysis.targetSha);
+  const { registered, unsupported } = await runnerFor(plan, selected);
+  return { registered, unsupported, canRun: registered && !unsupported.length };
+}
+
 export async function runPlan({ requestId, planId, targetSha }) {
   const { directory, claim } = requestLocation(requestId);
   function existing() {
@@ -49,19 +64,15 @@ export async function runPlan({ requestId, planId, targetSha }) {
   if (existsSync(claim)) return existing();
   const plan = plans.read(planId);
   const selected = plans.execution(planId, targetSha);
-  const project = (await projects()).find(entry => entry.id === plan.analysis.projectId);
-  if (!Array.isArray(project?.orderFixtureCommits) || !project.orderFixtureCommits.includes(targetSha)) {
+  const { project, registered, unsupported } = await runnerFor(plan, selected);
+  if (!registered) {
     throw new Error('Target is not registered for the order fixture runner');
   }
   const repo = resolve(root, project.repo);
   if (git(repo, '--no-replace-objects', 'rev-parse', targetSha + '^{commit}').trim() !== targetSha) {
     throw new Error('Target commit unavailable');
   }
-  for (const item of selected) {
-    if (!['TC-ROUND', 'TC-NORMAL', 'TC-STOCK'].includes(item.caseId) || item.revision !== 1) {
-      throw new Error('Unsupported order fixture case: ' + item.caseId);
-    }
-  }
+  if (unsupported.length) throw new Error('Unsupported order fixture case: ' + unsupported[0].caseId);
   mkdirSync(directory, { recursive: true });
   const temporary = join(directory, 'claim-' + randomUUID());
   writeFileSync(temporary, JSON.stringify({ planId, targetSha, pid: process.pid }), { flag: 'wx' });

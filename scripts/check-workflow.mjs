@@ -70,6 +70,9 @@ try {
   const added = page.getByRole('checkbox', { name: /结算复核/ });
   await added.waitFor();
   assert.ok(await added.isChecked());
+  await click('确认计划');
+  await page.getByText(/内置执行器不支持.*TC-ADDED v2/).waitFor();
+  assert.equal(await page.locator('#execute').isVisible(), false);
   assert.deepEqual(errors, []);
   console.log('Web analysis, manual adjustment, confirmation and real browser execution passed:', run.runId);
 } finally {

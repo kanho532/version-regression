@@ -3,7 +3,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { explainRun, getImpact, listRuns } from './queries.mjs';
 import { analyzeVersions, draftPlan, projects } from './analysis-service.mjs';
-import { requestStatus, runPlan } from './execution-service.mjs';
+import { requestStatus, runPlan, executionOptions } from './execution-service.mjs';
 import { comparison, experiments } from './experiment-reader.mjs';
 
 const server = new McpServer({ name: 'version-regression', version: '0.1.0' });
@@ -47,6 +47,7 @@ registerTool('compare_strategies', '按批次与样本序号（从 1 开始）�
   }));
   return result;
 });
+registerTool('execution_options', '核对已确认计划的订单执行器登记和用例修订支持情况。', { planId }, executionOptions);
 registerTool('run_plan', '运行已确认且已登记的订单样例计划。重试请复用请求编号。', {
   requestId, planId, targetSha: z.string().regex(/^[a-f0-9]{40}$/),
 }, runPlan, false);

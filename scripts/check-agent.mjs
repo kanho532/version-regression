@@ -9,7 +9,7 @@ const transport = new StdioClientTransport({ command: process.execPath, args: [j
 await client.connect(transport);
 try {
   const { tools } = await client.listTools();
-  for (const name of ['list_runs', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies']) {
+  for (const name of ['list_runs', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies', 'execution_options']) {
     assert.ok(tools.some(tool => tool.name === name && tool.annotations.readOnlyHint));
   }
   const list = await client.callTool({ name: 'list_experiments', arguments: { limit: 100 } });
@@ -45,6 +45,9 @@ try {
     const runId = process.argv[2];
     const detail = await client.callTool({ name: 'explain_run', arguments: { runId, caseId: 'TC-ROUND' } });
     const { planId, cases } = detail.structuredContent;
+    const options = await client.callTool({ name: 'execution_options', arguments: { planId } });
+    assert.deepEqual(options.structuredContent.unsupported, []);
+    assert.equal(options.structuredContent.canRun, options.structuredContent.registered);
     assert.equal(cases[0].status, 'FAIL');
     assert.deepEqual(cases[0].assertions.map(a => [a.expected, a.actual]), [['0.09', '0.10'], [9, 10]]);
     assert.equal(cases[0].evidence.filter(item => item.available).length, 2);
