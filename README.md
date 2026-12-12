@@ -159,3 +159,7 @@ diagnostics 统计两版诊断和分析范围外的变更，解释结果前需�
 运行 `npm start` 后点击「实验对比」，选择批次和版本对。人工标注批次按应复测集合计分，JUnit 批次按新增失败集合计分。点击策略可查看用例编号，点击「查看目标运行」可核对原始断言。窄屏可横向滚动表格。
 
 先运行 `npm run experiment` 与 `npm run demo:maven` 生成两类示例，再运行 `npm run test:lab` 做浏览器验收。浏览器测试使用最近的两类批次，建议在订单样例环境运行。
+
+### 通过 Agent 核对漏选
+
+先调用 `list_experiments` 获取批次 id，支持 offset 和 limit。调用 `compare_strategies` 传入 id、从 1 开始的 sample 和可选 caseId。返回的 total 是批次内样本数。basis 为 NEW_FAILURES 时，可用 targetRun 和 caseId 调用 `explain_run` 查阅 JUnit 断言。LABELED 只代表人工标注。指定 caseId 时 selected、missed、extra 为该用例的布尔标记，召回率等指标始终按整个样本统计。

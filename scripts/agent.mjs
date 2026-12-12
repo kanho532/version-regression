@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { explainRun, getImpact, listRuns } from './queries.mjs';
 import { analyzeVersions, draftPlan, projects } from './analysis-service.mjs';
 import { requestStatus, runPlan } from './execution-service.mjs';
+import { comparison, experiments } from './experiment-reader.mjs';
 
 const server = new McpServer({ name: 'version-regression', version: '0.1.0' });
 const planId = z.string().regex(/^[a-f0-9]{64}$/);
@@ -21,6 +22,31 @@ function registerTool(name, description, inputSchema, query, readOnlyHint = true
 
 const revision = z.string().trim().min(1).max(256);
 const requestId = z.string().trim().min(1).max(128);
+registerTool('list_experiments', '按时间倒序列出实验批次。LABELED 为人工标注，JUNIT 为全量执行。', {
+  offset: z.number().int().nonnegative().default(0), limit: z.number().int().min(1).max(100).default(20),
+}, async ({ offset, limit }) => {
+  const batches = await experiments();
+  return { total: batches.length, batches: batches.slice(offset, offset + limit).map(({ id, time }) => ({
+    id, time: time.toISOString(), kind: id.startsWith('junit-') ? 'JUNIT' : 'LABELED'
+  })) };
+});
+registerTool('compare_strategies', '按批次与样本序号（从 1 开始）查看策略指标和漏选。指定用例时仅压缩明细，指标仍覆盖整个样本。', {
+  id: z.string().min(1).max(48), sample: z.number().int().positive().default(1), caseId,
+}, async ({ id, sample, caseId }) => {
+  const samples = await comparison(id);
+  const item = samples[sample - 1];
+  if (!item) throw Error('样本序号超出范围');
+  const basis = item.targetRun ? 'NEW_FAILURES' : 'LABELED';
+  const result = { id, sample, total: samples.length, basis, ...item };
+  if (!caseId) return result;
+  if (!item.rows.some(r => r.strategy === 'full' && r.selected.includes(caseId))) throw Error('未知用例编号');
+  result.caseId = caseId;
+  result.rows = item.rows.map(({ selected, missed, extra, ...metrics }) => ({
+    ...metrics, selectedCount: selected.length, selected: selected.includes(caseId),
+    missed: missed.includes(caseId), extra: extra.includes(caseId)
+  }));
+  return result;
+});
 registerTool('run_plan', '运行已确认且已登记的订单样例计划。重试请复用请求编号。', {
   requestId, planId, targetSha: z.string().regex(/^[a-f0-9]{40}$/),
 }, runPlan, false);

@@ -9,8 +9,33 @@ const transport = new StdioClientTransport({ command: process.execPath, args: [j
 await client.connect(transport);
 try {
   const { tools } = await client.listTools();
-  for (const name of ['list_runs', 'get_impact', 'explain_run']) {
+  for (const name of ['list_runs', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies']) {
     assert.ok(tools.some(tool => tool.name === name && tool.annotations.readOnlyHint));
+  }
+  const list = await client.callTool({ name: 'list_experiments', arguments: { limit: 100 } });
+  const compare = args => client.callTool({ name: 'compare_strategies', arguments: args });
+  assert.equal((await compare({ id: '../plans' })).isError, true);
+  const batches = list.structuredContent.batches;
+  for (const kind of ['JUNIT', 'LABELED']) {
+    const batch = batches.find(b => b.kind === kind);
+    if (!batch) continue;
+    const { id } = batch;
+    const all = (await compare({ id })).structuredContent;
+    assert.equal(all.basis, kind === 'JUNIT' ? 'NEW_FAILURES' : 'LABELED');
+    const caseId = all.relevant[0] ?? all.rows.find(r => r.strategy === 'full').selected[0];
+    const single = (await compare({ id, caseId })).structuredContent;
+    assert.equal(single.rows.length, 7);
+    for (const [i, row] of single.rows.entries()) {
+      assert.equal(row.missed, all.rows[i].missed.includes(caseId));
+      assert.equal(row.recall, all.rows[i].recall);
+    }
+    assert.equal((await compare({ id, sample: all.total + 1 })).isError, true);
+    if (kind === 'JUNIT') {
+      const detail = await client.callTool({ name: 'explain_run', arguments: { runId: all.targetRun, caseId } });
+      assert.equal(detail.structuredContent.sha, all.targetSha);
+      if (all.relevant.includes(caseId)) assert.equal(detail.structuredContent.cases[0].status, 'FAIL');
+    }
+    console.log('Verified strategy queries for', kind, id);
   }
   const result = await client.callTool({ name: 'list_runs', arguments: { limit: 1 } });
   assert.ok(result.structuredContent.runs.length <= 1);
