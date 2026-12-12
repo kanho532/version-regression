@@ -9,7 +9,7 @@ import { root } from './runtime.mjs';
 import { history } from './history.mjs';
 import { compareRuns, explainRun, explainSchedule } from './queries.mjs';
 import { z } from 'zod';
-import { catalogTests, junitDiff, discoverTests, analyzeVersions, draftPlan, projects, revisions, sourceDiff, projectCatalog, reviseCase } from './analysis-service.mjs';
+import { importTests, catalogTests, junitDiff, discoverTests, analyzeVersions, draftPlan, projects, revisions, sourceDiff, projectCatalog, reviseCase } from './analysis-service.mjs';
 import { PlanStore } from './plans.mjs';
 import { runPlan, executionOptions } from './execution-service.mjs';
 import { importDocuments, importIsolatedDocuments } from './surefire.mjs';
@@ -72,6 +72,10 @@ async function post(path, request) {
     if (!data.preview && !data.bindings.length) throw Error('请至少绑定一个测试方法');
     return importDocuments({ ...data, bindings, documents, coverageBytes });
   }
+  if (path === '/api/catalog-import') return importTests(z.object({
+    projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/), token: z.string().length(64),
+    tests: z.array(z.string().min(1).max(500)).min(1).max(100)
+  }).strict().parse(input));
   if (path === '/api/catalog') return reviseCase(input);
   if (path === '/api/analyze') {
     const options = z.object({ projectId: revision, base: revision, target: revision,

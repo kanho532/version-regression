@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createFixture } from './create-fixture.mjs';
 import { git, root, run } from './runtime.mjs';
-import { analyzeVersions, draftPlan, projectCatalog, projects, reviseCase } from './analysis-service.mjs';
+import { importTests, catalogTests, analyzeVersions, draftPlan, projectCatalog, projects, reviseCase } from './analysis-service.mjs';
 import { executionOptions } from './execution-service.mjs';
 import { PlanStore } from './plans.mjs';
 
@@ -47,3 +47,19 @@ writeFileSync(registry + '.lock', 'busy');
 assert.throws(() => add('busy', repo), /锁定/);
 assert.deepEqual(readFileSync(registry), before);
 console.log('Verified preview, registry preservation, catalog isolation, Java analysis and execution restrictions.');
+
+const sha = git(repo, 'rev-parse', 'defect').trim();
+const scan = await catalogTests({ projectId, sha });
+const tests = scan.methods.filter(m => m.proposal).map(m => m.test).slice(0, 2);
+assert.equal(tests.length, 2);
+const batch = { projectId, sha, token: scan.token, tests };
+await assert.rejects(importTests({ ...batch, tests: [tests[0], 'missing.Test#none'] }), /唯一方法/);
+await assert.rejects(importTests({ ...batch, tests: [tests[0], tests[0]] }), /唯一方法/);
+assert.equal((await projectCatalog(projectId)).token, scan.token);
+const saved = await importTests(batch);
+assert.equal(saved.version, scan.version + 1);
+assert.deepEqual(saved.catalog.cases.slice(-2).map(c => c.junit), tests);
+await assert.rejects(importTests(batch), /目录已变化/);
+await assert.rejects(importTests({ ...batch, token: saved.token }), /唯一方法/);
+assert.equal((await projectCatalog(projectId)).token, saved.token);
+console.log('Verified atomic JUnit imports and rejection of stale, missing and duplicate selections.');

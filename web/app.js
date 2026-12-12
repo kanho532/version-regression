@@ -1011,14 +1011,60 @@ function showMethod() {
   }
   byId('catalog-location').textContent = method ? method.framework + ' · ' + method.path + ':' + method.line : '';
 }
+const batchRows = byId('batch-rows');
+const batchSave = byId('batch-save');
+function batchSelection() {
+  return [...batchRows.querySelectorAll('input:checked')].map(box => box.value);
+}
+batchRows.onchange = () => {
+  const count = batchSelection().length;
+  batchSave.disabled = !count || count > 100;
+  batchSave.textContent = '保存所选用例（' + count + ' / 100）';
+};
+batchSave.onclick = async () => {
+  const tests = batchSelection();
+  if (!scanned || !tests.length || tests.length > 100) return;
+  const request = ++catalogRequest;
+  caseFields.disabled = projectChoice.disabled = caseChoice.disabled = true;
+  scanStatus.textContent = '正在复核提交并保存…';
+  try {
+    const data = await submit('catalog-import', { projectId: projectChoice.value,
+      sha: scanned.sha, token: scanned.token, tests });
+    if (request !== catalogRequest) return;
+    const selected = caseChoice.value;
+    currentCatalog = data;
+    resetScan();
+    for (const c of data.catalog.cases) {
+      if (tests.includes(c.junit)) caseChoice.add(new Option(c.id + ' · ' + c.title + ' · v1', c.id));
+    }
+    caseChoice.value = selected;
+    catalogMessage.textContent = '目录版本 ' + data.version + ' · 已新增 ' + tests.length + ' 条用例，当前表单未提交。';
+  } catch (error) {
+    if (request === catalogRequest) scanStatus.textContent = error.message;
+  } finally {
+    if (request === catalogRequest) caseFields.disabled = projectChoice.disabled = caseChoice.disabled = false;
+  }
+};
+
 function filterMethods() {
   if (!scanned) return;
   const needle = scanFilter.value.trim().toLowerCase();
+  batchRows.replaceChildren();
   const options = scanned.methods.filter(m => (m.test + ' ' + m.path).toLowerCase().includes(needle)).map(m => {
+    if (m.proposal) {
+      const label = element('label', null, 'target-hint');
+      const box = element('input');
+      box.type = 'checkbox';
+      box.value = m.test;
+      label.append(box, m.test, element('small', m.proposal.id + ' · ' + m.proposal.types.join('、')));
+      batchRows.append(label);
+    }
     const option = new Option(m.test + (m.caseId ? ' · ' + m.caseId : ''), m.test);
     option.disabled = Boolean(m.caseId && m.caseId !== caseChoice.value);
     return option;
   });
+  if (!batchRows.children.length) batchRows.append(element('p', '没有符合条件的方法。'));
+  batchRows.onchange();
   scanChoice.replaceChildren(new Option(options.length ? '请选择方法' : '没有匹配的方法', ''), ...options);
   showMethod();
 }

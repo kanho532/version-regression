@@ -53,6 +53,28 @@ export async function saveCase(project, input) {
     throw Error('用例内容未变化');
   }
   const catalog = { cases: previous ? cases.map(c => c.id === id ? next : c) : [...cases, next] };
+  return publish(project, current, catalog);
+}
+
+export function proposal(method) {
+  if (method.caseId || !method.targets.length) return;
+  const junit = method.test;
+  const row = { id: 'JU-' + digest(junit).slice(0, 16), title: junit.split('.').at(-1),
+    junit, types: [...new Set(method.targets.map(t => t.type))].sort(), revision: 1 };
+  if (edit.safeParse({ ...row, token: '0'.repeat(64) }).success) return row;
+}
+
+export async function appendCases(project, token, rows) {
+  const current = await readCatalog(project);
+  if (current.token !== token) throw Error('目录已变化，请重新扫描');
+  const catalog = schema.parse({ cases: [...current.catalog.cases, ...rows] });
+  const methods = catalog.cases.map(c => c.junit).filter(Boolean);
+  if (!rows.length || new Set(methods).size !== methods.length) throw Error('请选择未绑定的唯一方法');
+  return publish(project, current, catalog);
+}
+
+async function publish(project, current, catalog) {
+  const conflict = '用例目录已更新，请重新加载';
   const dir = location(project);
   await mkdir(dir, { recursive: true });
   const temp = join(dir, randomUUID() + '.tmp');

@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { join, resolve } from 'node:path';
 import { java, root } from './runtime.mjs';
 import { PlanStore } from './plans.mjs';
-import { readCatalog, saveCase } from './catalog.mjs';
+import { readCatalog, saveCase, proposal, appendCases } from './catalog.mjs';
 
 const execute = promisify(execFile);
 const analyses = new PlanStore(join(root, '.local', 'analyses'));
@@ -137,9 +137,20 @@ export async function catalogTests({ projectId, sha }) {
     if (!item) ambiguous.push(test);
     else methods.push({ test, path: item.path, line: item.line, framework: item.framework, targets: item.targets ?? [], caseId: bindings.get(test) });
   }
+  for (const method of methods) method.proposal = proposal(method);
   const unresolved = [...bindings].filter(([test]) => !index.get(test)).map(([test, caseId]) =>
     ({ caseId, test, reason: index.has(test) ? 'AMBIGUOUS' : 'NOT_FOUND' }));
   return { projectId, sha, token, version, methods, ambiguous, unresolved, warnings: snapshot.warnings };
+}
+
+export async function importTests({ projectId, sha, token, tests }) {
+  const project = await registered(projectId);
+  const scan = await catalogTests({ projectId, sha });
+  if (scan.token !== token) throw Error('目录已变化，请重新扫描');
+  const index = new Map(scan.methods.map(m => [m.test, m.proposal]));
+  const rows = tests.map(test => index.get(test));
+  if (rows.some(row => !row) || new Set(tests).size !== tests.length) throw Error('请选择未绑定且有关联类的唯一方法');
+  return appendCases(project, token, rows);
 }
 
 export async function discoverTests({ planId }) {
