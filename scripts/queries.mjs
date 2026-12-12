@@ -23,12 +23,12 @@ export function listRuns({ planId, sha, offset = 0, limit = 20 }) {
   const runs = reports.slice(offset, offset + limit).map(report => ({
     runId: report.runId, recordedAt: report.recordedAt, planId: report.planId,
     sha: report.sha, role: report.role, status: report.status, counts: report.counts,
+    scope: report.scope, dataset: report.dataset,
   }));
   return { total: reports.length, runs, warnings };
 }
 
-export function explainRun({ runId, caseId }) {
-  const { reports, warnings } = history();
+export function explainRun({ runId, caseId }, { reports, warnings } = history()) {
   const report = reports.find(item => item.runId === runId);
   if (!report) {
     const warning = warnings.find(item => item.runId === runId);
@@ -57,6 +57,44 @@ export function explainRun({ runId, caseId }) {
   });
   const { items, ...summary } = report;
   return { ...summary, baseSha: plan.analysis.baseSha, cases };
+}
+
+export function compareRuns({ baseRun, targetRun }) {
+  if (baseRun === targetRun) throw Error('请选择两次不同的运行');
+  const archive = history();
+  return compareReports(explainRun({ runId: baseRun }, archive), explainRun({ runId: targetRun }, archive));
+}
+
+export function compareReports(base, target) {
+  if (!base.scope || base.scope !== target.scope || !base.dataset || base.dataset !== target.dataset) {
+    throw Error('运行来自不同项目、归档范围或执行器');
+  }
+  const index = report => new Map(report.cases.map(c => [c.caseId, c]));
+  const before = index(base);
+  const after = index(target);
+  const counts = { NEW_FAILURE: 0, PERSISTENT_FAILURE: 0, FIXED: 0, STABLE_PASS: 0, UNCOMPARABLE: 0 };
+  const cases = [];
+  for (const caseId of new Set([...before.keys(), ...after.keys()])) {
+    const a = before.get(caseId);
+    const b = after.get(caseId);
+    let reason;
+    if (!a || !b) reason = 'CATALOG_CHANGED';
+    else if (a.revision !== b.revision) reason = 'REVISION_CHANGED';
+    else if (![a.status, b.status].every(s => ['PASS', 'FAIL'].includes(s))) reason = 'NO_VERDICT';
+    else if (a.test !== b.test || a.oracle !== b.oracle || a.title !== b.title ||
+      JSON.stringify([...a.types].sort()) !== JSON.stringify([...b.types].sort()) ||
+      JSON.stringify(a.assertions.map(x => [x.field, x.expected])) !==
+      JSON.stringify(b.assertions.map(x => [x.field, x.expected]))) reason = 'CONTRACT_CHANGED';
+    const outcome = reason ? 'UNCOMPARABLE' : a.status === 'PASS'
+      ? (b.status === 'FAIL' ? 'NEW_FAILURE' : 'STABLE_PASS')
+      : (b.status === 'FAIL' ? 'PERSISTENT_FAILURE' : 'FIXED');
+    counts[outcome]++;
+    cases.push({ caseId, title: (b ?? a).title, outcome, reason,
+      before: a?.status ?? 'ABSENT', after: b?.status ?? 'ABSENT',
+      beforeRevision: a?.revision, afterRevision: b?.revision });
+  }
+  return { baseRun: base.runId, targetRun: target.runId, baseSha: base.sha, targetSha: target.sha,
+    scope: base.scope, dataset: base.dataset, counts, cases };
 }
 
 export function getImpact({ planId, caseId }) {

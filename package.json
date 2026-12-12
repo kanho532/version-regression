@@ -28,7 +28,8 @@
     "test:catalog": "node scripts/check-catalog.mjs",
     "test:workflow": "node scripts/check-workflow.mjs",
     "test:web-import": "node scripts/check-web-import.mjs",
-    "test:dispatch": "node scripts/check-dispatch.mjs"
+    "test:dispatch": "node scripts/check-dispatch.mjs",
+    "test:comparison": "node scripts/check-comparison.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

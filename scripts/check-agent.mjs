@@ -63,6 +63,16 @@ try {
   assert.equal(invalid.isError, true);
   if (process.argv[2]) {
     const runId = process.argv[2];
+    if (runId.endsWith('/defect-first')) {
+      const group = runId.split('/')[0];
+      for (const [a, b, category] of [['baseline', 'defect-first', 'NEW_FAILURE'],
+        ['defect-first', 'defect-repeat', 'PERSISTENT_FAILURE'], ['defect-repeat', 'fixed', 'FIXED']]) {
+        const comparison = await client.callTool({ name: 'compare_runs',
+          arguments: { baseRun: group + '/' + a, targetRun: group + '/' + b } });
+        assert.equal(comparison.structuredContent.counts[category], 1);
+        assert.equal(comparison.structuredContent.counts.UNCOMPARABLE, 1);
+      }
+    }
     const detail = await client.callTool({ name: 'explain_run', arguments: { runId, caseId: 'TC-ROUND' } });
     const { planId, cases } = detail.structuredContent;
     const options = await client.callTool({ name: 'execution_options', arguments: { planId } });

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { root } from './runtime.mjs';
 import { history } from './history.mjs';
-import { explainRun } from './queries.mjs';
+import { compareRuns, explainRun } from './queries.mjs';
 import { z } from 'zod';
 import { analyzeVersions, draftPlan, projects, revisions, sourceDiff, projectCatalog, reviseCase } from './analysis-service.mjs';
 import { PlanStore } from './plans.mjs';
@@ -125,9 +125,12 @@ export function workbench() {
         response.end(JSON.stringify(await sourceDiff(id, Number(index))));
       } else if (url.pathname === '/api/runs') {
         const { reports, warnings } = history();
-        const runs = reports.map(({ runId, recordedAt, sha, role, status, counts }) =>
-          ({ runId, recordedAt, sha, role, status, counts }));
+        const runs = reports.map(({ runId, recordedAt, sha, role, status, counts, scope, dataset }) =>
+          ({ runId, recordedAt, sha, role, status, counts, scope, dataset }));
         response.end(JSON.stringify({ runs, warnings }));
+      } else if (url.pathname === '/api/compare-runs') {
+        response.end(JSON.stringify(compareRuns({ baseRun: url.searchParams.get('baseRun'),
+          targetRun: url.searchParams.get('targetRun') })));
       } else if (url.pathname === '/api/evidence') {
         const runId = url.searchParams.get('runId');
         const caseId = url.searchParams.get('caseId');
