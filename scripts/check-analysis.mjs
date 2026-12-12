@@ -16,6 +16,8 @@ assert.equal(report.baseSha, git(repo, 'rev-parse', 'baseline').trim());
 assert.notEqual(report.targetSha, git(repo, 'rev-parse', 'HEAD').trim());
 
 const browserCase = report.recommendations.find(({ caseId }) => caseId === 'TC-ROUND');
+assert.ok(browserCase.methodPaths.some(r => r.side === 'TARGET' &&
+  r.calls.map(c => c.to.signature).join('/') === 'place(BigDecimal, int)/total(BigDecimal, int)'));
 assert.ok(browserCase?.reasons.some(({ side, path }) =>
   side === 'TARGET' && path.map((edge) => edge.to).join(',') === 'demo.order.CheckoutService,demo.order.DiscountPolicy'));
 assert.deepEqual(report.fileBaseline, []);

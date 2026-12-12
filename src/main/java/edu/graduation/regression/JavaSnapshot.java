@@ -5,6 +5,7 @@ import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.body.CallableDeclaration;
+import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.CompactConstructorDeclaration;
 import com.github.javaparser.ast.body.ConstructorDeclaration;
 import com.github.javaparser.ast.body.RecordDeclaration;
@@ -37,7 +38,7 @@ import java.util.Map;
 import java.util.Set;
 import org.eclipse.jgit.revwalk.RevCommit;
 
-record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> diagnostics,
+record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<MethodGraph.Call> methodCalls, List<String> diagnostics,
                     Set<String> unavailablePaths) {
 
     static JavaSnapshot read(GitVersions git, RevCommit commit) throws IOException {
@@ -101,6 +102,7 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
         var edges = new ArrayList<Edge>();
         var parents = new HashMap<String, List<String>>();
         var calls = new ArrayList<Edge>();
+        var methodCalls = new ArrayList<MethodGraph.Call>();
         for (var entry : declarations.entrySet()) {
             String from = entry.getKey();
             var declaration = entry.getValue();
@@ -111,7 +113,9 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
                 }
                 int line = call.getBegin().orElseThrow().line;
                 try {
-                    recordCall(edges, calls, types, from, call.resolve(), call.getScope().orElse(null), "CALL", path, line);
+                    var resolved = call.resolve();
+                    recordCall(edges, calls, types, from, resolved, call.getScope().orElse(null), "CALL", path, line);
+                    methodCall(methodCalls, types, from, call, resolved, "CALL", path, line);
                 } catch (UnsolvedSymbolException | UnsupportedOperationException | IllegalStateException e) {
                     diagnostics.add("Unresolved call " + path + ":" + line + " " + call.getNameAsString()
                             + " (" + e.getClass().getSimpleName() + ")");
@@ -124,7 +128,9 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
                 }
                 int line = method.getBegin().orElseThrow().line;
                 try {
-                    recordCall(edges, calls, types, from, method.resolve(), method.getScope(), "METHOD_REFERENCE", path, line);
+                    var resolved = method.resolve();
+                    recordCall(edges, calls, types, from, resolved, method.getScope(), "METHOD_REFERENCE", path, line);
+                    methodCall(methodCalls, types, from, method, resolved, "METHOD_REFERENCE", path, line);
                     // JavaParser can represent a local variable in variable::method as a TypeExpr.
                     if (method.getScope() instanceof TypeExpr scope && scope.getType() instanceof ClassOrInterfaceType t) {
                         resolvedScopes.add(t);
@@ -160,7 +166,29 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
             }
         }
         addDispatchEdges(edges, calls, declarations, parents);
-        return new JavaSnapshot(types, edges.stream().distinct().toList(), diagnostics, unavailablePaths);
+        return new JavaSnapshot(types, edges.stream().distinct().toList(), methodCalls, diagnostics, unavailablePaths);
+    }
+
+    private static void methodCall(List<MethodGraph.Call> calls, Map<String, JavaType> types, String from,
+                                   Node site, ResolvedMethodDeclaration resolved, String kind, String path, int line) {
+        var target = resolved.declaringType().getQualifiedName();
+        if (!types.containsKey(target)) return;
+        var callee = resolved.toAst(MethodDeclaration.class).orElse(null);
+        if (callee == null) return;
+        var parent = site.getParentNode().orElse(null);
+        while (parent != null && !(parent instanceof TypeDeclaration<?>)) {
+            if (parent instanceof CallableDeclaration<?> caller) {
+                var sourceSignature = signature(caller);
+                var targetSignature = signature(callee);
+                if (types.get(from).methods().containsKey(sourceSignature)
+                        && types.get(target).methods().containsKey(targetSignature)) {
+                    calls.add(new MethodGraph.Call(new MethodGraph.Id(from, sourceSignature),
+                            new MethodGraph.Id(target, targetSignature), kind, path, line));
+                }
+                return;
+            }
+            parent = parent.getParentNode().orElse(null);
+        }
     }
 
     private static void recordCall(List<Edge> edges, List<Edge> calls, Map<String, JavaType> types,
@@ -245,8 +273,7 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
         for (var member : copy.getMembers()) {
             String signature;
             if (member instanceof CallableDeclaration<?> callable) {
-                var name = callable instanceof ConstructorDeclaration ? "<init>" : callable.getNameAsString();
-                signature = name + parameters(callable.getParameters());
+                signature = signature(callable);
             } else if (member instanceof CompactConstructorDeclaration && copy instanceof RecordDeclaration record) {
                 signature = "<init>" + parameters(record.getParameters());
             } else {
@@ -256,6 +283,11 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
             methods.put(signature, new MethodSnapshot(location, member.toString()));
         }
         return new JavaType(path, start, end, fingerprint, methods);
+    }
+
+    private static String signature(CallableDeclaration<?> callable) {
+        var name = callable instanceof ConstructorDeclaration ? "<init>" : callable.getNameAsString();
+        return name + parameters(callable.getParameters());
     }
 
     private static String parameters(List<com.github.javaparser.ast.body.Parameter> parameters) {

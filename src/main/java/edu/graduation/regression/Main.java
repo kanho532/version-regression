@@ -58,6 +58,9 @@ public final class Main {
             impacts.addAll(analyzer.walk(after, changes, services, "TARGET", depth));
 
             var recommendations = new ArrayList<Recommendation>();
+            var routes = new java.util.HashMap<String, List<MethodGraph.Route>>();
+            new MethodGraph(before).collect(changes, "BASE", depth, routes);
+            new MethodGraph(after).collect(changes, "TARGET", depth, routes);
             var fileBaseline = new ArrayList<String>();
             var bound = new HashSet<String>();
             for (var item : catalog.cases()) {
@@ -66,7 +69,9 @@ public final class Main {
                         .filter(impact -> after.types().containsKey(impact.affectedType())).toList();
                 if (!reasons.isEmpty()) {
                     bound.addAll(item.types());
-                    recommendations.add(new Recommendation(item.id(), item.title(), item.revision(), reasons));
+                    var paths = item.types().stream().distinct().filter(after.types()::containsKey)
+                            .flatMap(type -> routes.getOrDefault(type, List.of()).stream()).toList();
+                    recommendations.add(new Recommendation(item.id(), item.title(), item.revision(), reasons, paths));
                 }
                 if (item.types().stream().anyMatch(type -> mappedFileChanged(type, files, before, after))) {
                     fileBaseline.add(item.id());
@@ -82,7 +87,7 @@ public final class Main {
                     .filter(f -> !GitVersions.isJava(f.oldPath()) && !GitVersions.isJava(f.newPath()))
                     .filter(f -> (f.oldPath() != null && !handled.contains(f.oldPath()))
                             || (f.newPath() != null && !handled.contains(f.newPath()))).toList());
-            return new Report("1.2", base.name(), target.name(), depth, files, changes, services, impacts, recommendations,
+            return new Report("1.3", base.name(), target.name(), depth, files, changes, services, impacts, recommendations,
                     fileBaseline, unbound, retired, diagnostics);
         }
     }
@@ -113,7 +118,7 @@ public final class Main {
     }
 
     public record TestCase(String id, String title, int revision, List<String> types) {}
-    record Recommendation(String caseId, String title, int revision, List<Impact> reasons) {}
+    record Recommendation(String caseId, String title, int revision, List<Impact> reasons, List<MethodGraph.Route> methodPaths) {}
     record Diagnostics(List<String> base, List<String> target, List<FileChange> outsideJavaScope) {}
     record Report(String schemaVersion, String baseSha, String targetSha, int maxDepth, List<FileChange> files,
                   List<TypeChange> changes, List<ServiceChange> serviceChanges, List<Impact> impacts, List<Recommendation> recommendations,
