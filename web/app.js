@@ -145,7 +145,7 @@ function caseView(item, runId, changes) {
 const outcomes = { NEW_FAILURE: '新增失败', PERSISTENT_FAILURE: '持续失败', FIXED: '已修复',
   STABLE_PASS: '持续通过', UNCOMPARABLE: '不可比较' };
 const exclusions = { TEST_SOURCE_UNKNOWN: '测试源码缺失或方法不唯一', TEST_METHOD_CHANGED: '测试方法已变化',
-  TEST_CONTEXT_CHANGED: '测试文件其他内容已变化', NO_BASELINE_VERDICT: '旧计划未记录基线结果', DIFFERENT_EXECUTOR: '执行器不同', CATALOG_CHANGED: '目录增删', REVISION_CHANGED: '用例修订变化',
+  TEST_CONTEXT_CHANGED: '测试共享上下文已变化', NO_BASELINE_VERDICT: '旧计划未记录基线结果', DIFFERENT_EXECUTOR: '执行器不同', CATALOG_CHANGED: '目录增删', REVISION_CHANGED: '用例修订变化',
   NO_VERDICT: '缺少可比结论', CONTRACT_CHANGED: '用例定义或判定规则变化' };
 
 function comparisonPanel(target) {
@@ -1023,7 +1023,7 @@ byId('discover-junit').onclick = () => perform('正在读取两版测试源码�
     for (const { select, info, requiredTest } of fields) {
       const method = data.methods.find(m => m.test === select.value);
       info.textContent = method ? method.framework + ' · ' + method.path + ':' + method.line +
-        (method.inBaseline ? ' · ' + (exclusions[method.sourceCheck] ?? '两版测试源码一致') : ' · 基线未发现同名方法')
+        (method.inBaseline ? ' · ' + (exclusions[method.sourceCheck] ?? '方法与共享源码摘要一致') : ' · 基线未发现同名方法')
         : requiredTest ? '未找到计划指定的方法 ' + requiredTest : '';
       if (method) used.add(method.test);
     }

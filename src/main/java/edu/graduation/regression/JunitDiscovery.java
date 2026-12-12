@@ -3,7 +3,10 @@ package edu.graduation.regression;
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.expr.MethodCallExpr;
+import com.github.javaparser.ast.expr.MethodReferenceExpr;
 import java.io.IOException;
+import java.util.HashSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -14,7 +17,8 @@ import java.nio.charset.StandardCharsets;
 import org.eclipse.jgit.revwalk.RevCommit;
 
 final class JunitDiscovery {
-    record Candidate(String test, String path, int line, String framework, String methodHash, String unitHash) {}
+    record Candidate(String test, String path, int line, String framework, String methodHash, String unitHash,
+                     String contextHash) {}
     record Result(String sha, List<Candidate> methods, List<String> warnings) {}
     private static final Set<String> TESTS = Set.of("org.junit.Test", "org.junit.jupiter.api.Test");
 
@@ -25,6 +29,32 @@ final class JunitDiscovery {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    // Retain helpers, lifecycle code and any test referenced by name anywhere in this file.
+    // Only ordinary, unreferenced test bodies are independent for this syntactic check.
+    private static String contextHash(CompilationUnit unit) {
+        var referenced = new HashSet<String>();
+        unit.findAll(MethodCallExpr.class).forEach(call -> referenced.add(call.getNameAsString()));
+        unit.findAll(MethodReferenceExpr.class).forEach(ref -> referenced.add(ref.getIdentifier()));
+        var shared = unit.clone();
+        for (var type : shared.getTypes()) {
+            if (!type.isClassOrInterfaceDeclaration()) continue;
+            var owner = type.asClassOrInterfaceDeclaration();
+            if (owner.isInterface() || owner.isAbstract() || !owner.getAnnotations().isEmpty()
+                    || !owner.getExtendedTypes().isEmpty() || !owner.getImplementedTypes().isEmpty()) continue;
+            for (var method : owner.getMethods()) {
+                if (method.getAnnotations().size() != 1 || !method.getParameters().isEmpty()
+                        || !method.getType().isVoidType() || method.isStatic() || method.isPrivate()
+                        || method.isAbstract() || referenced.contains(method.getNameAsString())) continue;
+                var annotation = method.getAnnotation(0);
+                if (!annotation.isMarkerAnnotationExpr() || !TESTS.contains(resolve(unit, annotation.getNameAsString()))) {
+                    continue;
+                }
+                method.getBody().ifPresent(body -> body.getStatements().clear());
+            }
+        }
+        return digest(shared.toString());
     }
 
     static Result read(GitVersions git, RevCommit commit) throws IOException {
@@ -39,6 +69,7 @@ final class JunitDiscovery {
             }
             var unit = parsed.getResult().orElseThrow();
             var unitHash = digest(unit.toString());
+            var context = contextHash(unit);
             for (var type : unit.getTypes()) {
                 if (!type.isClassOrInterfaceDeclaration()) continue;
                 var owner = type.asClassOrInterfaceDeclaration();
@@ -59,7 +90,7 @@ final class JunitDiscovery {
                         continue;
                     }
                     methods.add(new Candidate(test, path, method.getName().getBegin().orElseThrow().line,
-                            vintage ? "JUnit 4" : "JUnit Jupiter", digest(method.toString()), unitHash));
+                            vintage ? "JUnit 4" : "JUnit Jupiter", digest(method.toString()), unitHash, context));
                 }
             }
         });

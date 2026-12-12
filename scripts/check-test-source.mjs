@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createFixture } from './create-fixture.mjs';
-import { analyze, git, root, writeJson } from './runtime.mjs';
+import { analyze, git, java, root, run, writeJson } from './runtime.mjs';
 import { PlanStore } from './plans.mjs';
 import { discoverTests } from './analysis-service.mjs';
 import { compareReports, explainRun, explainSchedule } from './queries.mjs';
@@ -37,7 +37,7 @@ const draft = store.draft({ ...changed, projectId }, catalog);
 const plan = store.confirm(draft.planId);
 const discovered = await discoverTests(plan);
 assert.equal(discovered.methods.find(m => m.test === test).sourceCheck, 'TEST_METHOD_CHANGED');
-assert.equal(discovered.methods.find(m => m.test.endsWith('#ordinaryOrder')).sourceCheck, 'TEST_CONTEXT_CHANGED');
+assert.equal(discovered.methods.find(m => m.test.endsWith('#ordinaryOrder')).sourceCheck, 'UNCHANGED');
 const xml = (method, body = '') => Buffer.from('<testsuite><testcase classname="demo.order.CheckoutTest" name="' +
   method + '">' + body + '</testcase></testsuite>');
 const jacoco = Buffer.from('<report><package name="demo/order"><sourcefile name="DiscountPolicy.java">' +
@@ -57,6 +57,7 @@ assert.equal(report.status, 'FAIL');
 const item = report.cases.find(c => c.caseId === 'TC-ROUND');
 assert.equal(item.baselineComparison.reason, 'TEST_METHOD_CHANGED');
 const { replay } = explainSchedule({ planId: ordered.planId, runId: result.runId }, store, () => report);
+assert.equal(report.cases.find(c => c.caseId === 'TC-NORMAL').baselineComparison.outcome, 'STABLE_PASS');
 assert.equal(replay.comparable, false);
 assert.equal(replay.scheduledFirstNewFailure, null);
 assert.equal(replay.observedFailures, 1);
@@ -64,3 +65,35 @@ const comparison = compareReports({ ...report, cases: [{ ...item, status: 'PASS'
 assert.equal(comparison.cases[0].outcome, 'UNCOMPARABLE');
 assert.equal(comparison.cases[0].reason, 'TEST_METHOD_CHANGED');
 console.log('Verified source drift, conservative comparisons, formatting and retained target failures.');
+
+// Each fixture has its own compilation unit so changes cannot mask other scenarios.
+const contexts = [
+  ['Independent', '', '@Test void sibling() { int value = N; }', 'UNCHANGED'],
+  ['Direct', 'sibling();', '@Test void sibling() { int value = N; }'],
+  ['Reference', 'Runnable work = this::sibling;', '@Test void sibling() { int value = N; }'],
+  ['Helper', 'helper();', 'void helper() { int value = N; }'],
+  ['Setup', '', '@BeforeEach void setup() { int value = N; }'],
+  ['SharedField', '', 'int value = N;'],
+  ['Ordered', '', '@Test void sibling() { int value = N; }', 'TEST_CONTEXT_CHANGED', '@TestMethodOrder(MethodOrderer.OrderAnnotation.class)']
+];
+function scanContexts(value) {
+  for (const [name, body, member, , annotations = ''] of contexts) {
+    const source = 'import org.junit.jupiter.api.*; ' + annotations + ' class ' + name +
+      ' { @Test void mainTest() { ' + body + ' } ' + member.replace('N;', value + ';') + ' }';
+    writeFileSync(join(repo, 'src/test/java', name + '.java'), source);
+  }
+  git(repo, 'add', 'src/test/java');
+  git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Change shared test context');
+  return testIndex(JSON.parse(run(java, ['-jar', join(root, 'target/version-regression.jar'), '--junit', repo, 'HEAD'])));
+}
+const oldMethods = scanContexts(1);
+const newMethods = scanContexts(2);
+for (const [name, , , expected = 'TEST_CONTEXT_CHANGED'] of contexts) {
+  const key = name + '#mainTest';
+  const first = oldMethods.get(key);
+  const last = newMethods.get(key);
+  assert.notEqual(first.unitHash, last.unitHash);
+  assert.equal(sourceCheck(first, last), expected, name);
+  assert.equal(sourceCheck({ ...first, contextHash: undefined }, last), 'TEST_CONTEXT_CHANGED');
+}
+console.log('Verified independent sibling bodies, direct calls, references, helpers, setup, fields and ordered suites.');
