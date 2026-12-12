@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PlanStore } from './plans.mjs';
+import { schedule } from './baseline-order.mjs';
 import { analyze, root } from './runtime.mjs';
 
 const store = new PlanStore();
@@ -8,6 +9,7 @@ const [command, ...args] = process.argv.slice(2);
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 
 function execute() {
+  if (command === 'schedule' && [2, 3].includes(args.length)) return schedule(store, ...args);
   if (command === 'draft' && args.length >= 3 && args.length <= 5) {
     const [repo, base, target, catalogPath = join(root, 'fixtures', 'catalog.json'), depth = '3'] = args;
     const catalog = readJson(catalogPath);

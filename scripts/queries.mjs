@@ -78,7 +78,7 @@ export function explainRun({ runId, caseId }, { reports, warnings } = history())
   const methodChanges = (plan.analysis.changes ?? []).filter(c => seeds.has(c.type) && c.methods?.length)
     .map(({ type, methods }) => ({ type, methods }));
   const priority = !caseId && report.source?.isolated ? replayCoverage(cases) : undefined;
-  return { ...summary, baseSha: plan.analysis.baseSha, methodChanges, priority, cases };
+  return { ...summary, baseSha: plan.analysis.baseSha, schedule: plan.schedule, methodChanges, priority, cases };
 }
 
 export function compareRuns({ baseRun, targetRun }) {
@@ -124,5 +124,5 @@ export function getImpact({ planId, caseId }) {
   const items = plan.items.filter(item => !caseId || item.caseId === caseId);
   if (!items.length && caseId) throw new Error('Unknown case ID in this plan');
   const { baseSha, targetSha, changes, serviceChanges, unboundTypes, removedTypes, diagnostics } = plan.analysis;
-  return { planId, status: plan.status, baseSha, targetSha, changes, serviceChanges, unboundTypes, removedTypes, diagnostics, items };
+  return { planId, status: plan.status, schedule: plan.schedule, baseSha, targetSha, changes, serviceChanges, unboundTypes, removedTypes, diagnostics, items };
 }

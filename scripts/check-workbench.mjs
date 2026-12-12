@@ -59,6 +59,12 @@ try {
     await page.getByLabel('按结果筛选').selectOption('');
     await page.getByLabel('查找运行').fill(process.argv[2]);
     await page.locator('article').getByText('运行编号　' + process.argv[2]).waitFor();
+    if (process.argv.includes('--scheduled')) {
+      await page.getByText(/执行前排序 · 新增覆盖行优先/).click();
+      assert.deepEqual(await page.locator('.schedule li').evaluateAll(nodes =>
+        nodes.map(n => n.textContent.split('　')[0])), ['TC-ROUND', 'TC-STOCK', 'TC-NORMAL']);
+      await page.getByText(/执行前排序 · 新增覆盖行优先/).click();
+    }
     await page.getByText('用例优先级回放').click();
     await page.getByText(/新增覆盖行优先.*平均 100%/).click();
     await page.locator('.priority').getByText(/TC-ROUND.*新增 2 行/).filter({ visible: true }).waitFor();

@@ -109,7 +109,7 @@ export function workbench() {
       } else if (url.pathname === '/api/plan') {
         const plan = plans.read(planId.parse(url.searchParams.get('planId')));
         const { baseSha, targetSha, projectId, catalogVersion, analysisId, files, changes, serviceChanges, unboundTypes, diagnostics } = plan.analysis;
-        response.end(JSON.stringify({ planId: plan.planId, status: plan.status, items: plan.items, targetSha,
+        response.end(JSON.stringify({ planId: plan.planId, status: plan.status, items: plan.items, targetSha, schedule: plan.schedule,
           analysis: { baseSha, targetSha, projectId, catalogVersion, analysisId, files, changes, serviceChanges, unboundTypes, diagnostics },
           options: plan.status === 'CONFIRMED' ? await executionOptions(plan) : undefined }));
       } else if (url.pathname === '/api/catalog') {

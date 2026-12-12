@@ -206,6 +206,21 @@ function comparisonPanel(target) {
   return panel;
 }
 
+function schedulePanel(schedule) {
+  const panel = element('details', null, 'schedule');
+  panel.append(element('summary', '执行前排序 · ' + (schedule.strategy === 'TOTAL' ? '总覆盖行优先' : '新增覆盖行优先')),
+    element('p', '基线提交　' + schedule.baseSha),
+    element('p', '原计划　' + schedule.parentPlanId),
+    element('p', '按基线报告中的变更行命中数安排，以下为计划顺序。'));
+  const list = element('ol');
+  for (const step of schedule.steps) {
+    list.append(element('li', step.caseId + '　命中 ' + step.hit + ' 行，新增 ' + step.added +
+      ' 行，累计 ' + step.cumulative + '/' + schedule.totalLines));
+  }
+  panel.append(list);
+  return panel;
+}
+
 function priorityPanel(data) {
   const panel = element('details', null, 'priority');
   panel.append(element('summary', '用例优先级回放'));
@@ -277,6 +292,7 @@ async function show(run) {
     section.append(heading, element('p', '运行编号　' + report.runId),
       element('p', '实际提交　' + report.sha), element('p', '测试计划　' + report.planId),
       element('p', Object.entries(report.counts).map(([key, count]) => names[key] + ' ' + count).join('　')));
+    if (report.schedule) section.append(schedulePanel(report.schedule));
     if (report.dataset === 'surefire') {
       section.append(element('p', 'Surefire 导入　' + report.source.executionId + '　提交由导入者声明'));
       if (report.coverage) section.append(coveragePanel(report.coverage));
@@ -843,6 +859,7 @@ function renderReview(result) {
   draft = result.draft;
   const { baseSha, targetSha, changes, unboundTypes, diagnostics } = result.analysis;
   const summary = element('div');
+  if (draft.schedule) summary.append(schedulePanel(draft.schedule));
   summary.append(element('code', baseSha.slice(0, 10) + ' → ' + targetSha.slice(0, 10)),
     element('p', '变更类型 ' + changes.length + ' 个　' + changes.map(change => change.type).join('、')));
   if (unboundTypes.length) summary.append(element('p', '未直接绑定用例　' + unboundTypes.join('、')));

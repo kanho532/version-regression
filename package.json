@@ -35,7 +35,9 @@
     "demo:coverage": "node scripts/setup-coverage.mjs && node scripts/check-maven.mjs --coverage",
     "demo:isolated": "node scripts/setup-coverage.mjs && node scripts/check-isolated.mjs",
     "import:isolated": "node scripts/import-isolated.mjs",
-    "test:priority": "node scripts/check-priority.mjs"
+    "test:priority": "node scripts/check-priority.mjs",
+    "demo:prospective": "node scripts/setup-coverage.mjs && node scripts/check-isolated.mjs --baseline",
+    "test:schedule": "node scripts/check-schedule.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

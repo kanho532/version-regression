@@ -79,6 +79,9 @@ export function importDocuments({ planId, sha, executionId, bindings, documents:
   if (!bindings || typeof bindings !== 'object' || Array.isArray(bindings)) throw new Error('Invalid bindings');
   for (const [id, test] of Object.entries(bindings)) {
     const item = selected.find(entry => entry.caseId === id);
+    if (plan.schedule && !plan.schedule.evidence.some(e => e.caseId === id && e.test === test)) {
+      throw Error('Scheduled baseline method mismatch: ' + id);
+    }
     if (!item || typeof test !== 'string' || !test.includes('#') || mapping.has(test)) {
       throw new Error('Invalid or ambiguous binding: ' + id);
     }

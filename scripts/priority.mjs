@@ -39,7 +39,7 @@ function rank(features, strategy) {
   return { strategy, steps };
 }
 
-export function replayCoverage(cases) {
+export function coverageOrders(cases) {
   const selected = cases.filter(c => c.selected);
   if (!selected.some(c => c.coverage)) return null;
   const features = [];
@@ -63,13 +63,21 @@ export function replayCoverage(cases) {
   }
   if (!universe.size) return { unavailable: '没有可计算的变更行' };
   const orders = ['PLAN', 'TOTAL', 'ADDITIONAL'].map(strategy => rank(features, strategy));
+  return { totalLines: universe.size, orders };
+}
+
+export function replayCoverage(cases) {
+  const ranked = coverageOrders(cases);
+  if (!ranked?.orders) return ranked;
+  const { totalLines, orders } = ranked;
+  const selected = cases.filter(c => c.selected);
   const failed = new Set(selected.filter(c => c.status === 'FAIL').map(c => c.caseId));
   const valid = selected.every(c => ['PASS', 'FAIL'].includes(c.status));
   for (const order of orders) {
     const index = order.steps.findIndex(s => failed.has(s.caseId));
     order.firstFailure = valid && index >= 0 ? index + 1 : null;
     order.meanPrefixCoverage = order.steps.reduce((sum, step) => sum + step.cumulative, 0)
-      / (order.steps.length * universe.size);
+      / (order.steps.length * totalLines);
   }
-  return { totalLines: universe.size, validVerdicts: valid, orders };
+  return { totalLines, validVerdicts: valid, orders };
 }
