@@ -8,7 +8,18 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <header><div><strong>版本回归工作台</strong></div><div><button id="catalog-open">用例管理</button><button id="experiments">实验对比</button><button id="reload">刷新记录</button><button id="new">新建分析</button></div></header>
+  <header><div><strong>版本回归工作台</strong></div><div><button id="plans-open">计划历史</button><button id="catalog-open">用例管理</button><button id="experiments">实验对比</button><button id="reload">刷新记录</button><button id="new">新建分析</button></div></header>
+  <dialog id="archive" aria-labelledby="archive-title">
+    <div class="pair"><h2 id="archive-title">计划历史</h2><button id="archive-close">关闭</button></div>
+    <form id="archive-filter">
+      <input type="search" maxlength="256" aria-label="搜索计划" placeholder="项目、计划编号或提交 SHA">
+      <select aria-label="计划状态"><option value="">全部状态</option><option value="DRAFT">草稿</option><option value="CONFIRMED">已确认</option></select>
+      <button class="primary">查询</button>
+    </form>
+    <p id="archive-info" role="status"></p>
+    <div id="archive-list"></div>
+    <div class="pair"><button id="archive-prev">上一页</button><button id="archive-next">下一页</button></div>
+  </dialog>
   <dialog id="workflow" aria-labelledby="workflow-title">
     <div class="pair"><h2 id="workflow-title">版本分析与测试计划</h2><button id="close">关闭</button></div>
     <form id="compare">

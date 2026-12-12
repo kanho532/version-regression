@@ -37,10 +37,28 @@ try {
   await page.locator('#project option').first().waitFor({ state: 'attached' });
   await page.locator('#base').fill('baseline');
   await page.locator('#target').fill(sha);
+  const analyzed = page.waitForResponse(r => r.url().endsWith('/api/analyze'));
   await click('生成推荐计划');
+  async function reopen(id, status) {
+    await page.reload();
+    await click('计划历史');
+    await page.getByLabel('搜索计划').fill(id);
+    await page.getByLabel('计划状态').selectOption(status);
+    await click('查询');
+    await page.locator('#archive-list button[data-id="' + id + '"]').click();
+    await page.locator('#workflow').waitFor();
+    assert.ok(await page.locator('#compare').isHidden());
+  }
+  const { draft } = await (await analyzed).json();
+  await reopen(draft.planId, 'DRAFT');
   await page.getByRole('checkbox', { name: /外部库存复核/ }).check();
   await page.getByPlaceholder('填写调整理由').filter({ visible: true }).fill('全量核对');
+  const confirmed = page.waitForResponse(r => r.url().endsWith('/api/confirm'));
   await click('确认计划');
+  const { planId } = await (await confirmed).json();
+  await reopen(planId, 'CONFIRMED');
+  await page.locator('#workflow').getByText(/人工调整.*全量核对/).waitFor();
+  assert.ok(await page.getByRole('checkbox', { name: /外部库存复核/ }).isDisabled());
   await page.getByText(/内置执行器不支持.*TC-EXTERNAL v2/).waitFor();
   assert.equal(await page.locator('#execute').isVisible(), false);
   await page.getByText('导入 JUnit XML 报告').click();
@@ -63,6 +81,7 @@ try {
   assert.equal(result.status, 'FAIL', JSON.stringify(result));
   assert.equal(result.counts.PASS, 2);
   const report = explainRun({ runId: result.runId });
+  assert.equal(report.planId, planId);
   assert.equal(report.sha, sha);
   assert.equal(report.cases.find(c => c.caseId === 'TC-EXTERNAL').revision, 2);
   await page.locator('#detail').getByText(/0\.09.*0\.10/).first().waitFor();

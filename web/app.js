@@ -204,6 +204,8 @@ function clearReview() {
 }
 
 byId('new').onclick = () => {
+  if (byId('compare').hidden) clearReview();
+  byId('compare').hidden = false;
   workflow.showModal();
   if (draft) return;
   perform('正在读取项目…', async () => {
@@ -277,6 +279,7 @@ function choice(item) {
     const path = [...evidence.path.map(edge => edge.from), evidence.seed];
     block.append(element('p', names[evidence.side] + '　' + path.join(' → '), 'path'));
   }
+  if (item.adjustmentReason) block.append(element('p', '人工调整　' + item.adjustmentReason));
   block.append(reason);
   return block;
 }
@@ -289,21 +292,7 @@ byId('compare').onsubmit = event => {
       projectId: byId('project').value, base: byId('base').value,
       target: byId('target').value, depth: Number(byId('depth').value),
     });
-    draft = result.draft;
-    const { baseSha, targetSha, changes, unboundTypes, diagnostics } = result.analysis;
-    const summary = element('div');
-    summary.append(element('code', baseSha.slice(0, 10) + ' → ' + targetSha.slice(0, 10)),
-      element('p', '变更类型 ' + changes.length + ' 个　' + changes.map(change => change.type).join('、')));
-    if (unboundTypes.length) summary.append(element('p', '未直接绑定用例　' + unboundTypes.join('、')));
-    const issues = [...diagnostics.base, ...diagnostics.target];
-    if (issues.length || diagnostics.outsideJavaScope.length) {
-      summary.append(element('p', '解析诊断 ' + issues.length + ' 条，范围外文件 ' +
-        diagnostics.outsideJavaScope.length + ' 个，请复核测试范围。', 'mismatch'));
-    }
-    const diffs = result.analysis.files.map((file, index) => diffPanel(result.analysis.analysisId, file, index));
-    byId('choices').replaceChildren(summary, ...diffs, ...draft.items.map(choice));
-    byId('review').hidden = false;
-    feedback.textContent = '已勾选推荐用例，可调整后确认。';
+    renderReview(result);
   });
 };
 
@@ -320,16 +309,7 @@ byId('review').onsubmit = event => {
   });
   perform('正在确认…', async () => {
     const plan = await submit('confirm', { draftId: draft.planId, adjustments: edits });
-    confirmed = { ...plan, requestId: crypto.randomUUID() };
-    byId('confirm').hidden = true;
-    feedback.textContent = '已确认计划　' + plan.planId;
-    byId('import-panel').hidden = false;
-    byId('import-target').textContent = plan.targetSha;
-    const { registered, unsupported, canRun } = plan.options;
-    byId('execute').hidden = !canRun;
-    if (!registered) feedback.append(element('p', '目标提交未登记为订单样例，可导入外部测试结果。'));
-    if (unsupported.length) feedback.append(element('p', '内置执行器不支持以下用例，请导入外部报告。' +
-      unsupported.map(c => c.caseId + ' v' + c.revision).join('、')));
+    renderConfirmed(plan);
   });
 };
 
@@ -605,3 +585,108 @@ byId('case-form').onsubmit = async event => {
     if (request === catalogRequest) caseFields.disabled = projectChoice.disabled = caseChoice.disabled = false;
   }
 };
+
+function renderReview(result) {
+  draft = result.draft;
+  const { baseSha, targetSha, changes, unboundTypes, diagnostics } = result.analysis;
+  const summary = element('div');
+  summary.append(element('code', baseSha.slice(0, 10) + ' → ' + targetSha.slice(0, 10)),
+    element('p', '变更类型 ' + changes.length + ' 个　' + changes.map(change => change.type).join('、')));
+  if (unboundTypes.length) summary.append(element('p', '未直接绑定用例　' + unboundTypes.join('、')));
+  const issues = [...diagnostics.base, ...diagnostics.target];
+  if (issues.length || diagnostics.outsideJavaScope.length) {
+    summary.append(element('p', '解析诊断 ' + issues.length + ' 条，范围外文件 ' +
+      diagnostics.outsideJavaScope.length + ' 个，请复核测试范围。', 'mismatch'));
+  }
+  const diffs = (result.analysis.analysisId ? result.analysis.files : []).map((file, index) => diffPanel(result.analysis.analysisId, file, index));
+  byId('choices').replaceChildren(summary, ...diffs, ...draft.items.map(choice));
+  byId('review').hidden = false;
+  feedback.textContent = '已勾选推荐用例，可调整后确认。';
+}
+
+function renderConfirmed(plan) {
+  confirmed = { ...plan, requestId: crypto.randomUUID() };
+  byId('confirm').hidden = true;
+  feedback.textContent = '已确认计划　' + plan.planId;
+  byId('import-panel').hidden = false;
+  byId('import-target').textContent = plan.targetSha;
+  const { registered, unsupported, canRun } = plan.options;
+  byId('execute').hidden = !canRun;
+  if (!registered) feedback.append(element('p', '目标提交未登记为订单样例，可导入外部测试结果。'));
+  if (unsupported.length) feedback.append(element('p', '内置执行器不支持以下用例，请导入外部报告。' +
+    unsupported.map(c => c.caseId + ' v' + c.revision).join('、')));
+}
+
+const archive = byId('archive');
+const archiveList = byId('archive-list');
+const archiveInfo = byId('archive-info');
+const archiveFilter = byId('archive-filter');
+let archiveRequest = 0;
+let pageOffset = 0;
+let filters = {};
+const pageSize = 10;
+
+async function reopenPlan(planId) {
+  const request = ++archiveRequest;
+  archiveInfo.textContent = '正在核对计划…';
+  try {
+    const plan = await query('/api/plan?' + new URLSearchParams({ planId }));
+    if (request !== archiveRequest || !archive.open) return;
+    clearReview();
+    byId('compare').hidden = true;
+    renderReview({ draft: plan, analysis: plan.analysis });
+    const { projectId, catalogVersion } = plan.analysis;
+    byId('choices').prepend(element('p', (projectId || '本地归档') + ' · 用例目录版本 ' +
+      (catalogVersion ?? '未记录') + ' · ' + planId));
+    byId('choices').disabled = plan.status === 'CONFIRMED';
+    if (plan.status === 'CONFIRMED') renderConfirmed(plan);
+    archive.close();
+    workflow.showModal();
+    workflow.scrollTop = 0;
+  } catch (error) {
+    archiveInfo.textContent = error.message;
+  }
+}
+
+async function listPlans(offset) {
+  const request = ++archiveRequest;
+  archiveList.replaceChildren();
+  archiveInfo.textContent = '正在读取计划…';
+  byId('archive-prev').disabled = byId('archive-next').disabled = true;
+  try {
+    const data = await query('/api/plans?' + new URLSearchParams({ ...filters, offset, limit: pageSize }));
+    if (request !== archiveRequest) return;
+    pageOffset = offset;
+    archiveInfo.textContent = (data.total ? '第 ' + (offset + 1) + '–' + (offset + data.plans.length) +
+      ' 条，共 ' + data.total + ' 条' : '没有匹配的计划') +
+      (data.warnings.length ? ' · 无法读取 ' + data.warnings.length + ' 条' : '');
+    for (const p of data.plans) {
+      const button = element('button');
+      button.dataset.id = p.planId;
+      button.append(element('strong', (p.projectId || '本地归档') + ' · ' +
+        (p.status === 'DRAFT' ? '草稿' : '已确认') + ' · 已选 ' + p.selected + '/' + p.total),
+        element('small', (p.baseSha || '').slice(0, 10) + ' → ' + p.targetSha.slice(0, 10) +
+        '　' + new Date(p.savedAt).toLocaleString('zh-CN')), element('code', p.planId));
+      button.onclick = () => reopenPlan(p.planId);
+      archiveList.append(button);
+    }
+    archiveList.scrollTop = 0;
+    byId('archive-prev').disabled = !offset;
+    byId('archive-next').disabled = offset + pageSize >= data.total;
+  } catch (error) {
+    if (request === archiveRequest) archiveInfo.textContent = error.message;
+  }
+}
+
+archiveFilter.onsubmit = event => {
+  event.preventDefault();
+  filters = { search: archiveFilter.querySelector('input').value, status: archiveFilter.querySelector('select').value };
+  listPlans(0);
+};
+byId('plans-open').onclick = () => {
+  archive.showModal();
+  archiveFilter.requestSubmit();
+};
+byId('archive-close').onclick = () => archive.close();
+byId('archive-prev').onclick = () => listPlans(pageOffset - pageSize);
+byId('archive-next').onclick = () => listPlans(pageOffset + pageSize);

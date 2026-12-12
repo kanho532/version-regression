@@ -90,3 +90,11 @@ fieldset { min-width:0; border:0; padding:0; margin:16px 0; }
 #case-form textarea { font:14px/1.6 Consolas,monospace; color:inherit; padding:10px; border:1px solid #d1dae1; border-radius:7px; resize:vertical; }
 #case-form button { margin-top:12px; }
 @media(max-width:640px) { header,header div { flex-wrap:wrap; } }
+header { flex-wrap:wrap; }
+header div { flex-wrap:wrap; }
+#archive-filter { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+#archive-filter input { min-width:0; flex:1 1 230px; }
+#archive-list { margin:12px 0; max-height:55vh; overflow:auto; }
+#archive-list button { width:100%; text-align:left; display:block; margin-bottom:8px; overflow-wrap:anywhere; }
+#archive-list button:hover { border-color:#087567; background:#f2faf9; }
+#archive-list small { display:block; }
