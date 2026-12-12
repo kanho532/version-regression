@@ -163,6 +163,12 @@ if (process.argv.includes('--browser')) {
   const { once } = await import('node:events');
   const { workbench } = await import('./workbench.mjs');
   const analysis = analyze(repo, 'HEAD^', 'HEAD');
+  const linkedCatalog = { cases: catalog.cases.map((item, i) => ({ ...item,
+    junit: ['checks.Inherit#check', 'checks.Separate#check', 'checks.Cyclic#check'][i] })) };
+  const linked = store.draft({ ...analysis, projectId }, linkedCatalog);
+  assert.equal(analysis.recommendations.length, 0);
+  assert.deepEqual(linked.items.map(item => item.selected), [true, false, true]);
+  assert.equal(linked.items[0].testImpact.kind, 'TEST_DEPENDENCY_CHANGED');
   const snapshot = store.draft({ ...analysis, projectId }, catalog);
   const confirmed = store.confirm(snapshot.planId, [{ caseId: 'TC-ROUND', selected: true, reason: '检查依赖路径' }]);
   const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');

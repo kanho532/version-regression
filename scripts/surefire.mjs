@@ -88,6 +88,7 @@ export function importDocuments({ planId, sha, executionId, bindings, documents:
   if (!bindings || typeof bindings !== 'object' || Array.isArray(bindings)) throw new Error('Invalid bindings');
   for (const [id, test] of Object.entries(bindings)) {
     const item = selected.find(entry => entry.caseId === id);
+    if (item?.junit && item.junit !== test) throw Error('测试方法与用例目录不符 ' + id);
     if (plan.schedule && !plan.schedule.evidence.some(e => e.caseId === id && e.test === test)) {
       throw Error('Scheduled baseline method mismatch: ' + id);
     }
@@ -125,7 +126,8 @@ export function importDocuments({ planId, sha, executionId, bindings, documents:
   if (preview) {
     return { status, counts, coverage, tests: results.map(({ test, status, caseId, coverage }) =>
       isolated ? { test, status, caseId, coverage } : { test, status }),
-      cases: selected.map(({ caseId, revision, title }) => ({ caseId, revision, title })) };
+      cases: selected.map(({ caseId, revision, title, junit }) => ({ caseId, revision, title,
+        requiredTest: junit ?? plan.schedule?.evidence.find(e => e.caseId === caseId)?.test })) };
   }
   const group = 'surefire-' + hash(JSON.stringify([planId, executionId]));
   mkdirSync(directory, { recursive: true });

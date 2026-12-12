@@ -1,9 +1,12 @@
+import { PlanStore } from './plans.mjs';
+import { bindMethods } from './maven-plan.mjs';
+import { importDocuments } from './surefire.mjs';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { analyzeVersions, projectCatalog, reviseCase, draftPlan } from './analysis-service.mjs';
 import { createFixture } from './create-fixture.mjs';
-import { root, writeJson } from './runtime.mjs';
+import { git, root, writeJson } from './runtime.mjs';
 
 const repo = createFixture();
 process.env.REGRESSION_PROJECTS = join(repo, 'projects.json');
@@ -35,3 +38,31 @@ assert.equal(latest.find(c => c.caseId === 'TC-STOCK').selected, true);
 assert.equal(latest.find(c => c.caseId === 'TC-NEW').selected, true);
 assert.equal(readFileSync(catalog, 'utf8'), original);
 console.log('Catalog isolation, concurrent writes, new recommendations and frozen analysis passed.');
+
+const method = 'demo.order.CheckoutTest#roundsAfterSum';
+const next = await projectCatalog('order');
+const binding = { ...next.catalog.cases[0], projectId: 'order', token: next.token, junit: method };
+await assert.rejects(reviseCase({ ...binding, junit: 'invalid' }));
+const linked = await reviseCase(binding);
+assert.equal(linked.catalog.cases[0].revision, 2);
+await assert.rejects(reviseCase({ ...binding, token: linked.token, id: 'TC-NORMAL' }), /已绑定/);
+const testFile = join(repo, 'src/test/java/demo/order/CheckoutTest.java');
+const base = git(repo, 'rev-parse', 'HEAD').trim();
+writeFileSync(testFile, readFileSync(testFile, 'utf8').replace('0.09', '0.11'));
+git(repo, 'add', 'src/test/java');
+git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Change only the test assertion');
+const testOnly = await analyzeVersions({ projectId: 'order', base, target: 'HEAD' });
+const draft = draftPlan(testOnly);
+assert.equal(testOnly.changes.length, 0);
+assert.deepEqual(draft.items.filter(c => c.selected).map(c => c.caseId), ['TC-ROUND']);
+assert.equal(draft.items[0].testImpact.kind, 'TEST_METHOD_CHANGED');
+const confirmed = new PlanStore().confirm(draft.planId);
+const selected = confirmed.items.filter(c => c.selected);
+const wrong = 'demo.order.CheckoutTest#ordinaryOrder';
+assert.throws(() => bindMethods(confirmed, selected, [{ caseId: 'TC-ROUND', revision: 2, test: wrong }]), /目录/);
+assert.throws(() => importDocuments({ planId: confirmed.planId, sha: testOnly.targetSha, executionId: 'test',
+  bindings: { 'TC-ROUND': wrong }, documents: [] }), /目录/);
+await reviseCase({ ...binding, token: linked.token, revision: 2, junit: null });
+assert.equal((await projectCatalog('order')).catalog.cases[0].junit, undefined);
+assert.equal(draftPlan(testOnly).items[0].junit, method);
+console.log('Verified test-only recommendations, binding revisions and rejection of mismatched execution methods.');

@@ -30,9 +30,10 @@ export function prepareSchedule(store, planId, { sha, pairs }, read) {
   const before = testIndex(plan.analysis.baseTests);
   const after = testIndex(plan.analysis.targetTests);
   const evidence = [];
-  const features = selected.map(({ caseId, revision }) => {
+  const features = selected.map(({ caseId, revision, junit: required }) => {
     const pair = pairs.find(p => p.caseId === caseId);
     if (!pair || pair.revision !== revision) throw Error('Missing or stale baseline case: ' + caseId);
+    if (required && pair.test !== required) throw Error('基线方法与用例目录不符 ' + caseId);
     const junit = read(pair.junit);
     const jacoco = read(pair.jacoco);
     const records = parseReport(new TextDecoder('utf-8', { fatal: true }).decode(junit));

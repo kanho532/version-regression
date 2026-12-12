@@ -94,6 +94,7 @@ function caseView(item, runId, changes) {
     }
     panel.append(table);
   }
+  panel.append(testReason(item));
   for (const reason of item.reasons) {
     const chain = [...reason.path.map(edge => edge.from), reason.seed];
     panel.append(element('p', names[reason.side] + '　' + chain.join(' → '), 'path'));
@@ -144,7 +145,7 @@ function caseView(item, runId, changes) {
 
 const outcomes = { NEW_FAILURE: '新增失败', PERSISTENT_FAILURE: '持续失败', FIXED: '已修复',
   STABLE_PASS: '持续通过', UNCOMPARABLE: '不可比较' };
-const exclusions = { TEST_DEPENDENCY_CHANGED: '跨文件测试依赖已变化', TEST_SOURCE_UNKNOWN: '测试源码缺失或方法不唯一', TEST_METHOD_CHANGED: '测试方法已变化',
+const exclusions = { TEST_ADDED: '目标版本新增测试', TEST_REMOVED: '目标版本未发现原测试，请检查绑定', TEST_DEPENDENCY_CHANGED: '跨文件测试依赖已变化', TEST_SOURCE_UNKNOWN: '测试源码缺失或方法不唯一', TEST_METHOD_CHANGED: '测试方法已变化',
   TEST_CONTEXT_CHANGED: '测试共享上下文已变化', NO_BASELINE_VERDICT: '旧计划未记录基线结果', DIFFERENT_EXECUTOR: '执行器不同', CATALOG_CHANGED: '目录增删', REVISION_CHANGED: '用例修订变化',
   NO_VERDICT: '缺少可比结论', CONTRACT_CHANGED: '用例定义或判定规则变化' };
 
@@ -562,6 +563,13 @@ function patchPanel(title, url) {
   return panel;
 }
 
+function testReason(item) {
+  if (!item.junit) return document.createDocumentFragment();
+  const reason = exclusions[item.testImpact.kind] ?? '测试源码未发现变化';
+  const files = item.testImpact.changedDependencies;
+  return element('p', item.junit + ' · ' + reason + (files.length ? ' · ' + files.join('、') : ''), 'path');
+}
+
 function choice(item) {
   const block = element('div', null, 'choice');
   const label = element('label');
@@ -579,7 +587,7 @@ function choice(item) {
     reason.required = !reason.hidden;
   };
   label.append(box, item.title + ' · ' + item.caseId);
-  block.append(label);
+  block.append(label, testReason(item));
   for (const evidence of item.reasons) {
     const path = [...evidence.path.map(edge => edge.from), evidence.seed];
     block.append(element('p', names[evidence.side] + '　' + path.join(' → '), 'path'));
@@ -711,8 +719,15 @@ byId('import-form').onsubmit = event => {
       select.add(new Option('未绑定', ''));
       for (const [method, status] of methods) {
         const option = new Option((names[status] ?? '重复') + ' · ' + method, method);
+        if (item.requiredTest && item.requiredTest !== method) continue;
         option.disabled = status === 'DUPLICATE';
+        option.selected = !option.disabled && item.requiredTest === method;
         select.add(option);
+      }
+      if (item.requiredTest) {
+        select.value = methods.has(item.requiredTest) && methods.get(item.requiredTest) !== 'DUPLICATE' ? item.requiredTest : '';
+        select.disabled = true;
+        label.append(element('small', '　计划绑定 ' + item.requiredTest));
       }
       label.append(select);
       block.append(label);
@@ -929,6 +944,7 @@ function populateCase() {
   byId('case-id').value = item?.id ?? '';
   byId('case-id').readOnly = Boolean(item);
   byId('case-title').value = item?.title ?? '';
+  byId('case-junit').value = item?.junit ?? '';
   byId('case-types').value = item?.types.join('\n') ?? '';
   catalogMessage.textContent = '目录版本 ' + currentCatalog.version + ' · ' +
     (item ? '当前修订 ' + item.revision : '新增用例');
@@ -988,6 +1004,7 @@ byId('case-form').onsubmit = async event => {
   catalogMessage.textContent = '正在保存…';
   try {
     const data = await submit('catalog', { projectId: projectChoice.value, id, revision,
+      junit: byId('case-junit').value.trim() || null,
       token: currentCatalog.token, title: byId('case-title').value,
       types: byId('case-types').value.split(/\r?\n/).map(t => t.trim()).filter(Boolean) });
     if (request === catalogRequest) {

@@ -431,3 +431,11 @@ npm run maven:plan -- $ordered.planId .local/methods.json --execute $sha --cover
 打开确认计划的「绑定 Maven 测试方法」，选择方法后展开「查看测试文件差异」。若有变化的辅助文件，展开「查看测试依赖路径」并选择「查看辅助文件差异」。已保存的排序计划及对应运行也可从依赖路径打开辅助文件差异。仅引用关系变化时，辅助文件本身可能没有直接改动。
 
 MCP 只读工具 `junit_diff({ planId, test })` 返回测试所在文件的 Git 差异，包含文件中其他方法的改动。传入 `dependency` 可查看 discover_junit 所列 changedDependencies 的指定项，序号从 0 开始。工具不接收自定义文件路径或提交号。差异从登记仓库的计划提交读取，需要两版测试依赖快照以及仍然可用的 Git 历史。超过 128000 个字符的差异需在本机 Git 查看。
+
+### 仅测试源码变更时推荐复测
+
+在「用例管理」填写可选的 JUnit 方法字段，例如 `demo.order.CheckoutTest#roundsAfterSum`，或在用例目录 JSON 中设置对应的 junit 属性。每个方法在同一目录内只能绑定一条用例。更改或清空绑定会增加用例修订号，旧计划保持原记录。请先重新构建 Java 分析器，使其能读取新增字段。
+
+计划生成时合并生产代码影响范围和已绑定的测试源码变化。即使没有生产代码变更，新增测试、方法修改、共享上下文或辅助依赖变化也能触发推荐。找不到方法、重复声明或无法确认源码时保守选中并提示复核，请在确认前检查过期绑定。未设置 junit 的用例沿用原有推荐规则。Java 分析报告中的 recommendations 仅反映生产代码，合并结果见工作台和 Agent 的 draft_plan、get_impact 返回的 items 与 testImpact。
+
+已冻结的绑定会预填 Maven 模板和网页方法选择器，执行、基线排序及导入报告时会拒绝不一致的方法。测试源码变化属于复测理由，不直接说明产品存在缺陷。执行 `npm run test:catalog` 和 `npm run test:test-source -- --browser` 验证仅修改测试与共享依赖的场景。

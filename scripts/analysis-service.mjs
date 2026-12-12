@@ -132,8 +132,8 @@ export async function discoverTests({ planId }) {
   const previous = testIndex(base);
   const current = testIndex(target);
   return { planId, baseSha: base.sha, targetSha: target.sha,
-    cases: selected.map(({ caseId, title, revision }) => ({ caseId, title, revision,
-      requiredTest: schedule?.evidence.find(e => e.caseId === caseId)?.test })),
+    cases: selected.map(({ caseId, title, revision, junit }) => ({ caseId, title, revision,
+      requiredTest: junit ?? schedule?.evidence.find(e => e.caseId === caseId)?.test })),
     methods: target.methods.map(item => ({ ...item, inBaseline: previous.has(item.test),
       ...dependencyEvidence(previous.get(item.test), current.get(item.test)),
       sourceCheck: sourceCheck(previous.get(item.test), current.get(item.test)) })),

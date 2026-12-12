@@ -102,6 +102,7 @@
       <fieldset disabled>
         <label>用例编号<input id="case-id" required pattern="[A-Za-z0-9_\-]+" placeholder="TC-EXAMPLE"></label>
         <label>用例标题<input id="case-title" required maxlength="300"></label>
+        <label>JUnit 方法（选填）<input id="case-junit" maxlength="500" placeholder="demo.order.CheckoutTest#ordinaryOrder"></label>
         <label>关联 Java 类（每行一个全限定名）<textarea id="case-types" required rows="4" placeholder="demo.order.CheckoutService"></textarea></label>
         <p>保存后仅影响后续项目分析。内置订单执行器只支持预设用例第 1 版。</p>
         <button class="primary">保存用例</button>

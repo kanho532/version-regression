@@ -94,6 +94,7 @@ try {
   await page.locator('#catalog-case').selectOption('');
   await page.locator('#case-id').fill('TC-ADDED');
   await page.locator('#case-title').fill('库存复核');
+  await page.locator('#case-junit').fill('demo.order.CheckoutTest#ordinaryOrder');
   await page.locator('#case-types').fill('demo.order.InventoryService');
   await click('保存用例');
   await catalog.getByText(/当前修订 1.*已保存/).waitFor();
@@ -101,6 +102,7 @@ try {
   await page.locator('#case-types').fill('demo.order.CheckoutService');
   await click('保存用例');
   await catalog.getByText(/当前修订 2.*已保存/).waitFor();
+  assert.equal(await page.locator('#case-junit').inputValue(), 'demo.order.CheckoutTest#ordinaryOrder');
   await catalog.getByText('关闭').click();
   await click('新建分析');
   await page.locator('#base').fill('baseline');

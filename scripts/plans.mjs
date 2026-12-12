@@ -1,3 +1,5 @@
+import { testIndex, sourceCheck, dependencyEvidence } from './test-source.mjs';
+import { junitMethod } from './catalog.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { linkSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -68,14 +70,28 @@ export class PlanStore {
 
   draft(analysis, catalog) {
     const remaining = new Map(analysis.recommendations.map(item => [item.caseId, item]));
-    const items = catalog.cases.map(({ id, title, revision, types }) => {
+    const before = testIndex(analysis.baseTests);
+    const after = testIndex(analysis.targetTests);
+    const bindings = new Set();
+    const items = catalog.cases.map(({ id, title, revision, types, junit }) => {
       const recommendation = remaining.get(id);
       if (recommendation && (recommendation.revision !== revision || recommendation.title !== title)) {
         throw new Error('Catalog changed since analysis: ' + id);
       }
       remaining.delete(id);
-      return { caseId: id, title, revision, types, recommended: Boolean(recommendation),
-        selected: Boolean(recommendation), reasons: recommendation?.reasons ?? [],
+      let testImpact;
+      if (junit !== undefined) {
+        if (!junitMethod.safeParse(junit).success || bindings.has(junit)) throw Error('Invalid or duplicate JUnit binding');
+        bindings.add(junit);
+        const base = before.get(junit);
+        const target = after.get(junit);
+        const kind = !before.has(junit) && target ? 'TEST_ADDED'
+          : base && !after.has(junit) ? 'TEST_REMOVED' : sourceCheck(base, target);
+        testImpact = { kind, ...dependencyEvidence(base, target) };
+      }
+      const recommended = Boolean(recommendation || (testImpact && testImpact.kind !== 'UNCHANGED'));
+      return { caseId: id, title, revision, types, recommended, ...(junit ? { junit, testImpact } : {}),
+        selected: recommended, reasons: recommendation?.reasons ?? [],
         methodPaths: recommendation?.methodPaths ?? [] };
     });
     if (remaining.size || new Set(items.map(item => item.caseId)).size !== items.length) {

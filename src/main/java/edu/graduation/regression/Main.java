@@ -127,6 +127,7 @@ public final class Main {
         }
     }
 
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties("junit")
     public record TestCase(String id, String title, int revision, List<String> types) {}
     record Recommendation(String caseId, String title, int revision, List<Impact> reasons, List<MethodGraph.Route> methodPaths) {}
     record Diagnostics(List<String> base, List<String> target, List<FileChange> outsideJavaScope) {}

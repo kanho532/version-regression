@@ -10,7 +10,7 @@ import { projects } from './analysis-service.mjs';
 import { PlanStore } from './plans.mjs';
 import { importDocuments, importIsolated, parseReport } from './surefire.mjs';
 
-const method = z.string().max(500).regex(/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*#[A-Za-z_][A-Za-z0-9_]*$/);
+import { junitMethod as method } from './catalog.mjs';
 const mapping = z.array(z.object({
   caseId: z.string(), revision: z.number().int().positive(), test: method
 }).strict()).nonempty();
@@ -22,9 +22,10 @@ export function bindMethods(plan, selected, input) {
   if (unique.size !== rows.length || byCase.size !== rows.length || rows.length !== selected.length) {
     throw Error('每条入选用例必须唯一绑定一个方法');
   }
-  return selected.map(({ caseId, revision }) => {
+  return selected.map(({ caseId, revision, junit }) => {
     const row = byCase.get(caseId);
     if (!row || row.revision !== revision) throw Error('用例或修订号不匹配 ' + caseId);
+    if (junit && junit !== row.test) throw Error('测试方法与用例目录不符 ' + caseId);
     if (plan.schedule && !plan.schedule.evidence.some(e => e.caseId === caseId && e.test === row.test)) {
       throw Error('测试方法与基线不符 ' + caseId);
     }
@@ -156,8 +157,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const store = new PlanStore();
     const plan = store.read(planId);
     const sha = plan.analysis.targetSha;
-    const rows = store.execution(planId, sha).map(({ caseId, revision }) => ({
-      caseId, revision, test: plan.schedule?.evidence.find(e => e.caseId === caseId)?.test ?? ''
+    const rows = store.execution(planId, sha).map(({ caseId, revision, junit }) => ({
+      caseId, revision, test: junit ?? plan.schedule?.evidence.find(e => e.caseId === caseId)?.test ?? ''
     }));
     if (target === undefined) {
       console.error('基线提交 ' + plan.analysis.baseSha + '　目标提交 ' + sha);
