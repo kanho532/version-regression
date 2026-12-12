@@ -23,12 +23,20 @@ try {
   const compare = args => client.callTool({ name: 'compare_strategies', arguments: args });
   assert.equal((await compare({ id: '../plans' })).isError, true);
   const batches = list.structuredContent.batches;
-  for (const kind of ['JUNIT', 'LABELED']) {
+  for (const kind of ['JUNIT', 'LABELED', 'DISPATCH']) {
     const batch = batches.find(b => b.kind === kind);
     if (!batch) continue;
     const { id } = batch;
     const all = (await compare({ id })).structuredContent;
-    assert.equal(all.basis, kind === 'JUNIT' ? 'NEW_FAILURES' : 'LABELED');
+    assert.equal(all.basis, kind === 'LABELED' ? 'LABELED' : 'NEW_FAILURES');
+    if (kind === 'DISPATCH') {
+      const removed = (await compare({ id, sample: 2, caseId: 'Checkout' })).structuredContent;
+      assert.deepEqual(removed.observations, [{ id: 'Checkout', expected: 90, before: 90, after: 100 }]);
+      assert.deepEqual(removed.paths.map(p => p.side), ['BASE']);
+      assert.equal(removed.paths[0].edges[0].kind, 'INTERFACE_DISPATCH');
+      assert.equal(removed.rows.find(r => r.strategy === 'target3').missed, true);
+      assert.equal(removed.rows.find(r => r.strategy === 'dual3').missed, false);
+    }
     const caseId = all.relevant[0] ?? all.rows.find(r => r.strategy === 'full').selected[0];
     const single = (await compare({ id, caseId })).structuredContent;
     assert.equal(single.rows.length, 7);

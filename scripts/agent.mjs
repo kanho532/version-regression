@@ -27,12 +27,12 @@ registerTool('list_plans', '查询已保存的草稿和确认计划，支持按�
   search: z.string().max(256).optional(), status: z.enum(['DRAFT', 'CONFIRMED']).optional(),
   offset: z.number().int().nonnegative().optional(), limit: z.number().int().min(1).max(100).optional()
 }, args => new PlanStore().list(args));
-registerTool('list_experiments', '按时间倒序列出实验批次。LABELED 为人工标注，JUNIT 为全量执行。', {
+registerTool('list_experiments', '按时间倒序列出实验批次。LABELED 为人工标注，JUNIT 为全量执行，DISPATCH 为接口调用实验。', {
   offset: z.number().int().nonnegative().default(0), limit: z.number().int().min(1).max(100).default(20),
 }, async ({ offset, limit }) => {
   const batches = await experiments();
-  return { total: batches.length, batches: batches.slice(offset, offset + limit).map(({ id, time }) => ({
-    id, time: time.toISOString(), kind: id.startsWith('junit-') ? 'JUNIT' : 'LABELED'
+  return { total: batches.length, batches: batches.slice(offset, offset + limit).map(({ id, time, kind }) => ({
+    id, time: time.toISOString(), kind
   })) };
 });
 registerTool('compare_strategies', '按批次与样本序号（从 1 开始）查看策略指标和漏选。指定用例时仅压缩明细，指标仍覆盖整个样本。', {
@@ -41,11 +41,15 @@ registerTool('compare_strategies', '按批次与样本序号（从 1 开始）�
   const samples = await comparison(id);
   const item = samples[sample - 1];
   if (!item) throw Error('样本序号超出范围');
-  const basis = item.targetRun ? 'NEW_FAILURES' : 'LABELED';
+  const basis = item.targetRun || item.observations ? 'NEW_FAILURES' : 'LABELED';
   const result = { id, sample, total: samples.length, basis, ...item };
   if (!caseId) return result;
   if (!item.rows.some(r => r.strategy === 'full' && r.selected.includes(caseId))) throw Error('未知用例编号');
   result.caseId = caseId;
+  if (item.observations) {
+    result.observations = item.observations.filter(o => o.id === caseId);
+    result.paths = item.paths.filter(p => p.id === caseId);
+  }
   result.rows = item.rows.map(({ selected, missed, extra, ...metrics }) => ({
     ...metrics, selectedCount: selected.length, selected: selected.includes(caseId),
     missed: missed.includes(caseId), extra: extra.includes(caseId)

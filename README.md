@@ -210,4 +210,6 @@ Agent 的 `list_plans` 和工作台 GET /api/plans 支持按项目编号、计�
 
 分析器为项目内接口实例方法及方法引用添加 INTERFACE_DISPATCH 候选边。沿项目内 extends 与 implements 查找非抽象实现，尽量用接收者静态类型限制范围。依赖图没有运行时注入信息，无法解析接收者时按声明接口保守估计。普通类型引用不会自动展开为实现类。服务配置文件仍归入 Java 源码范围外的诊断。
 
-删除优惠实现的受控样例中，目标图已无被删类型，基线图仍保留结算入口到该类型的调用路径。仅目标图会漏选 Checkout，双版本可选中。ReferenceClient 只验证静态方法引用传播，未作为运行失败计数。该样例用于展示差异，不能据此推断一般项目的召回率。
+删除优惠实现的受控样例中，目标图已无被删类型，基线图仍保留结算入口到该类型的调用路径。仅目标图会漏选 Checkout，双版本可选中。Probe 对三个版本分别执行五条用例，Checkout 和 ReferenceClient 均以 90 分为预期值，另三条对照预期 100 分。按基线通过、目标失败计算新增失败。该样例用于展示差异，不能据此推断一般项目的召回率。
+
+每次成功运行会生成 .local/experiments/dispatch-*/execution.json 与两份原始分析报告。两组样本共用原始版本作基线，分别比较修改实现与删除实现。Agent 使用 list_experiments 取得 DISPATCH 批次后，调用 compare_strategies 并指定 sample 为 2、caseId 为 Checkout 即可检查删除场景的实测值、基线调用位置和漏选策略。

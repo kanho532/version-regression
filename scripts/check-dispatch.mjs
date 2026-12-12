@@ -32,31 +32,54 @@ source('Checkout', `public class Checkout {
 }`);
 const services = join(repo, 'src/main/resources/META-INF/services');
 mkdirSync(services, { recursive: true });
+const expected = { Checkout: 90, ReferenceClient: 90, StaticClient: 100, OtherClient: 100, RegularClient: 100 };
+const ids = Object.keys(expected);
+const test = join(repo, 'src/test/java/shop');
+mkdirSync(test, { recursive: true });
+writeFileSync(join(test, 'Probe.java'), `package shop;
+public class Probe {
+    public static void main(String[] args) {
+        Rate active = java.util.ServiceLoader.load(Rate.class).findFirst().orElseThrow();
+        DefaultRate regular = new DefaultRate();
+        System.out.println("Checkout=" + Checkout.total(active));
+        System.out.println("ReferenceClient=" + new ReferenceClient().bind(active).getAsInt());
+        System.out.println("StaticClient=" + new StaticClient().total());
+        System.out.println("OtherClient=" + new OtherClient().total(regular));
+        System.out.println("RegularClient=" + new RegularClient().total(regular));
+    }
+}`);
 function commit(message, providers) {
   writeFileSync(join(services, 'shop.Rate'), providers);
   git(repo, 'add', 'src');
   git(repo, '-c', 'commit.gpgSign=false', 'commit', '-qm', message);
   const output = join(repo, message);
-  const sources = git(repo, 'ls-files', 'src/main/java').trim().split('\n');
+  const sources = git(repo, 'ls-files', 'src/main/java', 'src/test/java').trim().split('\n');
   run(javac, ['-d', output, ...sources], { cwd: repo });
-  return run(java, ['-cp', [output, join(repo, 'src/main/resources')].join(process.platform === 'win32' ? ';' : ':'),
-    'shop.Checkout'], { cwd: repo }).trim();
+  const lines = run(java, ['-cp', [output, join(repo, 'src/main/resources')].join(process.platform === 'win32' ? ';' : ':'),
+    'shop.Probe'], { cwd: repo }).trim().split(/\r?\n/);
+  const actual = Object.fromEntries(lines.map(line => {
+    const [id, value] = line.split('=');
+    return [id, Number(value)];
+  }));
+  assert.deepEqual(Object.keys(actual), ids);
+  return { sha: git(repo, 'rev-parse', 'HEAD').trim(), actual };
 }
 const baseline = commit('before', 'shop.Promo\nshop.DefaultRate\n');
 source('Promo', 'public class Promo implements SpecialRate { public int cents() { return 95; } }');
 const changed = commit('changed', 'shop.Promo\nshop.DefaultRate\n');
 unlinkSync(join(src, 'Promo.java'));
 const target = commit('after', 'shop.DefaultRate\n');
-assert.deepEqual([baseline, changed, target], ['90', '95', '100']);
+for (const [run, cents] of [[baseline, 90], [changed, 95], [target, 100]]) {
+  assert.deepEqual(run.actual, { ...expected, Checkout: cents, ReferenceClient: cents });
+}
 const catalog = join(repo, 'catalog.json');
-const ids = ['Checkout', 'ReferenceClient', 'StaticClient', 'OtherClient', 'RegularClient'];
 writeJson(catalog, { cases: ids.map(id => ({ id, title: id, revision: 1, types: ['shop.' + id] })) });
 const modified = analyze(repo, 'HEAD~2', 'HEAD~1', 3, catalog);
 assert.deepEqual(modified.recommendations.map(r => r.caseId).sort(), ['Checkout', 'ReferenceClient']);
 assert.deepEqual(modified.recommendations[0].reasons.map(r => r.side), ['BASE', 'TARGET']);
 const report = analyze(repo, 'HEAD~2', 'HEAD', 3, catalog);
 writeJson(join(repo, 'report.json'), report);
-console.log('Actual checkout cents:', baseline, '->', changed, '->', target, repo);
+console.log('Actual checkout cents:', baseline.actual.Checkout, '->', changed.actual.Checkout, '->', target.actual.Checkout, repo);
 assert.deepEqual(report.removedTypes, ['shop.Promo']);
 assert.deepEqual(report.recommendations.map(r => r.caseId).sort(), ['Checkout', 'ReferenceClient']);
 for (const r of report.recommendations) {
@@ -64,7 +87,26 @@ for (const r of report.recommendations) {
   assert.equal(r.reasons[0].side, 'BASE');
   assert.equal(r.reasons[0].path[0].kind, 'INTERFACE_DISPATCH');
 }
-const rows = evaluate(report, ids, ['Checkout']);
-assert.equal(rows.find(r => r.strategy === 'target3').recall, 0);
-assert.equal(rows.find(r => r.strategy === 'dual3').recall, 1);
+function sample(analysis, version, label) {
+  assert.equal(analysis.baseSha, baseline.sha);
+  assert.equal(analysis.targetSha, version.sha);
+  const observations = ids.map(id => ({ id, expected: expected[id], before: baseline.actual[id], after: version.actual[id] }));
+  const relevant = observations.filter(o => o.before === o.expected && o.after !== o.expected).map(o => o.id);
+  const rows = evaluate(analysis, ids, relevant);
+  assert.deepEqual(relevant, ['Checkout', 'ReferenceClient']);
+  assert.equal(rows.find(r => r.strategy === 'target3').recall, version === target ? 0 : 1);
+  assert.equal(rows.find(r => r.strategy === 'dual3').recall, 1);
+  const paths = analysis.recommendations.flatMap(r => r.reasons.map(reason =>
+    ({ id: r.caseId, side: reason.side, edges: reason.path })));
+  return { base: '原始实现', target: label, baseSha: baseline.sha, targetSha: version.sha,
+    observations, paths, relevant, rows, outsideJavaScope: analysis.diagnostics.outsideJavaScope.length };
+}
+const samples = [sample(modified, changed, '修改优惠实现'), sample(report, target, '删除优惠实现')];
+const experiments = join(root, '.local', 'experiments');
+mkdirSync(experiments, { recursive: true });
+const directory = mkdtempSync(join(experiments, 'dispatch-'));
+writeJson(join(directory, 'analysis-1.json'), modified);
+writeJson(join(directory, 'analysis-2.json'), report);
+writeJson(join(directory, 'execution.json'), samples);
+console.log('Experiment:', directory);
 console.log('Verified deleted provider, interface dispatch, method reference, static and concrete controls.');
