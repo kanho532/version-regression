@@ -65,3 +65,13 @@ npm run test:plans
 执行 `node scripts/history-cli.mjs` 按时间倒序查看结果。可追加计划 ID 和完整提交 SHA，按提交单独查询时使用 `node scripts/history-cli.mjs - <SHA>`。运行角色 TARGET、BASE、COMPARISON 分别代表计划目标、基线和其他对照版本。早期缺少计划 ID 的记录保留为 LEGACY。
 
 每次运行按用例编号与修订对账。重复或未匹配的结果放在 unmatched，计划中缺失的结果计入 MISSING。整体状态按执行错误、业务失败、不完整、全部通过的优先级汇总，明细保留各项计数。文件损坏或缺少计划时输出 warnings 并返回非零退出码。
+
+## Agent 查询工具
+
+MCP 客户端以 stdio 启动 `node`，唯一参数为本仓库 `scripts/agent.mjs` 的绝对路径。工具读取当前项目本地归档，客户端无需指定工作目录。用 `npm run test:agent` 检查握手、工具发现、分页与参数校验。
+
+1. 调用 `list_runs`，按需传入 planId、sha、offset 或 limit，取得运行 ID。
+2. 调用 `explain_run`，传入 runId 和可选的 caseId，返回用例断言、期望与实测、证据位置及文件可用性。未入选与已选但缺少结果分别显示 NOT_SELECTED 和 MISSING。
+3. 调用 `get_impact`，传入 planId 和可选的 caseId，核对提交、依赖路径、调整理由和覆盖缺口。
+
+运行浏览器验收后，使用 `node scripts/check-agent.mjs checkout-XXXXXX/defect-first` 核对该次样例的金额断言、截图、轨迹和两层依赖路径。将 checkout-XXXXXX 换成实际运行目录名。
