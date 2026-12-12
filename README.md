@@ -356,3 +356,23 @@ npm run test:web-schedule -- <原计划编号> <基线工作树>/baseline.json <
 Agent 通过只读工具 `measured_timing({})` 列出批次，以 `measured_timing({ id })` 查询配对数据。id 为包含 timing.json 的目录名。每轮 original 和 scheduled 包含实际用例顺序、首个失败位次、计划和运行编号，耗时字段单位为毫秒。可将 runId 传给 explain_run 进一步查看证据。
 
 用 `npm run test:agent -- <批次编号>` 核验 MCP 查询。已有 JUnit、人工标注和接口实验批次时，可用 `npm run test:lab -- <批次编号>` 同时验证移动端表格、差值与运行跳转。
+
+### 从已确认计划直接运行本地 Maven 测试
+
+普通登记项目可从本机命令行运行可信提交。网页和 Agent 的直接执行按钮仍仅支持已授权的订单样例。本命令会执行项目中的构建插件和测试代码，独立副本只用于隔离工作区变更，不提供安全沙箱。请先核实提交来源，准备好项目需要的 JDK、Maven 和依赖。
+
+1. 在工作台确认计划，复制计划编号和完整目标 SHA。用下面的命令生成方法绑定模板，目标 SHA 输出到标准错误。使用 PowerShell 7 可直接保存 UTF-8 文件。
+2. 保留每条 caseId 和 revision，将 test 填为全限定类名和方法名，例如 `demo.order.CheckoutTest#roundsAfterSum`。基线排序计划会预填方法。清单中的顺序不影响执行，实际顺序取自已确认计划。
+3. 核对目标提交后执行。运行结束后可用输出的 runId 在工作台查找断言与用例信息。
+
+```powershell
+$plan = "替换为计划编号"
+$sha = "替换为完整目标提交号"
+node scripts/maven-plan.mjs $plan | Set-Content -Encoding utf8NoBOM .local/methods.json
+# 编辑 .local/methods.json 后再执行
+npm run maven:plan -- $plan .local/methods.json --execute $sha
+```
+
+当前支持根目录有 pom.xml 的单模块项目、标准 Surefire 报告路径和每个方法只产生一个测试记录的普通 JUnit 用例。方法选择器仅支持 ASCII 标识符，不支持参数化测试。每条方法单独启动 Maven，最多等待 180 秒。执行器单独检出目标提交，核对 HEAD 和已跟踪文件，按计划顺序收集报告。构建使用 maven.test.failure.ignore 以便断言失败后继续执行，结果取自 XML。所有方法报告齐全才导入运行历史。
+
+退出码 0 表示全部通过，1 表示已归档但存在失败、错误或未完成项，2 表示计划、构建或报告异常。构建副本、请求、日志与已有 XML 保留在 .local/maven-runs 下，可能占用较多磁盘。使用 `npm run test:maven-plan` 验证正常报告、断言失败、错误方法和构建失败。

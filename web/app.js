@@ -344,7 +344,8 @@ async function show(run) {
       element('p', Object.entries(report.counts).map(([key, count]) => names[key] + ' ' + count).join('　')));
     if (report.schedule) section.append(schedulePanel(report.schedule, report.cases, report.scheduleReplay));
     if (report.dataset === 'surefire') {
-      section.append(element('p', 'Surefire 导入　' + report.source.executionId + '　提交由导入者声明'));
+      section.append(element('p', 'Surefire 导入　' + report.source.executionId +
+        (report.source.versionSource === 'LOCAL_MAVEN' ? '　本机 Maven 执行，已核对检出提交' : '　提交由导入者声明')));
       if (report.coverage) section.append(coveragePanel(report.coverage));
       if (report.priority) section.append(priorityPanel(report.priority));
     }

@@ -78,7 +78,7 @@ export function importIsolatedDocuments({ planId, sha, executionId, pairs, previ
 }
 
 export function importDocuments({ planId, sha, executionId, bindings, documents: buffers, coverageBytes, isolated, preview = false },
-    { store = new PlanStore(), directory = join(root, '.local', 'runs') } = {}) {
+    { store = new PlanStore(), localMaven = false, directory = join(root, '.local', 'runs') } = {}) {
   if (!/^[a-f0-9]{40}$/.test(sha) || typeof executionId !== 'string' || !executionId.trim()) {
     throw new Error('Expected complete SHA and a build execution ID');
   }
@@ -110,7 +110,7 @@ export function importDocuments({ planId, sha, executionId, bindings, documents:
       results.push({ ...record, fingerprint, caseId: item?.caseId ?? null, revision: item?.revision ?? null });
     }
   }
-  const source = { executionId, hashes, bindings: Object.entries(bindings).sort(), versionSource: 'USER_DECLARED' };
+  const source = { executionId, hashes, bindings: Object.entries(bindings).sort(), versionSource: localMaven ? 'LOCAL_MAVEN' : 'USER_DECLARED' };
   if (isolated) {
     source.isolated = results.map(result => {
       const bytes = isolated.get(result.test);

@@ -43,7 +43,9 @@
     "report:timing": "node scripts/timing.mjs",
     "test:timing": "node scripts/check-timing.mjs",
     "project:add": "node scripts/register-project.mjs",
-    "test:registration": "node scripts/check-registration.mjs"
+    "test:registration": "node scripts/check-registration.mjs",
+    "maven:plan": "node scripts/maven-plan.mjs",
+    "test:maven-plan": "node scripts/check-maven-plan.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"
