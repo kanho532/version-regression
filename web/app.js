@@ -145,7 +145,7 @@ function caseView(item, runId, changes) {
 
 const outcomes = { NEW_FAILURE: '新增失败', PERSISTENT_FAILURE: '持续失败', FIXED: '已修复',
   STABLE_PASS: '持续通过', UNCOMPARABLE: '不可比较' };
-const exclusions = { TEST_ADDED: '目标版本新增测试', TEST_REMOVED: '目标版本未发现原测试，请检查绑定', TEST_DEPENDENCY_CHANGED: '跨文件测试依赖已变化', TEST_SOURCE_UNKNOWN: '测试源码缺失或方法不唯一', TEST_METHOD_CHANGED: '测试方法已变化',
+const exclusions = { DUPLICATE_REPORT: '重复导入同一份 XML', TEST_ADDED: '目标版本新增测试', TEST_REMOVED: '目标版本未发现原测试，请检查绑定', TEST_DEPENDENCY_CHANGED: '跨文件测试依赖已变化', TEST_SOURCE_UNKNOWN: '测试源码缺失或方法不唯一', TEST_METHOD_CHANGED: '测试方法已变化',
   TEST_CONTEXT_CHANGED: '测试共享上下文已变化', NO_BASELINE_VERDICT: '旧计划未记录基线结果', DIFFERENT_EXECUTOR: '执行器不同', CATALOG_CHANGED: '目录增删', REVISION_CHANGED: '用例修订变化',
   NO_VERDICT: '缺少可比结论', CONTRACT_CHANGED: '用例定义或判定规则变化' };
 
@@ -178,6 +178,10 @@ function repeatPanel(target) {
           const entry = element('p', (names[observation.status] ?? observation.status) + ' · ' +
             new Date(run.recordedAt).toLocaleString('zh-CN') +
             (observation.reason ? ' · 排除原因　' + (exclusions[observation.reason] ?? observation.reason) : ''));
+          if (observation.duplicateOf) {
+            entry.append(element('br'), element('code', '计入记录 ' + observation.duplicateOf),
+              element('br'), element('code', 'XML SHA-256 ' + observation.fingerprint));
+          }
           if (run.runId === data.runId) entry.append(element('code', '　当前运行 ' + run.runId));
           else {
             const open = element('button', run.runId);

@@ -6,7 +6,7 @@ import { createFixture } from './create-fixture.mjs';
 import { analyze, git, java, root, run, writeJson } from './runtime.mjs';
 import { PlanStore } from './plans.mjs';
 import { discoverTests, junitDiff } from './analysis-service.mjs';
-import { compareReports, explainRun, explainSchedule } from './queries.mjs';
+import { summarizeRepeats, compareReports, explainRun, explainSchedule } from './queries.mjs';
 import { prepareSchedule, saveSchedule } from './baseline-order.mjs';
 import { importDocuments } from './surefire.mjs';
 import { changedDependencies, dependencyEvidence, sourceCheck, testIndex } from './test-source.mjs';
@@ -68,6 +68,19 @@ const result = importDocuments({ planId: ordered.planId, sha: changed.targetSha,
   bindings: Object.fromEntries(pairs.map(p => [p.caseId, p.test])),
   documents: [xml('roundsAfterSum', '<failure/>'), xml('ordinaryOrder')] }, { directory });
 const report = explainRun(result, history({ directory }));
+const secondRun = importDocuments({ planId: ordered.planId, sha: changed.targetSha, executionId: 'different-import-id',
+  bindings: Object.fromEntries(pairs.map(p => [p.caseId, p.test])),
+  documents: [xml('roundsAfterSum', '<failure/>'), xml('ordinaryOrder', '<failure/>')] }, { directory });
+const again = explainRun(secondRun, history({ directory }));
+for (const [anchor, other] of [[report, again], [again, report]]) {
+  const repeats = summarizeRepeats(anchor, [other]);
+  const round = repeats.cases.find(c => c.caseId === 'TC-ROUND');
+  assert.deepEqual([round.fail, round.excluded, round.pattern], [1, 1, 'INSUFFICIENT']);
+  const duplicate = round.observations.find(o => o.reason === 'DUPLICATE_REPORT');
+  assert.equal(duplicate.duplicateOf, round.observations.find(o => !o.reason).runId);
+  assert.match(duplicate.fingerprint, /^[a-f0-9]{64}$/);
+  assert.equal(repeats.cases.find(c => c.caseId === 'TC-NORMAL').pattern, 'MIXED');
+}
 assert.equal(report.status, 'FAIL');
 const item = report.cases.find(c => c.caseId === 'TC-ROUND');
 assert.equal(item.baselineComparison.reason, 'TEST_METHOD_CHANGED');
@@ -216,7 +229,21 @@ if (process.argv.includes('--browser')) {
     for (const invalid of ['dependency=-1', 'dependency=7', 'path=src/main/java/Other.java']) {
       assert.equal((await fetch(url + '/api/junit-diff?' + params + '&' + invalid)).status, 400);
     }
+    // Serve the isolated test archive without mixing synthetic records into the user's history.
+    const repeatData = summarizeRepeats(report, [again]);
+    await page.route('**/api/runs', route => route.fulfill({ json: { runs: [report, again], warnings: [] } }));
+    await page.route('**/api/detail?*', route => route.fulfill({ json: report }));
+    await page.route('**/api/repeats?*', route => route.fulfill({ json: repeatData }));
     await page.goto(url);
+    const panel = page.locator('.repeat-results');
+    await panel.locator(':scope > summary').click();
+    await panel.getByText(/TC-ROUND · 可比结果不足.*失败 1.*排除 1/).click();
+    await panel.getByText(/排除原因.*重复导入同一份 XML/).waitFor();
+    await panel.getByText(/XML SHA-256 [0-9a-f]{64}/).waitFor();
+    await panel.getByText(/TC-NORMAL · 通过与失败并存/).waitFor();
+    assert.ok(await panel.evaluate(node => node.scrollWidth <= node.clientWidth));
+    await page.unrouteAll();
+
     const click = name => page.getByRole('button', { name, exact: true }).click();
     await click('计划历史');
     await page.getByLabel('搜索计划').fill(confirmed.planId);

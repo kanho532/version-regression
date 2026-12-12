@@ -206,6 +206,33 @@ export function explainSchedule({ planId, runId, caseId }, store = new PlanStore
   return summary;
 }
 
+// A Surefire file may contain multiple cases. Deduplicate only within one comparable case.
+// Keep distinct local executions even when Maven produced byte-identical XML.
+function countObservations(row, runs) {
+  const representatives = new Map();
+  for (const obs of row.observations) {
+    if (obs.reason || !obs.fingerprint) continue;
+    const run = runs.get(obs.runId);
+    const prior = representatives.get(obs.fingerprint);
+    const local = run.versionSource === 'LOCAL_MAVEN';
+    const priorLocal = prior?.versionSource === 'LOCAL_MAVEN';
+    if (!prior || (local && !priorLocal) || (local === priorLocal &&
+        (run.recordedAt < prior.recordedAt || (run.recordedAt === prior.recordedAt && run.runId < prior.runId)))) {
+      representatives.set(obs.fingerprint, run);
+    }
+  }
+  for (const obs of row.observations) {
+    const kept = representatives.get(obs.fingerprint);
+    if (!obs.reason && kept && kept.runId !== obs.runId && runs.get(obs.runId).versionSource !== 'LOCAL_MAVEN') {
+      obs.reason = 'DUPLICATE_REPORT';
+      obs.duplicateOf = kept.runId;
+    }
+    if (obs.reason) row.excluded++;
+    else if (obs.status === 'PASS') row.pass++;
+    else row.fail++;
+  }
+}
+
 // Use the selected run as a fixed contract. Never chain comparisons across revisions.
 export function summarizeRepeats(anchor, reports, caseId) {
   const { runId, sha, scope, dataset } = anchor;
@@ -221,18 +248,19 @@ export function summarizeRepeats(anchor, reports, caseId) {
     seen.add(report.runId);
     runs.push({ runId: report.runId, recordedAt: report.recordedAt, planId: report.planId,
       versionSource: report.source?.versionSource });
+    const fingerprints = new Map(report.cases.map(item => [item.caseId, item.fingerprint]));
     for (const c of compareReports(anchor, report).cases) {
       const row = rows.get(c.caseId);
       if (!row) continue;
       const reason = report === anchor && ['PASS', 'FAIL'].includes(c.after) ? undefined : c.reason;
-      if (reason) row.excluded++;
-      else if (c.after === 'PASS') row.pass++;
-      else row.fail++;
-      row.observations.push({ runId: report.runId, status: c.after, reason });
+      const fingerprint = dataset === 'surefire' ? fingerprints.get(c.caseId) : undefined;
+      row.observations.push({ runId: report.runId, status: c.after, reason, fingerprint });
     }
   }
   const counts = { MIXED: 0, ALL_FAIL: 0, ALL_PASS: 0, INSUFFICIENT: 0 };
+  const runIndex = new Map(runs.map(r => [r.runId, r]));
   for (const row of rows.values()) {
+    countObservations(row, runIndex);
     row.pattern = row.pass + row.fail < 2 ? 'INSUFFICIENT' : row.pass && row.fail ? 'MIXED'
       : row.fail ? 'ALL_FAIL' : 'ALL_PASS';
     counts[row.pattern]++;

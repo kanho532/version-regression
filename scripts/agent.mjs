@@ -97,7 +97,7 @@ registerTool('list_runs', '按时间倒序列出本地回归运行，支持计�
 registerTool('get_impact', '查看计划的两端版本、变更方法签名与行号、依赖路径、选择理由和未绑定类型。', {
   planId, caseId,
 }, getImpact);
-registerTool('repeat_results', '以当前运行的用例定义为准，检查相同提交、归档范围和执行器的重复结果。MIXED 仅提示通过和失败并存，不能判定根因。', {
+registerTool('repeat_results', '以当前运行的用例定义为准，检查相同提交、归档范围和执行器的重复结果。重复导入的相同 XML 逐用例排除并标明 duplicateOf。MIXED 仅提示通过和失败并存，不能判定根因。', {
   runId: z.string().min(1), caseId,
 }, repeatResults);
 registerTool('explain_run', '核对指定运行的断言、实测值、证据及关联变更类的方法明细。未入选的用例标为 NOT_SELECTED。逐用例覆盖报告不传 caseId 时返回 priority 离线排序对比。', {

@@ -38,3 +38,20 @@ assert.deepEqual(row.observations.slice(2).map(o => o.reason),
 assert.equal(summarizeRepeats(anchor, []).cases[0].pattern, 'INSUFFICIENT');
 assert.throws(() => summarizeRepeats(anchor, [], 'B'));
 console.log('Verified mixed repeat outcomes, scope isolation, duplicate IDs and exclusions.');
+
+const sure = (runId, local = false, revision = 1) => ({
+  ...anchor, runId, recordedAt: '2026-12-12T00:00:00Z', dataset: 'surefire',
+  source: { versionSource: local ? 'LOCAL_MAVEN' : 'USER_DECLARED' },
+  cases: [{ ...item, revision, fingerprint: 'a'.repeat(64) }]
+});
+const input = [sure('copy'), sure('local2', true), sure('local1', true), sure('old', false, 2)];
+const local = summarizeRepeats(sure('anchor'), input).cases[0];
+assert.deepEqual([local.pass, local.excluded, local.pattern], [2, 3, 'ALL_PASS']);
+assert.equal(local.observations.find(o => o.runId === 'old').reason, 'REVISION_CHANGED');
+assert.deepEqual(local.observations.filter(o => o.reason === 'DUPLICATE_REPORT').map(o => o.duplicateOf),
+  ['local1', 'local1']);
+const external = summarizeRepeats(sure('copy'), [sure('anchor')]).cases[0];
+assert.equal(external.pattern, 'INSUFFICIENT');
+assert.equal(external.observations[0].duplicateOf, 'anchor');
+assert.equal(summarizeRepeats(sure('anchor'), [sure('copy')]).cases[0].observations[1].duplicateOf, 'anchor');
+console.log('Verified per-case report deduplication, local execution precedence and stable tie breaking.');
