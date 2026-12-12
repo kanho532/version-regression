@@ -113,22 +113,44 @@ export async function sourceDiff(analysisId, index) {
   return { patch };
 }
 
+async function scanTests(repo, sha) {
+  if (!/^[a-f0-9]{40}$/.test(sha)) throw Error('需要完整的提交 SHA');
+  const { stdout } = await execute(java, ['-jar', join(root, 'target/version-regression.jar'), '--junit', repo, sha],
+    { cwd: root, windowsHide: true, timeout: 60000, maxBuffer: 8388608 });
+  const result = JSON.parse(stdout);
+  if (result.sha !== sha) throw Error('测试源码版本不符');
+  return result;
+}
+
+export async function catalogTests({ projectId, sha }) {
+  const project = await registered(projectId);
+  const repo = await realpath(resolve(root, project.repo));
+  await realpath(join(repo, '.git'));
+  const { catalog, token, version } = await readCatalog(project);
+  const snapshot = await scanTests(repo, sha);
+  const bindings = new Map(catalog.cases.filter(c => c.junit).map(c => [c.junit, c.id]));
+  const index = new Map();
+  for (const item of snapshot.methods) index.set(item.test, index.has(item.test) ? null : item);
+  const methods = [];
+  const ambiguous = [];
+  for (const [test, item] of index) {
+    if (!item) ambiguous.push(test);
+    else methods.push({ test, path: item.path, line: item.line, framework: item.framework, caseId: bindings.get(test) });
+  }
+  const unresolved = [...bindings].filter(([test]) => !index.get(test)).map(([test, caseId]) =>
+    ({ caseId, test, reason: index.has(test) ? 'AMBIGUOUS' : 'NOT_FOUND' }));
+  return { projectId, sha, token, version, methods, ambiguous, unresolved, warnings: snapshot.warnings };
+}
+
 export async function discoverTests({ planId }) {
   const { analysis, schedule } = plans.read(planId);
   const selected = plans.execution(planId, analysis.targetSha);
   const project = await registered(analysis.projectId);
   const repo = await realpath(resolve(root, project.repo));
   await realpath(join(repo, '.git'));
-  async function scan(sha) {
-    const { stdout } = await execute(java, ['-jar', join(root, 'target/version-regression.jar'), '--junit', repo, sha],
-      { cwd: root, windowsHide: true, timeout: 60000, maxBuffer: 8388608 });
-    const result = JSON.parse(stdout);
-    if (result.sha !== sha) throw Error('测试源码版本不符');
-    return result;
-  }
   const [base, target] = analysis.baseTests && analysis.targetTests
     ? [analysis.baseTests, analysis.targetTests]
-    : await Promise.all([scan(analysis.baseSha), scan(analysis.targetSha)]);
+    : await Promise.all([scanTests(repo, analysis.baseSha), scanTests(repo, analysis.targetSha)]);
   const previous = testIndex(base);
   const current = testIndex(target);
   return { planId, baseSha: base.sha, targetSha: target.sha,

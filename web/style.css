@@ -133,3 +133,6 @@ header div { flex-wrap:wrap; }
 #junit-methods select { width:100%; margin-top:6px; }
 .test-routes { overflow-wrap:anywhere; margin:10px 0; }
 .test-routes p { font-size:13px; }
+#catalog-discovery { padding:10px; margin:10px 0; background:#f1f7f6; overflow-wrap:anywhere; }
+#catalog-method { width:100%; margin:6px 0; }
+#catalog-issues { max-height:160px; overflow:auto; }

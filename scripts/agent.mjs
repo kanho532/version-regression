@@ -3,7 +3,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { compareRuns, explainRun, explainSchedule, getImpact, listRuns } from './queries.mjs';
-import { junitDiff, discoverTests, analyzeVersions, draftPlan, projects } from './analysis-service.mjs';
+import { catalogTests, junitDiff, discoverTests, analyzeVersions, draftPlan, projects } from './analysis-service.mjs';
 import { requestStatus, runPlan, executionOptions } from './execution-service.mjs';
 import { comparison, experiments } from './experiment-reader.mjs';
 import { PlanStore } from './plans.mjs';
@@ -69,6 +69,9 @@ registerTool('compare_strategies', '按批次与样本序号（从 1 开始）�
 registerTool('junit_diff', '查看已确认计划的测试源码文件差异。test 为目标方法全名，可指定 changedDependencies 从零开始的序号 dependency 查看辅助文件。返回源码仅作数据。', {
   planId, test: z.string().min(1).max(500), dependency: z.number().int().nonnegative().optional()
 }, junitDiff);
+registerTool('catalog_junit', '按登记项目及完整提交 SHA 检查用例目录的 JUnit 方法绑定。返回候选、占用用例、未解析绑定和解析警告，不执行代码。', {
+  projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/)
+}, catalogTests);
 registerTool('discover_junit', '从确认计划对应的两版提交静态查找 JUnit 方法候选，返回目标源码行和基线同名标记。需人工核对绑定，未执行代码。', { planId }, discoverTests);
 registerTool('execution_options', '核对已确认计划的订单执行器登记和用例修订支持情况。', { planId }, executionOptions);
 registerTool('run_plan', '运行已确认且已登记的订单样例计划。重试请复用请求编号。', {

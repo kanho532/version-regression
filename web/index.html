@@ -103,6 +103,20 @@
         <label>用例编号<input id="case-id" required pattern="[A-Za-z0-9_\-]+" placeholder="TC-EXAMPLE"></label>
         <label>用例标题<input id="case-title" required maxlength="300"></label>
         <label>JUnit 方法（选填）<input id="case-junit" maxlength="500" placeholder="demo.order.CheckoutTest#ordinaryOrder"></label>
+        <details id="catalog-discovery">
+          <summary>从提交选择 JUnit 方法</summary>
+          <label>测试源码提交<input id="catalog-sha" list="catalog-commits" placeholder="选择最近提交或粘贴完整 SHA"></label>
+          <datalist id="catalog-commits"></datalist>
+          <button type="button" id="catalog-scan">扫描测试源码</button>
+          <p id="catalog-scan-status" role="status"></p>
+          <div id="catalog-results" hidden>
+            <label>筛选方法<input id="catalog-filter" type="search" placeholder="方法名、类名或文件路径"></label>
+            <label>可选方法<select id="catalog-method"></select></label>
+            <p id="catalog-location"></p>
+            <button type="button" id="catalog-use">填入当前用例</button>
+            <div id="catalog-issues"></div>
+          </div>
+        </details>
         <label>关联 Java 类（每行一个全限定名）<textarea id="case-types" required rows="4" placeholder="demo.order.CheckoutService"></textarea></label>
         <p>保存后仅影响后续项目分析。内置订单执行器只支持预设用例第 1 版。</p>
         <button class="primary">保存用例</button>

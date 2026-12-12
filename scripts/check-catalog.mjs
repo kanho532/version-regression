@@ -4,7 +4,7 @@ import { importDocuments } from './surefire.mjs';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { analyzeVersions, projectCatalog, reviseCase, draftPlan } from './analysis-service.mjs';
+import { catalogTests, analyzeVersions, projectCatalog, reviseCase, draftPlan } from './analysis-service.mjs';
 import { createFixture } from './create-fixture.mjs';
 import { git, root, writeJson } from './runtime.mjs';
 
@@ -45,6 +45,11 @@ const binding = { ...next.catalog.cases[0], projectId: 'order', token: next.toke
 await assert.rejects(reviseCase({ ...binding, junit: 'invalid' }));
 const linked = await reviseCase(binding);
 assert.equal(linked.catalog.cases[0].revision, 2);
+const sha = git(repo, 'rev-parse', 'HEAD').trim();
+const audit = await catalogTests({ projectId: 'order', sha });
+assert.equal(audit.methods.find(m => m.test === method).caseId, 'TC-ROUND');
+assert.equal(audit.token, linked.token);
+await assert.rejects(catalogTests({ projectId: 'order', sha: 'HEAD' }), /完整/);
 await assert.rejects(reviseCase({ ...binding, token: linked.token, id: 'TC-NORMAL' }), /已绑定/);
 const testFile = join(repo, 'src/test/java/demo/order/CheckoutTest.java');
 const base = git(repo, 'rev-parse', 'HEAD').trim();
@@ -65,4 +70,8 @@ assert.throws(() => importDocuments({ planId: confirmed.planId, sha: testOnly.ta
 await reviseCase({ ...binding, token: linked.token, revision: 2, junit: null });
 assert.equal((await projectCatalog('order')).catalog.cases[0].junit, undefined);
 assert.equal(draftPlan(testOnly).items[0].junit, method);
+const fresh = await projectCatalog('order');
+await reviseCase({ ...binding, token: fresh.token, revision: 3, junit: 'test.Unknown#removed' });
+assert.deepEqual((await catalogTests({ projectId: 'order', sha })).unresolved,
+  [{ caseId: 'TC-ROUND', test: 'test.Unknown#removed', reason: 'NOT_FOUND' }]);
 console.log('Verified test-only recommendations, binding revisions and rejection of mismatched execution methods.');

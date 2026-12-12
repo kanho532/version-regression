@@ -939,7 +939,99 @@ const catalogMessage = byId('catalog-message');
 let catalogRequest = 0;
 let currentCatalog;
 
+const scanPanel = byId('catalog-discovery');
+const scanSha = byId('catalog-sha');
+const scanStatus = byId('catalog-scan-status');
+const scanChoice = byId('catalog-method');
+const scanFilter = byId('catalog-filter');
+const useMethod = byId('catalog-use');
+let scanRequest = 0;
+let scanned;
+
+function resetScan(clearCommits = false) {
+  scanRequest++;
+  scanned = undefined;
+  scanStatus.textContent = '';
+  byId('catalog-results').hidden = true;
+  byId('catalog-scan').disabled = false;
+  scanChoice.replaceChildren();
+  scanFilter.value = '';
+  if (clearCommits) {
+    scanPanel.open = false;
+    scanSha.value = '';
+    byId('catalog-commits').replaceChildren();
+  }
+}
+
+scanPanel.ontoggle = async () => {
+  if (!scanPanel.open || byId('catalog-commits').children.length) return;
+  const request = ++scanRequest;
+  try {
+    const data = await query('/api/revisions?' + new URLSearchParams({ projectId: projectChoice.value }));
+    if (request !== scanRequest) return;
+    byId('catalog-commits').replaceChildren(...data.map(c => new Option(c.date + ' · ' + c.subject, c.sha)));
+    if (!scanSha.value && data.length) scanSha.value = data[0].sha;
+  } catch (error) {
+    if (request === scanRequest) scanStatus.textContent = error.message;
+  }
+};
+scanSha.oninput = () => resetScan();
+
+function showMethod() {
+  const method = scanned?.methods.find(m => m.test === scanChoice.value);
+  useMethod.disabled = !method || Boolean(method.caseId && method.caseId !== caseChoice.value);
+  byId('catalog-location').textContent = method ? method.framework + ' · ' + method.path + ':' + method.line : '';
+}
+function filterMethods() {
+  if (!scanned) return;
+  const needle = scanFilter.value.trim().toLowerCase();
+  const options = scanned.methods.filter(m => (m.test + ' ' + m.path).toLowerCase().includes(needle)).map(m => {
+    const option = new Option(m.test + (m.caseId ? ' · ' + m.caseId : ''), m.test);
+    option.disabled = Boolean(m.caseId && m.caseId !== caseChoice.value);
+    return option;
+  });
+  scanChoice.replaceChildren(new Option(options.length ? '请选择方法' : '没有匹配的方法', ''), ...options);
+  showMethod();
+}
+scanChoice.onchange = showMethod;
+scanFilter.oninput = filterMethods;
+useMethod.onclick = () => {
+  if (useMethod.disabled || !scanned || scanned.token !== currentCatalog.token) return;
+  byId('case-junit').value = scanChoice.value;
+  catalogMessage.textContent = '方法已填入，保存用例后生效。';
+};
+byId('catalog-scan').onclick = async () => {
+  resetScan();
+  const request = scanRequest;
+  const sha = scanSha.value.trim();
+  if (!/^[a-f0-9]{40}$/.test(sha)) {
+    scanStatus.textContent = '请选择或输入完整提交 SHA。';
+    return;
+  }
+  byId('catalog-scan').disabled = true;
+  scanStatus.textContent = '正在读取提交中的测试方法…';
+  try {
+    const data = await query('/api/catalog-tests?' + new URLSearchParams({ projectId: projectChoice.value, sha }));
+    if (request !== scanRequest) return;
+    if (data.token !== currentCatalog.token) throw Error('目录已变化，请重新打开用例管理。');
+    scanned = data;
+    scanStatus.textContent = '发现 ' + data.methods.length + ' 个唯一方法，' + data.unresolved.length + ' 条绑定需要复核。';
+    byId('catalog-issues').replaceChildren(
+      ...data.unresolved.map(m => element('p', m.caseId + ' · ' + m.test +
+        (m.reason === 'AMBIGUOUS' ? ' · 存在同名声明' : ' · 未发现该方法'))),
+      ...data.ambiguous.map(test => element('p', '已排除重复方法 ' + test)),
+      ...data.warnings.map(w => element('p', w)));
+    byId('catalog-results').hidden = false;
+    filterMethods();
+  } catch (error) {
+    if (request === scanRequest) scanStatus.textContent = error.message;
+  } finally {
+    if (request === scanRequest) byId('catalog-scan').disabled = false;
+  }
+};
+
 function populateCase() {
+  filterMethods();
   const item = currentCatalog.catalog.cases.find(c => c.id === caseChoice.value);
   byId('case-id').value = item?.id ?? '';
   byId('case-id').readOnly = Boolean(item);
@@ -951,6 +1043,7 @@ function populateCase() {
 }
 
 function displayCatalog(data, selected) {
+  resetScan();
   currentCatalog = data;
   caseChoice.replaceChildren(new Option('＋ 新增用例', ''), ...data.catalog.cases.map(c =>
     new Option(c.id + ' · ' + c.title + ' · v' + c.revision, c.id)));
@@ -960,6 +1053,7 @@ function displayCatalog(data, selected) {
 }
 
 async function loadCatalog() {
+  resetScan(true);
   const request = ++catalogRequest;
   caseFields.disabled = true;
   caseChoice.replaceChildren();
@@ -974,6 +1068,7 @@ async function loadCatalog() {
 }
 
 byId('catalog-open').onclick = async () => {
+  resetScan(true);
   const request = ++catalogRequest;
   projectChoice.disabled = caseChoice.disabled = false;
   projectChoice.replaceChildren();
