@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { analyzeVersions, projectCatalog, reviseCase, draftPlan } from './analysis-service.mjs';
+import { createFixture } from './create-fixture.mjs';
+import { root, writeJson } from './runtime.mjs';
+
+const repo = createFixture();
+process.env.REGRESSION_PROJECTS = join(repo, 'projects.json');
+const catalog = join(root, 'fixtures/catalog.json');
+const original = readFileSync(catalog, 'utf8');
+writeJson(process.env.REGRESSION_PROJECTS, ['order', 'copy'].map(id => ({ id, repo, catalog })));
+const request = { projectId: 'order', base: 'baseline', target: 'defect' };
+const before = await analyzeVersions(request);
+const initial = await projectCatalog('order');
+const change = { projectId: 'order', token: initial.token, id: 'TC-STOCK', revision: 1,
+  title: '联动库存', types: ['demo.order.CheckoutService'] };
+await assert.rejects(reviseCase({ ...change, types: ['bad name'] }));
+await assert.rejects(reviseCase({ ...change, revision: 0 }));
+const writes = await Promise.allSettled([reviseCase(change), reviseCase(change)]);
+assert.equal(writes.filter(w => w.status === 'fulfilled').length, 1);
+await assert.rejects(reviseCase(change), /重新加载/);
+const updated = await projectCatalog('order');
+assert.equal(updated.version, 1);
+assert.equal((await projectCatalog('copy')).version, 0);
+await reviseCase({ ...change, token: updated.token, id: 'TC-NEW', revision: 0 });
+const after = await analyzeVersions(request);
+const frozen = draftPlan(before).items;
+const latest = draftPlan(after).items;
+assert.equal(frozen.length, 3);
+assert.equal(frozen.find(c => c.caseId === 'TC-STOCK').selected, false);
+assert.equal(frozen.find(c => c.caseId === 'TC-STOCK').revision, 1);
+assert.equal(latest.find(c => c.caseId === 'TC-STOCK').revision, 2);
+assert.equal(latest.find(c => c.caseId === 'TC-STOCK').selected, true);
+assert.equal(latest.find(c => c.caseId === 'TC-NEW').selected, true);
+assert.equal(readFileSync(catalog, 'utf8'), original);
+console.log('Catalog isolation, concurrent writes, new recommendations and frozen analysis passed.');

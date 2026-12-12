@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { join, resolve } from 'node:path';
 import { java, root } from './runtime.mjs';
 import { PlanStore } from './plans.mjs';
+import { readCatalog, saveCase } from './catalog.mjs';
 
 const execute = promisify(execFile);
 const analyses = new PlanStore(join(root, '.local', 'analyses'));
@@ -26,12 +27,25 @@ export async function projects() {
   }
 }
 
-export async function analyzeVersions({ projectId, base, target, depth = 3 }) {
+async function registered(projectId) {
   const project = (await projects()).find(entry => entry.id === projectId);
   if (!project) throw new Error('Unknown project ID');
+  return project;
+}
+
+export async function projectCatalog(projectId) {
+  return readCatalog(await registered(projectId));
+}
+
+export async function reviseCase({ projectId, ...edit }) {
+  return saveCase(await registered(projectId), edit);
+}
+
+export async function analyzeVersions({ projectId, base, target, depth = 3 }) {
+  const project = await registered(projectId);
   const repo = await realpath(resolve(root, project.repo));
   await realpath(join(repo, '.git'));
-  const catalog = JSON.parse(await readFile(resolve(root, project.catalog), 'utf8'));
+  const { catalog, version: catalogVersion } = await readCatalog(project);
   const workspace = join(root, '.local', 'tasks');
   await mkdir(workspace, { recursive: true });
   const task = await mkdtemp(join(workspace, 'analysis-'));
@@ -42,7 +56,7 @@ export async function analyzeVersions({ projectId, base, target, depth = 3 }) {
       repo, base, target, snapshot, String(depth)], {
       cwd: root, timeout: 90_000, maxBuffer: 32 * 1024 * 1024, windowsHide: true,
     });
-    const analysis = { ...JSON.parse(stdout), projectId };
+    const analysis = { ...JSON.parse(stdout), projectId, catalogVersion };
     const { planId: analysisId } = analyses.save({ analysis, catalog });
     const { baseSha, targetSha, changes, unboundTypes, diagnostics } = analysis;
     const files = analysis.files.map(({ kind, oldPath, newPath }) => ({ kind, oldPath, newPath }));

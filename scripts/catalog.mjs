@@ -1,0 +1,63 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { link, mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { z } from 'zod';
+import { root } from './runtime.mjs';
+
+const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const id = z.string().regex(/^[A-Za-z0-9_-]+$/);
+const entry = z.object({ id, title: z.string().min(1), revision: z.number().int().positive().max(2147483647),
+  types: z.array(z.string().min(1)).nonempty() }).strict();
+const schema = z.object({ cases: z.array(entry) }).strict().refine(catalog =>
+  new Set(catalog.cases.map(c => c.id)).size === catalog.cases.length, '用例编号重复');
+const edit = z.object({
+  token: z.string().length(64), id, revision: z.number().int().nonnegative(),
+  title: z.string().trim().min(1).max(300),
+  types: z.array(z.string().trim().max(500).regex(/^[\p{L}_$][\p{L}\p{N}_$]*(?:\.[\p{L}_$][\p{L}\p{N}_$]*)*$/u)).nonempty()
+}).strict();
+
+function location(project) {
+  const key = digest([project.id, resolve(root, project.repo), resolve(root, project.catalog)]);
+  return join(root, '.local', 'catalogs', key);
+}
+
+export async function readCatalog(project) {
+  const dir = location(project);
+  const files = await readdir(dir).catch(error => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+  const version = files.reduce((v, file) => /^\d+\.json$/.test(file) ? Math.max(v, parseInt(file, 10)) : v, 0);
+  const file = version ? join(dir, version + '.json') : resolve(root, project.catalog);
+  const catalog = schema.parse(JSON.parse((await readFile(file, 'utf8')).replace(/^\uFEFF/, '')));
+  return { version, token: digest([dir, version, catalog]), catalog };
+}
+
+export async function saveCase(project, input) {
+  const parsed = edit.safeParse(input);
+  if (!parsed.success) throw Error('请检查编号、标题和 Java 类全限定名');
+  const { token, id, revision, title, types } = parsed.data;
+  const current = await readCatalog(project);
+  const { cases } = current.catalog;
+  const previous = cases.find(c => c.id === id);
+  const conflict = '用例目录已更新或编号重复，请重新加载';
+  if (current.token !== token || (previous?.revision ?? 0) !== revision) throw Error(conflict);
+  const next = entry.parse({ id, title, types: [...new Set(types)].sort(), revision: revision + 1 });
+  if (previous && previous.title === title && JSON.stringify([...previous.types].sort()) === JSON.stringify(next.types)) {
+    throw Error('用例内容未变化');
+  }
+  const catalog = { cases: previous ? cases.map(c => c.id === id ? next : c) : [...cases, next] };
+  const dir = location(project);
+  await mkdir(dir, { recursive: true });
+  const temp = join(dir, randomUUID() + '.tmp');
+  await writeFile(temp, JSON.stringify(catalog, null, 2), { flag: 'wx' });
+  try {
+    await link(temp, join(dir, (current.version + 1) + '.json'));
+  } catch (error) {
+    if (error.code === 'EEXIST') throw Error(conflict);
+    throw error;
+  } finally {
+    await unlink(temp);
+  }
+  return readCatalog(project);
+}

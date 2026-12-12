@@ -175,3 +175,11 @@ diagnostics 统计两版诊断和分析范围外的变更，解释结果前需�
 订单页面执行时记录脚本异常、HTTP 错误响应及网络失败，每条用例最多记录 20 条诊断，每条消息最多 500 个字符。HTTP 和网络事件保留路径，省略查询参数。事件供排查使用，测试状态仍由断言与执行结果决定。页面可用时 FAIL 与 ERROR 都尝试截图。截图和追踪包写入失败会追加诊断，保留原始结果。工作台和 MCP 的 explain_run 均显示 diagnostics。
 
 运行 `npm run test:browser-errors` 在临时本地站点验证订单请求返回 503、页面抛出异常、订单编号异常以及证据写入失败。
+
+## 项目用例版本
+
+工作台与 MCP 的项目分析共用项目用例目录。首次保存前读取登记的 catalog 文件，首次保存后从 .local/catalogs 下读取该项目最新的完整快照。项目编号、仓库路径和目录文件路径共同决定快照位置。修改登记路径会切换到独立的快照序列。原始 JSON 和已有分析不变，命令行直接指定 JSON 的实验仍使用指定文件。
+
+GET /api/catalog?projectId=order 返回 version、token、catalog。POST /api/catalog 使用同源 JSON，提交 projectId、token、id、revision、title、types。新建时 revision 为 0，修改时传当前修订号，保存后自动加一。并发写入仅允许同一版本的一次提交成功。执行 `npm run test:catalog` 验证并发、隔离及历史推荐。
+
+内置 Playwright 订单执行器只支持三个预设用例的第 1 版。新增或修订后的用例可以参与推荐和计划确认，需要匹配的执行器或外部测试结果才能核对执行。

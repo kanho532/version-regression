@@ -8,7 +8,7 @@ import { root } from './runtime.mjs';
 import { history } from './history.mjs';
 import { explainRun } from './queries.mjs';
 import { z } from 'zod';
-import { analyzeVersions, draftPlan, projects, revisions, sourceDiff } from './analysis-service.mjs';
+import { analyzeVersions, draftPlan, projects, revisions, sourceDiff, projectCatalog, reviseCase } from './analysis-service.mjs';
 import { PlanStore } from './plans.mjs';
 import { runPlan } from './execution-service.mjs';
 
@@ -26,6 +26,7 @@ async function post(path, request) {
     if (body.length > 100000) throw new Error('请求过大');
   }
   const input = JSON.parse(body);
+  if (path === '/api/catalog') return reviseCase(input);
   if (path === '/api/analyze') {
     const options = z.object({ projectId: revision, base: revision, target: revision,
       depth: z.number().int().min(0).max(20) }).parse(input);
@@ -79,7 +80,9 @@ export function workbench() {
         return;
       }
       response.setHeader('Content-Type', 'application/json; charset=utf-8');
-      if (url.pathname === '/api/experiments') {
+      if (url.pathname === '/api/catalog') {
+        response.end(JSON.stringify(await projectCatalog(url.searchParams.get('projectId'))));
+      } else if (url.pathname === '/api/experiments') {
         const id = url.searchParams.get('id');
         response.end(JSON.stringify(id === null ? await experiments() : await comparison(id)));
       } else if (url.pathname === '/api/projects') {
