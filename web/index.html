@@ -8,7 +8,7 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <header><div><strong>版本回归工作台</strong></div><div><button id="experiments">实验对比</button><button id="reload">刷新记录</button><button id="new">新建分析</button></div></header>
+  <header><div><strong>版本回归工作台</strong></div><div><button id="catalog-open">用例管理</button><button id="experiments">实验对比</button><button id="reload">刷新记录</button><button id="new">新建分析</button></div></header>
   <dialog id="workflow" aria-labelledby="workflow-title">
     <div class="pair"><h2 id="workflow-title">版本分析与测试计划</h2><button id="close">关闭</button></div>
     <form id="compare">
@@ -35,6 +35,23 @@
       <label>版本对<select id="sample"></select></label>
     </div>
     <div id="metrics" aria-live="polite"></div>
+  </dialog>
+  <dialog id="catalog" aria-labelledby="catalog-title">
+    <div class="pair"><h2 id="catalog-title">项目用例管理</h2><button id="catalog-close">关闭</button></div>
+    <div class="selectors">
+      <label>所属项目<select id="catalog-project"></select></label>
+      <label>用例目录<select id="catalog-case"></select></label>
+    </div>
+    <form id="case-form">
+      <fieldset disabled>
+        <label>用例编号<input id="case-id" required pattern="[A-Za-z0-9_\-]+" placeholder="TC-EXAMPLE"></label>
+        <label>用例标题<input id="case-title" required maxlength="300"></label>
+        <label>关联 Java 类（每行一个全限定名）<textarea id="case-types" required rows="4" placeholder="demo.order.CheckoutService"></textarea></label>
+        <p>保存后仅影响后续项目分析。内置订单执行器只支持预设用例第 1 版。</p>
+        <button class="primary">保存用例</button>
+      </fieldset>
+    </form>
+    <p id="catalog-message" role="status"></p>
   </dialog>
   <main>
     <aside>

@@ -183,3 +183,5 @@ diagnostics 统计两版诊断和分析范围外的变更，解释结果前需�
 GET /api/catalog?projectId=order 返回 version、token、catalog。POST /api/catalog 使用同源 JSON，提交 projectId、token、id、revision、title、types。新建时 revision 为 0，修改时传当前修订号，保存后自动加一。并发写入仅允许同一版本的一次提交成功。执行 `npm run test:catalog` 验证并发、隔离及历史推荐。
 
 内置 Playwright 订单执行器只支持三个预设用例的第 1 版。新增或修订后的用例可以参与推荐和计划确认，需要匹配的执行器或外部测试结果才能核对执行。
+
+点击工作台「用例管理」选择项目，可查看用例编号、修订号和绑定类。选择「＋ 新增用例」填写编号与标题，每行输入一个 Java 类全限定名。已有编号只读。保存后重新发起分析即可应用新绑定。执行 `npm run test:workflow` 验证新增、修改、重新分析与真实浏览器执行。

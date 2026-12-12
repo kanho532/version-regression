@@ -25,7 +25,8 @@
     "test:references": "node scripts/check-references.mjs",
     "test:lab": "node scripts/check-lab.mjs",
     "test:browser-errors": "node scripts/check-browser-errors.mjs",
-    "test:catalog": "node scripts/check-catalog.mjs"
+    "test:catalog": "node scripts/check-catalog.mjs",
+    "test:workflow": "node scripts/check-workflow.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

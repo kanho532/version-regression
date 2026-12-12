@@ -49,6 +49,27 @@ try {
   await page.locator('article td.mismatch').filter({ hasText: '0.10' }).waitFor();
   await page.locator('article summary').filter({ hasText: '库存余量' }).click();
   await page.locator('article').getByText(/人工调整.*验证库存/).waitFor();
+  await click('用例管理');
+  const catalog = page.locator('#catalog');
+  await catalog.getByText(/当前修订 1/).waitFor();
+  await page.locator('#catalog-case').selectOption('');
+  await page.locator('#case-id').fill('TC-ADDED');
+  await page.locator('#case-title').fill('库存复核');
+  await page.locator('#case-types').fill('demo.order.InventoryService');
+  await click('保存用例');
+  await catalog.getByText(/当前修订 1.*已保存/).waitFor();
+  await page.locator('#case-title').fill('结算复核');
+  await page.locator('#case-types').fill('demo.order.CheckoutService');
+  await click('保存用例');
+  await catalog.getByText(/当前修订 2.*已保存/).waitFor();
+  await catalog.getByText('关闭').click();
+  await click('新建分析');
+  await page.locator('#base').fill('baseline');
+  await page.locator('#target').fill('defect');
+  await click('生成推荐计划');
+  const added = page.getByRole('checkbox', { name: /结算复核/ });
+  await added.waitFor();
+  assert.ok(await added.isChecked());
   assert.deepEqual(errors, []);
   console.log('Web analysis, manual adjustment, confirmation and real browser execution passed:', run.runId);
 } finally {

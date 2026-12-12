@@ -436,3 +436,88 @@ byId('experiments').onclick = async () => {
 byId('lab-close').onclick = () => lab.close();
 batch.onchange = loadSamples;
 sample.onchange = renderSample;
+
+const catalogDialog = byId('catalog');
+const projectChoice = byId('catalog-project');
+const caseChoice = byId('catalog-case');
+const caseFields = byId('case-form').querySelector('fieldset');
+const catalogMessage = byId('catalog-message');
+let catalogRequest = 0;
+let currentCatalog;
+
+function populateCase() {
+  const item = currentCatalog.catalog.cases.find(c => c.id === caseChoice.value);
+  byId('case-id').value = item?.id ?? '';
+  byId('case-id').readOnly = Boolean(item);
+  byId('case-title').value = item?.title ?? '';
+  byId('case-types').value = item?.types.join('\n') ?? '';
+  catalogMessage.textContent = '目录版本 ' + currentCatalog.version + ' · ' +
+    (item ? '当前修订 ' + item.revision : '新增用例');
+}
+
+function displayCatalog(data, selected) {
+  currentCatalog = data;
+  caseChoice.replaceChildren(new Option('＋ 新增用例', ''), ...data.catalog.cases.map(c =>
+    new Option(c.id + ' · ' + c.title + ' · v' + c.revision, c.id)));
+  caseChoice.value = selected ?? data.catalog.cases[0]?.id ?? '';
+  caseFields.disabled = false;
+  populateCase();
+}
+
+async function loadCatalog() {
+  const request = ++catalogRequest;
+  caseFields.disabled = true;
+  caseChoice.replaceChildren();
+  byId('case-form').reset();
+  catalogMessage.textContent = '正在读取用例…';
+  try {
+    const data = await query('/api/catalog?' + new URLSearchParams({ projectId: projectChoice.value }));
+    if (request === catalogRequest) displayCatalog(data);
+  } catch (error) {
+    if (request === catalogRequest) catalogMessage.textContent = error.message;
+  }
+}
+
+byId('catalog-open').onclick = async () => {
+  const request = ++catalogRequest;
+  projectChoice.disabled = caseChoice.disabled = false;
+  projectChoice.replaceChildren();
+  caseChoice.replaceChildren();
+  caseFields.disabled = true;
+  byId('case-form').reset();
+  catalogMessage.textContent = '正在读取项目…';
+  catalogDialog.showModal();
+  try {
+    const projects = await query('/api/projects');
+    if (request !== catalogRequest) return;
+    projectChoice.replaceChildren(...projects.map(id => new Option(id, id)));
+    if (projects.length) await loadCatalog();
+    else catalogMessage.textContent = '请先在 .local/projects.json 登记项目。';
+  } catch (error) {
+    if (request === catalogRequest) catalogMessage.textContent = error.message;
+  }
+};
+byId('catalog-close').onclick = () => catalogDialog.close();
+projectChoice.onchange = loadCatalog;
+caseChoice.onchange = populateCase;
+byId('case-form').onsubmit = async event => {
+  event.preventDefault();
+  const request = ++catalogRequest;
+  const id = byId('case-id').value.trim();
+  const revision = currentCatalog.catalog.cases.find(c => c.id === caseChoice.value)?.revision ?? 0;
+  caseFields.disabled = projectChoice.disabled = caseChoice.disabled = true;
+  catalogMessage.textContent = '正在保存…';
+  try {
+    const data = await submit('catalog', { projectId: projectChoice.value, id, revision,
+      token: currentCatalog.token, title: byId('case-title').value,
+      types: byId('case-types').value.split(/\r?\n/).map(t => t.trim()).filter(Boolean) });
+    if (request === catalogRequest) {
+      displayCatalog(data, id);
+      catalogMessage.textContent += ' · 已保存';
+    }
+  } catch (error) {
+    if (request === catalogRequest) catalogMessage.textContent = error.message;
+  } finally {
+    if (request === catalogRequest) caseFields.disabled = projectChoice.disabled = caseChoice.disabled = false;
+  }
+};
