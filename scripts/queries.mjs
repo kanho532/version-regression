@@ -126,3 +126,43 @@ export function getImpact({ planId, caseId }) {
   const { baseSha, targetSha, changes, serviceChanges, unboundTypes, removedTypes, diagnostics } = plan.analysis;
   return { planId, status: plan.status, schedule: plan.schedule, baseSha, targetSha, changes, serviceChanges, unboundTypes, removedTypes, diagnostics, items };
 }
+
+export function explainSchedule({ planId, runId, caseId }, store = new PlanStore(), lookup = explainRun) {
+  const plan = store.read(planId);
+  if (!plan.schedule) throw Error('计划没有基线排序记录');
+  const { targetSha } = plan.analysis;
+  const { parentPlanId, strategy, baseSha, totalLines, steps, evidence } = plan.schedule;
+  const original = store.execution(parentPlanId, targetSha);
+  const positions = new Map(original.map((item, index) => [item.caseId, index + 1]));
+  if (caseId && !positions.has(caseId)) throw Error('用例不在排序范围内');
+  const run = runId ? lookup({ runId }) : null;
+  if (run && (run.planId !== planId || run.sha !== targetSha || run.role !== 'TARGET')) {
+    throw Error('运行与排序计划或目标提交不匹配');
+  }
+  const results = new Map(run?.cases.map(item => [item.caseId, item]));
+  const bindings = new Map(evidence.map(item => [item.caseId, item]));
+  const rows = steps.map(({ caseId: id, hit, added, cumulative }, index) => {
+    const binding = bindings.get(id);
+    const result = results.get(id);
+    const row = { caseId: id, originalPosition: positions.get(id), scheduledPosition: index + 1,
+      baseline: { ...binding, hit, added, cumulative } };
+    if (run) {
+      const coverage = result?.coverage;
+      row.target = { status: result?.status ?? 'MISSING', test: result?.test,
+        coverage: coverage && { hit: coverage.hit, total: coverage.total, missingFiles: coverage.missingFiles } };
+    }
+    return row;
+  });
+  const summary = { planId, parentPlanId, baseSha, targetSha, strategy, baselineLines: totalLines,
+    selected: rows.length, rows: caseId ? rows.filter(row => row.caseId === caseId) : rows };
+  if (run) {
+    // Compare both permutations of the same verdicts. Imported XML does not establish chronology.
+    const complete = rows.every(row => ['PASS', 'FAIL'].includes(row.target.status));
+    const failures = rows.filter(row => row.target.status === 'FAIL');
+    const first = key => complete && failures.length ? Math.min(...failures.map(row => row[key])) : null;
+    summary.replay = { runId, basis: 'TARGET_VERDICTS', actualOrderVerified: false, complete,
+      observedFailures: failures.length, originalFirstFailure: first('originalPosition'),
+      scheduledFirstFailure: first('scheduledPosition') };
+  }
+  return summary;
+}

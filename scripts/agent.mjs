@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { compareRuns, explainRun, getImpact, listRuns } from './queries.mjs';
+import { compareRuns, explainRun, explainSchedule, getImpact, listRuns } from './queries.mjs';
 import { analyzeVersions, draftPlan, projects } from './analysis-service.mjs';
 import { requestStatus, runPlan, executionOptions } from './execution-service.mjs';
 import { comparison, experiments } from './experiment-reader.mjs';
@@ -26,6 +26,9 @@ const requestId = z.string().trim().min(1).max(128);
 registerTool('compare_runs', '按基线到目标顺序比较同一范围与执行器的两次运行，分别统计新增失败、持续失败、修复、持续通过和不可比较项。', {
   baseRun: z.string().min(1), targetRun: z.string().min(1)
 }, compareRuns);
+registerTool('explain_schedule', '对照原计划与基线排序的位次和旧侧变更行命中。可传目标运行编号回放首个断言失败位置，不能推断实际执行时间或新增缺陷。按用例筛选不改变全计划指标。', {
+  planId, runId: z.string().min(1).optional(), caseId
+}, explainSchedule);
 registerTool('list_plans', '查询已保存的草稿和确认计划，支持按项目、计划编号或提交 SHA 搜索。', {
   search: z.string().max(256).optional(), status: z.enum(['DRAFT', 'CONFIRMED']).optional(),
   offset: z.number().int().nonnegative().optional(), limit: z.number().int().min(1).max(100).optional()

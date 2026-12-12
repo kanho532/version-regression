@@ -1,3 +1,4 @@
+import { explainSchedule } from './queries.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -40,4 +41,25 @@ assert.throws(() => order(pairs, analysis.targetSha), /baseline SHA/);
 assert.throws(() => order([pairs[0]]), /one baseline/);
 assert.throws(() => order([{ ...pairs[0], revision: 2 }, pairs[1]]), /stale/);
 assert.throws(() => schedule(store, draft.planId, file), /confirmation/);
+const args = { planId: ordered.planId, runId: 'example/target' };
+function replay(status, overrides = {}) {
+  return explainSchedule(args, store, () => ({
+    planId: ordered.planId, sha: analysis.targetSha, role: 'TARGET',
+    cases: [{ caseId: 'A', status: 'PASS' }, { caseId: 'B', status }], ...overrides
+  }));
+}
+for (const status of ['MISSING', 'ERROR', 'SKIPPED']) {
+  const { replay: summary } = replay(status);
+  assert.equal(summary.complete, false);
+  assert.equal(summary.scheduledFirstFailure, null);
+  assert.equal(summary.originalFirstFailure, null);
+}
+const passing = replay('PASS');
+assert.equal(passing.replay.complete, true);
+assert.equal(passing.replay.scheduledFirstFailure, null);
+assert.equal(passing.rows[0].baseline.added, 1);
+assert.equal(passing.rows[0].originalPosition, 2);
+assert.throws(() => replay('FAIL', { planId: plan.planId }), /不匹配/);
+assert.throws(() => replay('FAIL', { sha: analysis.baseSha }), /不匹配/);
+assert.throws(() => replay('FAIL', { role: 'BASE' }), /不匹配/);
 console.log('Verified baseline coordinates, revision checks, identity and immutable scheduled order.');

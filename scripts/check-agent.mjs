@@ -9,7 +9,7 @@ const transport = new StdioClientTransport({ command: process.execPath, args: [j
 await client.connect(transport);
 try {
   const { tools } = await client.listTools();
-  for (const name of ['list_plans', 'list_runs', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies', 'execution_options']) {
+  for (const name of ['explain_schedule', 'list_plans', 'list_runs', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies', 'execution_options']) {
     assert.ok(tools.some(tool => tool.name === name && tool.annotations.readOnlyHint));
   }
   const plans = await client.callTool({ name: 'list_plans', arguments: { status: 'CONFIRMED', limit: 1 } });
@@ -63,6 +63,24 @@ try {
   assert.equal(invalid.isError, true);
   if (process.argv[2]?.startsWith('surefire-')) {
     const run = await client.callTool({ name: 'explain_run', arguments: { runId: process.argv[2] } });
+    if (run.structuredContent.schedule) {
+      const { planId, schedule } = run.structuredContent;
+      const inspect = args => client.callTool({ name: 'explain_schedule', arguments: { planId, ...args } });
+      const plans = await client.callTool({ name: 'list_plans', arguments: { search: planId } });
+      assert.equal(plans.structuredContent.plans[0].strategy, schedule.strategy);
+      const preview = (await inspect({})).structuredContent;
+      assert.equal(preview.replay, undefined);
+      assert.equal(preview.rows.length, 3);
+      const detail = (await inspect({ runId: process.argv[2], caseId: 'TC-STOCK' })).structuredContent;
+      assert.equal(detail.rows.length, 1);
+      assert.equal(detail.rows[0].target.coverage.hit, 0);
+      assert.equal(detail.replay.originalFirstFailure, 2);
+      assert.equal(detail.replay.scheduledFirstFailure, 1);
+      assert.equal(detail.replay.actualOrderVerified, false);
+      assert.equal((await inspect({ caseId: 'UNKNOWN' })).isError, true);
+      assert.equal((await inspect({ planId: schedule.parentPlanId })).isError, true);
+      console.log('Verified scheduled target replay through MCP.');
+    }
     assert.equal(run.structuredContent.priority.totalLines, 2);
     assert.equal(run.structuredContent.priority.orders.length, 3);
     for (const [caseId, hit] of [['TC-ROUND', 2], ['TC-NORMAL', 2], ['TC-STOCK', 0]]) {

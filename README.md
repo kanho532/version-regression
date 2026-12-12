@@ -313,3 +313,11 @@ Agent 的 explain_run 返回 stacks 与 observedPaths。只匹配当前提交对
 ```powershell
 npm run test:web-schedule -- <原计划编号> <基线工作树>/baseline.json <目标工作树>/manifest.json
 ```
+
+### 通过 Agent 解释排序与首个失败位置
+
+1. 调用 `list_plans` 查找带有 strategy 和 parentPlanId 的确认计划。用 `explain_schedule({ planId })` 查看原位次、排定位次、基线方法和报告摘要。hit 是该用例命中的基线变更行数，added 是此前尚未命中的行数，cumulative 是累计命中数。
+2. 用 `list_runs({ planId })` 找到目标运行，调用 `explain_schedule({ planId, runId, caseId })`。caseId 可省略。指定时只筛选行，首个断言失败位置仍按整个计划计算。目标覆盖率与基线覆盖率各自使用对应版本的行号。
+3. replay 复用同一组目标结果，假定换序不改变各用例结果。位次从 1 开始。存在缺报、跳过或执行错误时 complete 为 false，两种位次都为空。全通过时 complete 为 true，位次同样为空。actualOrderVerified 为 false，不能据此认定实际耗时缩短或失败由本次变更引入。
+
+运行 `npm run test:agent -- <demo:prospective输出的目标运行编号>` 可通过 MCP stdio 客户端验证订单示例。

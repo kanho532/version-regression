@@ -55,7 +55,8 @@ export class PlanStore {
         const { projectId, baseSha, targetSha, catalogVersion } = plan.analysis;
         if (![planId, projectId, baseSha, targetSha].some(s => s?.toLowerCase().includes(needle))) continue;
         rows.push({ planId, draftId: plan.draftId, originalDraftId: plan.originalDraftId, status: plan.status, projectId, baseSha, targetSha,
-          catalogVersion, savedAt: statSync(join(this.directory, file)).mtime.toISOString(),
+          catalogVersion, strategy: plan.schedule?.strategy, parentPlanId: plan.schedule?.parentPlanId,
+            savedAt: statSync(join(this.directory, file)).mtime.toISOString(),
           selected: plan.items.filter(item => item.selected).length, total: plan.items.length });
       } catch (error) {
         warnings.push({ planId, message: error.message });
