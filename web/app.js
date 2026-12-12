@@ -831,10 +831,11 @@ function serviceEvidence(block, services = []) {
 
 function dispatchEvidence(item) {
   const block = element('div', null, 'dispatch');
-  block.append(element('p', '新增失败　' + caseList(item.relevant)));
+  block.append(element('p', (item.basis === 'FIXES' ? '由失败转为通过　' : '新增失败　') + caseList(item.relevant)));
   const table = element('table');
   const head = table.createTHead().insertRow();
-  for (const title of ['用例', '预期（分）', '基线（分）', '目标（分）']) head.append(element('th', title));
+  const columns = item.basis === 'FIXES' ? ['用例', '预期', '基线', '目标'] : ['用例', '预期（分）', '基线（分）', '目标（分）'];
+  for (const title of columns) head.append(element('th', title));
   const body = table.createTBody();
   for (const o of item.observations) {
     const row = body.insertRow();
@@ -845,6 +846,11 @@ function dispatchEvidence(item) {
   const wrap = element('div', null, 'scroll-table');
   wrap.append(table);
   block.append(wrap);
+  if (item.basis === 'FIXES') {
+    block.append(element('p', '每对提交运行 6 个独立编写的检查。两侧均失败的检查不计入修复集合。'));
+    if (item.warnings) block.append(element('p', '分析诊断及范围外变更共 ' + item.warnings + ' 条，详见原始报告。'));
+    return block;
+  }
   serviceEvidence(block, item.serviceChanges);
   const paths = element('details');
   paths.append(element('summary', '查看接口候选路径（' + item.paths.length + '）'));
@@ -901,7 +907,7 @@ function renderSample() {
       detail.replaceChildren(element('strong', name + ' · 用例明细'),
         element('p', '选中　' + caseList(r.selected)),
         element('p', '漏选　' + caseList(r.missed), r.missed.length ? 'mismatch' : ''),
-        element('p', (measured ? '选中但未新增失败　' : '标注范围外　') + caseList(r.extra)));
+        element('p', (item.basis === 'FIXES' ? '选中但未由失败转为通过　' : measured ? '选中但未新增失败　' : '标注范围外　') + caseList(r.extra)));
     };
     row.insertCell().append(button);
     row.append(element('td', r.selected.length), element('td', percent(r.recall)),
@@ -909,7 +915,7 @@ function renderSample() {
       element('td', caseList(r.missed), r.missed.length ? 'mismatch' : ''));
     if (!detail.childElementCount) button.click();
   }
-  metrics.replaceChildren(summary, element('p', '召回率按' + (measured ? '新增失败' : '应复测') +
+  metrics.replaceChildren(summary, element('p', '召回率按' + (item.basis === 'FIXES' ? '由失败转为通过的' : measured ? '新增失败' : '应复测') +
     '用例计算。分母为零时显示 —。点击策略查看明细。'), grid, detail);
 }
 
@@ -982,7 +988,7 @@ byId('experiments').onclick = async () => {
       metrics.textContent = '暂无实验。运行 npm run experiment 或 npm run demo:maven 后重新打开。';
       return;
     }
-    const labels = { TIMING: '排序耗时实测', JUNIT: 'JUnit 全量执行', LABELED: '人工标注', DISPATCH: '接口调用实验' };
+    const labels = { LANG: 'Commons Lang 修复实测', TIMING: '排序耗时实测', JUNIT: 'JUnit 全量执行', LABELED: '人工标注', DISPATCH: '接口调用实验' };
     batch.replaceChildren(...data.map(({ id, time, kind }) => new Option(
       labels[kind] + ' · ' + new Date(time).toLocaleString('zh-CN') + ' · ' + id.slice(-6), id)));
     await loadSamples();

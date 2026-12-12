@@ -37,7 +37,7 @@ registerTool('list_plans', '查询已保存的草稿和确认计划，支持按�
 registerTool('measured_timing', '省略 id 列出订单实测批次。传入 id 核验两轮 Maven 运行并返回毫秒耗时和运行编号。差值为排序后减原计划，仅用于当前样例。', {
   id: z.string().regex(/^order-[A-Za-z0-9]{6}$/).optional()
 }, async ({ id }) => id ? measuredTiming(id) : { batches: (await timingBatches()).map(({ id, time }) => ({ id, time: time.toISOString() })) });
-registerTool('list_experiments', '按时间倒序列出实验批次。LABELED 为人工标注，JUNIT 为全量执行，DISPATCH 为接口调用实验。', {
+registerTool('list_experiments', '按时间倒序列出实验批次。LABELED 为人工标注，JUNIT 为全量执行，DISPATCH 为接口调用实验，LANG 为 Commons Lang 修复实测。', {
   offset: z.number().int().nonnegative().default(0), limit: z.number().int().min(1).max(100).default(20),
 }, async ({ offset, limit }) => {
   const batches = await experiments();
@@ -51,14 +51,14 @@ registerTool('compare_strategies', '按批次与样本序号（从 1 开始）�
   const samples = await comparison(id);
   const item = samples[sample - 1];
   if (!item) throw Error('样本序号超出范围');
-  const basis = item.targetRun || item.observations ? 'NEW_FAILURES' : 'LABELED';
+  const basis = item.basis ?? (item.targetRun || item.observations ? 'NEW_FAILURES' : 'LABELED');
   const result = { id, sample, total: samples.length, basis, ...item };
   if (!caseId) return result;
   if (!item.rows.some(r => r.strategy === 'full' && r.selected.includes(caseId))) throw Error('未知用例编号');
   result.caseId = caseId;
   if (item.observations) {
     result.observations = item.observations.filter(o => o.id === caseId);
-    result.paths = item.paths.filter(p => p.id === caseId);
+    if (item.paths) result.paths = item.paths.filter(p => p.id === caseId);
   }
   result.rows = item.rows.map(({ selected, missed, extra, ...metrics }) => ({
     ...metrics, selectedCount: selected.length, selected: selected.includes(caseId),

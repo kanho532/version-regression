@@ -523,3 +523,39 @@ npm run report -- --compare "基线运行编号" "目标运行编号" "版本对
 Surefire 按每条可比用例对应的原始 XML 文件 SHA-256 检查重复。不同导入编号引用相同文件时，优先保留本机 Maven 执行记录。若全部来自外部，计入归档时间最早的一份，时间相同时按运行编号排序。其余重复导入标为 `DUPLICATE_REPORT`，网页列出摘要与计入的运行编号，Agent 返回 fingerprint 和 duplicateOf。独立的本机 Maven 运行即使产出相同文件仍分别计数。不会删除历史记录。
 
 外部报告的提交号由导入者声明。文件摘要只能识别字节完全相同的 XML，修改时间戳或重新排版可能绕过去重，独立生成的相同外部文件也会合并。缺少摘要的旧记录仍按运行编号统计。结果波动只能作为调查线索。运行 `npm run test:comparison` 验证分类和排除规则，运行 `npm run test:web` 检查真实样例的重复失败与通过记录。
+
+### Apache Commons Lang 真实修复实验
+
+实验固定 3 个上游修复提交，取各自第一父提交作基线。每个版本只取 src/main/java 并用 javac 编译生产源码，在独立 JVM 中执行本项目编写的 [6 个检查](fixtures/commons-lang/LangChecks.java)。同时对两个原始 Git 快照运行 JGit 和 JavaParser 分析，比较 7 种选测策略。实验会执行第三方 Java 代码，请在可信环境运行。需已构建分析器、JDK 21 以上、Git、tar 和 Node.js。复验使用 JDK 23。
+
+```powershell
+git clone --no-checkout https://github.com/apache/commons-lang.git .local/commons-lang
+npm run experiment:lang
+npm run test:lang
+```
+
+已有包含样本及父提交的仓库时可运行 `npm run experiment:lang -- "仓库路径"`。完整批次位于 .local/experiments/lang-*。每个提交目录保存生产源码、编译结果和 observations.tsv，批次根目录保存检查源码、用例绑定、按问题编号命名的分析报告和 execution.json。test:lang 默认读取最近完成的批次，也可以传入批次编号。它逐项比对 TSV 和观察值，再从分析报告重算指标并写入 metrics.csv。工作台「实验对比」选择「Commons Lang 修复实测」，Agent 使用 list_experiments 的 LANG 批次和 compare_strategies 的 FIXES 口径。
+
+| 问题 | 固定修复提交 | 检查输入 | 判定条件 |
+| --- | --- | --- | --- |
+| LANG-1848 | [a5e539d](https://github.com/apache/commons-lang/commit/a5e539db7869b7e985eed6e0cdd09883d11569f5) | 两端带空格的 int | 解析为基本类型 int |
+| LANG-1844 | [618ab31](https://github.com/apache/commons-lang/commit/618ab31f8e0d306d69ac75459866b213b6efb4fb) | 六字符文本读一位后跳过 Long.MAX_VALUE | 实际跳过剩余 5 位 |
+| LANG-1849 | [3d8a53a](https://github.com/apache/commons-lang/commit/3d8a53a41ab739fdac6cab1e82167062f9cb2b77) | 第三个元素为空的列表 | 异常信息中的索引为 2 |
+
+分母只包含当前提交对中由失败转为通过的检查。持续失败、持续通过都不计作本次修复。三条对照检查分别覆盖标准基本类型、字符串去空白和整数转换。样本针对已知修复设计，不能据此推算未知缺陷检出率。上游 JUnit 测试仅做静态发现，实验没有执行上游全套测试。解析器遇到无法确认的重载、类型或调用，会记录源码位置和异常类型，缺少的依赖边可能影响推荐。
+
+#### 首次复验结果
+
+[逐样本指标](fixtures/commons-lang/metrics.csv)和[原始观察值与选测清单](fixtures/commons-lang/execution.json)记录了本次结果。按 3 对提交、每对 6 个检查合计 18 个选测机会，实际执行了前后两侧共 36 次检查。表中缩减率按 1 减选中总数除以 18 计算，未测量耗时节省。
+
+| 策略 | 选中总数 | 命中修复项 | 缩减率 |
+| --- | ---: | ---: | ---: |
+| 全量 | 18 | 3/3 | 0% |
+| 文件匹配 | 4 | 3/3 | 77.8% |
+| 直接类匹配 | 3 | 2/3 | 83.3% |
+| 目标版三层 | 14 | 3/3 | 22.2% |
+| 双版本一层 | 6 | 3/3 | 66.7% |
+| 双版本两层 | 11 | 3/3 | 38.9% |
+| 双版本三层 | 14 | 3/3 | 22.2% |
+
+LANG-1844 修改了内部类 StrBuilderReader 的 skip。用例绑定外层 StrBuilder，直接类匹配漏选。基线 StrBuilder.java 第 1496 行存在外层到内部类的类型引用，一层传播即可命中。文件匹配也能命中，因为两者位于同一个文件。LANG-1848 中，StringUtils 经 ArrayUtils 关联 ClassUtils，两层传播扩大了复测范围，但 trim 的结果保持不变。每个样本两侧各有 105 条分析诊断，另有一项测试文件变更位于生产图范围外。该小样本中，文件匹配在覆盖所有修复项的策略中选中最少，尚不能证明双版本策略对其他项目也有相同表现。

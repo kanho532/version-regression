@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { root } from './runtime.mjs';
 
 const directory = join(root, '.local', 'experiments');
-const valid = /^((batch|dispatch)-[A-Za-z0-9]{6}|junit-[a-f0-9-]{36})$/;
+const valid = /^((batch|dispatch|lang)-[A-Za-z0-9]{6}|junit-[a-f0-9-]{36})$/;
 const ids = z.array(z.string());
 const metric = z.number().min(0).max(1).nullable();
 const rows = z.array(z.object({
@@ -21,6 +21,10 @@ const dispatch = z.array(z.object({
     edges: z.array(z.object({ from: z.string(), to: z.string(), kind: z.string(), path: z.string(), line: z.number() }))
   }))
 })).nonempty();
+const lang = z.array(z.object({
+  ...version, rows, relevant: ids, warnings: z.number().int().nonnegative(),
+  observations: z.array(z.object({ id: z.string(), expected: z.string(), before: z.string(), after: z.string() })).length(6)
+})).length(3);
 const execution = z.object({
   runs: z.array(z.object({ target: z.string(), sha: z.string(), runId: z.string() })),
   comparisons: z.array(z.object({ baseRun: z.string(), targetRun: z.string(), regressions: ids, repaired: ids, rows })).nonempty()
@@ -44,7 +48,7 @@ export async function experiments() {
     if (!entry.isDirectory() || !valid.test(entry.name)) continue;
     try {
       const { time } = await fileInfo(entry.name);
-      const kind = entry.name.startsWith('dispatch-') ? 'DISPATCH' : entry.name.startsWith('junit-') ? 'JUNIT' : 'LABELED';
+      const kind = entry.name.startsWith('lang-') ? 'LANG' : entry.name.startsWith('dispatch-') ? 'DISPATCH' : entry.name.startsWith('junit-') ? 'JUNIT' : 'LABELED';
       batches.push({ id: entry.name, time, kind });
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;
@@ -56,6 +60,7 @@ export async function experiments() {
 export async function comparison(id) {
   const { path } = await fileInfo(id);
   const data = JSON.parse(await readFile(path, 'utf8'));
+  if (id.startsWith('lang-')) return lang.parse(data).map(item => ({ ...item, basis: 'FIXES' }));
   if (id.startsWith('batch-')) return labels.parse(data);
   if (id.startsWith('dispatch-')) return dispatch.parse(data);
   const { runs, comparisons } = execution.parse(data);

@@ -1,0 +1,519 @@
+[
+  {
+    "base": "LANG-1848^",
+    "target": "LANG-1848",
+    "baseSha": "dcd9349915afdf047380c96a52323b53d33f2473",
+    "targetSha": "a5e539db7869b7e985eed6e0cdd09883d11569f5",
+    "relevant": [
+      "primitive"
+    ],
+    "observations": [
+      {
+        "id": "index",
+        "expected": "The validated collection contains null element at index: 2",
+        "before": "The validated collection contains null element at index: 0",
+        "after": "The validated collection contains null element at index: 0"
+      },
+      {
+        "id": "skip",
+        "expected": "5",
+        "before": "ArithmeticException",
+        "after": "ArithmeticException"
+      },
+      {
+        "id": "primitive",
+        "expected": "int",
+        "before": "ClassNotFoundException",
+        "after": "int"
+      },
+      {
+        "id": "plain",
+        "expected": "int",
+        "before": "int",
+        "after": "int"
+      },
+      {
+        "id": "trim",
+        "expected": "abc",
+        "before": "abc",
+        "after": "abc"
+      },
+      {
+        "id": "number",
+        "expected": "42",
+        "before": "42",
+        "after": "42"
+      }
+    ],
+    "rows": [
+      {
+        "strategy": "full",
+        "selected": [
+          "index",
+          "skip",
+          "primitive",
+          "plain",
+          "trim",
+          "number"
+        ],
+        "missed": [],
+        "extra": [
+          "index",
+          "skip",
+          "plain",
+          "trim",
+          "number"
+        ],
+        "hits": 1,
+        "recall": 1,
+        "precision": 0.16666666666666666,
+        "reduction": 0
+      },
+      {
+        "strategy": "file",
+        "selected": [
+          "primitive",
+          "plain"
+        ],
+        "missed": [],
+        "extra": [
+          "plain"
+        ],
+        "hits": 1,
+        "recall": 1,
+        "precision": 0.5,
+        "reduction": 0.6666666666666666
+      },
+      {
+        "strategy": "direct",
+        "selected": [
+          "primitive",
+          "plain"
+        ],
+        "missed": [],
+        "extra": [
+          "plain"
+        ],
+        "hits": 1,
+        "recall": 1,
+        "precision": 0.5,
+        "reduction": 0.6666666666666666
+      },
+      {
+        "strategy": "target3",
+        "selected": [
+          "primitive",
+          "plain",
+          "index",
+          "skip",
+          "trim",
+          "number"
+        ],
+        "missed": [],
+        "extra": [
+          "plain",
+          "index",
+          "skip",
+          "trim",
+          "number"
+        ],
+        "hits": 1,
+        "recall": 1,
+        "precision": 0.16666666666666666,
+        "reduction": 0
+      },
+      {
+        "strategy": "dual1",
+        "selected": [
+          "primitive",
+          "plain",
+          "index"
+        ],
+        "missed": [],
+        "extra": [
+          "plain",
+          "index"
+        ],
+        "hits": 1,
+        "recall": 1,
+        "precision": 0.3333333333333333,
+        "reduction": 0.5
+      },
+      {
+        "strategy": "dual2",
+        "selected": [
+          "primitive",
+          "plain",
+          "index",
+          "skip",
+          "trim",
+          "number"
+        ],
+        "missed": [],
+        "extra": [
+          "plain",
+          "index",
+          "skip",
+          "trim",
+          "number"
+        ],
+        "hits": 1,
+        "recall": 1,
+        "precision": 0.16666666666666666,
+        "reduction": 0
+      },
+      {
+        "strategy": "dual3",
+        "selected": [
+          "primitive",
+          "plain",
+          "index",
+          "skip",
+          "trim",
+          "number"
+        ],
+        "missed": [],
+        "extra": [
+          "plain",
+          "index",
+          "skip",
+          "trim",
+          "number"
+        ],
+        "hits": 1,
+        "recall": 1,
+        "precision": 0.16666666666666666,
+        "reduction": 0
+      }
+    ],
+    "warnings": 211
+  },
+  {
+    "base": "LANG-1844^",
+    "target": "LANG-1844",
+    "baseSha": "d2e2296755d6b659677d58616d4eaf0432fda8d6",
+    "targetSha": "618ab31f8e0d306d69ac75459866b213b6efb4fb",
+    "relevant": [
+      "skip"
+    ],
+    "observations": [
+      {
+        "id": "index",
+        "expected": "The validated collection contains null element at index: 2",
+        "before": "The validated collection contains null element at index: 0",
+        "after": "The validated collection contains null element at index: 0"
+      },
+      {
+        "id": "skip",
+        "expected": "5",
+        "before": "ArithmeticException",
+        "after": "5"
+      },
+      {
+        "id": "primitive",
+        "expected": "int",
+        "before": "int",
+        "after": "int"
+      },
+      {
+        "id": "plain",
+        "expected": "int",
+        "before": "int",
+        "after": "int"
+      },
+      {
+        "id": "trim",
+        "expected": "abc",
+        "before": "abc",
+        "after": "abc"
+      },
+      {
+        "id": "number",
+        "expected": "42",
+        "before": "42",
+        "after": "42"
+      }
+    ],
+    "rows": [
+      {
+        "strategy": "full",
+        "selected": [
+          "index",
+          "skip",
+          "primitive",
+          "plain",
+          "trim",
+          "number"
+        ],
+        "missed": [],
+        "extra": [
+          "index",
+          "primitive",
+          "plain",
+          "trim",
+          "number"
+        ],
+        "hits": 1,
+        "recall": 1,
+        "precision": 0.16666666666666666,
+        "reduction": 0
+      },
+      {
+        "strategy": "file",
+        "selected": [
+          "skip"
+        ],
+        "missed": [],
+        "extra": [],
+        "hits": 1,
+        "recall": 1,
+        "precision": 1,
+        "reduction": 0.8333333333333334
+      },
+      {
+        "strategy": "direct",
+        "selected": [],
+        "missed": [
+          "skip"
+        ],
+        "extra": [],
+        "hits": 0,
+        "recall": 0,
+        "precision": null,
+        "reduction": 1
+      },
+      {
+        "strategy": "target3",
+        "selected": [
+          "skip",
+          "trim"
+        ],
+        "missed": [],
+        "extra": [
+          "trim"
+        ],
+        "hits": 1,
+        "recall": 1,
+        "precision": 0.5,
+        "reduction": 0.6666666666666666
+      },
+      {
+        "strategy": "dual1",
+        "selected": [
+          "skip"
+        ],
+        "missed": [],
+        "extra": [],
+        "hits": 1,
+        "recall": 1,
+        "precision": 1,
+        "reduction": 0.8333333333333334
+      },
+      {
+        "strategy": "dual2",
+        "selected": [
+          "skip"
+        ],
+        "missed": [],
+        "extra": [],
+        "hits": 1,
+        "recall": 1,
+        "precision": 1,
+        "reduction": 0.8333333333333334
+      },
+      {
+        "strategy": "dual3",
+        "selected": [
+          "skip",
+          "trim"
+        ],
+        "missed": [],
+        "extra": [
+          "trim"
+        ],
+        "hits": 1,
+        "recall": 1,
+        "precision": 0.5,
+        "reduction": 0.6666666666666666
+      }
+    ],
+    "warnings": 211
+  },
+  {
+    "base": "LANG-1849^",
+    "target": "LANG-1849",
+    "baseSha": "8a088212813d20fb53be84da750406cf7f002c7a",
+    "targetSha": "3d8a53a41ab739fdac6cab1e82167062f9cb2b77",
+    "relevant": [
+      "index"
+    ],
+    "observations": [
+      {
+        "id": "index",
+        "expected": "The validated collection contains null element at index: 2",
+        "before": "The validated collection contains null element at index: 0",
+        "after": "The validated collection contains null element at index: 2"
+      },
+      {
+        "id": "skip",
+        "expected": "5",
+        "before": "5",
+        "after": "5"
+      },
+      {
+        "id": "primitive",
+        "expected": "int",
+        "before": "int",
+        "after": "int"
+      },
+      {
+        "id": "plain",
+        "expected": "int",
+        "before": "int",
+        "after": "int"
+      },
+      {
+        "id": "trim",
+        "expected": "abc",
+        "before": "abc",
+        "after": "abc"
+      },
+      {
+        "id": "number",
+        "expected": "42",
+        "before": "42",
+        "after": "42"
+      }
+    ],
+    "rows": [
+      {
+        "strategy": "full",
+        "selected": [
+          "index",
+          "skip",
+          "primitive",
+          "plain",
+          "trim",
+          "number"
+        ],
+        "missed": [],
+        "extra": [
+          "skip",
+          "primitive",
+          "plain",
+          "trim",
+          "number"
+        ],
+        "hits": 1,
+        "recall": 1,
+        "precision": 0.16666666666666666,
+        "reduction": 0
+      },
+      {
+        "strategy": "file",
+        "selected": [
+          "index"
+        ],
+        "missed": [],
+        "extra": [],
+        "hits": 1,
+        "recall": 1,
+        "precision": 1,
+        "reduction": 0.8333333333333334
+      },
+      {
+        "strategy": "direct",
+        "selected": [
+          "index"
+        ],
+        "missed": [],
+        "extra": [],
+        "hits": 1,
+        "recall": 1,
+        "precision": 1,
+        "reduction": 0.8333333333333334
+      },
+      {
+        "strategy": "target3",
+        "selected": [
+          "index",
+          "number",
+          "skip",
+          "trim",
+          "primitive",
+          "plain"
+        ],
+        "missed": [],
+        "extra": [
+          "number",
+          "skip",
+          "trim",
+          "primitive",
+          "plain"
+        ],
+        "hits": 1,
+        "recall": 1,
+        "precision": 0.16666666666666666,
+        "reduction": 0
+      },
+      {
+        "strategy": "dual1",
+        "selected": [
+          "index",
+          "number"
+        ],
+        "missed": [],
+        "extra": [
+          "number"
+        ],
+        "hits": 1,
+        "recall": 1,
+        "precision": 0.5,
+        "reduction": 0.6666666666666666
+      },
+      {
+        "strategy": "dual2",
+        "selected": [
+          "index",
+          "number",
+          "skip",
+          "trim"
+        ],
+        "missed": [],
+        "extra": [
+          "number",
+          "skip",
+          "trim"
+        ],
+        "hits": 1,
+        "recall": 1,
+        "precision": 0.25,
+        "reduction": 0.3333333333333333
+      },
+      {
+        "strategy": "dual3",
+        "selected": [
+          "index",
+          "number",
+          "skip",
+          "trim",
+          "primitive",
+          "plain"
+        ],
+        "missed": [],
+        "extra": [
+          "number",
+          "skip",
+          "trim",
+          "primitive",
+          "plain"
+        ],
+        "hits": 1,
+        "recall": 1,
+        "precision": 0.16666666666666666,
+        "reduction": 0
+      }
+    ],
+    "warnings": 211
+  }
+]

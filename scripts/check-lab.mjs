@@ -32,6 +32,18 @@ try {
   assert.equal(await panel.locator('tbody tr').count(), 7);
   await page.setViewportSize({ width: 375, height: 810 });
   assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
+  if (await batch.locator('option[value^="lang-"]').count()) {
+    await choose('lang-');
+    await panel.getByText('由失败转为通过　primitive').waitFor();
+    await panel.getByText('ClassNotFoundException', { exact: true }).waitFor();
+    await page.locator('#sample').selectOption('1');
+    await panel.getByText('由失败转为通过　skip').waitFor();
+    await panel.getByText('ArithmeticException', { exact: true }).waitFor();
+    await page.locator('#sample').selectOption('2');
+    await panel.getByText('由失败转为通过　index').waitFor();
+    assert.equal(await panel.locator('.dispatch tbody tr').count(), 6);
+    assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
+  }
   await choose('dispatch-');
   await panel.locator('.dispatch td.FAIL').filter({ hasText: '95' }).first().waitFor();
   await page.locator('#sample').selectOption('1');

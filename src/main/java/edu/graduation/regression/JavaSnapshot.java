@@ -20,7 +20,6 @@ import com.github.javaparser.ast.expr.Expression;
 import com.github.javaparser.ast.expr.MethodReferenceExpr;
 import com.github.javaparser.ast.expr.TypeExpr;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
-import com.github.javaparser.resolution.UnsolvedSymbolException;
 import com.github.javaparser.symbolsolver.JavaSymbolSolver;
 import com.github.javaparser.symbolsolver.resolution.typesolvers.CombinedTypeSolver;
 import com.github.javaparser.symbolsolver.resolution.typesolvers.JavaParserTypeSolver;
@@ -113,10 +112,11 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<MethodGr
                 }
                 int line = call.getBegin().orElseThrow().line;
                 try {
+                    // JavaParser may also throw on ambiguous overloads and variadic parameter inference.
                     var resolved = call.resolve();
                     recordCall(edges, calls, types, from, resolved, call.getScope().orElse(null), "CALL", path, line);
                     methodCall(methodCalls, types, from, call, resolved, "CALL", path, line);
-                } catch (UnsolvedSymbolException | UnsupportedOperationException | IllegalStateException e) {
+                } catch (RuntimeException e) {
                     diagnostics.add("Unresolved call " + path + ":" + line + " " + call.getNameAsString()
                             + " (" + e.getClass().getSimpleName() + ")");
                 }
@@ -156,7 +156,7 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<MethodGr
                             parents.computeIfAbsent(from, key -> new ArrayList<>()).add(target);
                         }
                     }
-                } catch (UnsolvedSymbolException | UnsupportedOperationException | IllegalStateException e) {
+                } catch (RuntimeException e) {
                     if (resolvedScopes.contains(reference)) {
                         continue;
                     }

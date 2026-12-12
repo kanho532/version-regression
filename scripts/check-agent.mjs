@@ -38,12 +38,18 @@ try {
   const compare = args => client.callTool({ name: 'compare_strategies', arguments: args });
   assert.equal((await compare({ id: '../plans' })).isError, true);
   const batches = list.structuredContent.batches;
-  for (const kind of ['JUNIT', 'LABELED', 'DISPATCH']) {
+  for (const kind of ['JUNIT', 'LABELED', 'DISPATCH', 'LANG']) {
     const batch = batches.find(b => b.kind === kind);
     if (!batch) continue;
     const { id } = batch;
     const all = (await compare({ id })).structuredContent;
-    assert.equal(all.basis, kind === 'LABELED' ? 'LABELED' : 'NEW_FAILURES');
+    assert.equal(all.basis, kind === 'LANG' ? 'FIXES' : kind === 'LABELED' ? 'LABELED' : 'NEW_FAILURES');
+    if (kind === 'LANG') {
+      assert.equal(all.total, 3);
+      const repaired = (await compare({ id, sample: 2, caseId: 'skip' })).structuredContent;
+      assert.deepEqual(repaired.observations, [{ id: 'skip', expected: '5', before: 'ArithmeticException', after: '5' }]);
+      assert.deepEqual(repaired.relevant, ['skip']);
+    }
     if (kind === 'DISPATCH') {
       const removed = (await compare({ id, sample: 2, caseId: 'Checkout' })).structuredContent;
       assert.deepEqual(removed.observations, [{ id: 'Checkout', expected: 90, before: 90, after: 100 }]);

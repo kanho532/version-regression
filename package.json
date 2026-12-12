@@ -31,6 +31,8 @@
     "test:workflow": "node scripts/check-workflow.mjs",
     "test:web-import": "node scripts/check-web-import.mjs",
     "test:dispatch": "node scripts/check-dispatch.mjs",
+    "test:lang": "node scripts/check-lang.mjs",
+    "experiment:lang": "node scripts/commons-lang.mjs",
     "test:comparison": "node scripts/check-comparison.mjs",
     "test:methods": "node scripts/check-methods.mjs",
     "test:coverage": "node scripts/check-coverage.mjs",
