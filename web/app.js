@@ -76,6 +76,70 @@ function caseView(item, runId) {
   return panel;
 }
 
+const outcomes = { NEW_FAILURE: '新增失败', PERSISTENT_FAILURE: '持续失败', FIXED: '已修复',
+  STABLE_PASS: '持续通过', UNCOMPARABLE: '不可比较' };
+const exclusions = { CATALOG_CHANGED: '目录增删', REVISION_CHANGED: '用例修订变化',
+  NO_VERDICT: '缺少可比结论', CONTRACT_CHANGED: '用例定义或判定规则变化' };
+
+function comparisonPanel(target) {
+  const panel = element('details', null, 'run-comparison');
+  panel.append(element('summary', '与其他运行对比'));
+  const choices = runs.filter(r => r.status !== 'LEGACY' && r.runId !== target.runId &&
+    r.scope === target.scope && r.dataset === target.dataset);
+  if (!choices.length) {
+    panel.append(element('p', '没有同一范围和执行器的其他运行。'));
+    return panel;
+  }
+  const base = element('select');
+  base.setAttribute('aria-label', '对比基线运行');
+  base.add(new Option('选择基线运行，当前记录作为目标', ''));
+  for (const r of choices) {
+    base.add(new Option(r.sha.slice(0, 9) + ' · ' + names[r.status] + ' · ' +
+      new Date(r.recordedAt).toLocaleString('zh-CN') + ' · ' + r.runId, r.runId));
+  }
+  const results = element('div');
+  results.setAttribute('aria-live', 'polite');
+  panel.append(base, results);
+  let request = 0;
+  base.onchange = async () => {
+    const current = ++request;
+    results.textContent = base.value ? '正在对比…' : '';
+    if (!base.value) return;
+    try {
+      const data = await query('/api/compare-runs?' + new URLSearchParams({ baseRun: base.value, targetRun: target.runId }));
+      if (request !== current) return;
+      const table = element('table');
+      const head = table.createTHead().insertRow();
+      for (const name of ['用例', '基线', '目标', '变化']) head.append(element('th', name));
+      const body = table.createTBody();
+      const verdict = (state, rev) => state === 'ABSENT' ? '目录无此项' : names[state] + ' · v' + rev;
+      for (const item of data.cases) {
+        const row = body.insertRow();
+        const cell = element('td', outcomes[item.outcome],
+          ['NEW_FAILURE', 'PERSISTENT_FAILURE'].includes(item.outcome) ? 'FAIL' : item.outcome === 'FIXED' ? 'PASS' : '');
+        if (item.reason) cell.append(element('br'), element('small', exclusions[item.reason]));
+        row.append(element('td', item.caseId), element('td', verdict(item.before, item.beforeRevision)),
+          element('td', verdict(item.after, item.afterRevision)), cell);
+      }
+      const open = element('button', '查看基线运行证据');
+      open.onclick = () => {
+        byId('search').value = data.baseRun;
+        byId('status').value = '';
+        selectedId = data.baseRun;
+        filter();
+      };
+      const wrap = element('div', null, 'scroll-table');
+      wrap.append(table);
+      results.replaceChildren(element('code', data.baseSha.slice(0, 10) + ' → ' + data.targetSha.slice(0, 10)),
+        element('p', Object.entries(data.counts).map(([key, count]) => outcomes[key] + ' ' + count).join('　')),
+        wrap, open);
+    } catch (error) {
+      if (request === current) results.textContent = error.message;
+    }
+  };
+  return panel;
+}
+
 async function show(run) {
   const current = ++revision;
   selectedId = run?.runId;
@@ -106,7 +170,8 @@ async function show(run) {
     }
     if (report.error) section.append(element('p', report.error, 'mismatch'));
     if (report.unmatched.length) section.append(element('p', '未匹配结果 ' + report.unmatched.length + ' 条', 'mismatch'));
-    detail.replaceChildren(section, element('h3', '用例与证据'), ...report.cases.map(item => caseView(item, report.runId)));
+    detail.replaceChildren(section, comparisonPanel(report), element('h3', '用例与证据'),
+      ...report.cases.map(item => caseView(item, report.runId)));
   } catch (error) {
     if (current === revision) detail.textContent = error.message;
   }

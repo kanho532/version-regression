@@ -36,6 +36,18 @@ try {
   assert.equal(download.suggestedFilename(), 'trace.zip');
   const data = await readFile(await download.path());
   assert.equal(data.readUInt32LE(), 0x04034b50);
+  const group = evidence.searchParams.get('runId').split('/')[0];
+  await page.getByText('与其他运行对比').click();
+  const baseline = page.getByLabel('对比基线运行');
+  const comparison = page.locator('.run-comparison');
+  await baseline.selectOption(group + '/defect-repeat');
+  await comparison.getByText(/持续失败 1/).waitFor();
+  await baseline.selectOption(group + '/baseline');
+  await comparison.getByText(/新增失败 1.*持续通过 1.*不可比较 1/).waitFor();
+  await comparison.getByText('缺少可比结论').waitFor();
+  await comparison.getByText('查看基线运行证据').click();
+  await page.locator('article h2').filter({ hasText: '基线版本' }).waitFor();
+  await page.getByLabel('按结果筛选').selectOption('FAIL');
   await page.getByLabel('查找运行').fill('baseline');
   await page.getByText('没有匹配的运行记录').waitFor();
   await page.getByLabel('按结果筛选').selectOption('PASS');
