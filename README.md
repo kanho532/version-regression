@@ -59,3 +59,9 @@ npm run test:plans
 ```
 
 在 confirm 命令末尾加上调整文件路径即可补选或移除。文件内容示例为 `[{"caseId":"TC-STOCK","selected":true,"reason":"本轮同时复核库存"}]`。每次确认保留原始推荐、用例修订和选择理由，重复确认同一内容返回相同 ID。
+
+## 回查运行记录
+
+执行 `node scripts/history-cli.mjs` 按时间倒序查看结果。可追加计划 ID 和完整提交 SHA，按提交单独查询时使用 `node scripts/history-cli.mjs - <SHA>`。运行角色 TARGET、BASE、COMPARISON 分别代表计划目标、基线和其他对照版本。早期缺少计划 ID 的记录保留为 LEGACY。
+
+每次运行按用例编号与修订对账。重复或未匹配的结果放在 unmatched，计划中缺失的结果计入 MISSING。整体状态按执行错误、业务失败、不完整、全部通过的优先级汇总，明细保留各项计数。文件损坏或缺少计划时输出 warnings 并返回非零退出码。

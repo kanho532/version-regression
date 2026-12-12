@@ -5,6 +5,8 @@
   "type": "module",
   "engines": { "node": ">=20" },
   "scripts": {
+    "history": "node scripts/history-cli.mjs",
+    "test:history": "node scripts/check-history.mjs",
     "plan": "node scripts/plan-cli.mjs",
     "test:plans": "node scripts/check-plans.mjs",
     "demo:fixture": "node scripts/create-fixture.mjs",

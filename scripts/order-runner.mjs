@@ -127,7 +127,8 @@ export async function runVersion(browser, repo, label, ref, plan, output) {
     for (const planCase of plan.items.filter(item => item.selected)) {
       results.push(await checkCase(browser, origin, planCase, join(directory, planCase.caseId)));
     }
-    const report = { label, sha, planId: plan.planId, dataset: 'order-fixture/1', browser: browser.version(), results };
+    const report = { label, sha, planId: plan.planId, dataset: 'order-fixture/1',
+      browser: browser.version(), finishedAt: new Date().toISOString(), results };
     writeJson(join(directory, 'run.json'), report);
     return report;
   } finally {
