@@ -21,7 +21,8 @@
     "start": "node scripts/workbench.mjs",
     "test:web": "node scripts/check-workbench.mjs",
     "experiment": "node scripts/experiment.mjs",
-    "test:experiment": "node scripts/check-experiment.mjs"
+    "test:experiment": "node scripts/check-experiment.mjs",
+    "test:references": "node scripts/check-references.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

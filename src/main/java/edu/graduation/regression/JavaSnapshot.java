@@ -6,12 +6,14 @@ import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.body.TypeDeclaration;
 import com.github.javaparser.ast.expr.MethodCallExpr;
+import com.github.javaparser.ast.expr.MethodReferenceExpr;
+import com.github.javaparser.ast.expr.TypeExpr;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.github.javaparser.resolution.UnsolvedSymbolException;
 import com.github.javaparser.symbolsolver.JavaSymbolSolver;
 import com.github.javaparser.symbolsolver.resolution.typesolvers.CombinedTypeSolver;
 import com.github.javaparser.symbolsolver.resolution.typesolvers.JavaParserTypeSolver;
-import com.github.javaparser.symbolsolver.resolution.typesolvers.ReflectionTypeSolver;
+import com.github.javaparser.symbolsolver.resolution.typesolvers.ClassLoaderTypeSolver;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -46,7 +48,9 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
         var unavailablePaths = new HashSet<String>();
         var sources = git.materializeSources(commit, root, diagnostics, unavailablePaths);
         var configuration = new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_21);
-        var solver = new CombinedTypeSolver(new ReflectionTypeSolver(), new JavaParserTypeSolver(root, configuration));
+        // Include platform modules such as jdk.httpserver without exposing analyzer dependencies.
+        var solver = new CombinedTypeSolver(new ClassLoaderTypeSolver(ClassLoader.getPlatformClassLoader()),
+                new JavaParserTypeSolver(root, configuration));
         configuration.setSymbolResolver(new JavaSymbolSolver(solver));
         var parser = new JavaParser(configuration);
         var declarations = new LinkedHashMap<String, TypeDeclaration<?>>();
@@ -101,6 +105,24 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
                             + " (" + e.getClass().getSimpleName() + ")");
                 }
             }
+            var resolvedScopes = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Node, Boolean>());
+            for (var method : declaration.findAll(MethodReferenceExpr.class)) {
+                if (owner(method) != declaration || method.getIdentifier().equals("new")) {
+                    continue;
+                }
+                int line = method.getBegin().orElseThrow().line;
+                try {
+                    var target = method.resolve().declaringType().getQualifiedName();
+                    addEdge(edges, types, from, target, "METHOD_REFERENCE", path, line);
+                    // JavaParser can represent a local variable in variable::method as a TypeExpr.
+                    if (method.getScope() instanceof TypeExpr scope && scope.getType() instanceof ClassOrInterfaceType t) {
+                        resolvedScopes.add(t);
+                    }
+                } catch (RuntimeException e) {
+                    diagnostics.add("Unresolved method reference " + path + ":" + line + " "
+                            + method.getIdentifier() + " (" + e.getClass().getSimpleName() + ")");
+                }
+            }
             for (var reference : declaration.findAll(ClassOrInterfaceType.class)) {
                 if (owner(reference) != declaration) {
                     continue;
@@ -112,6 +134,9 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
                         addEdge(edges, types, from, resolved.asReferenceType().getQualifiedName(), "TYPE", path, line);
                     }
                 } catch (UnsolvedSymbolException | UnsupportedOperationException | IllegalStateException e) {
+                    if (resolvedScopes.contains(reference)) {
+                        continue;
+                    }
                     diagnostics.add("Unresolved type " + path + ":" + line + " " + reference.getNameAsString()
                             + " (" + e.getClass().getSimpleName() + ")");
                 }
