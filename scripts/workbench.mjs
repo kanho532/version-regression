@@ -5,6 +5,42 @@ import { pathToFileURL } from 'node:url';
 import { root } from './runtime.mjs';
 import { history } from './history.mjs';
 import { explainRun } from './queries.mjs';
+import { z } from 'zod';
+import { analyzeVersions, draftPlan, projects } from './analysis-service.mjs';
+import { PlanStore } from './plans.mjs';
+import { runPlan } from './execution-service.mjs';
+
+const plans = new PlanStore();
+const revision = z.string().trim().min(1).max(256);
+const planId = z.string().regex(/^[a-f0-9]{64}$/);
+
+async function post(path, request) {
+  let body = '';
+  request.setEncoding('utf8');
+  for await (const chunk of request) {
+    body += chunk;
+    if (body.length > 100000) throw new Error('请求过大');
+  }
+  const input = JSON.parse(body);
+  if (path === '/api/analyze') {
+    const options = z.object({ projectId: revision, base: revision, target: revision,
+      depth: z.number().int().min(0).max(20) }).parse(input);
+    const analysis = await analyzeVersions(options);
+    return { analysis, draft: draftPlan(analysis) };
+  }
+  if (path === '/api/confirm') {
+    const { draftId, adjustments } = z.object({ draftId: planId, adjustments: z.array(z.object({
+      caseId: z.string(), selected: z.boolean(), reason: z.string().trim().min(1),
+    })) }).parse(input);
+    const confirmed = plans.confirm(draftId, adjustments);
+    return { planId: confirmed.planId, targetSha: confirmed.analysis.targetSha };
+  }
+  if (path === '/api/execute') {
+    return runPlan(z.object({ planId, requestId: z.string().uuid(),
+      targetSha: z.string().regex(/^[a-f0-9]{40}$/) }).parse(input));
+  }
+  throw new Error('未知操作');
+}
 
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
@@ -18,12 +54,20 @@ export function workbench() {
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'; base-uri 'none'");
     const host = '127.0.0.1:' + request.socket.localPort;
-    if (request.headers.host !== host || request.method !== 'GET') {
+    const writing = request.method === 'POST';
+    if (request.headers.host !== host || (writing
+      ? request.headers.origin !== 'http://' + host || request.headers['content-type'] !== 'application/json'
+      : request.method !== 'GET')) {
       response.writeHead(403).end();
       return;
     }
     try {
       const url = new URL(request.url, 'http://' + host);
+      if (writing) {
+        response.setHeader('Content-Type', 'application/json; charset=utf-8');
+        response.end(JSON.stringify(await post(url.pathname, request)));
+        return;
+      }
       const asset = assets.get(url.pathname);
       if (asset) {
         const content = await readFile(join(root, 'web', asset[0]));
@@ -31,7 +75,9 @@ export function workbench() {
         return;
       }
       response.setHeader('Content-Type', 'application/json; charset=utf-8');
-      if (url.pathname === '/api/runs') {
+      if (url.pathname === '/api/projects') {
+        response.end(JSON.stringify((await projects()).map(project => project.id)));
+      } else if (url.pathname === '/api/runs') {
         const { reports, warnings } = history();
         const runs = reports.map(({ runId, recordedAt, sha, role, status, counts }) =>
           ({ runId, recordedAt, sha, role, status, counts }));

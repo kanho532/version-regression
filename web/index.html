@@ -8,7 +8,25 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <header><div><strong>版本回归工作台</strong><span>运行记录</span></div><button id="reload">刷新记录</button></header>
+  <header><div><strong>版本回归工作台</strong></div><div><button id="reload">刷新记录</button><button id="new">新建分析</button></div></header>
+  <dialog id="workflow" aria-labelledby="workflow-title">
+    <div class="pair"><h2 id="workflow-title">版本分析与测试计划</h2><button id="close">关闭</button></div>
+    <form id="compare">
+      <fieldset id="inputs">
+        <label>项目<select id="project" required></select></label>
+        <label>传播深度<input id="depth" type="number" min="0" max="20" value="3" required></label>
+        <label>基线版本<input id="base" required placeholder="提交 SHA、分支或标签"></label>
+        <label>目标版本<input id="target" required placeholder="提交 SHA、分支或标签"></label>
+        <button class="primary">生成推荐计划</button>
+      </fieldset>
+    </form>
+    <form id="review" hidden>
+      <fieldset id="choices"></fieldset>
+      <button id="confirm" class="primary">确认计划</button>
+    </form>
+    <p id="feedback" role="status"></p>
+    <button id="execute" class="primary" hidden>执行已确认计划</button>
+  </dialog>
   <main>
     <aside>
       <h1>运行历史 <small id="count"></small></h1>

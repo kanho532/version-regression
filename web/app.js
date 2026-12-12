@@ -125,3 +125,147 @@ byId('search').addEventListener('input', filter);
 byId('status').addEventListener('change', filter);
 byId('reload').addEventListener('click', refresh);
 refresh();
+
+const workflow = byId('workflow');
+const feedback = byId('feedback');
+let draft;
+let confirmed;
+let pending = false;
+
+async function submit(path, input) {
+  const response = await fetch('/api/' + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error);
+  return result;
+}
+
+async function perform(message, operation) {
+  if (pending) return;
+  pending = true;
+  feedback.textContent = message;
+  byId('close').disabled = true;
+  byId('inputs').disabled = true;
+  byId('choices').disabled = true;
+  byId('confirm').disabled = true;
+  byId('execute').disabled = true;
+  try {
+    await operation();
+  } catch (error) {
+    feedback.textContent = error.message;
+  } finally {
+    pending = false;
+    byId('close').disabled = false;
+    byId('inputs').disabled = false;
+    byId('choices').disabled = Boolean(confirmed);
+    byId('confirm').disabled = false;
+    byId('execute').disabled = false;
+  }
+}
+
+function clearReview() {
+  draft = null;
+  confirmed = null;
+  byId('review').hidden = true;
+  byId('execute').hidden = true;
+  byId('confirm').hidden = false;
+  feedback.textContent = '';
+}
+
+byId('new').onclick = () => {
+  workflow.showModal();
+  if (draft) return;
+  perform('正在读取项目…', async () => {
+    const ids = await query('/api/projects');
+    byId('project').replaceChildren(...ids.map(id => new Option(id, id)));
+    feedback.textContent = ids.length ? '' : '请先在 .local/projects.json 登记项目，详见 README。';
+  });
+};
+byId('close').onclick = () => workflow.close();
+workflow.oncancel = event => { if (pending) event.preventDefault(); };
+byId('compare').oninput = clearReview;
+
+function choice(item) {
+  const block = element('div', null, 'choice');
+  const label = element('label');
+  const box = element('input');
+  box.type = 'checkbox';
+  box.checked = item.selected;
+  const reason = element('input');
+  reason.placeholder = '填写调整理由';
+  reason.hidden = true;
+  reason.maxLength = 300;
+  box.onchange = () => {
+    reason.hidden = box.checked === item.recommended;
+    reason.required = !reason.hidden;
+  };
+  label.append(box, item.title + ' · ' + item.caseId);
+  block.append(label);
+  for (const evidence of item.reasons) {
+    const path = [...evidence.path.map(edge => edge.from), evidence.seed];
+    block.append(element('p', names[evidence.side] + '　' + path.join(' → '), 'path'));
+  }
+  block.append(reason);
+  return block;
+}
+
+byId('compare').onsubmit = event => {
+  event.preventDefault();
+  clearReview();
+  perform('正在读取两个提交并分析依赖…', async () => {
+    const result = await submit('analyze', {
+      projectId: byId('project').value, base: byId('base').value,
+      target: byId('target').value, depth: Number(byId('depth').value),
+    });
+    draft = result.draft;
+    const { baseSha, targetSha, changes, unboundTypes, diagnostics } = result.analysis;
+    const summary = element('div');
+    summary.append(element('code', baseSha.slice(0, 10) + ' → ' + targetSha.slice(0, 10)),
+      element('p', '变更类型 ' + changes.length + ' 个　' + changes.map(change => change.type).join('、')));
+    if (unboundTypes.length) summary.append(element('p', '未直接绑定用例　' + unboundTypes.join('、')));
+    const issues = [...diagnostics.base, ...diagnostics.target];
+    if (issues.length || diagnostics.outsideJavaScope.length) {
+      summary.append(element('p', '解析诊断 ' + issues.length + ' 条，范围外文件 ' +
+        diagnostics.outsideJavaScope.length + ' 个，请复核测试范围。', 'mismatch'));
+    }
+    byId('choices').replaceChildren(summary, ...draft.items.map(choice));
+    byId('review').hidden = false;
+    feedback.textContent = '已勾选推荐用例，可调整后确认。';
+  });
+};
+
+byId('review').onsubmit = event => {
+  event.preventDefault();
+  if (!draft || confirmed) return;
+  const edits = [];
+  byId('choices').querySelectorAll('.choice').forEach((block, index) => {
+    const item = draft.items[index];
+    const [box, reason] = block.querySelectorAll('input');
+    if (box.checked !== item.recommended) {
+      edits.push({ caseId: item.caseId, selected: box.checked, reason: reason.value });
+    }
+  });
+  perform('正在确认…', async () => {
+    const plan = await submit('confirm', { draftId: draft.planId, adjustments: edits });
+    confirmed = { ...plan, requestId: crypto.randomUUID() };
+    byId('confirm').hidden = true;
+    feedback.textContent = '已确认计划　' + plan.planId;
+    byId('execute').hidden = false;
+  });
+};
+
+byId('execute').onclick = () => perform('正在执行订单样例，请稍候…', async () => {
+  const run = await submit('execute', confirmed);
+  if (run.status === 'RUNNING') {
+    feedback.textContent = '任务仍在执行，再次点击可查询同一请求。';
+    return;
+  }
+  if (run.status === 'INTERRUPTED') throw new Error('执行进程已中断，请重新生成计划。');
+  selectedId = run.runId;
+  byId('search').value = '';
+  byId('status').value = '';
+  clearReview();
+  workflow.close();
+  await refresh();
+});

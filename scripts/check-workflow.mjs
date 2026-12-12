@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+import { createFixture } from './create-fixture.mjs';
+import { git, writeJson } from './runtime.mjs';
+import { workbench } from './workbench.mjs';
+
+const repo = createFixture();
+const target = git(repo, 'rev-parse', 'defect').trim();
+process.env.REGRESSION_PROJECTS = join(repo, 'projects.json');
+writeJson(process.env.REGRESSION_PROJECTS, [
+  { id: 'order', repo, catalog: 'fixtures/catalog.json', orderFixtureCommits: [target] },
+]);
+const server = workbench();
+server.listen(0, '127.0.0.1');
+await once(server, 'listening');
+let browser;
+try {
+  const url = 'http://127.0.0.1:' + server.address().port;
+  const denied = await fetch(url + '/api/execute', { method: 'POST',
+    headers: { Origin: 'https://example.invalid', 'Content-Type': 'application/json' }, body: '{}' });
+  assert.equal(denied.status, 403);
+  browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined });
+  const page = await browser.newPage();
+  page.setDefaultTimeout(30000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(url);
+  const click = name => page.getByRole('button', { name, exact: true }).click();
+  await click('新建分析');
+  await page.locator('#base').fill('baseline');
+  await page.locator('#target').fill('defect');
+  await click('生成推荐计划');
+  await page.locator('#choices .path').first().waitFor();
+  await page.getByRole('checkbox', { name: /库存余量/ }).check();
+  await page.getByPlaceholder('填写调整理由').filter({ visible: true }).fill('验证库存');
+  await click('确认计划');
+  const result = page.waitForResponse(response => response.url().endsWith('/api/execute'));
+  await click('执行已确认计划');
+  const run = await (await result).json();
+  assert.equal(run.status, 'FAIL', run.error);
+  assert.equal(run.counts.PASS, 2);
+  await page.locator('article').getByText('运行编号　' + run.runId).waitFor();
+  await page.locator('article td.mismatch').filter({ hasText: '0.10' }).waitFor();
+  await page.locator('article summary').filter({ hasText: '库存余量' }).click();
+  await page.locator('article').getByText(/人工调整.*验证库存/).waitFor();
+  assert.deepEqual(errors, []);
+  console.log('Web analysis, manual adjustment, confirmation and real browser execution passed:', run.runId);
+} finally {
+  await browser?.close();
+  server.close();
+}
