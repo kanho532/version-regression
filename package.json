@@ -14,7 +14,9 @@
     "demo:fixture": "node scripts/create-fixture.mjs",
     "demo:analyze": "node scripts/check-analysis.mjs",
     "demo:browser": "node scripts/verify-browser.mjs",
-    "test:agent": "node scripts/check-agent.mjs"
+    "test:agent": "node scripts/check-agent.mjs",
+    "start": "node scripts/workbench.mjs",
+    "test:web": "node scripts/check-workbench.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

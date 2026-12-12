@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>运行记录 · 版本回归工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header><div><strong>版本回归工作台</strong><span>运行记录</span></div><button id="reload">刷新记录</button></header>
+  <main>
+    <aside>
+      <h1>运行历史 <small id="count"></small></h1>
+      <input id="search" type="search" placeholder="查找提交 SHA 或运行编号" aria-label="查找运行">
+      <select id="status" aria-label="按结果筛选">
+        <option value="">全部结果</option><option value="FAIL">断言失败</option>
+        <option value="PASS">通过</option><option value="ERROR">执行错误</option>
+        <option value="INCOMPLETE">不完整</option><option value="LEGACY">早期归档</option>
+      </select>
+      <p id="warnings" role="alert"></p>
+      <div id="runs"></div>
+    </aside>
+    <article id="detail" aria-live="polite">正在读取运行记录…</article>
+  </main>
+</body>
+</html>

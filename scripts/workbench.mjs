@@ -1,0 +1,57 @@
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { root } from './runtime.mjs';
+import { history } from './history.mjs';
+import { explainRun } from './queries.mjs';
+
+const assets = new Map([
+  ['/', ['index.html', 'text/html']],
+  ['/app.js', ['app.js', 'text/javascript']],
+  ['/style.css', ['style.css', 'text/css']],
+]);
+
+export function workbench() {
+  return createServer(async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store');
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    response.setHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'; base-uri 'none'");
+    const host = '127.0.0.1:' + request.socket.localPort;
+    if (request.headers.host !== host || request.method !== 'GET') {
+      response.writeHead(403).end();
+      return;
+    }
+    try {
+      const url = new URL(request.url, 'http://' + host);
+      const asset = assets.get(url.pathname);
+      if (asset) {
+        const content = await readFile(join(root, 'web', asset[0]));
+        response.writeHead(200, { 'Content-Type': asset[1] + '; charset=utf-8' }).end(content);
+        return;
+      }
+      response.setHeader('Content-Type', 'application/json; charset=utf-8');
+      if (url.pathname === '/api/runs') {
+        const { reports, warnings } = history();
+        const runs = reports.map(({ runId, recordedAt, sha, role, status, counts }) =>
+          ({ runId, recordedAt, sha, role, status, counts }));
+        response.end(JSON.stringify({ runs, warnings }));
+      } else if (url.pathname === '/api/detail') {
+        const runId = url.searchParams.get('runId');
+        const report = explainRun({ runId });
+        response.end(JSON.stringify(report));
+      } else {
+        response.writeHead(404).end();
+      }
+    } catch (error) {
+      response.writeHead(400).end(JSON.stringify({ error: error.message }));
+    }
+  });
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const server = workbench();
+  server.listen(Number(process.env.PORT || 4173), '127.0.0.1', () => {
+    console.log('http://127.0.0.1:' + server.address().port);
+  });
+}

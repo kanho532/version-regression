@@ -103,3 +103,9 @@ if (!(Test-Path .local/projects.json)) {
 确认计划后调用 run_plan，传入已确认的 planId、完整 targetSha 和唯一 requestId。运行通过本机 Playwright 浏览器访问回环地址。首次调用等待执行完成，重复请求复用运行编号；如需独立复跑，请换用新 requestId。get_status 按 requestId 返回状态和计数，explain_run 按 runId 展开证据。执行进程异常退出且未归档时，状态为 INTERRUPTED，可采用新请求编号复跑。
 
 在已配置浏览器和 JDK 的环境中执行 `node scripts/check-agent-analysis.mjs --browser`，自动验证未登记目标被拒绝、同一请求的并发去重、复查与金额断言。该测试在独立样例目录写登记文件。
+
+## 本地运行工作台
+
+运行 `npm start` 后打开 http://127.0.0.1:4173/ 。通过 PORT 环境变量可指定其他端口。服务只监听本机，读取与 Agent 相同的运行归档。左侧可按 SHA、运行编号和状态筛选，右侧查看计划编号、预期与实际值、依赖路径、人工调整及本地证据路径。
+
+首次使用请先执行 `npm run demo:browser` 生成对照记录，再用 `npm run test:web` 验证浏览器端筛选、用例明细及窄屏布局。
