@@ -1,4 +1,4 @@
-import { sourceCheck, testIndex } from './test-source.mjs';
+import { changedDependencies, sourceCheck, testIndex } from './test-source.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -40,7 +40,8 @@ export function prepareSchedule(store, planId, { sha, pairs }, read) {
       throw Error('Expected one baseline verdict matching ' + pair.test);
     }
     evidence.push({ caseId, revision, test: pair.test, status: records[0].status,
-      ...(plan.analysis.targetTests ? { sourceCheck: sourceCheck(before.get(pair.test), after.get(pair.test)) } : {}),
+      ...(plan.analysis.targetTests ? { changedDependencies: changedDependencies(before.get(pair.test), after.get(pair.test)),
+        sourceCheck: sourceCheck(before.get(pair.test), after.get(pair.test)) } : {}),
       junitHash: hash(junit), coverageHash: hash(jacoco) });
     return { caseId, selected: true, coverage: changedCoverage(baseline, jacoco) };
   });

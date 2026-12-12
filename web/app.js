@@ -144,7 +144,7 @@ function caseView(item, runId, changes) {
 
 const outcomes = { NEW_FAILURE: '新增失败', PERSISTENT_FAILURE: '持续失败', FIXED: '已修复',
   STABLE_PASS: '持续通过', UNCOMPARABLE: '不可比较' };
-const exclusions = { TEST_SOURCE_UNKNOWN: '测试源码缺失或方法不唯一', TEST_METHOD_CHANGED: '测试方法已变化',
+const exclusions = { TEST_DEPENDENCY_CHANGED: '跨文件测试依赖已变化', TEST_SOURCE_UNKNOWN: '测试源码缺失或方法不唯一', TEST_METHOD_CHANGED: '测试方法已变化',
   TEST_CONTEXT_CHANGED: '测试共享上下文已变化', NO_BASELINE_VERDICT: '旧计划未记录基线结果', DIFFERENT_EXECUTOR: '执行器不同', CATALOG_CHANGED: '目录增删', REVISION_CHANGED: '用例修订变化',
   NO_VERDICT: '缺少可比结论', CONTRACT_CHANGED: '用例定义或判定规则变化' };
 
@@ -265,10 +265,12 @@ function schedulePanel(schedule, cases = [], replay) {
     const comparison = target?.baselineComparison;
     const verdict = comparison ? ' → 目标' + (names[target.status] ?? target.status) + ' · ' +
       (exclusions[comparison.reason] ?? outcomes[comparison.outcome]) : '';
+    const dependencies = binding?.changedDependencies ?? [];
     list.append(element('li', step.caseId + '　命中 ' + step.hit + ' 行，新增 ' + step.added +
       ' 行，累计 ' + step.cumulative + '/' + schedule.totalLines +
       '　基线' + (names[before] ?? '结果未记录') + verdict +
-      (!comparison && exclusions[binding?.sourceCheck] ? ' · ' + exclusions[binding.sourceCheck] : '')));
+      (!comparison && exclusions[binding?.sourceCheck] ? ' · ' + exclusions[binding.sourceCheck] : '') +
+      (dependencies.length ? ' · ' + dependencies.join('、') : '')));
   }
   panel.append(list);
   return panel;
@@ -1023,7 +1025,8 @@ byId('discover-junit').onclick = () => perform('正在读取两版测试源码�
     for (const { select, info, requiredTest } of fields) {
       const method = data.methods.find(m => m.test === select.value);
       info.textContent = method ? method.framework + ' · ' + method.path + ':' + method.line +
-        (method.inBaseline ? ' · ' + (exclusions[method.sourceCheck] ?? '方法与共享源码摘要一致') : ' · 基线未发现同名方法')
+        (method.inBaseline ? ' · ' + (exclusions[method.sourceCheck] ?? '方法与共享源码摘要一致') : ' · 基线未发现同名方法') +
+        (method.changedDependencies.length ? ' · ' + method.changedDependencies.join('、') : '')
         : requiredTest ? '未找到计划指定的方法 ' + requiredTest : '';
       if (method) used.add(method.test);
     }

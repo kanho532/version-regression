@@ -19,7 +19,8 @@ import org.eclipse.jgit.revwalk.RevCommit;
 final class JunitDiscovery {
     record Candidate(String test, String path, int line, String framework, String methodHash, String unitHash,
                      String contextHash) {}
-    record Result(String sha, List<Candidate> methods, List<String> warnings) {}
+    record Result(String sha, List<Candidate> methods, List<String> warnings,
+                  java.util.Map<String, TestDependencies.Source> sources) {}
     private static final Set<String> TESTS = Set.of("org.junit.Test", "org.junit.jupiter.api.Test");
 
     private static String digest(String text) {
@@ -61,6 +62,7 @@ final class JunitDiscovery {
         var parser = new JavaParser(new ParserConfiguration().setAttributeComments(false).setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_21));
         var warnings = new ArrayList<String>();
         var methods = new ArrayList<Candidate>();
+        var dependencies = new TestDependencies();
         git.visitTests(commit, warnings, (path, source) -> {
             var parsed = parser.parse(source);
             if (!parsed.isSuccessful()) {
@@ -69,6 +71,7 @@ final class JunitDiscovery {
             }
             var unit = parsed.getResult().orElseThrow();
             var unitHash = digest(unit.toString());
+            dependencies.add(path, unit, unitHash);
             var context = contextHash(unit);
             for (var type : unit.getTypes()) {
                 if (!type.isClassOrInterfaceDeclaration()) continue;
@@ -94,7 +97,7 @@ final class JunitDiscovery {
                 }
             }
         });
-        return new Result(commit.name(), methods, warnings);
+        return new Result(commit.name(), methods, warnings, dependencies.graph());
     }
 
     private static String resolve(CompilationUnit unit, String name) {
