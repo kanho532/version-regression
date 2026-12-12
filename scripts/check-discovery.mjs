@@ -47,6 +47,21 @@ write('Ambiguous', 'import first.*; import second.*; class Ambiguous { ' +
   '@org.junit.jupiter.api.Test void usage() { Rates.rate(); } }');
 write('Scoped', 'class Scoped { first.Rates rates; @org.junit.jupiter.api.Test void usage() { ' +
   'var rates = "shadow"; rates.length(); second.Rates.rate(); } }');
+write('Helpers', [
+  'class Helpers {',
+  '  @org.junit.jupiter.api.Test void usage() { this.firstStep(); shorter(); }',
+  '  void firstStep() { deep(); }',
+  '  void deep() { shorter(); }',
+  '  void shorter() { first.Rates.rate(); next(); }',
+  '  void next() { second.Rates.rate(); shorter(); }',
+  '  @org.junit.jupiter.api.Test void ambiguous() { choose(1); }',
+  '  void choose(int n) { first.Rates.rate(); }',
+  '  void choose(long n) { second.Rates.rate(); }',
+  '  @org.junit.jupiter.api.Test void direct() { shorter(); first.Rates.rate(); }',
+  '  @org.junit.jupiter.api.Test void other() { new Object().toString(); }',
+  '  void toString(int n) { first.Rates.rate(); }',
+  '}'
+].join('\n'));
 git(repo, 'add', 'src');
 git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Add type resolution cases');
 const scanned = scan('HEAD');
@@ -55,3 +70,12 @@ assert.deepEqual(hints('Imported'), [['second.Rates', 'STATIC_IMPORT'], ['first.
 assert.deepEqual(hints('Ambiguous'), []);
 assert.deepEqual(hints('Scoped'), [['second.Rates', 'CALL_SCOPE']]);
 console.log('Verified static and explicit imports, ambiguous wildcards, fully qualified calls and shadowed fields.');
+
+const targets = name => scanned.methods.find(m => m.test === 'Helpers#' + name).targets;
+assert.deepEqual(targets('usage').map(t => t.type), ['first.Rates', 'second.Rates']);
+assert.deepEqual(targets('usage')[0].via, [{ caller: 'usage', callee: 'shorter', line: 2 }]);
+assert.deepEqual(targets('usage')[1].via[1], { caller: 'shorter', callee: 'next', line: 5 });
+assert.deepEqual(targets('direct')[0].via, []);
+assert.deepEqual(targets('ambiguous'), []);
+assert.deepEqual(targets('other'), []);
+console.log('Verified shortest helper routes, cycles, direct evidence and overload ambiguity.');

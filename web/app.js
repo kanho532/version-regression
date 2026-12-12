@@ -994,6 +994,11 @@ function showMethod() {
       box.value = target.type;
       label.append(box, target.type, element('small', kinds[target.kind] + ' · 测试第 ' + target.testLine +
         ' 行 → ' + target.path + ':' + target.declarationLine));
+      if (target.via?.length) {
+        const path = target.via.map(hop => hop.caller + '（第 ' + hop.line + ' 行）');
+        path.push(target.via.at(-1).callee);
+        label.append(element('small', '同类辅助调用　' + path.join(' → ')));
+      }
       targets.append(label);
     }
   }

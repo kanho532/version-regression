@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { join } from 'node:path';
@@ -8,6 +8,16 @@ import { git, writeJson } from './runtime.mjs';
 import { workbench } from './workbench.mjs';
 
 const repo = createFixture();
+writeFileSync(join(repo, 'src/test/java/demo/order/HelperTest.java'), [
+  'package demo.order;',
+  'class HelperTest {',
+  '    @org.junit.jupiter.api.Test void throughHelper() { checkStock(); }',
+  '    void checkStock() { new InventoryService().stock(); }',
+  '}'
+].join('\n'));
+git(repo, 'add', 'src/test/java');
+git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Test helper discovery');
+const helperSha = git(repo, 'rev-parse', 'HEAD').trim();
 const target = git(repo, 'rev-parse', 'defect').trim();
 process.env.REGRESSION_PROJECTS = join(repo, 'projects.json');
 writeJson(process.env.REGRESSION_PROJECTS, [
@@ -96,6 +106,13 @@ try {
   await page.locator('#case-title').fill('库存复核');
   await page.getByText('从提交选择 JUnit 方法').click();
   await page.locator('#catalog-commits option[value="' + target + '"]').waitFor({ state: 'attached' });
+  await page.locator('#catalog-sha').fill(helperSha);
+  await click('扫描测试源码');
+  await catalog.getByText(/发现 4 个唯一方法/).waitFor();
+  await page.locator('#catalog-method').selectOption('demo.order.HelperTest#throughHelper');
+  const indirect = page.locator('#catalog-targets .target-hint');
+  await indirect.getByText(/同类辅助调用.*throughHelper.*第 3 行.*checkStock/).waitFor();
+  assert.match(await indirect.innerText(), /demo\.order\.InventoryService/);
   await page.locator('#catalog-sha').fill(target);
   await click('扫描测试源码');
   await catalog.getByText(/发现 3 个唯一方法/).waitFor();
