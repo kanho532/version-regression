@@ -435,12 +435,45 @@ const caseList = ids => ids.join('、') || '无';
 let samples = [];
 let labRequest = 0;
 
+function dispatchEvidence(item) {
+  const block = element('div', null, 'dispatch');
+  block.append(element('p', '新增失败　' + caseList(item.relevant)));
+  const table = element('table');
+  const head = table.createTHead().insertRow();
+  for (const title of ['用例', '预期（分）', '基线（分）', '目标（分）']) head.append(element('th', title));
+  const body = table.createTBody();
+  for (const o of item.observations) {
+    const row = body.insertRow();
+    row.append(element('td', o.id), element('td', o.expected),
+      element('td', o.before, o.before === o.expected ? '' : 'FAIL'),
+      element('td', o.after, o.after === o.expected ? '' : 'FAIL'));
+  }
+  const wrap = element('div', null, 'scroll-table');
+  wrap.append(table);
+  block.append(wrap);
+  const paths = element('details');
+  paths.append(element('summary', '查看接口候选路径（' + item.paths.length + '）'));
+  for (const path of item.paths) {
+    paths.append(element('p', names[path.side] + ' · ' + path.id, 'path'));
+    for (const edge of path.edges) {
+      paths.append(element('code', edge.from + ' → ' + edge.to + '　' + edge.path + ':' + edge.line), element('br'));
+    }
+  }
+  block.append(paths);
+  if (item.outsideJavaScope) block.append(element('p', '另有 ' + item.outsideJavaScope +
+    ' 个服务配置文件变更未纳入 Java 依赖图。'));
+  return block;
+}
+
 function renderSample() {
   const item = samples[sample.value];
   if (!item) return;
   const summary = element('section');
   summary.append(element('code', item.baseSha + ' → ' + item.targetSha));
-  if (item.targetRun) {
+  const measured = Boolean(item.targetRun || item.observations);
+  if (item.observations) {
+    summary.append(dispatchEvidence(item));
+  } else if (item.targetRun) {
     summary.append(element('p', '新增失败　' + caseList(item.relevant) + '　　已修复　' + caseList(item.repaired)));
     for (const [label, id] of [['查看基线运行', item.baseRun], ['查看目标运行', item.targetRun]]) {
       const button = element('button', label);
@@ -473,7 +506,7 @@ function renderSample() {
       detail.replaceChildren(element('strong', name + ' · 用例明细'),
         element('p', '选中　' + caseList(r.selected)),
         element('p', '漏选　' + caseList(r.missed), r.missed.length ? 'mismatch' : ''),
-        element('p', (item.targetRun ? '选中但未新增失败　' : '标注范围外　') + caseList(r.extra)));
+        element('p', (measured ? '选中但未新增失败　' : '标注范围外　') + caseList(r.extra)));
     };
     row.insertCell().append(button);
     row.append(element('td', r.selected.length), element('td', percent(r.recall)),
@@ -481,7 +514,7 @@ function renderSample() {
       element('td', caseList(r.missed), r.missed.length ? 'mismatch' : ''));
     if (!detail.childElementCount) button.click();
   }
-  metrics.replaceChildren(summary, element('p', '召回率按' + (item.targetRun ? '新增失败' : '应复测') +
+  metrics.replaceChildren(summary, element('p', '召回率按' + (measured ? '新增失败' : '应复测') +
     '用例计算。分母为零时显示 —。点击策略查看明细。'), grid, detail);
 }
 
@@ -513,9 +546,9 @@ byId('experiments').onclick = async () => {
       metrics.textContent = '暂无实验。运行 npm run experiment 或 npm run demo:maven 后重新打开。';
       return;
     }
-    batch.replaceChildren(...data.map(({ id, time }) => new Option(
-      (id.startsWith('junit-') ? 'JUnit 全量执行' : '人工标注') + ' · ' +
-      new Date(time).toLocaleString('zh-CN') + ' · ' + id.slice(6, 12), id)));
+    const labels = { JUNIT: 'JUnit 全量执行', LABELED: '人工标注', DISPATCH: '接口调用实验' };
+    batch.replaceChildren(...data.map(({ id, time, kind }) => new Option(
+      labels[kind] + ' · ' + new Date(time).toLocaleString('zh-CN') + ' · ' + id.slice(-6), id)));
     await loadSamples();
   } catch (error) {
     if (request === labRequest) metrics.textContent = error.message;

@@ -32,6 +32,17 @@ try {
   assert.equal(await panel.locator('tbody tr').count(), 7);
   await page.setViewportSize({ width: 375, height: 810 });
   assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
+  await choose('dispatch-');
+  await panel.locator('.dispatch td.FAIL').filter({ hasText: '95' }).first().waitFor();
+  await page.locator('#sample').selectOption('1');
+  assert.equal(await panel.locator('.dispatch td.FAIL').allTextContents().then(a => a.join(',')), '100,100');
+  await panel.getByText(/查看接口候选路径/).click();
+  await panel.locator('code').filter({ hasText: /shop.Checkout → shop.Promo.*Checkout.java:3/ }).waitFor();
+  await panel.getByRole('button', { name: '目标版三层' }).click();
+  await panel.getByText('漏选　Checkout、ReferenceClient').waitFor();
+  await panel.getByRole('button', { name: '双版本三层' }).click();
+  await panel.getByText('漏选　无').waitFor();
+  assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
   await choose('junit-');
   await panel.getByText('查看目标运行').click();
   await page.locator('#detail').getByText(/0\.09.*0\.10/).first().waitFor();

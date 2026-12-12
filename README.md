@@ -158,7 +158,7 @@ diagnostics 统计两版诊断和分析范围外的变更，解释结果前需�
 
 运行 `npm start` 后点击「实验对比」，选择批次和版本对。人工标注批次按应复测集合计分，JUnit 批次按新增失败集合计分。点击策略可查看用例编号，点击「查看目标运行」可核对原始断言。窄屏可横向滚动表格。
 
-先运行 `npm run experiment` 与 `npm run demo:maven` 生成两类示例，再运行 `npm run test:lab` 做浏览器验收。浏览器测试使用最近的两类批次，建议在订单样例环境运行。
+先运行 `npm run experiment`、`npm run demo:maven` 和 `npm run test:dispatch` 生成三类示例，再运行 `npm run test:lab` 做浏览器验收。浏览器测试使用每类最近的一个批次，建议在订单样例环境运行。
 
 ### 通过 Agent 核对漏选
 
@@ -213,3 +213,5 @@ Agent 的 `list_plans` 和工作台 GET /api/plans 支持按项目编号、计�
 删除优惠实现的受控样例中，目标图已无被删类型，基线图仍保留结算入口到该类型的调用路径。仅目标图会漏选 Checkout，双版本可选中。Probe 对三个版本分别执行五条用例，Checkout 和 ReferenceClient 均以 90 分为预期值，另三条对照预期 100 分。按基线通过、目标失败计算新增失败。该样例用于展示差异，不能据此推断一般项目的召回率。
 
 每次成功运行会生成 .local/experiments/dispatch-*/execution.json 与两份原始分析报告。两组样本共用原始版本作基线，分别比较修改实现与删除实现。Agent 使用 list_experiments 取得 DISPATCH 批次后，调用 compare_strategies 并指定 sample 为 2、caseId 为 Checkout 即可检查删除场景的实测值、基线调用位置和漏选策略。
+
+工作台「实验对比」选择「接口调用实验」，切换到「原始实现 → 删除优惠实现」。表格列出五条用例的预期值与两端实测值。展开「查看接口候选路径」可查看旧版 Checkout.java 与 ReferenceClient.java 的调用位置。点击「目标版三层」和「双版本三层」对比漏选名单。
