@@ -376,3 +376,22 @@ npm run maven:plan -- $plan .local/methods.json --execute $sha
 当前支持根目录有 pom.xml 的单模块项目、标准 Surefire 报告路径和每个方法只产生一个测试记录的普通 JUnit 用例。方法选择器仅支持 ASCII 标识符，不支持参数化测试。每条方法单独启动 Maven，最多等待 180 秒。执行器单独检出目标提交，核对 HEAD 和已跟踪文件，按计划顺序收集报告。构建使用 maven.test.failure.ignore 以便断言失败后继续执行，结果取自 XML。所有方法报告齐全才导入运行历史。
 
 退出码 0 表示全部通过，1 表示已归档但存在失败、错误或未完成项，2 表示计划、构建或报告异常。构建副本、请求、日志与已有 XML 保留在 .local/maven-runs 下，可能占用较多磁盘。使用 `npm run test:maven-plan` 验证正常报告、断言失败、错误方法和构建失败。
+
+### 为已登记的 Maven 项目采集逐用例覆盖率
+
+在上一节方法绑定完成后，可在目标执行前用基线数据排序。请分别核实两个提交都可安全构建，且绑定方法在两个版本都存在。以下命令使用 PowerShell 7，沿用前面的 $plan、$sha 和 methods.json。每步都应检查输出后再继续。
+
+```powershell
+$base = "替换为计划中的完整基线提交号"
+$baseline = node scripts/maven-plan.mjs $plan .local/methods.json --baseline $base | ConvertFrom-Json
+$baseline
+# 检查 file 和每条 verdicts，再冻结排序
+$ordered = node scripts/plan-cli.mjs schedule $plan $baseline.file ADDITIONAL | ConvertFrom-Json
+$ordered.schedule.steps
+# 核对新计划和目标提交后执行
+npm run maven:plan -- $ordered.planId .local/methods.json --execute $sha --coverage
+```
+
+基线命令只采集 baseline.json 及独立报告，不写入目标运行历史。基线有断言失败时退出码为 1，仍可保留该结论用于后续比较。执行错误或跳过无法生成可用的排序证据。目标命令可单独对原计划使用 --coverage，不要求先排序。目标报告和 manifest.json 保存在输出的 directory 下，运行历史自动关联各用例的变更行命中数据。
+
+首次采集按 SHA-256 核对 JaCoCo 0.8.13 的代理和 CLI，缺少工具时会从 Maven Central 下载。每次依靠 Surefire 的 argLine 加载代理，需要启用独立测试 JVM，现有自定义 argLine 或覆盖率插件可能冲突。每条测试写入单独的执行数据文件。执行 `npm run test:maven-plan -- --coverage` 验证基线采集、排序、真实失败和目标覆盖率归档。

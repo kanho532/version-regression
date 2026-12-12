@@ -1,3 +1,4 @@
+import { schedule } from './baseline-order.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -50,6 +51,40 @@ const request = JSON.parse(readFileSync(join(result.directory, 'request.json')))
 assert.deepEqual(request.rows, rows);
 assert.ok(existsSync(join(result.directory, '2-reports')));
 assert.equal(git(repo, 'status', '--porcelain'), before);
+if (process.argv.includes('--coverage')) {
+  const original = store.confirm(draft.planId, [{ caseId: 'TC-STOCK', selected: true, reason: '覆盖率对照' }]);
+  writeJson(file, [...rows, { caseId: 'TC-STOCK', revision: 1, test: 'demo.order.CheckoutTest#availableStock' }]);
+  assert.equal(cli(original.planId, file, '--baseline', sha).status, 2);
+  assert.equal(cli(original.planId, file, '--baseline', analysis.baseSha, '--execute', sha).status, 2);
+  const base = cli(original.planId, file, '--baseline', analysis.baseSha);
+  assert.equal(base.status, 0, base.stderr);
+  const baseline = JSON.parse(base.stdout);
+  assert.deepEqual(baseline.verdicts, ['PASS', 'PASS', 'PASS']);
+  const tied = schedule(store, original.planId, baseline.file);
+  assert.deepEqual(tied.schedule.steps.map(s => s.caseId), ['TC-ROUND', 'TC-NORMAL', 'TC-STOCK']);
+  // Use the same revisions and same baseline evidence with a stock-first catalog.
+  const catalog = JSON.parse(readFileSync(join(root, 'fixtures/catalog.json')));
+  catalog.cases.unshift(catalog.cases.pop());
+  const reorderedDraft = store.draft(original.analysis, catalog);
+  const stockFirst = store.confirm(reorderedDraft.planId, [{ caseId: 'TC-STOCK', selected: true, reason: '对照顺序' }]);
+  assert.equal(stockFirst.items[0].caseId, 'TC-STOCK');
+  const ordered = schedule(store, stockFirst.planId, baseline.file);
+  assert.deepEqual(ordered.schedule.steps.map(s => s.caseId), ['TC-ROUND', 'TC-STOCK', 'TC-NORMAL']);
+  const target = cli(ordered.planId, file, '--execute', sha, '--coverage');
+  assert.equal(target.status, 1, target.stderr);
+  const covered = JSON.parse(target.stdout);
+  const details = explainRun(covered);
+  assert.equal(details.source.versionSource, 'LOCAL_MAVEN');
+  assert.equal(details.source.isolated.length, 3);
+  const manifest = JSON.parse(readFileSync(join(covered.directory, 'manifest.json')));
+  assert.deepEqual(manifest.pairs.map(p => p.caseId), ordered.schedule.steps.map(s => s.caseId));
+  for (const item of details.cases) {
+    assert.equal(item.coverage.hit, item.caseId === 'TC-STOCK' ? 0 : 2);
+    assert.equal(item.baselineComparison.outcome, item.caseId === 'TC-ROUND' ? 'NEW_FAILURE' : 'STABLE_PASS');
+  }
+  assert.equal(git(repo, 'status', '--porcelain'), before);
+  console.log('Verified baseline collection, scheduled Maven execution and isolated target coverage.', covered.runId);
+}
 writeJson(file, [{ ...rows[0], test: 'demo.order.CheckoutTest#absent' }, rows[1]]);
 const missing = execute(sha);
 assert.equal(missing.status, 2);

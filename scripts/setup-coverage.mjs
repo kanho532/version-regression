@@ -20,5 +20,5 @@ for (const [artifact, expected] of [
   }
   if (createHash('sha256').update(bytes).digest('hex') !== expected) throw Error('Checksum mismatch: ' + artifact);
   if (!existsSync(file)) writeFileSync(file, bytes, { flag: 'wx' });
-  console.log('Verified', artifact);
+  console.error('Verified', artifact);
 }

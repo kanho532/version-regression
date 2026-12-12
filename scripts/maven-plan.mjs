@@ -1,14 +1,14 @@
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
-import { git, root, writeJson } from './runtime.mjs';
+import { git, java, root, run, writeJson } from './runtime.mjs';
 import { projects } from './analysis-service.mjs';
 import { PlanStore } from './plans.mjs';
-import { importDocuments, parseReport } from './surefire.mjs';
+import { importDocuments, importIsolated, parseReport } from './surefire.mjs';
 
 const method = z.string().max(500).regex(/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*#[A-Za-z_][A-Za-z0-9_]*$/);
 const mapping = z.array(z.object({
@@ -32,10 +32,11 @@ export function bindMethods(plan, selected, input) {
   });
 }
 
-function runMethod(checkout, directory, row, index) {
+function runMethod(checkout, directory, row, index, coverage) {
   const reports = join(checkout, 'target', 'surefire-reports');
   if (existsSync(reports)) throw Error('存在未清理的 Surefire 报告');
   const args = ['-B', '-ntp', 'test', '-Dmaven.test.failure.ignore=true', '-Dtest=' + row.test];
+  if (coverage) args.push('-DargLine=-javaagent:regression-agent.jar=destfile=regression-' + index + '.exec');
   const windows = process.platform === 'win32';
   const build = spawnSync(windows ? 'cmd.exe' : 'mvn',
     windows ? ['/d', '/c', 'mvn.cmd ' + args.join(' ')] : args,
@@ -57,11 +58,28 @@ function runMethod(checkout, directory, row, index) {
   return bytes;
 }
 
-export async function executeMaven(planId, input, sha) {
+function collectPair(checkout, directory, row, index, bytes) {
+  const exec = join(checkout, 'regression-' + index + '.exec');
+  if (!existsSync(exec) || !lstatSync(exec).isFile() || !lstatSync(exec).size) {
+    throw Error('未生成 JaCoCo 数据，请检查 Surefire fork 和 argLine 配置');
+  }
+  const junit = join(directory, index + '-junit.xml');
+  const jacoco = join(directory, index + '-jacoco.xml');
+  writeFileSync(junit, bytes, { flag: 'wx' });
+  run(java, ['-jar', join(root, '.local', 'tools', 'org.jacoco.cli-0.8.13-nodeps.jar'),
+    'report', exec, '--classfiles', 'target/classes', '--xml', jacoco], { cwd: checkout });
+  return { ...row, junit, jacoco };
+}
+
+export async function executeMaven(planId, input, sha, { baseline = false, coverage = false } = {}) {
   if (!/^[a-f0-9]{40}$/.test(sha)) throw Error('需要完整目标提交号');
   const store = new PlanStore();
   const plan = store.read(planId);
-  const selected = store.execution(planId, sha);
+  const selected = store.execution(planId, plan.analysis.targetSha);
+  if (baseline ? sha !== plan.analysis.baseSha || sha === plan.analysis.targetSha : sha !== plan.analysis.targetSha) {
+    throw Error('提交号与计划版本不符');
+  }
+  coverage ||= baseline;
   const rows = bindMethods(plan, selected, input);
   const project = (await projects()).find(p => p.id === plan.analysis.projectId);
   if (!project) throw Error('计划缺少已登记的本地项目');
@@ -72,7 +90,7 @@ export async function executeMaven(planId, input, sha) {
   const directory = mkdtempSync(join(parent, 'build-'));
   const checkout = join(directory, 'checkout');
   const executionId = randomUUID();
-  const request = { planId, sha, executionId, rows };
+  const request = { planId, sha, executionId, rows, baseline, coverage };
   writeJson(join(directory, 'request.json'), request);
   try {
     git(directory, 'clone', '--quiet', '--no-hardlinks', '--no-checkout', '--', repo, checkout);
@@ -87,13 +105,36 @@ export async function executeMaven(planId, input, sha) {
     if (!existsSync(join(checkout, 'pom.xml')) || existsSync(join(checkout, 'target'))) {
       throw Error('要求根目录存在 pom.xml 且未提交 target 目录');
     }
+    if (coverage) {
+      await import('./setup-coverage.mjs');
+      const agent = join(checkout, 'regression-agent.jar');
+      if (existsSync(agent)) throw Error('JaCoCo 代理文件名冲突');
+      copyFileSync(join(root, '.local', 'tools', 'org.jacoco.agent-0.8.13-runtime.jar'), agent);
+    }
+    const pairs = [];
     const documents = rows.map((row, i) => {
-      const bytes = runMethod(checkout, directory, row, i + 1);
+      if (coverage && existsSync(join(checkout, 'regression-' + (i + 1) + '.exec'))) {
+        throw Error('存在旧的 JaCoCo 执行数据');
+      }
+      const bytes = runMethod(checkout, directory, row, i + 1, coverage);
+      if (coverage) pairs.push(collectPair(checkout, directory, row, i + 1, bytes));
       verify();
       return bytes;
     });
+    const manifest = { planId, sha, executionId, pairs };
+    if (coverage) {
+      const file = join(directory, baseline ? 'baseline.json' : 'manifest.json');
+      writeJson(file, manifest);
+      if (baseline) {
+        const verdicts = documents.map(bytes => parseReport(bytes.toString('utf8'))[0].status);
+        if (verdicts.some(status => !['PASS', 'FAIL'].includes(status))) throw Error('基线存在跳过或错误，无法用于排序');
+        return { directory, file, status: verdicts.includes('FAIL') ? 'FAIL' : 'PASS', verdicts };
+      }
+    }
     const bindings = Object.fromEntries(rows.map(row => [row.caseId, row.test]));
-    const result = importDocuments({ planId, sha, executionId, bindings, documents }, { store, localMaven: true });
+    const options = { store, localMaven: true };
+    const result = coverage ? importIsolated(manifest, options)
+      : importDocuments({ planId, sha, executionId, bindings, documents }, options);
     writeJson(join(directory, 'result.json'), result);
     return { ...result, directory };
   } catch (error) {
@@ -104,22 +145,27 @@ export async function executeMaven(planId, input, sha) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const { positionals, values } = parseArgs({ allowPositionals: true, options: { execute: { type: 'string' } } });
+    const { positionals, values } = parseArgs({ allowPositionals: true, options: {
+      execute: { type: 'string' }, baseline: { type: 'string' }, coverage: { type: 'boolean' }
+    } });
     const [planId, file] = positionals;
-    if (positionals.length !== 1 + Number(Boolean(values.execute))) throw Error('需要计划编号，执行时另需绑定文件与 --execute 完整目标提交号');
+    const target = values.execute ?? values.baseline;
+    if (values.execute !== undefined && values.baseline !== undefined) throw Error('请分别执行基线和目标版本');
+    if (values.coverage && !values.execute) throw Error('--coverage 需要 --execute，基线自动采集覆盖率');
+    if (positionals.length !== 1 + Number(target !== undefined)) throw Error('需要计划编号，执行时另需绑定文件与 --execute 完整目标提交号');
     const store = new PlanStore();
     const plan = store.read(planId);
     const sha = plan.analysis.targetSha;
     const rows = store.execution(planId, sha).map(({ caseId, revision }) => ({
       caseId, revision, test: plan.schedule?.evidence.find(e => e.caseId === caseId)?.test ?? ''
     }));
-    if (!values.execute) {
-      console.error('目标提交 ' + sha);
+    if (target === undefined) {
+      console.error('基线提交 ' + plan.analysis.baseSha + '　目标提交 ' + sha);
       console.log(JSON.stringify(rows, null, 2));
     } else {
-      if (!/^[a-f0-9]{40}$/.test(values.execute)) throw Error('需要完整目标提交号');
+      if (!/^[a-f0-9]{40}$/.test(target)) throw Error('需要完整目标提交号');
       const input = JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
-      const result = await executeMaven(planId, input, values.execute);
+      const result = await executeMaven(planId, input, target, { baseline: Boolean(values.baseline), coverage: values.coverage });
       console.log(JSON.stringify(result, null, 2));
       if (result.status !== 'PASS') process.exitCode = 1;
     }
