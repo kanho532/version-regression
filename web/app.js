@@ -144,7 +144,7 @@ function caseView(item, runId, changes) {
 
 const outcomes = { NEW_FAILURE: '新增失败', PERSISTENT_FAILURE: '持续失败', FIXED: '已修复',
   STABLE_PASS: '持续通过', UNCOMPARABLE: '不可比较' };
-const exclusions = { CATALOG_CHANGED: '目录增删', REVISION_CHANGED: '用例修订变化',
+const exclusions = { NO_BASELINE_VERDICT: '旧计划未记录基线结果', DIFFERENT_EXECUTOR: '执行器不同', CATALOG_CHANGED: '目录增删', REVISION_CHANGED: '用例修订变化',
   NO_VERDICT: '缺少可比结论', CONTRACT_CHANGED: '用例定义或判定规则变化' };
 
 function comparisonPanel(target) {
@@ -206,16 +206,24 @@ function comparisonPanel(target) {
   return panel;
 }
 
-function schedulePanel(schedule) {
+function schedulePanel(schedule, cases = []) {
   const panel = element('details', null, 'schedule');
   panel.append(element('summary', '执行前排序 · ' + (schedule.strategy === 'TOTAL' ? '总覆盖行优先' : '新增覆盖行优先')),
     element('p', '基线提交　' + schedule.baseSha),
     element('p', '原计划　' + schedule.parentPlanId),
     element('p', '按基线报告中的变更行命中数安排，以下为计划顺序。'));
   const list = element('ol');
+  const bindings = new Map(schedule.evidence.map(item => [item.caseId, item]));
+  const results = new Map(cases.map(item => [item.caseId, item]));
   for (const step of schedule.steps) {
+    const before = bindings.get(step.caseId)?.status;
+    const target = results.get(step.caseId);
+    const comparison = target?.baselineComparison;
+    const verdict = comparison ? ' → 目标' + (names[target.status] ?? target.status) + ' · ' +
+      (exclusions[comparison.reason] ?? outcomes[comparison.outcome]) : '';
     list.append(element('li', step.caseId + '　命中 ' + step.hit + ' 行，新增 ' + step.added +
-      ' 行，累计 ' + step.cumulative + '/' + schedule.totalLines));
+      ' 行，累计 ' + step.cumulative + '/' + schedule.totalLines +
+      '　基线' + (names[before] ?? '结果未记录') + verdict));
   }
   panel.append(list);
   return panel;
@@ -292,7 +300,7 @@ async function show(run) {
     section.append(heading, element('p', '运行编号　' + report.runId),
       element('p', '实际提交　' + report.sha), element('p', '测试计划　' + report.planId),
       element('p', Object.entries(report.counts).map(([key, count]) => names[key] + ' ' + count).join('　')));
-    if (report.schedule) section.append(schedulePanel(report.schedule));
+    if (report.schedule) section.append(schedulePanel(report.schedule, report.cases));
     if (report.dataset === 'surefire') {
       section.append(element('p', 'Surefire 导入　' + report.source.executionId + '　提交由导入者声明'));
       if (report.coverage) section.append(coveragePanel(report.coverage));

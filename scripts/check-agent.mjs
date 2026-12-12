@@ -77,6 +77,10 @@ try {
       assert.equal(detail.replay.originalFirstFailure, 2);
       assert.equal(detail.replay.scheduledFirstFailure, 1);
       assert.equal(detail.replay.actualOrderVerified, false);
+      const recorded = schedule.evidence.every(item => item.status);
+      assert.equal(detail.replay.comparable, recorded);
+      assert.equal(detail.replay.scheduledFirstNewFailure, recorded ? 1 : null);
+      assert.equal(detail.rows[0].comparison.outcome, recorded ? 'STABLE_PASS' : 'UNCOMPARABLE');
       assert.equal((await inspect({ caseId: 'UNKNOWN' })).isError, true);
       assert.equal((await inspect({ planId: schedule.parentPlanId })).isError, true);
       console.log('Verified scheduled target replay through MCP.');

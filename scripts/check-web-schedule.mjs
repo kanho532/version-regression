@@ -90,6 +90,9 @@ try {
     assert.equal(report.source.isolated.length, 3);
     assert.equal(report.cases.find(c => c.caseId === stock).coverage.hit, 0);
     await page.locator('#detail').getByText(/0\.09.*0\.10/).first().waitFor();
+    await page.locator('#detail .schedule summary').click();
+    await page.locator('#detail .schedule li').filter({ hasText: /TC-ROUND.*基线通过.*新增失败/ }).waitFor();
+    assert.equal(await page.locator('#detail .schedule li').filter({ hasText: '持续通过' }).count(), 2);
     console.log('Verified isolated target import', result.runId);
   }
   assert.deepEqual(errors, []);

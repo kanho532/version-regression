@@ -75,6 +75,8 @@ assert.equal(report.coverage, undefined);
 assert.equal(report.source.isolated.length, 3);
 for (const item of report.cases) {
   assert.equal(item.status, item.caseId === 'TC-ROUND' ? 'FAIL' : 'PASS');
+  if (prospective) assert.equal(item.baselineComparison.outcome,
+    item.caseId === 'TC-ROUND' ? 'NEW_FAILURE' : 'STABLE_PASS');
   assert.equal(item.coverage.total, 2);
   assert.equal(item.coverage.hit, item.caseId === 'TC-STOCK' ? 0 : 2);
   console.log(item.caseId, item.status, item.coverage.hit, '/', item.coverage.total);

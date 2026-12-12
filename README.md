@@ -321,3 +321,9 @@ npm run test:web-schedule -- <原计划编号> <基线工作树>/baseline.json <
 3. replay 复用同一组目标结果，假定换序不改变各用例结果。位次从 1 开始。存在缺报、跳过或执行错误时 complete 为 false，两种位次都为空。全通过时 complete 为 true，位次同样为空。actualOrderVerified 为 false，不能据此认定实际耗时缩短或失败由本次变更引入。
 
 运行 `npm run test:agent -- <demo:prospective输出的目标运行编号>` 可通过 MCP stdio 客户端验证订单示例。
+
+### 区分新增失败与持续失败
+
+新生成的排序计划在 schedule.evidence 中保留基线 JUnit 的 PASS 或 FAIL。运行详情的「执行前排序」和 Agent 的 explain_run、explain_schedule 可按相同用例修订和测试方法对照目标 Surefire 结果。通过转失败记作新增失败，失败转失败记作持续失败，失败转通过记作已修复，通过转通过记作持续通过。分类描述断言结果变化，不能证明缺陷根因或测试方法内部逻辑保持不变。
+
+旧计划不补写结论。基线结果缺失、执行器不同、用例修订或方法不一致、目标缺报或无有效断言时，对应用例不可比较。replay.observedNewFailures 只计已确认的新增失败。全计划均可比较且存在新增失败时，originalFirstNewFailure 和 scheduledFirstNewFailure 才会给出首个新增失败的位次。重新使用旧基线报告生成计划会得到包含断言状态的新编号，既有运行仍绑定原计划。

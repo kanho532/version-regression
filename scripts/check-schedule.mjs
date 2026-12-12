@@ -54,6 +54,25 @@ for (const status of ['MISSING', 'ERROR', 'SKIPPED']) {
   assert.equal(summary.scheduledFirstFailure, null);
   assert.equal(summary.originalFirstFailure, null);
 }
+const casesFor = (a, b) => [{ caseId: 'A', status: a, revision: 1, test: 'Suite#A' },
+  { caseId: 'B', status: b, revision: 1, test: 'Suite#B' }];
+const compare = (a, b) => replay(b, { dataset: 'surefire', cases: casesFor(a, b) });
+const fresh = compare('PASS', 'FAIL');
+assert.equal(fresh.replay.scheduledFirstNewFailure, 1);
+assert.equal(fresh.replay.originalFirstNewFailure, 2);
+assert.equal(fresh.rows[1].comparison.outcome, 'STABLE_PASS');
+assert.equal(compare('MISSING', 'FAIL').replay.scheduledFirstNewFailure, null);
+assert.equal(replay('FAIL').rows[0].comparison.reason, 'DIFFERENT_EXECUTOR');
+writeFileSync(join(dir, 'B.xml'), '<testsuite><testcase classname="Suite" name="B"><failure/></testcase></testsuite>');
+const failed = order();
+const previousId = args.planId;
+args.planId = failed.planId;
+const changed = status => replay(status, { planId: failed.planId, dataset: 'surefire', cases: casesFor('FAIL', status) });
+assert.equal(changed('PASS').rows[0].comparison.outcome, 'FIXED');
+assert.equal(changed('FAIL').rows[0].comparison.outcome, 'PERSISTENT_FAILURE');
+assert.equal(changed('FAIL').replay.scheduledFirstFailure, 1);
+assert.equal(changed('FAIL').replay.scheduledFirstNewFailure, 2);
+args.planId = previousId;
 const passing = replay('PASS');
 assert.equal(passing.replay.complete, true);
 assert.equal(passing.replay.scheduledFirstFailure, null);

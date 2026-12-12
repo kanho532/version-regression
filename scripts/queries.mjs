@@ -56,9 +56,13 @@ export function explainRun({ runId, caseId }, { reports, warnings } = history())
   const plan = new PlanStore().read(report.planId);
   const selection = plan.items.filter(item => !caseId || item.caseId === caseId);
   if (!selection.length) throw new Error('Unknown case ID in this plan');
+  const baseline = new Map(plan.schedule?.evidence.map(item => [item.caseId, item]));
   const cases = selection.map(item => {
     const execution = report.items.find(entry => entry.caseId === item.caseId);
     const result = execution?.result;
+    const comparison = baseline.has(item.caseId) && report.role === 'TARGET' && report.sha === plan.analysis.targetSha
+      ? compareBaseline(baseline.get(item.caseId), { ...item, status: execution?.status, test: result?.test }, report.dataset)
+      : undefined;
     const evidence = [];
     for (const [key, name] of [['trace', 'trace.zip'], ['screenshot', 'failure.png']]) {
       if (result?.[key] !== name) continue;
@@ -66,7 +70,7 @@ export function explainRun({ runId, caseId }, { reports, warnings } = history())
     }
     const stacks = result?.stacks ?? [];
     return {
-      stacks, observedPaths: observedRoutes(item.methodPaths ?? [], stacks, report.role),
+      baselineComparison: comparison, stacks, observedPaths: observedRoutes(item.methodPaths ?? [], stacks, report.role),
       ...item, status: execution?.status ?? 'NOT_SELECTED', reason: execution?.reason,
       oracle: result?.oracle, assertions: result?.assertions ?? [], error: result?.error, evidence,
       test: result?.test, fingerprint: result?.fingerprint, coverage: result?.coverage,
@@ -85,6 +89,22 @@ export function compareRuns({ baseRun, targetRun }) {
   if (baseRun === targetRun) throw Error('请选择两次不同的运行');
   const archive = history();
   return compareReports(explainRun({ runId: baseRun }, archive), explainRun({ runId: targetRun }, archive));
+}
+
+function classify(before, after, reason) {
+  if (reason) return 'UNCOMPARABLE';
+  if (before === 'PASS') return after === 'FAIL' ? 'NEW_FAILURE' : 'STABLE_PASS';
+  return after === 'FAIL' ? 'PERSISTENT_FAILURE' : 'FIXED';
+}
+
+function compareBaseline(binding, result, dataset) {
+  let reason;
+  if (!binding?.status) reason = 'NO_BASELINE_VERDICT';
+  else if (dataset !== 'surefire') reason = 'DIFFERENT_EXECUTOR';
+  else if (![binding.status, result?.status].every(s => ['PASS', 'FAIL'].includes(s))) reason = 'NO_VERDICT';
+  else if (binding.revision !== result.revision) reason = 'REVISION_CHANGED';
+  else if (binding.test !== result.test) reason = 'CONTRACT_CHANGED';
+  return { outcome: classify(binding?.status, result?.status, reason), reason };
 }
 
 export function compareReports(base, target) {
@@ -107,9 +127,7 @@ export function compareReports(base, target) {
       JSON.stringify([...a.types].sort()) !== JSON.stringify([...b.types].sort()) ||
       JSON.stringify(a.assertions.map(x => [x.field, x.expected])) !==
       JSON.stringify(b.assertions.map(x => [x.field, x.expected]))) reason = 'CONTRACT_CHANGED';
-    const outcome = reason ? 'UNCOMPARABLE' : a.status === 'PASS'
-      ? (b.status === 'FAIL' ? 'NEW_FAILURE' : 'STABLE_PASS')
-      : (b.status === 'FAIL' ? 'PERSISTENT_FAILURE' : 'FIXED');
+    const outcome = classify(a?.status, b?.status, reason);
     counts[outcome]++;
     cases.push({ caseId, title: (b ?? a).title, outcome, reason,
       before: a?.status ?? 'ABSENT', after: b?.status ?? 'ABSENT',
@@ -148,6 +166,7 @@ export function explainSchedule({ planId, runId, caseId }, store = new PlanStore
       baseline: { ...binding, hit, added, cumulative } };
     if (run) {
       const coverage = result?.coverage;
+      row.comparison = compareBaseline(binding, result, run.dataset);
       row.target = { status: result?.status ?? 'MISSING', test: result?.test,
         coverage: coverage && { hit: coverage.hit, total: coverage.total, missingFiles: coverage.missingFiles } };
     }
@@ -160,7 +179,12 @@ export function explainSchedule({ planId, runId, caseId }, store = new PlanStore
     const complete = rows.every(row => ['PASS', 'FAIL'].includes(row.target.status));
     const failures = rows.filter(row => row.target.status === 'FAIL');
     const first = key => complete && failures.length ? Math.min(...failures.map(row => row[key])) : null;
+    const comparable = rows.every(row => row.comparison.outcome !== 'UNCOMPARABLE');
+    const newFailures = rows.filter(row => row.comparison.outcome === 'NEW_FAILURE');
+    const firstNew = key => comparable && newFailures.length ? Math.min(...newFailures.map(row => row[key])) : null;
     summary.replay = { runId, basis: 'TARGET_VERDICTS', actualOrderVerified: false, complete,
+      comparable, observedNewFailures: newFailures.length, originalFirstNewFailure: firstNew('originalPosition'),
+      scheduledFirstNewFailure: firstNew('scheduledPosition'),
       observedFailures: failures.length, originalFirstFailure: first('originalPosition'),
       scheduledFirstFailure: first('scheduledPosition') };
   }
