@@ -50,6 +50,26 @@ try {
   await choose('junit-');
   await panel.getByText('查看目标运行').click();
   await page.locator('#detail').getByText(/0\.09.*0\.10/).first().waitFor();
+  if (process.argv[2]) {
+    const id = process.argv[2];
+    assert.equal((await fetch(url + '/api/timing?id=../plans')).status, 400);
+    const data = await (await fetch(url + '/api/timing?id=' + id)).json();
+    await page.getByText('实验对比', { exact: true }).click();
+    await batch.selectOption(id);
+    const blocks = panel.locator('.timing-round');
+    await blocks.nth(1).waitFor({ timeout: 20000 });
+    assert.ok(await page.locator('#sample').isHidden());
+    for (const [i, row] of data.rounds.entries()) {
+      const cells = await blocks.nth(i).locator('tbody tr').last().locator('td').allTextContents();
+      const format = ms => (ms > 0 ? '+' : '') + (ms / 1000).toFixed(3) + ' 秒';
+      assert.deepEqual(cells, ['差值', format(row.firstDeltaMs), format(row.totalDeltaMs)]);
+    }
+    assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
+    await blocks.nth(1).getByText('查看排序后运行').click();
+    await page.locator('#detail').getByText('运行编号　' + data.rounds[1].scheduled.runId).waitFor();
+    await page.locator('#detail').getByText(/0\.09.*0\.10/).first().waitFor();
+    console.log('Verified measured timing rows and archived failure navigation.');
+  }
   assert.deepEqual(errors, []);
   console.log('Verified experiment navigation, missed tests, repair, labels, mobile layout and failure evidence.');
 } finally {

@@ -1,3 +1,4 @@
+import { measuredTiming, timingBatches } from './timing-reader.mjs';
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
@@ -143,6 +144,9 @@ export function workbench() {
           options: plan.status === 'CONFIRMED' ? await executionOptions(plan) : undefined }));
       } else if (url.pathname === '/api/catalog') {
         response.end(JSON.stringify(await projectCatalog(url.searchParams.get('projectId'))));
+      } else if (url.pathname === '/api/timing') {
+        const id = url.searchParams.get('id');
+        response.end(JSON.stringify(id === null ? await timingBatches() : await measuredTiming(id)));
       } else if (url.pathname === '/api/experiments') {
         const id = url.searchParams.get('id');
         response.end(JSON.stringify(id === null ? await experiments() : await comparison(id)));

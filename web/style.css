@@ -120,3 +120,11 @@ header div { flex-wrap:wrap; }
 .schedule-replay label { display:block; margin:14px 0; }
 .schedule-replay input { display:block; width:100%; padding:0; accent-color:#087567; }
 .schedule-replay small { display:block; color:#354b56; }
+.timing-round { border-top:1px solid #d1dae1; margin-top:18px; overflow-wrap:anywhere; }
+.timing-round table { font-variant-numeric:tabular-nums; }
+.timing-round tbody tr:last-child { background:#f1f7f6; font-weight:600; }
+#metrics p { overflow-wrap:anywhere; }
+@media(max-width:540px) {
+  .timing-round th,.timing-round td { padding:8px 3px; font-size:13px; }
+  .timing-round th:first-child { width:23%; }
+}

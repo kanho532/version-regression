@@ -792,13 +792,53 @@ function renderSample() {
     '用例计算。分母为零时显示 —。点击策略查看明细。'), grid, detail);
 }
 
+function renderTiming(data) {
+  const seconds = ms => (ms / 1000).toFixed(3) + ' 秒';
+  const delta = ms => (ms > 0 ? '+' : '') + seconds(ms);
+  metrics.replaceChildren(element('h3', '订单回归 · Maven 实测'),
+    element('p', '目标提交　' + data.sha),
+    element('p', '每组使用独立工作树。计入 Maven 启动、编译和测试，不含基线采集。首次失败以失败进程退出为准。'),
+    element('p', '差值为排序后减原计划，负值表示本轮用时减少。两轮仅反映此样例。'));
+  for (const row of data.rounds) {
+    const block = element('section', null, 'timing-round');
+    const first = row.firstStrategy === 'PLAN' ? '原计划' : '排序计划';
+    block.append(element('h3', '第 ' + row.round + ' 轮 · 先运行' + first));
+    const table = element('table');
+    const header = table.createTHead().insertRow();
+    for (const label of ['方案', '首次失败', '完整执行']) header.append(element('th', label));
+    const body = table.createTBody();
+    for (const values of [['原计划', seconds(row.originalFirstMs), seconds(row.originalTotalMs)],
+      ['排序后', seconds(row.scheduledFirstMs), seconds(row.scheduledTotalMs)],
+      ['差值', delta(row.firstDeltaMs), delta(row.totalDeltaMs)]]) {
+      const tr = body.insertRow();
+      for (const value of values) tr.insertCell().textContent = value;
+    }
+    block.append(table);
+    for (const [name, trial] of [['原计划', row.original], ['排序后', row.scheduled]]) {
+      const link = element('button', '查看' + name + '运行');
+      link.onclick = () => {
+        lab.close();
+        byId('search').value = trial.runId;
+        byId('status').value = '';
+        selectedId = trial.runId;
+        refresh();
+      };
+      block.append(element('p', name + ' · 第 ' + trial.firstFailure + ' 条失败　' + trial.order.join(' → ')), link);
+    }
+    metrics.append(block);
+  }
+}
+
 async function loadSamples() {
   const request = ++labRequest;
   sample.replaceChildren();
   metrics.textContent = '正在加载实验…';
   try {
-    const data = await query('/api/experiments?' + new URLSearchParams({ id: batch.value }));
+    const timing = batch.value.startsWith('order-');
+    sample.parentElement.hidden = timing;
+    const data = await query((timing ? '/api/timing?' : '/api/experiments?') + new URLSearchParams({ id: batch.value }));
     if (request !== labRequest) return;
+    if (timing) return renderTiming(data);
     samples = data;
     sample.replaceChildren(...data.map((s, i) => new Option(s.base + ' → ' + s.target, i)));
     renderSample();
@@ -814,13 +854,14 @@ byId('experiments').onclick = async () => {
   metrics.textContent = '正在读取批次…';
   lab.showModal();
   try {
-    const data = await query('/api/experiments');
+    const [experiments, timings] = await Promise.all([query('/api/experiments'), query('/api/timing')]);
+    const data = [...experiments, ...timings].sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
     if (request !== labRequest) return;
     if (!data.length) {
       metrics.textContent = '暂无实验。运行 npm run experiment 或 npm run demo:maven 后重新打开。';
       return;
     }
-    const labels = { JUNIT: 'JUnit 全量执行', LABELED: '人工标注', DISPATCH: '接口调用实验' };
+    const labels = { TIMING: '排序耗时实测', JUNIT: 'JUnit 全量执行', LABELED: '人工标注', DISPATCH: '接口调用实验' };
     batch.replaceChildren(...data.map(({ id, time, kind }) => new Option(
       labels[kind] + ' · ' + new Date(time).toLocaleString('zh-CN') + ' · ' + id.slice(-6), id)));
     await loadSamples();

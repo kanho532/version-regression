@@ -56,7 +56,9 @@ export function compareTiming({ experimentId, complete, sha, trials }, archive =
     const pair = trials.filter(t => t.round === round);
     const before = pair.find(t => t.strategy === 'PLAN');
     const after = pair.find(t => t.strategy === 'ADDITIONAL');
-    return { round, firstStrategy: pair[0].strategy,
+    const describe = trial => ({ runId: trial.runId, planId: trial.planId, firstFailure: trial.firstFailure,
+      order: trial.steps.map(step => step.caseId) });
+    return { round, original: describe(before), scheduled: describe(after), firstStrategy: pair[0].strategy,
       originalFirstMs: before.firstFailureMs, scheduledFirstMs: after.firstFailureMs,
       firstDeltaMs: after.firstFailureMs - before.firstFailureMs,
       originalTotalMs: before.totalMs, scheduledTotalMs: after.totalMs,

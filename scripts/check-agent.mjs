@@ -9,8 +9,23 @@ const transport = new StdioClientTransport({ command: process.execPath, args: [j
 await client.connect(transport);
 try {
   const { tools } = await client.listTools();
-  for (const name of ['explain_schedule', 'list_plans', 'list_runs', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies', 'execution_options']) {
+  for (const name of ['measured_timing', 'explain_schedule', 'list_plans', 'list_runs', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies', 'execution_options']) {
     assert.ok(tools.some(tool => tool.name === name && tool.annotations.readOnlyHint));
+  }
+  const timing = args => client.callTool({ name: 'measured_timing', arguments: args });
+  assert.equal((await timing({ id: '../plans' })).isError, true);
+  if (process.argv[2]?.startsWith('order-')) {
+    const id = process.argv[2];
+    assert.ok((await timing({})).structuredContent.batches.some(b => b.id === id));
+    const result = (await timing({ id })).structuredContent;
+    assert.equal(result.rounds.length, 2);
+    for (const row of result.rounds) {
+      assert.equal(row.original.firstFailure, 2);
+      assert.equal(row.scheduled.firstFailure, 1);
+      assert.equal(row.firstDeltaMs, row.scheduledFirstMs - row.originalFirstMs);
+      assert.equal(row.totalDeltaMs, row.scheduledTotalMs - row.originalTotalMs);
+    }
+    console.log('Verified measured timing through MCP.');
   }
   const plans = await client.callTool({ name: 'list_plans', arguments: { status: 'CONFIRMED', limit: 1 } });
   assert.ok(plans.structuredContent.plans.length <= 1);
@@ -93,7 +108,7 @@ try {
       assert.equal(detail.structuredContent.coverage, undefined);
       assert.equal(detail.structuredContent.priority, undefined);
     }
-  } else if (process.argv[2]) {
+  } else if (process.argv[2] && !process.argv[2].startsWith('order-')) {
     const runId = process.argv[2];
     if (runId.endsWith('/defect-first')) {
       const group = runId.split('/')[0];

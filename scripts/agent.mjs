@@ -1,3 +1,4 @@
+import { measuredTiming, timingBatches } from './timing-reader.mjs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
@@ -33,6 +34,9 @@ registerTool('list_plans', '查询已保存的草稿和确认计划，支持按�
   search: z.string().max(256).optional(), status: z.enum(['DRAFT', 'CONFIRMED']).optional(),
   offset: z.number().int().nonnegative().optional(), limit: z.number().int().min(1).max(100).optional()
 }, args => new PlanStore().list(args));
+registerTool('measured_timing', '省略 id 列出订单实测批次。传入 id 核验两轮 Maven 运行并返回毫秒耗时和运行编号。差值为排序后减原计划，仅用于当前样例。', {
+  id: z.string().regex(/^order-[A-Za-z0-9]{6}$/).optional()
+}, async ({ id }) => id ? measuredTiming(id) : { batches: (await timingBatches()).map(({ id, time }) => ({ id, time: time.toISOString() })) });
 registerTool('list_experiments', '按时间倒序列出实验批次。LABELED 为人工标注，JUNIT 为全量执行，DISPATCH 为接口调用实验。', {
   offset: z.number().int().nonnegative().default(0), limit: z.number().int().min(1).max(100).default(20),
 }, async ({ offset, limit }) => {
