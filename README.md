@@ -78,17 +78,23 @@ MCP 客户端以 stdio 启动 `node`，唯一参数为本仓库 `scripts/agent.m
 
 ## 从 Agent 发起版本分析
 
-在项目根目录的 PowerShell 中创建独立的样例仓库。以下命令只在首次配置时写入本地项目列表。
+先在工作台根目录运行以下命令。把路径换成自己的 Git 仓库根目录。项目编号可使用字母、数字、下划线和连字符。
+
+```powershell
+npm run project:add -- myapp "D:\projects\my app" --preview
+npm run project:add -- myapp "D:\projects\my app"
+```
+
+预览展示 HEAD、第一父提交、生产 Java 文件数和已有用例数，不写登记表。正式登记后重新打开「用例管理」，新增用例并关联 Java 类全限定名，再从「新建分析」选择项目和版本。默认从空用例目录开始，各项目独立保存修订。已有用例文件可在登记时传入 `--catalog 文件路径`。默认登记表为 `.local/projects.json`，重复编号不会覆盖旧项。登记不会自动授权执行项目代码。运行 `npm run test:registration` 可验证整个接入流程。
+
+使用随附的订单样例时可直接执行以下命令，分析版本可选 baseline 和 defect。
 
 ```powershell
 $repo = node scripts/create-fixture.mjs
-if (!(Test-Path .local/projects.json)) {
-    ConvertTo-Json -InputObject @(@{id='order'; repo=$repo; catalog='fixtures/catalog.json'}) |
-        Set-Content -Encoding utf8NoBOM .local/projects.json
-}
+npm run project:add -- order "$repo" --catalog fixtures/catalog.json
 ```
 
-已有列表时可追加具有唯一 id、repo、catalog 的对象。相对路径从工作台根目录解析。MCP 宿主需能找到 JDK 21+ 和已构建的 JAR。可通过环境变量 REGRESSION_PROJECTS 指定单独的登记文件。
+手工编辑登记表时可追加具有唯一 id、repo、catalog 的对象。相对路径从工作台根目录解析。MCP 宿主需能找到 JDK 21+ 和已构建的 JAR。可通过环境变量 REGRESSION_PROJECTS 指定单独的登记文件。
 
 先调用 list_projects，再调用 analyze_versions，参数示例为 `{"projectId":"order","base":"baseline","target":"defect","depth":3}`。调用 draft_plan 时传入返回的 analysisId。分析保存了当时的用例目录，即使用例库随后发生变化，仍可恢复同一份推荐。确认步骤使用上文的命令行入口。执行 `node scripts/check-agent-analysis.mjs` 验证从 Agent 到命令行再回查的全过程。
 

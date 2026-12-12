@@ -10,10 +10,14 @@ const execute = promisify(execFile);
 const analyses = new PlanStore(join(root, '.local', 'analyses'));
 const plans = new PlanStore();
 
+export function registryPath() {
+  return resolve(process.env.REGRESSION_PROJECTS || join(root, '.local', 'projects.json'));
+}
+
 export async function projects() {
-  const file = process.env.REGRESSION_PROJECTS || join(root, '.local', 'projects.json');
+  const file = registryPath();
   try {
-    const entries = JSON.parse(await readFile(file, 'utf8'));
+    const entries = JSON.parse((await readFile(file, 'utf8')).replace(/^\uFEFF/, ''));
     if (!Array.isArray(entries) || entries.some(entry => !entry || typeof entry.id !== 'string'
         || !/^[A-Za-z0-9_-]+$/.test(entry.id) || typeof entry.repo !== 'string'
         || !entry.repo || typeof entry.catalog !== 'string' || !entry.catalog)

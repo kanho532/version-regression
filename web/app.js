@@ -471,7 +471,7 @@ byId('new').onclick = () => {
   perform('正在读取项目…', async () => {
     const ids = await query('/api/projects');
     byId('project').replaceChildren(...ids.map(id => new Option(id, id)));
-    feedback.textContent = ids.length ? '' : '请先在 .local/projects.json 登记项目，详见 README。';
+    feedback.textContent = ids.length ? '' : '请在工作台根目录运行 npm run project:add -- 项目编号 "本地仓库路径"，再重新打开此窗口。';
     if (ids.length) await loadRevisions();
   });
 };
@@ -928,7 +928,7 @@ byId('catalog-open').onclick = async () => {
     if (request !== catalogRequest) return;
     projectChoice.replaceChildren(...projects.map(id => new Option(id, id)));
     if (projects.length) await loadCatalog();
-    else catalogMessage.textContent = '请先在 .local/projects.json 登记项目。';
+    else catalogMessage.textContent = '请在工作台根目录运行 npm run project:add -- 项目编号 "本地仓库路径"，再重新打开此窗口。';
   } catch (error) {
     if (request === catalogRequest) catalogMessage.textContent = error.message;
   }
