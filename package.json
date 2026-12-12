@@ -38,7 +38,10 @@
     "test:priority": "node scripts/check-priority.mjs",
     "demo:prospective": "node scripts/setup-coverage.mjs && node scripts/check-isolated.mjs --baseline",
     "test:schedule": "node scripts/check-schedule.mjs",
-    "test:web-schedule": "node scripts/check-web-schedule.mjs"
+    "test:web-schedule": "node scripts/check-web-schedule.mjs",
+    "demo:timing": "node scripts/setup-coverage.mjs && node scripts/check-isolated.mjs --measure",
+    "report:timing": "node scripts/timing.mjs",
+    "test:timing": "node scripts/check-timing.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"
