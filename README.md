@@ -131,9 +131,11 @@ node scripts/import-results.mjs $planId $sha build-001 bindings.json @reports
 
 ### 用真实 Maven 构建复核金额缺陷
 
-确保 mvn 在 PATH 中并已打包分析器，运行 `npm run demo:maven`。脚本在独立 Git 工作树分别构建 baseline、defect 和 fixed，各执行两条 JUnit Jupiter 用例。用于回测基线的计划从 defect 反向比较至 baseline，确保导入的 SHA 始终是对应计划的目标提交。
+确保 mvn 在 PATH 中并已打包分析器，运行 `npm run demo:maven`。脚本在独立 Git 工作树分别构建 baseline、defect 和 fixed，各执行三条 JUnit Jupiter 用例（舍入、普通结算、库存）。用于回测基线的计划从 defect 反向比较至 baseline，确保导入的 SHA 始终是对应计划的目标提交。
 
 每次测试都从本次工作树读取 Surefire XML，重复导入并核对运行编号，再通过工作台共用的查询服务检查实际结果。验收要求基线和修复版均通过，缺陷版只有金额边界失败，失败消息包含期望 0.09 和实测 0.10。缺陷来自可控样例，适合与 Playwright 观察交叉验证。
+
+脚本将全量执行记录及相邻版本的状态变化写入 .local/experiments/junit-*/execution.json。仅 PASS 转 FAIL 计入新增失败，FAIL 转 PASS 单列为修复。七种策略离线复用同一组全量结果，recall 表示选中的新增失败用例占比，无新增失败时为 null。extra 表示选中但未新增失败的用例，其中可能包含有价值的回归检查。
 
 ## 批量比较回归用例选择策略
 

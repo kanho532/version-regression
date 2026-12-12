@@ -8,6 +8,11 @@ class CheckoutTest {
     private final CheckoutService service = new CheckoutService();
 
     @Test
+    void availableStock() {
+        assertEquals(12, new InventoryService().stock());
+    }
+
+    @Test
     void roundsAfterSum() {
         var order = service.place(new BigDecimal("0.05"), 2);
         assertEquals(new BigDecimal("0.09"), service.find(order.id()).total());
