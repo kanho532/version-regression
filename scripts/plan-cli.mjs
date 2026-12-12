@@ -18,10 +18,11 @@ function execute() {
     return store.draft(analysis, catalog);
   }
   if (command === 'confirm' && [1, 2].includes(args.length)) {
-    return store.confirm(args[0], args[1] ? readJson(args[1]) : []);
+    return store.confirm(args[0], args[1] ? readJson(args[1]) : undefined);
   }
+  if (command === 'save' && args.length === 2) return store.saveReview(args[0], readJson(args[1]));
   if (command === 'show' && args.length === 1) return store.read(args[0]);
-  throw new Error('Expected draft <repo> <base> <target> [catalog] [depth], confirm <draftId> [edits.json] or show <planId>');
+  throw new Error('Expected draft <repo> <base> <target> [catalog] [depth], save <draftId> <edits.json>, confirm <draftId> [edits.json] or show <planId>');
 }
 
 try {

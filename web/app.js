@@ -173,6 +173,7 @@ async function perform(message, operation) {
   byId('inputs').disabled = true;
   byId('choices').disabled = true;
   byId('confirm').disabled = true;
+  byId('save-review').disabled = true;
   byId('execute').disabled = true;
   byId('import-fields').disabled = true;
   try {
@@ -185,6 +186,7 @@ async function perform(message, operation) {
     byId('inputs').disabled = false;
     byId('choices').disabled = Boolean(confirmed);
     byId('confirm').disabled = false;
+    byId('save-review').disabled = false;
     byId('execute').disabled = false;
     byId('import-fields').disabled = false;
   }
@@ -200,6 +202,7 @@ function clearReview() {
   byId('review').hidden = true;
   byId('execute').hidden = true;
   byId('confirm').hidden = false;
+  byId('save-review').hidden = false;
   feedback.textContent = '';
 }
 
@@ -267,7 +270,9 @@ function choice(item) {
   box.checked = item.selected;
   const reason = element('input');
   reason.placeholder = '填写调整理由';
-  reason.hidden = true;
+  reason.value = item.adjustmentReason ?? '';
+  reason.hidden = item.selected === item.recommended || draft.status === 'CONFIRMED';
+  reason.required = !reason.hidden;
   reason.maxLength = 300;
   box.onchange = () => {
     reason.hidden = box.checked === item.recommended;
@@ -279,7 +284,7 @@ function choice(item) {
     const path = [...evidence.path.map(edge => edge.from), evidence.seed];
     block.append(element('p', names[evidence.side] + '　' + path.join(' → '), 'path'));
   }
-  if (item.adjustmentReason) block.append(element('p', '人工调整　' + item.adjustmentReason));
+  if (draft.status === 'CONFIRMED' && item.adjustmentReason) block.append(element('p', '人工调整　' + item.adjustmentReason));
   block.append(reason);
   return block;
 }
@@ -296,9 +301,7 @@ byId('compare').onsubmit = event => {
   });
 };
 
-byId('review').onsubmit = event => {
-  event.preventDefault();
-  if (!draft || confirmed) return;
+function reviewEdits() {
   const edits = [];
   byId('choices').querySelectorAll('.choice').forEach((block, index) => {
     const item = draft.items[index];
@@ -307,8 +310,29 @@ byId('review').onsubmit = event => {
       edits.push({ caseId: item.caseId, selected: box.checked, reason: reason.value });
     }
   });
+  return edits;
+}
+
+byId('review').oninput = () => {
+  if (draft && !confirmed) feedback.textContent = '有未保存的调整，刷新前请保存草稿。';
+};
+
+byId('save-review').onclick = () => {
+  if (!draft || confirmed) return;
+  perform('正在保存草稿…', async () => {
+    const saved = await submit('save-review', { draftId: draft.planId, adjustments: reviewEdits() });
+    Object.assign(draft, saved);
+    const idLabel = byId('choices').querySelector('[data-draft-id]');
+    if (idLabel) idLabel.textContent = saved.planId;
+    feedback.textContent = '草稿已保存，可从计划历史继续调整。编号　' + saved.planId;
+  });
+};
+
+byId('review').onsubmit = event => {
+  event.preventDefault();
+  if (!draft || confirmed) return;
   perform('正在确认…', async () => {
-    const plan = await submit('confirm', { draftId: draft.planId, adjustments: edits });
+    const plan = await submit('confirm', { draftId: draft.planId, adjustments: reviewEdits() });
     renderConfirmed(plan);
   });
 };
@@ -601,12 +625,14 @@ function renderReview(result) {
   const diffs = (result.analysis.analysisId ? result.analysis.files : []).map((file, index) => diffPanel(result.analysis.analysisId, file, index));
   byId('choices').replaceChildren(summary, ...diffs, ...draft.items.map(choice));
   byId('review').hidden = false;
-  feedback.textContent = '已勾选推荐用例，可调整后确认。';
+  feedback.textContent = draft.items.some(i => i.selected !== i.recommended)
+    ? '已恢复草稿中的调整，请核对理由后确认。' : '已勾选推荐用例，可调整后确认。';
 }
 
 function renderConfirmed(plan) {
   confirmed = { ...plan, requestId: crypto.randomUUID() };
   byId('confirm').hidden = true;
+  byId('save-review').hidden = true;
   feedback.textContent = '已确认计划　' + plan.planId;
   byId('import-panel').hidden = false;
   byId('import-target').textContent = plan.targetSha;
@@ -636,8 +662,10 @@ async function reopenPlan(planId) {
     byId('compare').hidden = true;
     renderReview({ draft: plan, analysis: plan.analysis });
     const { projectId, catalogVersion } = plan.analysis;
+    const identifier = element('code', planId);
+    identifier.dataset.draftId = '';
     byId('choices').prepend(element('p', (projectId || '本地归档') + ' · 用例目录版本 ' +
-      (catalogVersion ?? '未记录') + ' · ' + planId));
+      (catalogVersion ?? '未记录')), identifier);
     byId('choices').disabled = plan.status === 'CONFIRMED';
     if (plan.status === 'CONFIRMED') renderConfirmed(plan);
     archive.close();
@@ -663,8 +691,9 @@ async function listPlans(offset) {
     for (const p of data.plans) {
       const button = element('button');
       button.dataset.id = p.planId;
+      const state = p.status === 'CONFIRMED' ? '已确认' : p.originalDraftId ? '已调整草稿' : '原始草稿';
       button.append(element('strong', (p.projectId || '本地归档') + ' · ' +
-        (p.status === 'DRAFT' ? '草稿' : '已确认') + ' · 已选 ' + p.selected + '/' + p.total),
+        state + ' · 已选 ' + p.selected + '/' + p.total),
         element('small', (p.baseSha || '').slice(0, 10) + ' → ' + p.targetSha.slice(0, 10) +
         '　' + new Date(p.savedAt).toLocaleString('zh-CN')), element('code', p.planId));
       button.onclick = () => reopenPlan(p.planId);

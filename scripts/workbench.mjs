@@ -47,10 +47,14 @@ async function post(path, request) {
     const analysis = await analyzeVersions(options);
     return { analysis, draft: draftPlan(analysis) };
   }
-  if (path === '/api/confirm') {
+  if (path === '/api/confirm' || path === '/api/save-review') {
     const { draftId, adjustments } = z.object({ draftId: planId, adjustments: z.array(z.object({
-      caseId: z.string(), selected: z.boolean(), reason: z.string().trim().min(1),
+      caseId: z.string(), selected: z.boolean(), reason: z.string().trim().max(300),
     })) }).parse(input);
+    if (path === '/api/save-review') {
+      const saved = plans.saveReview(draftId, adjustments);
+      return { planId: saved.planId, originalDraftId: saved.originalDraftId };
+    }
     const confirmed = plans.confirm(draftId, adjustments);
     return { planId: confirmed.planId, targetSha: confirmed.analysis.targetSha, options: await executionOptions(confirmed) };
   }

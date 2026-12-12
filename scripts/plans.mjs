@@ -54,7 +54,7 @@ export class PlanStore {
         if (status && plan.status !== status) continue;
         const { projectId, baseSha, targetSha, catalogVersion } = plan.analysis;
         if (![planId, projectId, baseSha, targetSha].some(s => s?.toLowerCase().includes(needle))) continue;
-        rows.push({ planId, draftId: plan.draftId, status: plan.status, projectId, baseSha, targetSha,
+        rows.push({ planId, draftId: plan.draftId, originalDraftId: plan.originalDraftId, status: plan.status, projectId, baseSha, targetSha,
           catalogVersion, savedAt: statSync(join(this.directory, file)).mtime.toISOString(),
           selected: plan.items.filter(item => item.selected).length, total: plan.items.length });
       } catch (error) {
@@ -82,20 +82,38 @@ export class PlanStore {
     return this.save({ schemaVersion: 1, status: 'DRAFT', analysis, items });
   }
 
-  confirm(draftId, adjustments = []) {
+  review(draftId, adjustments, final) {
     const draft = this.read(draftId);
     if (draft.status !== 'DRAFT') throw new Error('Expected a draft');
+    if (adjustments === undefined) {
+      adjustments = draft.items.filter(i => i.selected !== i.recommended)
+        .map(i => ({ caseId: i.caseId, selected: i.selected, reason: i.adjustmentReason }));
+    }
     if (!Array.isArray(adjustments)) throw new Error('Expected adjustments array');
+    const byId = new Map(draft.items.map(item => [item.caseId, item]));
     const edits = new Map();
     for (const { caseId, selected, reason } of adjustments) {
-      const item = draft.items.find(entry => entry.caseId === caseId);
+      const item = byId.get(caseId);
       if (!item || edits.has(caseId) || typeof selected !== 'boolean' || selected === item.recommended
-          || typeof reason !== 'string' || !reason.trim()) {
+          || typeof reason !== 'string' || (final && !reason.trim())) {
         throw new Error('Invalid adjustment: ' + caseId);
       }
       edits.set(caseId, { selected, adjustmentReason: reason.trim() });
     }
-    const items = draft.items.map(item => ({ ...item, ...edits.get(item.caseId) }));
+    const items = draft.items.map(({ adjustmentReason, ...item }) =>
+      ({ ...item, selected: item.recommended, ...edits.get(item.caseId) }));
+    return { draft, items };
+  }
+
+  saveReview(draftId, adjustments) {
+    const { draft, items } = this.review(draftId, adjustments, false);
+    const originalDraftId = draft.originalDraftId ?? draftId;
+    if (items.every(i => i.selected === i.recommended)) return this.read(originalDraftId);
+    return this.save({ schemaVersion: 1, status: 'DRAFT', originalDraftId, analysis: draft.analysis, items });
+  }
+
+  confirm(draftId, adjustments) {
+    const { draft, items } = this.review(draftId, adjustments, true);
     if (!items.some(item => item.selected)) throw new Error('Select at least one case');
     return this.save({ schemaVersion: 1, status: 'CONFIRMED', draftId, analysis: draft.analysis, items });
   }

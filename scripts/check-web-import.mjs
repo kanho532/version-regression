@@ -52,11 +52,26 @@ try {
   const { draft } = await (await analyzed).json();
   await reopen(draft.planId, 'DRAFT');
   await page.getByRole('checkbox', { name: /外部库存复核/ }).check();
+  async function saveAndReload() {
+    const response = page.waitForResponse(r => r.url().endsWith('/api/save-review'));
+    await click('保存草稿');
+    const saved = await (await response).json();
+    assert.equal(saved.originalDraftId, draft.planId);
+    await page.locator('#feedback').filter({ hasText: '草稿已保存' }).waitFor();
+    await reopen(saved.planId, 'DRAFT');
+    assert.ok(await page.getByRole('checkbox', { name: /外部库存复核/ }).isChecked());
+  }
+  await saveAndReload();
+  await click('确认计划');
+  assert.equal(await page.locator('#review').evaluate(f => f.checkValidity()), false);
   await page.getByPlaceholder('填写调整理由').filter({ visible: true }).fill('全量核对');
+  await saveAndReload();
+  assert.equal(await page.getByPlaceholder('填写调整理由').filter({ visible: true }).inputValue(), '全量核对');
   const confirmed = page.waitForResponse(r => r.url().endsWith('/api/confirm'));
   await click('确认计划');
   const { planId } = await (await confirmed).json();
   await reopen(planId, 'CONFIRMED');
+  assert.ok(await page.locator('#save-review').isHidden());
   await page.locator('#workflow').getByText(/人工调整.*全量核对/).waitFor();
   assert.ok(await page.getByRole('checkbox', { name: /外部库存复核/ }).isDisabled());
   await page.getByText(/内置执行器不支持.*TC-EXTERNAL v2/).waitFor();
