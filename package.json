@@ -10,6 +10,8 @@
     "demo:maven": "node scripts/check-maven.mjs",
     "test:surefire": "node scripts/check-surefire.mjs",
     "import:surefire": "node scripts/import-results.mjs",
+    "test:report": "node scripts/check-report.mjs",
+    "report": "node scripts/report.mjs",
     "history": "node scripts/history-cli.mjs",
     "test:history": "node scripts/check-history.mjs",
     "plan": "node scripts/plan-cli.mjs",

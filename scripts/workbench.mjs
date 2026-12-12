@@ -1,3 +1,4 @@
+import { renderReport } from './report.mjs';
 import { measuredTiming, timingBatches } from './timing-reader.mjs';
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
@@ -206,6 +207,13 @@ export function workbench() {
           'Cross-Origin-Resource-Policy': 'same-origin',
         });
         await pipeline(createReadStream(file.path), response);
+      } else if (url.pathname === '/api/report') {
+        const report = explainRun({ runId: url.searchParams.get('runId') });
+        const html = renderReport(report);
+        response.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Content-Disposition': 'attachment; filename="regression-' + report.planId.slice(0, 12) + '.html"'
+        }).end(html);
       } else if (url.pathname === '/api/detail') {
         const runId = url.searchParams.get('runId');
         const report = explainRun({ runId });

@@ -96,6 +96,21 @@ try {
   assert.equal(run.counts.PASS, 2);
   await page.locator('article').getByText('运行编号　' + run.runId).waitFor();
   await page.locator('article td.mismatch').filter({ hasText: '0.10' }).waitFor();
+  const reportDownload = page.waitForEvent('download');
+  await page.locator('article').getByText('下载离线回归报告（HTML）').click();
+  const artifact = await reportDownload;
+  assert.match(artifact.suggestedFilename(), /^regression-[a-f0-9]{12}\.html$/);
+  const offline = await browser.newPage();
+  await offline.context().setOffline(true);
+  await offline.setContent(readFileSync(await artifact.path(), 'utf8'));
+  assert.equal(await offline.title(), '版本回归测试报告');
+  const body = await offline.locator('body').innerText();
+  for (const part of [run.runId, planId, target, signature, '0.09', '0.10', '验证库存', 'TC-ROUND']) {
+    assert.ok(body.includes(part), part);
+  }
+  assert.equal(await offline.locator('script,iframe,img,link').count(), 0);
+  await offline.close();
+  assert.equal((await fetch(url + '/api/report?runId=unknown')).status, 400);
   await checkPaths(page.locator('article > details[open] .call-paths'));
   const runtime = page.locator('article > details[open] .runtime-stacks');
   await runtime.locator('summary').click();

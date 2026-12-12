@@ -373,6 +373,10 @@ async function show(run) {
     section.append(heading, element('p', '运行编号　' + report.runId),
       element('p', '实际提交　' + report.sha), element('p', '测试计划　' + report.planId),
       element('p', Object.entries(report.counts).map(([key, count]) => names[key] + ' ' + count).join('　')));
+    const download = element('a', '下载离线回归报告（HTML）');
+    download.href = '/api/report?' + new URLSearchParams({ runId: report.runId });
+    download.download = '';
+    section.append(download);
     if (report.schedule) section.append(schedulePanel(report.schedule, report.planId, report.cases, report.scheduleReplay));
     if (report.dataset === 'surefire') {
       section.append(element('p', 'Surefire 导入　' + report.source.executionId +
