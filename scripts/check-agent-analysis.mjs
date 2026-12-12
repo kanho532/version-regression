@@ -35,6 +35,10 @@ try {
   assert.deepEqual(draft.items.filter(item => item.selected).map(item => item.caseId).sort(),
     ['TC-NORMAL', 'TC-ROUND']);
   const confirmed = JSON.parse(run(process.execPath, ['scripts/plan-cli.mjs', 'confirm', draft.planId]));
+  const tests = await call('discover_junit', { planId: confirmed.planId });
+  assert.equal(tests.methods.length, 3);
+  assert.equal(tests.cases.length, 2);
+  assert.ok(tests.methods.every(item => item.inBaseline && item.line > 0));
   const impact = await call('get_impact', { planId: confirmed.planId });
   assert.equal(impact.status, 'CONFIRMED');
   assert.equal(impact.targetSha, analysis.targetSha);

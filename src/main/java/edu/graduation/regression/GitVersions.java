@@ -117,6 +117,29 @@ final class GitVersions implements AutoCloseable {
         return paths;
     }
 
+    void visitTests(RevCommit commit, List<String> warnings, java.util.function.BiConsumer<String, String> visit)
+            throws IOException {
+        try (var tree = new TreeWalk(repository)) {
+            tree.addTree(commit.getTree());
+            tree.setRecursive(true);
+            while (tree.next()) {
+                var path = tree.getPathString();
+                if (!path.startsWith("src/test/java/") || !path.endsWith(".java")) continue;
+                var mode = tree.getFileMode(0);
+                if (!mode.equals(FileMode.REGULAR_FILE) && !mode.equals(FileMode.EXECUTABLE_FILE)) {
+                    warnings.add("Unsupported test entry: " + path);
+                    continue;
+                }
+                var blob = repository.open(tree.getObjectId(0));
+                if (blob.getSize() > 2_000_000) {
+                    warnings.add("Test source exceeds 2 MB: " + path);
+                    continue;
+                }
+                visit.accept(path, new String(blob.getBytes(), StandardCharsets.UTF_8));
+            }
+        }
+    }
+
     static boolean isJava(String path) {
         return path != null && path.startsWith(SOURCE_ROOT) && path.endsWith(".java");
     }

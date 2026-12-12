@@ -14,6 +14,14 @@ import edu.graduation.regression.ImpactAnalysis.TypeChange;
 public final class Main {
     public static void main(String[] args) {
         try {
+            if (args.length == 3 && args[0].equals("--junit")) {
+                try (var git = new GitVersions(Path.of(args[1]))) {
+                    var result = JunitDiscovery.read(git, git.resolve(args[2]));
+                    System.out.write(new ObjectMapper().writeValueAsBytes(result));
+                    System.out.println();
+                }
+                return;
+            }
             if (args.length < 4 || args.length > 5) {
                 throw new IllegalArgumentException("Usage: java -jar version-regression.jar <repo> <base> <target> "
                         + "<catalog.json> [max-depth]");

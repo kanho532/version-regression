@@ -39,6 +39,12 @@
     </form>
     <p id="feedback" role="status"></p>
     <button id="execute" class="primary" hidden>执行已确认计划</button>
+    <details id="junit-panel" hidden>
+      <summary>绑定 Maven 测试方法</summary>
+      <p>从两版 Git 提交读取普通 JUnit 方法。请核对用例语义和版本，同名不保证断言相同。下载后可在本机运行可信项目。</p>
+      <button type="button" id="discover-junit">查找 JUnit 方法</button>
+      <div id="junit-methods"></div>
+    </details>
     <details id="schedule-panel" hidden>
       <summary>用基线覆盖率重新排序</summary>
       <form id="schedule-form">

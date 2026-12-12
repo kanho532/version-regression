@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { join } from 'node:path';
@@ -55,6 +56,19 @@ try {
   await page.getByRole('checkbox', { name: /库存余量/ }).check();
   await page.getByPlaceholder('填写调整理由').filter({ visible: true }).fill('验证库存');
   await click('确认计划');
+  await page.getByText('绑定 Maven 测试方法').click();
+  await click('查找 JUnit 方法');
+  const selects = page.locator('#junit-methods select');
+  const methods = ['roundsAfterSum', 'ordinaryOrder', 'availableStock'].map(m => 'demo.order.CheckoutTest#' + m);
+  for (const [i, method] of methods.entries()) await selects.nth(i).selectOption(method);
+  await selects.nth(2).selectOption(methods[0]);
+  assert.ok(await page.getByText('下载方法绑定 JSON').isDisabled());
+  await selects.nth(2).selectOption(methods[2]);
+  const download = page.waitForEvent('download');
+  await click('下载方法绑定 JSON');
+  const rows = JSON.parse(readFileSync(await (await download).path(), 'utf8'));
+  assert.deepEqual(rows.map(r => r.test), methods);
+  assert.deepEqual(rows.map(r => r.caseId), ['TC-ROUND', 'TC-NORMAL', 'TC-STOCK']);
   const result = page.waitForResponse(response => response.url().endsWith('/api/execute'));
   await click('执行已确认计划');
   const run = await (await result).json();

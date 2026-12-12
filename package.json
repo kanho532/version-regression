@@ -45,7 +45,8 @@
     "project:add": "node scripts/register-project.mjs",
     "test:registration": "node scripts/check-registration.mjs",
     "maven:plan": "node scripts/maven-plan.mjs",
-    "test:maven-plan": "node scripts/check-maven-plan.mjs"
+    "test:maven-plan": "node scripts/check-maven-plan.mjs",
+    "test:discovery": "node scripts/check-discovery.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

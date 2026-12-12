@@ -9,7 +9,7 @@ import { root } from './runtime.mjs';
 import { history } from './history.mjs';
 import { compareRuns, explainRun, explainSchedule } from './queries.mjs';
 import { z } from 'zod';
-import { analyzeVersions, draftPlan, projects, revisions, sourceDiff, projectCatalog, reviseCase } from './analysis-service.mjs';
+import { discoverTests, analyzeVersions, draftPlan, projects, revisions, sourceDiff, projectCatalog, reviseCase } from './analysis-service.mjs';
 import { PlanStore } from './plans.mjs';
 import { runPlan, executionOptions } from './execution-service.mjs';
 import { importDocuments, importIsolatedDocuments } from './surefire.mjs';
@@ -136,6 +136,8 @@ export function workbench() {
           offset: z.coerce.number().int().nonnegative().optional(), limit: z.coerce.number().int().min(1).max(100).optional()
         }).parse(Object.fromEntries(url.searchParams));
         response.end(JSON.stringify(plans.list(filters)));
+      } else if (url.pathname === '/api/junit') {
+        response.end(JSON.stringify(await discoverTests({ planId: planId.parse(url.searchParams.get('planId')) })));
       } else if (url.pathname === '/api/plan') {
         const plan = plans.read(planId.parse(url.searchParams.get('planId')));
         const { baseSha, targetSha, projectId, catalogVersion, analysisId, files, changes, serviceChanges, unboundTypes, diagnostics } = plan.analysis;

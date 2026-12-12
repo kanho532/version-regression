@@ -128,3 +128,6 @@ header div { flex-wrap:wrap; }
   .timing-round th,.timing-round td { padding:8px 3px; font-size:13px; }
   .timing-round th:first-child { width:23%; }
 }
+
+#junit-methods label, #junit-methods small { display:block; margin:10px 0; overflow-wrap:anywhere; }
+#junit-methods select { width:100%; margin-top:6px; }

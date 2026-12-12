@@ -111,3 +111,25 @@ export async function sourceDiff(analysisId, index) {
   ]);
   return { patch };
 }
+
+export async function discoverTests({ planId }) {
+  const { analysis, schedule } = plans.read(planId);
+  const selected = plans.execution(planId, analysis.targetSha);
+  const project = await registered(analysis.projectId);
+  const repo = await realpath(resolve(root, project.repo));
+  await realpath(join(repo, '.git'));
+  async function scan(sha) {
+    const { stdout } = await execute(java, ['-jar', join(root, 'target/version-regression.jar'), '--junit', repo, sha],
+      { cwd: root, windowsHide: true, timeout: 60000, maxBuffer: 8388608 });
+    const result = JSON.parse(stdout);
+    if (result.sha !== sha) throw Error('测试源码版本不符');
+    return result;
+  }
+  const [base, target] = await Promise.all([scan(analysis.baseSha), scan(analysis.targetSha)]);
+  const previous = new Set(base.methods.map(item => item.test));
+  return { planId, baseSha: base.sha, targetSha: target.sha,
+    cases: selected.map(({ caseId, title, revision }) => ({ caseId, title, revision,
+      requiredTest: schedule?.evidence.find(e => e.caseId === caseId)?.test })),
+    methods: target.methods.map(item => ({ ...item, inBaseline: previous.has(item.test) })),
+    warnings: [...base.warnings.map(w => 'BASE ' + w), ...target.warnings.map(w => 'TARGET ' + w)] };
+}

@@ -443,6 +443,9 @@ async function perform(message, operation) {
 }
 
 function clearReview() {
+  byId('junit-panel').hidden = true;
+  byId('junit-panel').open = false;
+  byId('junit-methods').replaceChildren();
   byId('isolated-panel').hidden = true;
   byId('isolated-panel').open = false;
   byId('isolated-form').reset();
@@ -981,11 +984,69 @@ function renderReview(result) {
     ? '已恢复草稿中的调整，请核对理由后确认。' : '已勾选推荐用例，可调整后确认。';
 }
 
+byId('discover-junit').onclick = () => perform('正在读取两版测试源码…', async () => {
+  const panel = byId('junit-methods');
+  panel.replaceChildren();
+  const data = await query('/api/junit?' + new URLSearchParams({ planId: confirmed.planId }));
+  feedback.textContent = '目标版本发现 ' + data.methods.length + ' 个候选方法';
+  panel.append(element('p', '基线　' + data.baseSha), element('p', '目标　' + data.targetSha));
+  for (const warning of data.warnings) panel.append(element('p', warning, 'mismatch'));
+  if (!data.methods.length || !data.cases.length) {
+    panel.append(element('p', '没有可绑定的候选方法或入选用例。请检查 src/test/java 和已确认计划。'));
+    return;
+  }
+  const fields = data.cases.map(({ caseId, title, revision, requiredTest }) => {
+    const label = element('label', caseId + ' · ' + title);
+    const select = element('select');
+    select.append(new Option('请选择方法', ''));
+    for (const method of data.methods) {
+      if (requiredTest && requiredTest !== method.test) continue;
+      select.append(new Option(method.test, method.test));
+    }
+    if (requiredTest) {
+      select.value = requiredTest;
+      select.disabled = true;
+    }
+    const info = element('small');
+    label.append(select, info);
+    panel.append(label);
+    return { caseId, revision, select, info, requiredTest };
+  });
+  const notice = element('p');
+  const save = element('button', '下载方法绑定 JSON');
+  save.type = 'button';
+  function validate() {
+    const used = new Set();
+    for (const { select, info, requiredTest } of fields) {
+      const method = data.methods.find(m => m.test === select.value);
+      info.textContent = method ? method.framework + ' · ' + method.path + ':' + method.line +
+        (method.inBaseline ? ' · 基线存在同名方法' : ' · 基线未发现同名方法')
+        : requiredTest ? '未找到计划指定的方法 ' + requiredTest : '';
+      if (method) used.add(method.test);
+    }
+    save.disabled = used.size !== fields.length;
+    notice.textContent = save.disabled ? '请为每条用例选择不同的方法。' : '已完成绑定，请核对后下载。';
+  }
+  for (const field of fields) field.select.onchange = validate;
+  save.onclick = () => {
+    const rows = fields.map(({ caseId, revision, select }) => ({ caseId, revision, test: select.value }));
+    const url = URL.createObjectURL(new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' }));
+    const link = element('a');
+    link.download = 'methods-' + data.planId.slice(0, 12) + '.json';
+    link.href = url;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  panel.append(notice, save);
+  validate();
+});
+
 function renderConfirmed(plan) {
   confirmed = { ...plan, requestId: crypto.randomUUID() };
   byId('confirm').hidden = true;
   byId('save-review').hidden = true;
   feedback.textContent = '已确认计划　' + plan.planId;
+  byId('junit-panel').hidden = false;
   byId('import-panel').hidden = false;
   byId('isolated-panel').hidden = false;
   byId('schedule-panel').hidden = false;

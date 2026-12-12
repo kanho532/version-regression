@@ -395,3 +395,11 @@ npm run maven:plan -- $ordered.planId .local/methods.json --execute $sha --cover
 基线命令只采集 baseline.json 及独立报告，不写入目标运行历史。基线有断言失败时退出码为 1，仍可保留该结论用于后续比较。执行错误或跳过无法生成可用的排序证据。目标命令可单独对原计划使用 --coverage，不要求先排序。目标报告和 manifest.json 保存在输出的 directory 下，运行历史自动关联各用例的变更行命中数据。
 
 首次采集按 SHA-256 核对 JaCoCo 0.8.13 的代理和 CLI，缺少工具时会从 Maven Central 下载。每次依靠 Surefire 的 argLine 加载代理，需要启用独立测试 JVM，现有自定义 argLine 或覆盖率插件可能冲突。每条测试写入单独的执行数据文件。执行 `npm run test:maven-plan -- --coverage` 验证基线采集、排序、真实失败和目标覆盖率归档。
+
+### 从 Git 提交发现 JUnit 方法并下载绑定文件
+
+重新构建分析器后，在已登记项目的确认计划中展开「绑定 Maven 测试方法」，点击「查找 JUnit 方法」。为每条用例选择唯一的方法，检查目标源码位置、基线同名标记和用例语义，点击「下载方法绑定 JSON」。下载文件可以直接替代前文的 .local/methods.json。排序计划只允许绑定已冻结的方法。
+
+只读 Agent 工具 `discover_junit({ planId })` 返回计划入选项、目标候选方法、基线同名标记和解析警告。命令行可用 `java -jar target/version-regression.jar --junit <仓库> <提交>` 查看单个版本。扫描读取 Git 中的 src/test/java，不编译或运行项目，也不读取未提交修改。
+
+候选范围为顶层具体类中常规 JUnit 4 和 Jupiter 的无参 void 测试方法。暂不覆盖嵌套类、继承、参数化、动态测试或自定义组合注解。按语法识别注解与导入，存在同名类型、条件禁用或自定义扩展时仍需人工核对。基线同名不代表断言相同。执行 `npm run test:discovery` 验证识别边界，`npm run test:workflow` 验证网页选择及下载。
