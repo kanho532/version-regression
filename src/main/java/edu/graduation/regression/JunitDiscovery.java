@@ -18,7 +18,7 @@ import org.eclipse.jgit.revwalk.RevCommit;
 
 final class JunitDiscovery {
     record Candidate(String test, String path, int line, String framework, String methodHash, String unitHash,
-                     String contextHash) {}
+                     String contextHash, List<TestTargets.Hint> targets) {}
     record Result(String sha, List<Candidate> methods, List<String> warnings,
                   java.util.Map<String, TestDependencies.Source> sources) {}
     private static final Set<String> TESTS = Set.of("org.junit.Test", "org.junit.jupiter.api.Test");
@@ -58,7 +58,7 @@ final class JunitDiscovery {
         return digest(shared.toString());
     }
 
-    static Result read(GitVersions git, RevCommit commit) throws IOException {
+    static Result read(GitVersions git, RevCommit commit, JavaSnapshot production) throws IOException {
         var parser = new JavaParser(new ParserConfiguration().setAttributeComments(false).setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_21));
         var warnings = new ArrayList<String>();
         var methods = new ArrayList<Candidate>();
@@ -73,6 +73,7 @@ final class JunitDiscovery {
             var unitHash = digest(unit.toString());
             dependencies.add(path, unit, unitHash);
             var context = contextHash(unit);
+            var targets = new TestTargets(unit, production);
             for (var type : unit.getTypes()) {
                 if (!type.isClassOrInterfaceDeclaration()) continue;
                 var owner = type.asClassOrInterfaceDeclaration();
@@ -93,7 +94,7 @@ final class JunitDiscovery {
                         continue;
                     }
                     methods.add(new Candidate(test, path, method.getName().getBegin().orElseThrow().line,
-                            vintage ? "JUnit 4" : "JUnit Jupiter", digest(method.toString()), unitHash, context));
+                            vintage ? "JUnit 4" : "JUnit Jupiter", digest(method.toString()), unitHash, context, targets.find(owner, method)));
                 }
             }
         });

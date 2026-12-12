@@ -980,6 +980,23 @@ scanSha.oninput = () => resetScan();
 function showMethod() {
   const method = scanned?.methods.find(m => m.test === scanChoice.value);
   useMethod.disabled = !method || Boolean(method.caseId && method.caseId !== caseChoice.value);
+  const targets = byId('catalog-targets');
+  targets.replaceChildren();
+  if (method) {
+    const kinds = { TYPE: '类型引用', FIELD: '字段引用', STATIC_IMPORT: '静态导入', CALL_SCOPE: '调用目标' };
+    targets.append(element('p', method.targets.length
+      ? '勾选要追加的关联类。候选来自静态引用，请核对业务含义。' : '未找到直接引用的生产类，请手动填写。'));
+    for (const target of method.targets) {
+      const label = element('label', null, 'target-hint');
+      const box = element('input');
+      box.type = 'checkbox';
+      box.disabled = useMethod.disabled;
+      box.value = target.type;
+      label.append(box, target.type, element('small', kinds[target.kind] + ' · 测试第 ' + target.testLine +
+        ' 行 → ' + target.path + ':' + target.declarationLine));
+      targets.append(label);
+    }
+  }
   byId('catalog-location').textContent = method ? method.framework + ' · ' + method.path + ':' + method.line : '';
 }
 function filterMethods() {
@@ -998,6 +1015,12 @@ scanFilter.oninput = filterMethods;
 useMethod.onclick = () => {
   if (useMethod.disabled || !scanned || scanned.token !== currentCatalog.token) return;
   byId('case-junit').value = scanChoice.value;
+  const checked = byId('catalog-targets').querySelectorAll('input:checked');
+  if (checked.length) {
+    const types = new Set(byId('case-types').value.split(/\r?\n/).map(t => t.trim()).filter(Boolean));
+    for (const box of checked) types.add(box.value);
+    byId('case-types').value = [...types].join('\n');
+  }
   catalogMessage.textContent = '方法已填入，保存用例后生效。';
 };
 byId('catalog-scan').onclick = async () => {

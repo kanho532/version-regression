@@ -31,6 +31,8 @@ try {
   assert.equal(analysis.targetSha, git(repo, 'rev-parse', 'defect').trim());
   const audit = await call('catalog_junit', { projectId: 'order', sha: analysis.targetSha });
   assert.equal(audit.methods.length, 3);
+  assert.deepEqual(audit.methods.find(m => m.test.endsWith('#availableStock')).targets.map(t => t.type),
+    ['demo.order.InventoryService']);
   assert.deepEqual(audit.unresolved, []);
   const invalid = await client.callTool({ name: 'catalog_junit', arguments: { projectId: 'other', sha: analysis.targetSha } });
   assert.equal(invalid.isError, true);

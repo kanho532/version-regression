@@ -105,7 +105,13 @@ try {
   const test = 'demo.order.CheckoutTest#ordinaryOrder';
   await picker.selectOption(test);
   await catalog.getByText(/CheckoutTest.java:/).waitFor();
+  await page.locator('#case-types').fill('demo.order.InventoryService');
+  const hint = page.locator('#catalog-targets .target-hint').filter({ hasText: 'demo.order.CheckoutService' });
+  await hint.getByText(/字段引用.*CheckoutService.java:/).waitFor();
+  await hint.getByRole('checkbox').check();
   await click('填入当前用例');
+  await click('填入当前用例');
+  assert.equal(await page.locator('#case-types').inputValue(), 'demo.order.InventoryService\ndemo.order.CheckoutService');
   assert.equal(await page.locator('#case-junit').inputValue(), test);
   await page.locator('#catalog-sha').fill('abc');
   assert.ok(await picker.isHidden());

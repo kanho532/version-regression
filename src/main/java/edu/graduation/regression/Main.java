@@ -16,7 +16,8 @@ public final class Main {
         try {
             if (args.length == 3 && args[0].equals("--junit")) {
                 try (var git = new GitVersions(Path.of(args[1]))) {
-                    var result = JunitDiscovery.read(git, git.resolve(args[2]));
+                    var commit = git.resolve(args[2]);
+                    var result = JunitDiscovery.read(git, commit, JavaSnapshot.read(git, commit));
                     System.out.write(new ObjectMapper().writeValueAsBytes(result));
                     System.out.println();
                 }
@@ -95,8 +96,8 @@ public final class Main {
                     .filter(f -> !GitVersions.isJava(f.oldPath()) && !GitVersions.isJava(f.newPath()))
                     .filter(f -> (f.oldPath() != null && !handled.contains(f.oldPath()))
                             || (f.newPath() != null && !handled.contains(f.newPath()))).toList());
-            var baseTests = JunitDiscovery.read(git, base);
-            var targetTests = base.equals(target) ? baseTests : JunitDiscovery.read(git, target);
+            var baseTests = JunitDiscovery.read(git, base, before);
+            var targetTests = base.equals(target) ? baseTests : JunitDiscovery.read(git, target, after);
             return new Report("1.4", base.name(), target.name(), depth, files, changes, services, impacts, recommendations,
                     fileBaseline, unbound, retired, diagnostics, baseTests, targetTests);
         }

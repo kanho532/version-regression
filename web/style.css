@@ -136,3 +136,6 @@ header div { flex-wrap:wrap; }
 #catalog-discovery { padding:10px; margin:10px 0; background:#f1f7f6; overflow-wrap:anywhere; }
 #catalog-method { width:100%; margin:6px 0; }
 #catalog-issues { max-height:160px; overflow:auto; }
+
+#case-form .target-hint input { width:auto; margin:0 8px 0 0; accent-color:#087567; }
+.target-hint small { display:block; margin:4px 0 10px 22px; }

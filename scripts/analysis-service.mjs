@@ -135,7 +135,7 @@ export async function catalogTests({ projectId, sha }) {
   const ambiguous = [];
   for (const [test, item] of index) {
     if (!item) ambiguous.push(test);
-    else methods.push({ test, path: item.path, line: item.line, framework: item.framework, caseId: bindings.get(test) });
+    else methods.push({ test, path: item.path, line: item.line, framework: item.framework, targets: item.targets ?? [], caseId: bindings.get(test) });
   }
   const unresolved = [...bindings].filter(([test]) => !index.get(test)).map(([test, caseId]) =>
     ({ caseId, test, reason: index.has(test) ? 'AMBIGUOUS' : 'NOT_FOUND' }));

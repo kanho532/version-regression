@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createFixture } from './create-fixture.mjs';
 import { git, java, root, run } from './runtime.mjs';
@@ -20,6 +20,13 @@ write('More', 'class Uncommitted {}');
 const scan = ref => JSON.parse(run(java, ['-jar', join(root, 'target/version-regression.jar'), '--junit', repo, ref]));
 const previous = scan('baseline');
 assert.equal(previous.methods.length, 3);
+for (const item of previous.methods) {
+  assert.equal(item.targets.length, 1);
+  const stock = item.test.endsWith('#availableStock');
+  assert.equal(item.targets[0].type, stock ? 'demo.order.InventoryService' : 'demo.order.CheckoutService');
+  assert.equal(item.targets[0].kind, stock ? 'TYPE' : 'FIELD');
+  assert.ok(item.targets[0].testLine > item.line && item.targets[0].declarationLine > 0);
+}
 const head = scan('HEAD');
 assert.equal(head.sha, git(repo, 'rev-parse', 'HEAD').trim());
 assert.deepEqual(head.methods.map(m => m.test).sort(), ['Legacy#ok', 'check.More#ok', 'check.More#direct',
@@ -27,3 +34,24 @@ assert.deepEqual(head.methods.map(m => m.test).sort(), ['Legacy#ok', 'check.More
 assert.ok(head.warnings.some(w => w.includes('Broken.java')));
 assert.ok(head.warnings.some(w => w.includes('overloaded')));
 console.log('Verified JUnit 4 and Jupiter discovery, source warnings and committed snapshots.');
+
+for (const pkg of ['first', 'second']) {
+  const folder = join(repo, 'src/main/java', pkg);
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, 'Rates.java'), 'package ' + pkg +
+    '; public class Rates { public static int rate() { return 1; } }');
+}
+write('Imported', 'import first.Rates; import static second.Rates.rate; class Imported { ' +
+  '@org.junit.jupiter.api.Test void usage() { rate(); Rates.rate(); } }');
+write('Ambiguous', 'import first.*; import second.*; class Ambiguous { ' +
+  '@org.junit.jupiter.api.Test void usage() { Rates.rate(); } }');
+write('Scoped', 'class Scoped { first.Rates rates; @org.junit.jupiter.api.Test void usage() { ' +
+  'var rates = "shadow"; rates.length(); second.Rates.rate(); } }');
+git(repo, 'add', 'src');
+git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Add type resolution cases');
+const scanned = scan('HEAD');
+const hints = owner => scanned.methods.find(m => m.test === owner + '#usage').targets.map(t => [t.type, t.kind]);
+assert.deepEqual(hints('Imported'), [['second.Rates', 'STATIC_IMPORT'], ['first.Rates', 'CALL_SCOPE']]);
+assert.deepEqual(hints('Ambiguous'), []);
+assert.deepEqual(hints('Scoped'), [['second.Rates', 'CALL_SCOPE']]);
+console.log('Verified static and explicit imports, ambiguous wildcards, fully qualified calls and shadowed fields.');
