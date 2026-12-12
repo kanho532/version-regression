@@ -55,6 +55,16 @@ try {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.getByText(/订单折扣在合计后舍入/).click();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  if (process.argv[2]) {
+    await page.getByLabel('按结果筛选').selectOption('');
+    await page.getByLabel('查找运行').fill(process.argv[2]);
+    await page.locator('article').getByText('运行编号　' + process.argv[2]).waitFor();
+    await page.getByText('TC-STOCK', { exact: false }).filter({ visible: true }).first().click();
+    await page.getByText('单用例变更行覆盖率 · 0%（0/2）').click();
+    await page.getByText(/第 9 行 · 未覆盖/).waitFor();
+    await page.getByText('单用例变更行覆盖率 · 100%（2/2）').first().click();
+    await page.getByText(/第 9 行 · 已覆盖/).first().waitFor();
+  }
   assert.deepEqual(errors, []);
   console.log('Archive filters, failed assertions, dependency evidence and mobile layout passed.');
 } finally {

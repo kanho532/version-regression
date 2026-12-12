@@ -261,3 +261,27 @@ Agent 的 explain_run 返回 stacks 与 observedPaths。只匹配当前提交对
 只统计 src/main/java 下 Git 差异在目标端新增或替换、有 JaCoCo 指令记录的行。至少一条指令命中即为行命中，部分覆盖同时单列。分母为零时 ratio 为 null。缺少报告的文件列入 missingFiles，不进入分母。相同包和文件名的多模块报告因映射不唯一会被拒绝。统计是整次构建的结果，不能归因到单个用例，也不能判断业务正确性。
 
 确保已打包分析器、JDK 21+ 与 Maven 在 PATH 中。运行 `npm run demo:coverage` 下载或复用并校验 JaCoCo 0.8.13 探针和 CLI，在三个独立工作树执行订单 JUnit 全量测试并导入覆盖率。工具保存在 .local/tools。执行 `npm run test:coverage` 检查边界，使用 `npm run test:web-import -- <缺陷工作树路径> --coverage` 验证真实报告。
+
+### 逐用例采集 JaCoCo 数据
+
+执行 `npm run demo:isolated`，在订单缺陷工作树中为三个 JUnit 方法分别启动 Maven 测试，逐次移走 jacoco.exec 和 Surefire 报告，再生成各自的覆盖率 XML。舍入与普通结算都命中两条变更行，只有舍入失败，库存命中零条。工作台按用例展开覆盖明细，MCP explain_run 通过 cases[].coverage 返回，运行级 coverage 保持为空。
+
+其他项目可以使用 `npm run import:isolated -- <manifest.json>`。文件示例如下，替换为已确认计划的完整编号、目标提交及实际报告。相对文件路径以清单目录为准。
+
+```json
+{
+  "planId": "<64位计划编号>",
+  "sha": "<40位目标提交>",
+  "executionId": "build-27-isolated",
+  "pairs": [
+    {
+      "caseId": "TC-ROUND",
+      "test": "demo.order.CheckoutTest#roundsAfterSum",
+      "junit": "TC-ROUND-junit.xml",
+      "jacoco": "TC-ROUND-jacoco.xml"
+    }
+  ]
+}
+```
+
+每份 JUnit XML 必须只含一个与声明匹配、未跳过的测试。用例与方法一一对应，报告摘要参与重复导入检查。导入者需要保证每份 JaCoCo 数据仅来自对应的单独执行（可能包含初始化和清理代码），XML 本身不能证明测试归属。未提供结果的计划用例按缺失处理。修改既有报告映射时使用新的执行编号。

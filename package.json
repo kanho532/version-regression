@@ -32,7 +32,9 @@
     "test:comparison": "node scripts/check-comparison.mjs",
     "test:methods": "node scripts/check-methods.mjs",
     "test:coverage": "node scripts/check-coverage.mjs",
-    "demo:coverage": "node scripts/setup-coverage.mjs && node scripts/check-maven.mjs --coverage"
+    "demo:coverage": "node scripts/setup-coverage.mjs && node scripts/check-maven.mjs --coverage",
+    "demo:isolated": "node scripts/setup-coverage.mjs && node scripts/check-isolated.mjs",
+    "import:isolated": "node scripts/import-isolated.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

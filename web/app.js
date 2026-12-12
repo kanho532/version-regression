@@ -76,6 +76,7 @@ function caseView(item, runId, changes) {
   title.append(element('span', item.title + ' · ' + item.caseId), badge(item.status));
   panel.append(title);
   if (item.test) panel.append(element('p', '测试方法　' + item.test));
+  if (item.coverage) panel.append(coveragePanel(item.coverage, true));
   if (item.adjustmentReason) panel.append(element('p', '人工调整　' + item.adjustmentReason));
   if (item.error || item.reason) panel.append(element('p', item.error || item.reason, 'mismatch'));
   for (const event of item.diagnostics ?? []) {
@@ -205,11 +206,11 @@ function comparisonPanel(target) {
   return panel;
 }
 
-function coveragePanel(data) {
+function coveragePanel(data, isolated = false) {
   const panel = element('details', null, 'coverage');
   const ratio = data.ratio == null ? '无可计算行' : percent(data.ratio);
-  panel.append(element('summary', '变更行覆盖率 · ' + ratio + '（' + data.hit + '/' + data.total + '）'),
-    element('p', '本次构建整体统计，仅计报告中有指令的目标变更行。部分覆盖 ' + data.partial +
+  panel.append(element('summary', (isolated ? '单用例' : '') + '变更行覆盖率 · ' + ratio + '（' + data.hit + '/' + data.total + '）'),
+    element('p', (isolated ? '单独执行该测试方法所得。' : '本次构建整体统计。') + '仅计报告中有指令的目标变更行。部分覆盖 ' + data.partial +
       ' 行计入命中，未覆盖 ' + data.missed + ' 行。'));
   for (const file of data.changes) {
     panel.append(element('p', file.path));

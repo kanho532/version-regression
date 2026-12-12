@@ -68,7 +68,7 @@ export function explainRun({ runId, caseId }, { reports, warnings } = history())
       stacks, observedPaths: observedRoutes(item.methodPaths ?? [], stacks, report.role),
       ...item, status: execution?.status ?? 'NOT_SELECTED', reason: execution?.reason,
       oracle: result?.oracle, assertions: result?.assertions ?? [], error: result?.error, evidence,
-      test: result?.test, fingerprint: result?.fingerprint,
+      test: result?.test, fingerprint: result?.fingerprint, coverage: result?.coverage,
       diagnostics: result?.diagnostics ?? [],
     };
   });

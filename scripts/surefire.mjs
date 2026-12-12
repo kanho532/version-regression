@@ -49,7 +49,26 @@ export function importReports({ files, coverageFile, ...input }, options) {
     documents: files.map(file => readFileSync(file)) }, options);
 }
 
-export function importDocuments({ planId, sha, executionId, bindings, documents: buffers, coverageBytes, preview = false },
+export function importIsolated({ planId, sha, executionId, pairs }, options) {
+  if (!Array.isArray(pairs) || !pairs.length) throw Error('Expected isolated report pairs');
+  const bindings = new Map();
+  const isolated = new Map();
+  const documents = [];
+  for (const { caseId, test, junit, jacoco } of pairs) {
+    if (bindings.has(caseId) || isolated.has(test)) throw Error('Duplicate isolated binding');
+    const xml = readFileSync(junit);
+    const records = parseReport(new TextDecoder('utf-8', { fatal: true }).decode(xml));
+    if (records.length !== 1 || records[0].test !== test || records[0].status === 'SKIPPED') {
+      throw Error('Expected one executed test matching ' + test);
+    }
+    bindings.set(caseId, test);
+    isolated.set(test, readFileSync(jacoco));
+    documents.push(xml);
+  }
+  return importDocuments({ planId, sha, executionId, bindings: Object.fromEntries(bindings), isolated, documents }, options);
+}
+
+export function importDocuments({ planId, sha, executionId, bindings, documents: buffers, coverageBytes, isolated, preview = false },
     { store = new PlanStore(), directory = join(root, '.local', 'runs') } = {}) {
   if (!/^[a-f0-9]{40}$/.test(sha) || typeof executionId !== 'string' || !executionId.trim()) {
     throw new Error('Expected complete SHA and a build execution ID');
@@ -80,6 +99,13 @@ export function importDocuments({ planId, sha, executionId, bindings, documents:
     }
   }
   const source = { executionId, hashes, bindings: Object.entries(bindings).sort(), versionSource: 'USER_DECLARED' };
+  if (isolated) {
+    source.isolated = results.map(result => {
+      const bytes = isolated.get(result.test);
+      result.coverage = changedCoverage(plan.analysis, bytes);
+      return { caseId: result.caseId, junitHash: result.fingerprint, coverageHash: hash(bytes) };
+    });
+  }
   const coverage = coverageBytes ? changedCoverage(plan.analysis, coverageBytes) : undefined;
   if (coverageBytes) source.coverageHash = hash(coverageBytes);
   const report = { planId, sha, dataset: 'surefire', source, results, coverage, finishedAt: new Date().toISOString() };

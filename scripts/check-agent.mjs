@@ -61,7 +61,13 @@ try {
   assert.ok(result.structuredContent.runs.length <= 1);
   const invalid = await client.callTool({ name: 'get_impact', arguments: { planId: '../x' } });
   assert.equal(invalid.isError, true);
-  if (process.argv[2]) {
+  if (process.argv[2]?.startsWith('surefire-')) {
+    for (const [caseId, hit] of [['TC-ROUND', 2], ['TC-NORMAL', 2], ['TC-STOCK', 0]]) {
+      const detail = await client.callTool({ name: 'explain_run', arguments: { runId: process.argv[2], caseId } });
+      assert.equal(detail.structuredContent.cases[0].coverage.hit, hit);
+      assert.equal(detail.structuredContent.coverage, undefined);
+    }
+  } else if (process.argv[2]) {
     const runId = process.argv[2];
     if (runId.endsWith('/defect-first')) {
       const group = runId.split('/')[0];
