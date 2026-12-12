@@ -24,6 +24,31 @@ async function query(path) {
   return data;
 }
 
+function callPaths(item) {
+  if (!item.methodPaths?.length) return document.createDocumentFragment();
+  const panel = element('details', null, 'call-paths');
+  panel.append(element('summary', '静态方法调用链（' + item.methodPaths.length + '）'),
+    element('p', '从用例绑定类追踪到变更方法。实际运行是否经过该路径，需结合覆盖率核对。'));
+  const name = method => method.type + '.' + method.signature;
+  for (const route of item.methodPaths) {
+    const block = element('div', null, 'route');
+    block.append(element('strong', names[route.side] + ' · ' + route.calls.length + ' 层'));
+    const steps = element('ol');
+    for (const edge of route.calls) {
+      const step = element('li');
+      step.append(element('code', name(edge.from)), element('small',
+        (edge.kind === 'METHOD_REFERENCE' ? '方法引用' : '调用') + '　' + edge.path + ':' + edge.line));
+      steps.append(step);
+    }
+    const last = element('li', null, 'path');
+    last.append(element('code', name(route.changed)), element('small', '变更方法'));
+    steps.append(last);
+    block.append(steps);
+    panel.append(block);
+  }
+  return panel;
+}
+
 function methodPanel(changes, open = false) {
   const panel = element('details', null, 'methods');
   const rows = changes.flatMap(change => (change.methods ?? []).map(method => ({ ...method, type: change.type })));
@@ -74,7 +99,7 @@ function caseView(item, runId, changes) {
     for (const edge of reason.path) panel.append(element('code', edge.path + ':' + edge.line), element('br'));
   }
   const seeds = new Set(item.reasons.map(r => r.seed));
-  panel.append(methodPanel(changes.filter(c => seeds.has(c.type))));
+  panel.append(callPaths(item), methodPanel(changes.filter(c => seeds.has(c.type))));
   for (const file of item.evidence) {
     const image = file.kind === 'screenshot';
     const label = image ? '失败截图' : 'Playwright 追踪包';
@@ -372,7 +397,7 @@ function choice(item) {
     block.append(element('p', names[evidence.side] + '　' + path.join(' → '), 'path'));
   }
   if (draft.status === 'CONFIRMED' && item.adjustmentReason) block.append(element('p', '人工调整　' + item.adjustmentReason));
-  block.append(reason);
+  block.append(callPaths(item), reason);
   return block;
 }
 

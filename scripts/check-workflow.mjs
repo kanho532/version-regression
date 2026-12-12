@@ -35,6 +35,18 @@ try {
   await click('生成推荐计划');
   await page.locator('#choices .path').first().waitFor();
   const signature = 'demo.order.DiscountPolicy.total(BigDecimal, int)';
+  async function checkPaths(panel) {
+    await panel.locator('summary').click();
+    for (const side of ['基线版本', '目标版本']) {
+      const route = panel.locator('.route').filter({ hasText: side + ' · 2 层' });
+      assert.deepEqual(await route.locator('code').allTextContents(), [
+        'demo.order.CheckoutServer.orders(HttpExchange)',
+        'demo.order.CheckoutService.place(BigDecimal, int)', signature
+      ]);
+      assert.match(await route.innerText(), /CheckoutService.java:13/);
+    }
+  }
+  await checkPaths(page.locator('#choices .choice').filter({ hasText: 'TC-ROUND' }).locator('.call-paths'));
   await page.locator('#choices .methods').getByText(signature).waitFor();
   await page.locator('#choices .methods').getByText(/目标.*DiscountPolicy.java:7–10/).waitFor();
   await page.locator('.diff summary').filter({ hasText: 'DiscountPolicy.java' }).click();
@@ -50,6 +62,7 @@ try {
   assert.equal(run.counts.PASS, 2);
   await page.locator('article').getByText('运行编号　' + run.runId).waitFor();
   await page.locator('article td.mismatch').filter({ hasText: '0.10' }).waitFor();
+  await checkPaths(page.locator('article > details[open] .call-paths'));
   const changed = page.locator('article > details[open] .methods');
   await changed.locator('summary').click();
   await changed.getByText(signature).waitFor();

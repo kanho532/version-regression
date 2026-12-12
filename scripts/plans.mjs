@@ -74,7 +74,8 @@ export class PlanStore {
       }
       remaining.delete(id);
       return { caseId: id, title, revision, types, recommended: Boolean(recommendation),
-        selected: Boolean(recommendation), reasons: recommendation?.reasons ?? [] };
+        selected: Boolean(recommendation), reasons: recommendation?.reasons ?? [],
+        methodPaths: recommendation?.methodPaths ?? [] };
     });
     if (remaining.size || new Set(items.map(item => item.caseId)).size !== items.length) {
       throw new Error('Catalog does not match recommendations');

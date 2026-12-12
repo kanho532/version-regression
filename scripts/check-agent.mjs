@@ -84,6 +84,10 @@ try {
     const impact = await client.callTool({ name: 'get_impact', arguments: { planId, caseId: 'TC-ROUND' } });
     assert.ok(impact.structuredContent.items[0].reasons.some(reason => reason.distance === 2));
     const discount = impact.structuredContent.changes.find(c => c.type === 'demo.order.DiscountPolicy');
+    if (cases[0].methodPaths) {
+      assert.deepEqual(cases[0].methodPaths, impact.structuredContent.items[0].methodPaths);
+      assert.deepEqual(cases[0].methodPaths.filter(p => p.calls.length === 2).map(p => p.side), ['BASE', 'TARGET']);
+    }
     if (discount?.methods) {
       assert.equal(discount.methods[0].signature, 'total(BigDecimal, int)');
       assert.equal(discount.methods[0].after.startLine, 7);
