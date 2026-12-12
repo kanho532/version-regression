@@ -153,7 +153,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const target = values.execute ?? values.baseline;
     if (values.execute !== undefined && values.baseline !== undefined) throw Error('请分别执行基线和目标版本');
     if (values.coverage && !values.execute) throw Error('--coverage 需要 --execute，基线自动采集覆盖率');
-    if (positionals.length !== 1 + Number(target !== undefined)) throw Error('需要计划编号，执行时另需绑定文件与 --execute 完整目标提交号');
+    if (!planId || positionals.length > 1 + Number(target !== undefined)) throw Error('需要计划编号，执行时可另附一个绑定文件');
     const store = new PlanStore();
     const plan = store.read(planId);
     const sha = plan.analysis.targetSha;
@@ -165,7 +165,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       console.log(JSON.stringify(rows, null, 2));
     } else {
       if (!/^[a-f0-9]{40}$/.test(target)) throw Error('需要完整目标提交号');
-      const input = JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+      const missing = rows.filter(row => !row.test);
+      if (file === undefined && missing.length) {
+        throw Error('以下用例缺少方法绑定，请提供绑定文件 ' + missing.map(row => row.caseId).join('、'));
+      }
+      const input = file === undefined ? rows : JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
       const result = await executeMaven(planId, input, target, { baseline: Boolean(values.baseline), coverage: values.coverage });
       console.log(JSON.stringify(result, null, 2));
       if (result.status !== 'PASS') process.exitCode = 1;
