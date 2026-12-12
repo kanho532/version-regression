@@ -39,6 +39,18 @@
     </form>
     <p id="feedback" role="status"></p>
     <button id="execute" class="primary" hidden>执行已确认计划</button>
+    <details id="schedule-panel" hidden>
+      <summary>用基线覆盖率重新排序</summary>
+      <form id="schedule-form">
+        <fieldset id="schedule-fields">
+          <p>选择基线清单和每条入选用例独立执行的两份 XML。按文件名匹配，合计最多 8 MiB。</p>
+          <label>基线清单 JSON<input id="baseline-manifest" type="file" accept=".json" required></label>
+          <label>JUnit 与 JaCoCo 报告<input id="baseline-files" type="file" accept=".xml" multiple required></label>
+          <button class="primary">预览执行顺序</button>
+          <div id="schedule-preview"></div>
+        </fieldset>
+      </form>
+    </details>
     <details id="import-panel" hidden>
       <summary>导入 JUnit XML 报告</summary>
       <form id="import-form">

@@ -37,7 +37,8 @@
     "import:isolated": "node scripts/import-isolated.mjs",
     "test:priority": "node scripts/check-priority.mjs",
     "demo:prospective": "node scripts/setup-coverage.mjs && node scripts/check-isolated.mjs --baseline",
-    "test:schedule": "node scripts/check-schedule.mjs"
+    "test:schedule": "node scripts/check-schedule.mjs",
+    "test:web-schedule": "node scripts/check-web-schedule.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

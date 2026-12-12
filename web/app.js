@@ -371,6 +371,7 @@ async function perform(message, operation) {
   byId('save-review').disabled = true;
   byId('execute').disabled = true;
   byId('import-fields').disabled = true;
+  byId('schedule-fields').disabled = true;
   try {
     await operation();
   } catch (error) {
@@ -384,10 +385,15 @@ async function perform(message, operation) {
     byId('save-review').disabled = false;
     byId('execute').disabled = false;
     byId('import-fields').disabled = false;
+    byId('schedule-fields').disabled = false;
   }
 }
 
 function clearReview() {
+  byId('schedule-panel').hidden = true;
+  byId('schedule-panel').open = false;
+  byId('schedule-form').reset();
+  byId('schedule-preview').replaceChildren();
   resetImport();
   byId('import-panel').hidden = true;
   byId('import-panel').open = false;
@@ -883,6 +889,7 @@ function renderConfirmed(plan) {
   byId('save-review').hidden = true;
   feedback.textContent = '已确认计划　' + plan.planId;
   byId('import-panel').hidden = false;
+  byId('schedule-panel').hidden = false;
   byId('import-target').textContent = plan.targetSha;
   const { registered, unsupported, canRun } = plan.options;
   byId('execute').hidden = !canRun;
@@ -900,22 +907,82 @@ let pageOffset = 0;
 let filters = {};
 const pageSize = 10;
 
+function displaySnapshot(plan) {
+  clearReview();
+  byId('compare').hidden = true;
+  renderReview({ draft: plan, analysis: plan.analysis });
+  const { projectId, catalogVersion } = plan.analysis;
+  const identifier = element('code', plan.planId);
+  identifier.dataset.draftId = '';
+  byId('choices').prepend(element('p', (projectId || '本地归档') + ' · 用例目录版本 ' +
+    (catalogVersion ?? '未记录')), identifier);
+  byId('choices').disabled = plan.status === 'CONFIRMED';
+  if (plan.status === 'CONFIRMED') renderConfirmed(plan);
+}
+
+const preview = byId('schedule-preview');
+byId('schedule-form').onchange = () => preview.replaceChildren();
+byId('schedule-form').onsubmit = event => {
+  event.preventDefault();
+  if (!confirmed) return;
+  preview.replaceChildren();
+  perform('正在核对基线和用例修订…', async () => {
+    const manifest = byId('baseline-manifest').files[0];
+    if (manifest.size > 512000) throw Error('基线清单过大');
+    const { sha, pairs } = JSON.parse(await manifest.text());
+    if (!Array.isArray(pairs) || !pairs.length || pairs.length > 100) throw Error('清单应包含 1 至 100 组报告');
+    const files = [...byId('baseline-files').files];
+    if (files.reduce((n, file) => n + file.size, 0) > 8388608) throw Error('报告总大小超过 8 MiB');
+    const byName = new Map(files.map(file => [file.name, file]));
+    if (byName.size !== files.length) throw Error('报告文件名重复');
+    function take(path) {
+      const name = String(path).split(/[\\/]/).at(-1);
+      const file = byName.get(name);
+      if (!file?.size) throw Error('报告缺失、为空或重复使用　' + name);
+      byName.delete(name);
+      return encodeReport(file);
+    }
+    const data = { planId: confirmed.planId, sha, pairs: [] };
+    for (const { caseId, revision, test, junit, jacoco } of pairs) {
+      data.pairs.push({ caseId, revision, test, junit: await take(junit), jacoco: await take(jacoco) });
+    }
+    if (byName.size) throw Error('请移除清单外的报告　' + [...byName.keys()].join('、'));
+    const result = await submit('schedule', data);
+    preview.append(element('p', '基线提交　' + result.baseSha),
+      element('p', '请核对基线报告归属。保存会生成独立计划，原计划保持不变。'));
+    const labels = { PLAN: '原计划', TOTAL: '总覆盖行优先', ADDITIONAL: '新增覆盖行优先' };
+    for (const { strategy, steps } of result.orders) {
+      const block = element('section');
+      block.append(element('strong', labels[strategy]));
+      const list = element('ol');
+      for (const step of steps) list.append(element('li', step.caseId + '　新增 ' + step.added +
+        ' 行，累计 ' + step.cumulative + '/' + result.totalLines));
+      block.append(list);
+      if (strategy !== 'PLAN') {
+        const save = element('button', '保存为' + labels[strategy] + '计划');
+        save.type = 'button';
+        save.onclick = () => perform('正在保存排序…', async () => {
+          const saved = await submit('schedule', { ...data, token: result.token, strategy });
+          const plan = await query('/api/plan?' + new URLSearchParams(saved));
+          displaySnapshot(plan);
+          byId('choices').querySelector('.schedule').open = true;
+          workflow.scrollTop = 0;
+        });
+        block.append(save);
+      }
+      preview.append(block);
+    }
+    feedback.textContent = '已生成排序预览，请选择策略。';
+  });
+};
+
 async function reopenPlan(planId) {
   const request = ++archiveRequest;
   archiveInfo.textContent = '正在核对计划…';
   try {
     const plan = await query('/api/plan?' + new URLSearchParams({ planId }));
     if (request !== archiveRequest || !archive.open) return;
-    clearReview();
-    byId('compare').hidden = true;
-    renderReview({ draft: plan, analysis: plan.analysis });
-    const { projectId, catalogVersion } = plan.analysis;
-    const identifier = element('code', planId);
-    identifier.dataset.draftId = '';
-    byId('choices').prepend(element('p', (projectId || '本地归档') + ' · 用例目录版本 ' +
-      (catalogVersion ?? '未记录')), identifier);
-    byId('choices').disabled = plan.status === 'CONFIRMED';
-    if (plan.status === 'CONFIRMED') renderConfirmed(plan);
+    displaySnapshot(plan);
     archive.close();
     workflow.showModal();
     workflow.scrollTop = 0;

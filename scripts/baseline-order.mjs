@@ -8,11 +8,15 @@ import { parseReport } from './surefire.mjs';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 
 export function schedule(store, planId, file, strategy = 'ADDITIONAL') {
+  const manifest = JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+  const prepared = prepareSchedule(store, planId, manifest, name => readFileSync(resolve(dirname(file), name)));
+  return saveSchedule(store, prepared, strategy);
+}
+
+export function prepareSchedule(store, planId, { sha, pairs }, read) {
   const plan = store.read(planId);
   const { baseSha, targetSha, files } = plan.analysis;
   const selected = store.execution(planId, targetSha);
-  if (!['TOTAL', 'ADDITIONAL'].includes(strategy)) throw Error('Unknown priority strategy');
-  const { sha, pairs } = JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
   if (!baseSha || sha !== baseSha || sha === targetSha) throw Error('Expected distinct baseline SHA');
   if (!Array.isArray(pairs) || pairs.length !== selected.length ||
       new Set(pairs.map(p => p.caseId)).size !== pairs.length ||
@@ -26,8 +30,8 @@ export function schedule(store, planId, file, strategy = 'ADDITIONAL') {
   const features = selected.map(({ caseId, revision }) => {
     const pair = pairs.find(p => p.caseId === caseId);
     if (!pair || pair.revision !== revision) throw Error('Missing or stale baseline case: ' + caseId);
-    const junit = readFileSync(resolve(dirname(file), pair.junit));
-    const jacoco = readFileSync(resolve(dirname(file), pair.jacoco));
+    const junit = read(pair.junit);
+    const jacoco = read(pair.jacoco);
     const records = parseReport(new TextDecoder('utf-8', { fatal: true }).decode(junit));
     if (records.length !== 1 || records[0].test !== pair.test || !['PASS', 'FAIL'].includes(records[0].status)) {
       throw Error('Expected one baseline verdict matching ' + pair.test);
@@ -37,6 +41,13 @@ export function schedule(store, planId, file, strategy = 'ADDITIONAL') {
   });
   const ranking = coverageOrders(features);
   if (!ranking?.orders) throw Error(ranking?.unavailable ?? 'No baseline coverage');
+  const token = hash(JSON.stringify({ planId, evidence, ranking }));
+  return { plan, selected, evidence, ranking, token };
+}
+
+export function saveSchedule(store, { plan, selected, evidence, ranking }, strategy) {
+  if (!['TOTAL', 'ADDITIONAL'].includes(strategy)) throw Error('Unknown priority strategy');
+  const { baseSha } = plan.analysis;
   const { steps } = ranking.orders.find(o => o.strategy === strategy);
   const ordered = steps.map(step => selected.find(item => item.caseId === step.caseId));
   let next = 0;

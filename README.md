@@ -299,3 +299,7 @@ Agent 的 explain_run 返回 stacks 与 observedPaths。只匹配当前提交对
 实际项目可使用 `npm run plan -- schedule <已确认计划编号> <baseline.json> ADDITIONAL`，或选择 TOTAL。清单使用与逐用例导入相同的 pairs 格式，每项补充 revision，顶层 sha 填完整基线提交号。文件路径相对于清单。仅支持有旧侧可执行变更行、所有入选用例均有可比覆盖数据的情况。纯新增代码没有旧侧记录时保留原计划。外部报告来源和基线提交关系由提供者保证。
 
 按旧文件路径和旧行区间匹配，原计划顺序用于打破同分。新计划保持选择集合不变，记录原计划编号、基线 SHA、报告摘要和排序步骤。目标 Surefire 结果要求方法绑定与基线一致。工作台计划历史、运行详情和 MCP get_impact、explain_run 返回 schedule。外部运行的实际执行次序需由执行方保证。执行 `npm run test:schedule` 检查旧侧坐标、提交和修订校验。
+
+在工作台打开「计划历史」，搜索演示输出的 original plan 编号，展开「用基线覆盖率重新排序」。选择 baseline.json 和清单引用的全部 XML 文件（最多 100 对，合计 8 MiB）。浏览器按文件名匹配，重名文件需先改名并同步修改清单。服务端接收报告内容，不读取清单里的本机路径。
+
+预览中可对照三种顺序的逐步覆盖情况。核对基线来源后，选择总覆盖行优先或新增覆盖行优先，保存为独立的已确认计划。更换文件需重新预览。使用 `npm run test:web-schedule -- <original计划编号> <baseline.json路径>` 可复测上述演示的移动端布局下的操作流程。
