@@ -75,6 +75,10 @@ try {
     }
     const detail = await client.callTool({ name: 'explain_run', arguments: { runId, caseId: 'TC-ROUND' } });
     const { planId, cases } = detail.structuredContent;
+    if (cases[0].stacks.length) {
+      assert.deepEqual(cases[0].observedPaths.map(r => r.side), ['TARGET']);
+      assert.equal(cases[0].stacks[0].at(-1).signature, 'total(BigDecimal, int)');
+    }
     const options = await client.callTool({ name: 'execution_options', arguments: { planId } });
     assert.deepEqual(options.structuredContent.unsupported, []);
     assert.equal(options.structuredContent.canRun, options.structuredContent.registered);

@@ -28,6 +28,21 @@ export function listRuns({ planId, sha, offset = 0, limit = 20 }) {
   return { total: reports.length, runs, warnings };
 }
 
+export function observedRoutes(paths, stacks, role) {
+  return paths.filter(route => route.side === role
+    && stacks.some(stack => {
+      if (!route.calls.length || stack.length <= route.calls.length) return false;
+      const end = stack.at(-1);
+      if (end.type !== route.changed.type || end.signature !== route.changed.signature) return false;
+      const start = stack.length - route.calls.length - 1;
+      return route.calls.every((edge, i) => {
+        const frame = stack[start + i];
+        return edge.kind === 'CALL' && frame.type === edge.from.type &&
+          frame.signature === edge.from.signature && frame.line === edge.line;
+      });
+    }));
+}
+
 export function explainRun({ runId, caseId }, { reports, warnings } = history()) {
   const report = reports.find(item => item.runId === runId);
   if (!report) {
@@ -48,7 +63,9 @@ export function explainRun({ runId, caseId }, { reports, warnings } = history())
       if (result?.[key] !== name) continue;
       evidence.push({ kind: key, ...evidenceFile(runId, item.caseId, name) });
     }
+    const stacks = result?.stacks ?? [];
     return {
+      stacks, observedPaths: observedRoutes(item.methodPaths ?? [], stacks, report.role),
       ...item, status: execution?.status ?? 'NOT_SELECTED', reason: execution?.reason,
       oracle: result?.oracle, assertions: result?.assertions ?? [], error: result?.error, evidence,
       test: result?.test, fingerprint: result?.fingerprint,

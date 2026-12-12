@@ -48,7 +48,7 @@ try {
   }
   await checkPaths(page.locator('#choices .choice').filter({ hasText: 'TC-ROUND' }).locator('.call-paths'));
   await page.locator('#choices .methods').getByText(signature).waitFor();
-  await page.locator('#choices .methods').getByText(/目标.*DiscountPolicy.java:7–10/).waitFor();
+  await page.locator('#choices .methods').getByText(/目标.*DiscountPolicy.java:7–11/).waitFor();
   await page.locator('.diff summary').filter({ hasText: 'DiscountPolicy.java' }).click();
   await page.locator('.diff .added').filter({ hasText: 'RoundingMode.HALF_UP' }).waitFor();
   await page.locator('.diff .removed').filter({ hasText: 'BigDecimal.valueOf(quantity)' }).waitFor();
@@ -63,6 +63,11 @@ try {
   await page.locator('article').getByText('运行编号　' + run.runId).waitFor();
   await page.locator('article td.mismatch').filter({ hasText: '0.10' }).waitFor();
   await checkPaths(page.locator('article > details[open] .call-paths'));
+  const runtime = page.locator('article > details[open] .runtime-stacks');
+  await runtime.locator('summary').click();
+  await runtime.getByText('已匹配同版本静态路径 1 条').waitFor();
+  assert.equal(await runtime.locator('li').count(), 3);
+  assert.ok((await runtime.locator('li').last().innerText()).includes(signature));
   const changed = page.locator('article > details[open] .methods');
   await changed.locator('summary').click();
   await changed.getByText(signature).waitFor();

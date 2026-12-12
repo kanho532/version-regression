@@ -247,3 +247,9 @@ Agent 使用 list_runs 获取运行编号和范围，调用 compare_runs 并传�
 仅收录能匹配项目源码声明的方法调用。动态分派、构造器调用、字段初始化、反射和无法解析的目标可能没有方法路径，仍保留类级推荐。使用 npm run test:methods 可验证同名重载的区分和方法引用。
 
 工作台的计划用例和运行详情可展开「静态方法调用链」，按基线和目标版本查看调用顺序、源码行号与方法引用。路径随用例保存在计划快照，Agent 可读取 get_impact 的 items[].methodPaths 或 explain_run 的 cases[].methodPaths。旧快照缺少该字段时仍显示原有类级推荐。
+
+### 订单样例运行时证据
+
+运行 `npm run demo:browser` 后，在工作台展开用例的「运行时调用栈」。示例在折扣和库存方法内使用 StackWalker，按串行用例记录当前线程的项目栈帧、参数类型和行号。只有执行器设置 order.probe 时才采集，不保存调用参数值。每个用例的 result.json 及运行归档 run.json 均包含 stacks。临时 probe.tsv 在下一条用例开始前清空。
+
+Agent 的 explain_run 返回 stacks 与 observedPaths。只匹配当前提交对应版本的静态 CALL 路径，逐帧检查调用者签名、调用行号和末端方法。其他提交、方法引用及异步边界不作路径确认。该证据只覆盖预设探针，不代表项目完整覆盖率。旧版样例或外部报告没有调用栈时，不能据此判定方法未执行。

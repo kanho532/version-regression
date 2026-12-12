@@ -99,6 +99,24 @@ function caseView(item, runId, changes) {
     for (const edge of reason.path) panel.append(element('code', edge.path + ':' + edge.line), element('br'));
   }
   const seeds = new Set(item.reasons.map(r => r.seed));
+  if (item.stacks?.length) {
+    const observed = element('details', null, 'runtime-stacks');
+    observed.append(element('summary', '运行时调用栈（' + item.stacks.length + '）'),
+      element('p', '订单样例探针采集，仅记录折扣与库存入口的当前线程。'));
+    for (const stack of item.stacks) {
+      const list = element('ol');
+      for (const frame of stack) {
+        const step = element('li');
+        step.append(element('code', frame.type + '.' + frame.signature + ' · 第 ' + frame.line + ' 行'));
+        list.append(step);
+      }
+      observed.append(list);
+    }
+    observed.append(element('p', item.observedPaths.length
+      ? '已匹配同版本静态路径 ' + item.observedPaths.length + ' 条'
+      : '没有匹配的同版本静态路径。', 'path'));
+    panel.append(observed);
+  }
   panel.append(callPaths(item), methodPanel(changes.filter(c => seeds.has(c.type))));
   for (const file of item.evidence) {
     const image = file.kind === 'screenshot';

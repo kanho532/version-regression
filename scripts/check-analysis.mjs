@@ -11,7 +11,7 @@ assert.deepEqual(report.changes.map(({ type, kind }) => [type, kind]),
 assert.equal(report.targetSha, git(repo, 'rev-parse', 'defect').trim());
 const total = report.changes[0].methods[0];
 assert.equal(total.signature, 'total(BigDecimal, int)');
-assert.deepEqual([total.before.startLine, total.after.endLine], [7, 10]);
+assert.deepEqual([total.before.startLine, total.after.endLine], [7, 11]);
 assert.equal(report.baseSha, git(repo, 'rev-parse', 'baseline').trim());
 assert.notEqual(report.targetSha, git(repo, 'rev-parse', 'HEAD').trim());
 

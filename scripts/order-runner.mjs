@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { git, java, javac, run, writeJson } from './runtime.mjs';
@@ -31,8 +31,8 @@ function buildVersion(repo, sha, directory) {
   return classes;
 }
 
-async function startApplication(classes, sha) {
-  const child = spawn(java, ['-cp', classes, 'demo.order.CheckoutServer', sha], {
+async function startApplication(classes, sha, probe) {
+  const child = spawn(java, ['-Dorder.probe=' + probe, '-cp', classes, 'demo.order.CheckoutServer', sha], {
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   const lines = createInterface({ input: child.stdout });
@@ -50,7 +50,17 @@ async function startApplication(classes, sha) {
   }
 }
 
-export async function checkCase(browser, origin, planCase, directory) {
+function readStacks(file) {
+  const contents = readFileSync(file, 'utf8').trim();
+  if (!contents) return [];
+  return contents.split('\n').map(line => line.split('\t').reverse().map(value => {
+    const match = /^(demo\.order\.[^#]+)#(.+):(-?\d+)$/.exec(value);
+    if (!match) throw Error('Invalid stack frame');
+    return { type: match[1], signature: match[2], line: Number(match[3]) };
+  }));
+}
+
+export async function checkCase(browser, origin, planCase, directory, probe) {
   const spec = checkoutCases[planCase.caseId];
   assert.equal(spec?.revision, planCase.revision, 'Expected a fixture runner for the selected case revision');
   mkdirSync(directory, { recursive: true });
@@ -133,6 +143,13 @@ export async function checkCase(browser, origin, planCase, directory) {
     } catch (error) {
       record('CONTEXT', error.message);
     }
+    if (probe) {
+      try {
+        result.stacks = readStacks(probe);
+      } catch (error) {
+        record('PROBE', error.message);
+      }
+    }
     writeJson(join(directory, 'result.json'), result);
   }
   return result;
@@ -143,14 +160,16 @@ export async function runVersion(browser, repo, label, ref, plan, output) {
   const sha = git(repo, 'rev-parse', ref).trim();
   const directory = join(output, label);
   const classes = buildVersion(repo, sha, directory);
-  const { child, origin } = await startApplication(classes, sha);
+  const probe = join(directory, 'probe.tsv');
+  const { child, origin } = await startApplication(classes, sha, probe);
   try {
     const identity = await fetch(origin + '/_version', { signal: AbortSignal.timeout(5_000) });
     assert.ok(identity.ok);
     assert.equal(await identity.text(), sha);
     const results = [];
     for (const planCase of plan.items.filter(item => item.selected)) {
-      results.push(await checkCase(browser, origin, planCase, join(directory, planCase.caseId)));
+      writeFileSync(probe, '');
+      results.push(await checkCase(browser, origin, planCase, join(directory, planCase.caseId), probe));
     }
     const report = { label, sha, planId: plan.planId, dataset: 'order-fixture/1',
       browser: browser.version(), finishedAt: new Date().toISOString(), results };
