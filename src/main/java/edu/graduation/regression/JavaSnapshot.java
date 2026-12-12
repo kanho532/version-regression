@@ -4,8 +4,14 @@ import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Node;
+import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
+import com.github.javaparser.ast.nodeTypes.NodeWithImplements;
+import com.github.javaparser.ast.nodeTypes.NodeWithExtends;
+import com.github.javaparser.ast.AccessSpecifier;
+import com.github.javaparser.resolution.declarations.ResolvedMethodDeclaration;
 import com.github.javaparser.ast.body.TypeDeclaration;
 import com.github.javaparser.ast.expr.MethodCallExpr;
+import com.github.javaparser.ast.expr.Expression;
 import com.github.javaparser.ast.expr.MethodReferenceExpr;
 import com.github.javaparser.ast.expr.TypeExpr;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
@@ -89,6 +95,8 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
         }
 
         var edges = new ArrayList<Edge>();
+        var parents = new HashMap<String, List<String>>();
+        var calls = new ArrayList<Edge>();
         for (var entry : declarations.entrySet()) {
             String from = entry.getKey();
             var declaration = entry.getValue();
@@ -99,7 +107,7 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
                 }
                 int line = call.getBegin().orElseThrow().line;
                 try {
-                    addEdge(edges, types, from, call.resolve().declaringType().getQualifiedName(), "CALL", path, line);
+                    recordCall(edges, calls, types, from, call.resolve(), call.getScope().orElse(null), "CALL", path, line);
                 } catch (UnsolvedSymbolException | UnsupportedOperationException | IllegalStateException e) {
                     diagnostics.add("Unresolved call " + path + ":" + line + " " + call.getNameAsString()
                             + " (" + e.getClass().getSimpleName() + ")");
@@ -112,8 +120,7 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
                 }
                 int line = method.getBegin().orElseThrow().line;
                 try {
-                    var target = method.resolve().declaringType().getQualifiedName();
-                    addEdge(edges, types, from, target, "METHOD_REFERENCE", path, line);
+                    recordCall(edges, calls, types, from, method.resolve(), method.getScope(), "METHOD_REFERENCE", path, line);
                     // JavaParser can represent a local variable in variable::method as a TypeExpr.
                     if (method.getScope() instanceof TypeExpr scope && scope.getType() instanceof ClassOrInterfaceType t) {
                         resolvedScopes.add(t);
@@ -131,7 +138,13 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
                 try {
                     var resolved = reference.resolve();
                     if (resolved.isReferenceType()) {
-                        addEdge(edges, types, from, resolved.asReferenceType().getQualifiedName(), "TYPE", path, line);
+                        var target = resolved.asReferenceType().getQualifiedName();
+                        addEdge(edges, types, from, target, "TYPE", path, line);
+                        if (types.containsKey(target) && reference.getParentNode().orElse(null) == declaration
+                                && ((declaration instanceof NodeWithImplements<?> impl && impl.getImplementedTypes().contains(reference))
+                                || (declaration instanceof NodeWithExtends<?> ext && ext.getExtendedTypes().contains(reference)))) {
+                            parents.computeIfAbsent(from, key -> new ArrayList<>()).add(target);
+                        }
                     }
                 } catch (UnsolvedSymbolException | UnsupportedOperationException | IllegalStateException e) {
                     if (resolvedScopes.contains(reference)) {
@@ -142,7 +155,59 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<String> 
                 }
             }
         }
+        addDispatchEdges(edges, calls, declarations, parents);
         return new JavaSnapshot(types, edges.stream().distinct().toList(), diagnostics, unavailablePaths);
+    }
+
+    private static void recordCall(List<Edge> edges, List<Edge> calls, Map<String, JavaType> types,
+                                   String from, ResolvedMethodDeclaration method, Expression scope,
+                                   String kind, String path, int line) {
+        var owner = method.declaringType();
+        var target = owner.getQualifiedName();
+        addEdge(edges, types, from, target, kind, path, line);
+        if (types.containsKey(target) && owner.isInterface() && !method.isStatic()
+                && method.accessSpecifier() != AccessSpecifier.PRIVATE) {
+            String receiver = target;
+            if (scope != null) {
+                try {
+                    var resolved = scope.calculateResolvedType();
+                    if (resolved.isReferenceType()) {
+                        String name = resolved.asReferenceType().getQualifiedName();
+                        if (types.containsKey(name)) receiver = name;
+                    }
+                } catch (RuntimeException ignored) {
+                    // Keep the broader declaring interface when the receiver cannot be narrowed.
+                }
+            }
+            calls.add(new Edge(from, receiver, kind, path, line));
+        }
+    }
+
+    private static void addDispatchEdges(List<Edge> edges, List<Edge> calls,
+                                         Map<String, TypeDeclaration<?>> declarations, Map<String, List<String>> parents) {
+        if (calls.isEmpty()) return;
+        var candidates = new HashMap<String, List<String>>();
+        for (var entry : declarations.entrySet()) {
+            if (entry.getValue() instanceof ClassOrInterfaceDeclaration type && (type.isInterface() || type.isAbstract())) {
+                continue;
+            }
+            var work = new java.util.ArrayDeque<String>();
+            var seen = new HashSet<String>();
+            work.add(entry.getKey());
+            while (!work.isEmpty()) {
+                var current = work.removeFirst();
+                if (!seen.add(current)) continue;
+                candidates.computeIfAbsent(current, key -> new ArrayList<>()).add(entry.getKey());
+                work.addAll(parents.getOrDefault(current, List.of()));
+            }
+        }
+        for (var call : calls) {
+            for (var candidate : candidates.getOrDefault(call.to(), List.of())) {
+                if (!candidate.equals(call.from())) {
+                    edges.add(new Edge(call.from(), candidate, "INTERFACE_DISPATCH", call.path(), call.line()));
+                }
+            }
+        }
     }
 
     private static void addEdge(List<Edge> edges, Map<String, JavaType> types,
