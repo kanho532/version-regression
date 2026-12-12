@@ -101,13 +101,10 @@ final class TestTargets {
         owner.getFields().forEach(f -> f.getVariables().forEach(v -> fields.put(v.getNameAsString(), v)));
         var method = visit.method();
         var via = visit.via();
-        var locals = new HashSet<String>();
-        method.getParameters().forEach(p -> locals.add(p.getNameAsString()));
-        method.findAll(VariableDeclarator.class).forEach(v -> locals.add(v.getNameAsString()));
         method.findAll(ClassOrInterfaceType.class).forEach(t -> add(hints, resolve(t.getNameWithScope()), t, "TYPE", via));
         method.findAll(NameExpr.class).forEach(n -> {
             var name = n.getNameAsString();
-            if (!locals.contains(name) && fields.containsKey(name)) {
+            if (fields.containsKey(name) && LocalReceiver.lookup(n).isEmpty()) {
                 add(hints, resolve(fields.get(name).getType().asString()), n, "FIELD", via);
             }
         });
@@ -134,8 +131,12 @@ final class TestTargets {
                 var receiver = scope.toString();
                 boolean explicit = scope.isFieldAccessExpr() && scope.asFieldAccessExpr().getScope().isThisExpr();
                 var field = explicit ? scope.asFieldAccessExpr().getNameAsString() : receiver;
-                if (!explicit && locals.contains(receiver)) return;
-                if (fields.containsKey(field)) {
+                var local = scope.isNameExpr() ? LocalReceiver.lookup(scope.asNameExpr()) : java.util.Optional.<String>empty();
+                if (local.isPresent()) {
+                    if (local.get().isEmpty()) return;
+                    destination = helpers.get(resolve(local.get()));
+                    if (destination == null) return;
+                } else if (fields.containsKey(field)) {
                     var type = fields.get(field).getType();
                     if (type.isClassOrInterfaceType()) {
                         destination = helpers.get(resolve(type.asClassOrInterfaceType().getNameWithScope()));
@@ -166,7 +167,7 @@ final class TestTargets {
                 add(hints, staticMethods.getOrDefault(call.getNameAsString(), ""), call, "STATIC_IMPORT", via);
             } else {
                 var receiver = scope.toString();
-                if ((scope.isNameExpr() || scope.isFieldAccessExpr()) && !locals.contains(receiver) && !fields.containsKey(receiver)) {
+                if ((scope.isNameExpr() || scope.isFieldAccessExpr()) && !fields.containsKey(receiver)) {
                     add(hints, resolve(receiver), call, "CALL_SCOPE", via);
                 }
             }

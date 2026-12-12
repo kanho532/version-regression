@@ -13,11 +13,11 @@ writeFileSync(join(repo, 'src/test/java/demo/order/HelperTest.java'), [
   'class HelperTest {',
   '    @org.junit.jupiter.api.Test void throughHelper() { checkStock(); }',
   '    void checkStock() { new InventoryService().stock(); }',
-  '    @org.junit.jupiter.api.Test void acrossFiles() { OrderChecks.verify(); }',
+  '    @org.junit.jupiter.api.Test void acrossFiles() { var checks = new OrderChecks(); checks.verify(); }',
   '}'
 ].join('\n'));
 writeFileSync(join(repo, 'src/test/java/demo/order/OrderChecks.java'),
-  'package demo.order; class OrderChecks { static void verify() { new InventoryService().stock(); } }');
+  'package demo.order; class OrderChecks { void verify() { new InventoryService().stock(); } }');
 git(repo, 'add', 'src/test/java');
 git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Test helper discovery');
 const helperSha = git(repo, 'rev-parse', 'HEAD').trim();

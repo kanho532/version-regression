@@ -72,6 +72,16 @@ write('Cross', 'package checks; import support.Tools; import static support.Tool
   '@org.junit.jupiter.api.Test void qualified() { Tools.verify(); } ' +
   '@org.junit.jupiter.api.Test void imported() { verify(); } ' +
   '@org.junit.jupiter.api.Test void shadowed() { Object tools = null; tools.toString(); } ' +
+  'void dispatch(Tools input) { input.instance(); } ' +
+  '@org.junit.jupiter.api.Test void parameter() { dispatch(new Tools()); } ' +
+  '@org.junit.jupiter.api.Test void explicitLocal() { Tools local = new Tools(); local.instance(); } ' +
+  '@org.junit.jupiter.api.Test void inferredLocal() { var local = new Tools(); local.instance(); } ' +
+  '@org.junit.jupiter.api.Test void restored() { { Object tools = null; } tools.instance(); } ' +
+  '@org.junit.jupiter.api.Test void beforeShadow() { tools.instance(); Object tools = null; } ' +
+  '@org.junit.jupiter.api.Test void loop() { for (Tools local : new Tools[0]) local.instance(); } ' +
+  '@org.junit.jupiter.api.Test void lambda() { java.util.function.Consumer<Tools> c = tools -> tools.instance(); } ' +
+  'Tools factory() { return new Tools(); } ' +
+  '@org.junit.jupiter.api.Test void unresolved() { var tools = factory(); tools.instance(); } ' +
   '@org.junit.jupiter.api.Test void created() { new Tools().instance(); } }');
 git(repo, 'add', 'src');
 git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Add type resolution cases');
@@ -97,11 +107,12 @@ for (const name of ['qualified', 'imported']) {
   assert.deepEqual(cross(name).map(t => t.type), ['first.Rates']);
   assert.equal(cross(name)[0].via[0].calleeType, 'support.Tools');
 }
-for (const name of ['field', 'created']) {
+for (const name of ['field', 'created', 'explicitLocal', 'inferredLocal', 'restored', 'beforeShadow', 'loop']) {
   assert.deepEqual(cross(name).map(t => t.type), ['second.Rates']);
   assert.deepEqual(cross(name)[0].via.map(hop => hop.calleeType), ['support.Tools', 'support.Bridge']);
   assert.equal(cross(name)[0].via[1].callerPath, 'src/test/java/Tools.java');
   assert.equal(cross(name)[0].via[1].calleePath, 'src/test/java/Bridge.java');
 }
-assert.deepEqual(cross('shadowed'), []);
+for (const name of ['shadowed', 'unresolved', 'lambda']) assert.deepEqual(cross(name), [], name);
+assert.deepEqual(cross('parameter')[0].via.map(h => h.calleeType), ['checks.Cross', 'support.Tools', 'support.Bridge']);
 console.log('Verified cross-class helper calls, package isolation, typed fields and cyclic construction.');
