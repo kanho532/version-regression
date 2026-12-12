@@ -1,3 +1,4 @@
+import { sourceCheck, testIndex } from './test-source.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
@@ -125,11 +126,15 @@ export async function discoverTests({ planId }) {
     if (result.sha !== sha) throw Error('测试源码版本不符');
     return result;
   }
-  const [base, target] = await Promise.all([scan(analysis.baseSha), scan(analysis.targetSha)]);
-  const previous = new Set(base.methods.map(item => item.test));
+  const [base, target] = analysis.baseTests && analysis.targetTests
+    ? [analysis.baseTests, analysis.targetTests]
+    : await Promise.all([scan(analysis.baseSha), scan(analysis.targetSha)]);
+  const previous = testIndex(base);
+  const current = testIndex(target);
   return { planId, baseSha: base.sha, targetSha: target.sha,
     cases: selected.map(({ caseId, title, revision }) => ({ caseId, title, revision,
       requiredTest: schedule?.evidence.find(e => e.caseId === caseId)?.test })),
-    methods: target.methods.map(item => ({ ...item, inBaseline: previous.has(item.test) })),
+    methods: target.methods.map(item => ({ ...item, inBaseline: previous.has(item.test),
+      sourceCheck: sourceCheck(previous.get(item.test), current.get(item.test)) })),
     warnings: [...base.warnings.map(w => 'BASE ' + w), ...target.warnings.map(w => 'TARGET ' + w)] };
 }

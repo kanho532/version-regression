@@ -46,7 +46,8 @@
     "test:registration": "node scripts/check-registration.mjs",
     "maven:plan": "node scripts/maven-plan.mjs",
     "test:maven-plan": "node scripts/check-maven-plan.mjs",
-    "test:discovery": "node scripts/check-discovery.mjs"
+    "test:discovery": "node scripts/check-discovery.mjs",
+    "test:test-source": "node scripts/check-test-source.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

@@ -7,15 +7,28 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.HexFormat;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.nio.charset.StandardCharsets;
 import org.eclipse.jgit.revwalk.RevCommit;
 
 final class JunitDiscovery {
-    record Candidate(String test, String path, int line, String framework) {}
+    record Candidate(String test, String path, int line, String framework, String methodHash, String unitHash) {}
     record Result(String sha, List<Candidate> methods, List<String> warnings) {}
     private static final Set<String> TESTS = Set.of("org.junit.Test", "org.junit.jupiter.api.Test");
 
+    private static String digest(String text) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                    .digest(text.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     static Result read(GitVersions git, RevCommit commit) throws IOException {
-        var parser = new JavaParser(new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_21));
+        var parser = new JavaParser(new ParserConfiguration().setAttributeComments(false).setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_21));
         var warnings = new ArrayList<String>();
         var methods = new ArrayList<Candidate>();
         git.visitTests(commit, warnings, (path, source) -> {
@@ -25,6 +38,7 @@ final class JunitDiscovery {
                 return;
             }
             var unit = parsed.getResult().orElseThrow();
+            var unitHash = digest(unit.toString());
             for (var type : unit.getTypes()) {
                 if (!type.isClassOrInterfaceDeclaration()) continue;
                 var owner = type.asClassOrInterfaceDeclaration();
@@ -45,7 +59,7 @@ final class JunitDiscovery {
                         continue;
                     }
                     methods.add(new Candidate(test, path, method.getName().getBegin().orElseThrow().line,
-                            vintage ? "JUnit 4" : "JUnit Jupiter"));
+                            vintage ? "JUnit 4" : "JUnit Jupiter", digest(method.toString()), unitHash));
                 }
             }
         });

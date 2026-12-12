@@ -95,8 +95,10 @@ public final class Main {
                     .filter(f -> !GitVersions.isJava(f.oldPath()) && !GitVersions.isJava(f.newPath()))
                     .filter(f -> (f.oldPath() != null && !handled.contains(f.oldPath()))
                             || (f.newPath() != null && !handled.contains(f.newPath()))).toList());
-            return new Report("1.3", base.name(), target.name(), depth, files, changes, services, impacts, recommendations,
-                    fileBaseline, unbound, retired, diagnostics);
+            var baseTests = JunitDiscovery.read(git, base);
+            var targetTests = base.equals(target) ? baseTests : JunitDiscovery.read(git, target);
+            return new Report("1.4", base.name(), target.name(), depth, files, changes, services, impacts, recommendations,
+                    fileBaseline, unbound, retired, diagnostics, baseTests, targetTests);
         }
     }
 
@@ -131,5 +133,5 @@ public final class Main {
     record Report(String schemaVersion, String baseSha, String targetSha, int maxDepth, List<FileChange> files,
                   List<TypeChange> changes, List<ServiceChange> serviceChanges, List<Impact> impacts, List<Recommendation> recommendations,
                   List<String> fileBaseline, List<String> unboundTypes, List<String> removedTypes,
-                  Diagnostics diagnostics) {}
+                  Diagnostics diagnostics, JunitDiscovery.Result baseTests, JunitDiscovery.Result targetTests) {}
 }

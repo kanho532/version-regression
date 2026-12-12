@@ -403,3 +403,11 @@ npm run maven:plan -- $ordered.planId .local/methods.json --execute $sha --cover
 只读 Agent 工具 `discover_junit({ planId })` 返回计划入选项、目标候选方法、基线同名标记和解析警告。命令行可用 `java -jar target/version-regression.jar --junit <仓库> <提交>` 查看单个版本。扫描读取 Git 中的 src/test/java，不编译或运行项目，也不读取未提交修改。
 
 候选范围为顶层具体类中常规 JUnit 4 和 Jupiter 的无参 void 测试方法。暂不覆盖嵌套类、继承、参数化、动态测试或自定义组合注解。按语法识别注解与导入，存在同名类型、条件禁用或自定义扩展时仍需人工核对。基线同名不代表断言相同。执行 `npm run test:discovery` 验证识别边界，`npm run test:workflow` 验证网页选择及下载。
+
+### 核对同名测试的源码变化
+
+分析报告 1.4 在 baseTests 和 targetTests 中保存测试方法及所在编译单元的 SHA-256 摘要。摘要基于 JavaParser 去除注释后重新打印的源码。工作台绑定页和 discover_junit 使用分析时的快照，区分方法变化、文件其他内容变化、源码缺失或方法不唯一、摘要一致。旧分析仍可按原提交重新扫描候选。
+
+使用新版分析生成的排序计划会保留核对结果。若发现变化或缺少可辨认的方法，目标断言失败仍正常展示，基线对照标为不可比较，首个新增失败位次留空。两个 Surefire 运行之间的对照也会检查已保存的源码摘要。旧计划没有这项证据时沿用原有方法与修订号校验。
+
+这是保守判定。同一文件内其他测试变化也会提示复核，外部辅助类、配置和环境变化无法仅靠这些摘要识别。运行 `npm run test:test-source` 用 Git 提交和独立的模拟 XML 检查断言修改、格式变化及不可比较处理。

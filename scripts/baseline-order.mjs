@@ -1,3 +1,4 @@
+import { sourceCheck, testIndex } from './test-source.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -26,6 +27,8 @@ export function prepareSchedule(store, planId, { sha, pairs }, read) {
   const baseline = { files: files.map(f => ({ newPath: f.oldPath, edits: f.edits.map(e => ({
     newStart: e.oldStart, newEndExclusive: e.oldEndExclusive
   })) })) };
+  const before = testIndex(plan.analysis.baseTests);
+  const after = testIndex(plan.analysis.targetTests);
   const evidence = [];
   const features = selected.map(({ caseId, revision }) => {
     const pair = pairs.find(p => p.caseId === caseId);
@@ -36,7 +39,9 @@ export function prepareSchedule(store, planId, { sha, pairs }, read) {
     if (records.length !== 1 || records[0].test !== pair.test || !['PASS', 'FAIL'].includes(records[0].status)) {
       throw Error('Expected one baseline verdict matching ' + pair.test);
     }
-    evidence.push({ caseId, revision, test: pair.test, status: records[0].status, junitHash: hash(junit), coverageHash: hash(jacoco) });
+    evidence.push({ caseId, revision, test: pair.test, status: records[0].status,
+      ...(plan.analysis.targetTests ? { sourceCheck: sourceCheck(before.get(pair.test), after.get(pair.test)) } : {}),
+      junitHash: hash(junit), coverageHash: hash(jacoco) });
     return { caseId, selected: true, coverage: changedCoverage(baseline, jacoco) };
   });
   const ranking = coverageOrders(features);

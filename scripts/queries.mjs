@@ -1,3 +1,4 @@
+import { sourceCheck, testIndex } from './test-source.mjs';
 import { lstatSync } from 'node:fs';
 import { join } from 'node:path';
 import { history } from './history.mjs';
@@ -57,6 +58,8 @@ export function explainRun({ runId, caseId }, { reports, warnings } = history())
   const selection = plan.items.filter(item => !caseId || item.caseId === caseId);
   if (!selection.length) throw new Error('Unknown case ID in this plan');
   const baseline = new Map(plan.schedule?.evidence.map(item => [item.caseId, item]));
+  const snapshot = report.role === 'TARGET' ? plan.analysis.targetTests : report.role === 'BASE' ? plan.analysis.baseTests : null;
+  const methods = testIndex(snapshot);
   const cases = selection.map(item => {
     const execution = report.items.find(entry => entry.caseId === item.caseId);
     const result = execution?.result;
@@ -70,6 +73,7 @@ export function explainRun({ runId, caseId }, { reports, warnings } = history())
     }
     const stacks = result?.stacks ?? [];
     return {
+      testSource: snapshot && result?.test ? methods.get(result.test) ?? null : undefined,
       baselineComparison: comparison, stacks, observedPaths: observedRoutes(item.methodPaths ?? [], stacks, report.role),
       ...item, status: execution?.status ?? 'NOT_SELECTED', reason: execution?.reason,
       oracle: result?.oracle, assertions: result?.assertions ?? [], error: result?.error, evidence,
@@ -104,6 +108,7 @@ function compareBaseline(binding, result, dataset) {
   else if (![binding.status, result?.status].every(s => ['PASS', 'FAIL'].includes(s))) reason = 'NO_VERDICT';
   else if (binding.revision !== result.revision) reason = 'REVISION_CHANGED';
   else if (binding.test !== result.test) reason = 'CONTRACT_CHANGED';
+  else if (binding.sourceCheck && binding.sourceCheck !== 'UNCHANGED') reason = binding.sourceCheck;
   return { outcome: classify(binding?.status, result?.status, reason), reason };
 }
 
@@ -127,6 +132,10 @@ export function compareReports(base, target) {
       JSON.stringify([...a.types].sort()) !== JSON.stringify([...b.types].sort()) ||
       JSON.stringify(a.assertions.map(x => [x.field, x.expected])) !==
       JSON.stringify(b.assertions.map(x => [x.field, x.expected]))) reason = 'CONTRACT_CHANGED';
+    if (!reason && (a.testSource !== undefined || b.testSource !== undefined)) {
+      const check = sourceCheck(a.testSource, b.testSource);
+      if (check !== 'UNCHANGED') reason = check;
+    }
     const outcome = classify(a?.status, b?.status, reason);
     counts[outcome]++;
     cases.push({ caseId, title: (b ?? a).title, outcome, reason,
