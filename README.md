@@ -253,3 +253,11 @@ Agent 使用 list_runs 获取运行编号和范围，调用 compare_runs 并传�
 运行 `npm run demo:browser` 后，在工作台展开用例的「运行时调用栈」。示例在折扣和库存方法内使用 StackWalker，按串行用例记录当前线程的项目栈帧、参数类型和行号。只有执行器设置 order.probe 时才采集，不保存调用参数值。每个用例的 result.json 及运行归档 run.json 均包含 stacks。临时 probe.tsv 在下一条用例开始前清空。
 
 Agent 的 explain_run 返回 stacks 与 observedPaths。只匹配当前提交对应版本的静态 CALL 路径，逐帧检查调用者签名、调用行号和末端方法。其他提交、方法引用及异步边界不作路径确认。该证据只覆盖预设探针，不代表项目完整覆盖率。旧版样例或外部报告没有调用栈时，不能据此判定方法未执行。
+
+### JaCoCo 变更行覆盖率
+
+在工作台导入 JUnit XML 时可同时选择同一构建的 JaCoCo XML。预览和归档详情按目标版本展示行号、命中及遗漏指令数。命令行用 `npm run import:surefire -- <计划编号> <目标SHA> <构建编号> <映射JSON> --jacoco <jacoco.xml> <JUnit报告...>`。Agent 的 explain_run 返回运行级 coverage。覆盖率文件的 SHA-256 纳入重复导入检查，提交和构建对应关系由导入者确认。
+
+只统计 src/main/java 下 Git 差异在目标端新增或替换、有 JaCoCo 指令记录的行。至少一条指令命中即为行命中，部分覆盖同时单列。分母为零时 ratio 为 null。缺少报告的文件列入 missingFiles，不进入分母。相同包和文件名的多模块报告因映射不唯一会被拒绝。统计是整次构建的结果，不能归因到单个用例，也不能判断业务正确性。
+
+确保已打包分析器、JDK 21+ 与 Maven 在 PATH 中。运行 `npm run demo:coverage` 下载或复用并校验 JaCoCo 0.8.13 探针和 CLI，在三个独立工作树执行订单 JUnit 全量测试并导入覆盖率。工具保存在 .local/tools。执行 `npm run test:coverage` 检查边界，使用 `npm run test:web-import -- <缺陷工作树路径> --coverage` 验证真实报告。

@@ -31,14 +31,16 @@ async function post(path, request) {
     const data = z.object({
       planId, sha: z.string().regex(/^[a-f0-9]{40}$/), executionId: revision,
       bindings: z.array(z.tuple([z.string(), z.string()])), preview: z.boolean(),
-      documents: z.array(z.string().min(1).base64()).min(1).max(30)
+      documents: z.array(z.string().min(1).base64()).min(1).max(30),
+      coverage: z.string().min(1).base64().optional()
     }).strict().parse(input);
     const bindings = Object.fromEntries(data.bindings);
     if (Object.keys(bindings).length !== data.bindings.length) throw Error('重复用例编号');
     const documents = data.documents.map(value => Buffer.from(value, 'base64'));
-    if (documents.reduce((n, b) => n + b.length, 0) > 8388608) throw Error('报告总大小超过 8 MiB');
+    const coverageBytes = data.coverage ? Buffer.from(data.coverage, 'base64') : undefined;
+    if (documents.reduce((n, b) => n + b.length, coverageBytes?.length ?? 0) > 8388608) throw Error('报告总大小超过 8 MiB');
     if (!data.preview && !data.bindings.length) throw Error('请至少绑定一个测试方法');
-    return importDocuments({ ...data, bindings, documents });
+    return importDocuments({ ...data, bindings, documents, coverageBytes });
   }
   if (path === '/api/catalog') return reviseCase(input);
   if (path === '/api/analyze') {

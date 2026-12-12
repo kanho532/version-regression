@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } 
 import { join } from 'node:path';
 import { PlanStore } from './plans.mjs';
 import { reconcile } from './history.mjs';
+import { changedCoverage } from './coverage.mjs';
 import { root, writeJson } from './runtime.mjs';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -42,12 +43,13 @@ export function parseReport(xml) {
   return records;
 }
 
-export function importReports({ files, ...input }, options) {
+export function importReports({ files, coverageFile, ...input }, options) {
   if (!Array.isArray(files) || !files.length) throw new Error('No XML reports provided');
-  return importDocuments({ ...input, documents: files.map(file => readFileSync(file)) }, options);
+  return importDocuments({ ...input, coverageBytes: coverageFile ? readFileSync(coverageFile) : undefined,
+    documents: files.map(file => readFileSync(file)) }, options);
 }
 
-export function importDocuments({ planId, sha, executionId, bindings, documents: buffers, preview = false },
+export function importDocuments({ planId, sha, executionId, bindings, documents: buffers, coverageBytes, preview = false },
     { store = new PlanStore(), directory = join(root, '.local', 'runs') } = {}) {
   if (!/^[a-f0-9]{40}$/.test(sha) || typeof executionId !== 'string' || !executionId.trim()) {
     throw new Error('Expected complete SHA and a build execution ID');
@@ -78,10 +80,12 @@ export function importDocuments({ planId, sha, executionId, bindings, documents:
     }
   }
   const source = { executionId, hashes, bindings: Object.entries(bindings).sort(), versionSource: 'USER_DECLARED' };
-  const report = { planId, sha, dataset: 'surefire', source, results, finishedAt: new Date().toISOString() };
+  const coverage = coverageBytes ? changedCoverage(plan.analysis, coverageBytes) : undefined;
+  if (coverageBytes) source.coverageHash = hash(coverageBytes);
+  const report = { planId, sha, dataset: 'surefire', source, results, coverage, finishedAt: new Date().toISOString() };
   const { status, counts, unmatched } = reconcile(plan, report);
   if (preview) {
-    return { status, counts, tests: results.map(({ test, status }) => ({ test, status })),
+    return { status, counts, coverage, tests: results.map(({ test, status }) => ({ test, status })),
       cases: selected.map(({ caseId, revision, title }) => ({ caseId, revision, title })) };
   }
   const group = 'surefire-' + hash(JSON.stringify([planId, executionId]));
@@ -104,5 +108,5 @@ export function importDocuments({ planId, sha, executionId, bindings, documents:
   } finally {
     rmSync(staging, { force: true, recursive: true });
   }
-  return { runId: group + '/target', status, counts, unmatched };
+  return { runId: group + '/target', status, counts, unmatched, coverage };
 }

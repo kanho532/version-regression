@@ -47,6 +47,7 @@
           <code id="import-target"></code>
           <label>构建编号<input id="build-id" required maxlength="256" placeholder="例如 CI-128"></label>
           <label>报告文件（UTF-8，最多 30 份，合计 8 MiB）<input id="xml-files" type="file" accept=".xml" multiple required></label>
+          <label>同次构建的 JaCoCo XML（选填，计入总大小）<input id="coverage-file" type="file" accept=".xml"></label>
           <div id="bindings"></div>
           <button id="import-button" class="primary">预览测试方法</button>
         </fieldset>

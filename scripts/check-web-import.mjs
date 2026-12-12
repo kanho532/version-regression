@@ -80,7 +80,11 @@ try {
   assert.equal(await page.locator('#import-target').textContent(), sha);
   await page.locator('#build-id').fill(randomUUID());
   await page.locator('#xml-files').setInputFiles(xml);
+  if (process.argv.includes('--coverage')) {
+    await page.locator('#coverage-file').setInputFiles(join(repo, 'target', 'jacoco.xml'));
+  }
   await click('预览测试方法');
+  if (process.argv.includes('--coverage')) await page.locator('#bindings .coverage summary').filter({ hasText: '2/2' }).waitFor();
   const bind = (id, method) => page.locator('#bindings select[data-id="' + id + '"]')
     .selectOption('demo.order.CheckoutTest#' + method);
   await bind('TC-ROUND', 'roundsAfterSum');
@@ -98,6 +102,11 @@ try {
   const report = explainRun({ runId: result.runId });
   assert.equal(report.planId, planId);
   assert.equal(report.sha, sha);
+  if (process.argv.includes('--coverage')) {
+    assert.equal(report.coverage.hit, 2);
+    await page.locator('#detail .coverage summary').click();
+    await page.locator('#detail .coverage').getByText(/第 9 行 · 已覆盖/).waitFor();
+  }
   assert.equal(report.cases.find(c => c.caseId === 'TC-EXTERNAL').revision, 2);
   await page.locator('#detail').getByText(/0\.09.*0\.10/).first().waitFor();
   assert.deepEqual(errors, []);

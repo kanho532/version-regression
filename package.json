@@ -30,7 +30,9 @@
     "test:web-import": "node scripts/check-web-import.mjs",
     "test:dispatch": "node scripts/check-dispatch.mjs",
     "test:comparison": "node scripts/check-comparison.mjs",
-    "test:methods": "node scripts/check-methods.mjs"
+    "test:methods": "node scripts/check-methods.mjs",
+    "test:coverage": "node scripts/check-coverage.mjs",
+    "demo:coverage": "node scripts/setup-coverage.mjs && node scripts/check-maven.mjs --coverage"
   },
   "devDependencies": {
     "playwright": "1.58.2"

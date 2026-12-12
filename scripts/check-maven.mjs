@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { createFixture } from './create-fixture.mjs';
 import { PlanStore } from './plans.mjs';
 import { explainRun } from './queries.mjs';
-import { analyze, git, root, writeJson } from './runtime.mjs';
+import { analyze, git, root, writeJson, java, run } from './runtime.mjs';
 import { evaluate } from './experiment.mjs';
 import { importReports } from './surefire.mjs';
 
@@ -22,6 +22,8 @@ const runs = [];
 const comparisons = [];
 const batch = randomUUID();
 const windows = process.platform === 'win32';
+const coverage = process.argv.includes('--coverage');
+const tools = join(root, '.local', 'tools');
 for (const [base, target] of [['defect', 'baseline'], ['baseline', 'defect'], ['defect', 'fixed']]) {
   const analysis = analyze(repo, base, target);
   const draft = store.draft(analysis, catalog);
@@ -33,20 +35,37 @@ for (const [base, target] of [['defect', 'baseline'], ['baseline', 'defect'], ['
   assert.equal(git(checkout, 'rev-parse', 'HEAD').trim(), sha);
   assert.equal(git(checkout, 'status', '--porcelain'), '');
 
+  if (coverage) {
+    const { copyFileSync } = await import('node:fs');
+    copyFileSync(join(tools, 'org.jacoco.agent-0.8.13-runtime.jar'), join(checkout, 'agent.jar'));
+  }
+  const args = ['-B', '-ntp', 'test'];
+  if (coverage) args.push('-DargLine=-javaagent:agent.jar');
   const build = spawnSync(windows ? 'cmd.exe' : 'mvn',
-    windows ? ['/d', '/c', 'mvn.cmd -B -ntp test'] : ['-B', '-ntp', 'test'],
+    windows ? ['/d', '/c', 'mvn.cmd ' + args.join(' ')] : args,
     { cwd: checkout, encoding: 'utf8', timeout: 120000, windowsHide: true });
   if (build.error) throw build.error;
   const defect = target === 'defect';
   assert.equal(build.status, defect ? 1 : 0, build.stdout + build.stderr);
   const file = join(checkout, 'target', 'surefire-reports', 'TEST-demo.order.CheckoutTest.xml');
   const input = { planId: plan.planId, sha, executionId: batch + '-' + target, bindings, files: [file] };
+  if (coverage) {
+    input.coverageFile = join(checkout, 'target', 'jacoco.xml');
+    run(java, ['-jar', join(tools, 'org.jacoco.cli-0.8.13-nodeps.jar'), 'report', 'jacoco.exec',
+      '--classfiles', 'target/classes', '--xml', input.coverageFile], { cwd: checkout });
+  }
   const imported = importReports(input);
   assert.equal(importReports(input).runId, imported.runId);
   assert.equal(imported.status, defect ? 'FAIL' : 'PASS');
   assert.equal(imported.counts.PASS, defect ? 2 : 3);
   assert.equal(imported.unmatched.length, 0);
   const report = explainRun({ runId: imported.runId });
+  if (coverage) {
+    assert.deepEqual(report.coverage, imported.coverage);
+    assert.equal(report.coverage.missingFiles, 0);
+    assert.ok(report.coverage.hit > 0);
+    console.log(target, 'changed lines hit', report.coverage.hit, '/', report.coverage.total);
+  }
   assert.equal(report.sha, sha);
   const boundary = report.cases.find(item => item.caseId === 'TC-ROUND');
   assert.equal(boundary.test, bindings['TC-ROUND']);

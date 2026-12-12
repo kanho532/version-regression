@@ -205,6 +205,26 @@ function comparisonPanel(target) {
   return panel;
 }
 
+function coveragePanel(data) {
+  const panel = element('details', null, 'coverage');
+  const ratio = data.ratio == null ? '无可计算行' : percent(data.ratio);
+  panel.append(element('summary', '变更行覆盖率 · ' + ratio + '（' + data.hit + '/' + data.total + '）'),
+    element('p', '本次构建整体统计，仅计报告中有指令的目标变更行。部分覆盖 ' + data.partial +
+      ' 行计入命中，未覆盖 ' + data.missed + ' 行。'));
+  for (const file of data.changes) {
+    panel.append(element('p', file.path));
+    if (!file.reported) panel.append(element('p', '报告缺少此文件，已排除。', 'mismatch'));
+    else if (!file.lines.length) panel.append(element('p', '变更范围内无指令记录。'));
+    for (const line of file.lines) {
+      const state = !line.covered ? '未覆盖' : line.missed ? '部分覆盖' : '已覆盖';
+      panel.append(element('p', '第 ' + line.line + ' 行 · ' + state + ' · 命中指令 ' + line.covered +
+        '/' + (line.covered + line.missed), line.missed ? 'mismatch' : 'path'));
+    }
+  }
+  if (data.missingFiles) panel.open = true;
+  return panel;
+}
+
 async function show(run) {
   const current = ++revision;
   selectedId = run?.runId;
@@ -232,6 +252,7 @@ async function show(run) {
       element('p', Object.entries(report.counts).map(([key, count]) => names[key] + ' ' + count).join('　')));
     if (report.dataset === 'surefire') {
       section.append(element('p', 'Surefire 导入　' + report.source.executionId + '　提交由导入者声明'));
+      if (report.coverage) section.append(coveragePanel(report.coverage));
     }
     if (report.error) section.append(element('p', report.error, 'mismatch'));
     if (report.unmatched.length) section.append(element('p', '未匹配结果 ' + report.unmatched.length + ' 条', 'mismatch'));
@@ -503,6 +524,7 @@ function encodeReport(file) {
 }
 
 byId('xml-files').onchange = resetImport;
+byId('coverage-file').onchange = resetImport;
 byId('build-id').oninput = resetImport;
 byId('import-form').onsubmit = event => {
   event.preventDefault();
@@ -518,14 +540,18 @@ byId('import-form').onsubmit = event => {
       return;
     }
     const files = [...byId('xml-files').files];
-    if (files.length > 30 || files.reduce((n, f) => n + f.size, 0) > 8388608 || files.some(f => !f.size)) {
+    const coverage = byId('coverage-file').files[0];
+    if (files.length > 30 || files.reduce((n, f) => n + f.size, coverage?.size ?? 0) > 8388608 ||
+        files.some(f => !f.size) || coverage?.size === 0) {
       throw Error('请选择 1 至 30 份非空报告，合计不超过 8 MiB');
     }
     const data = { planId: confirmed.planId, sha: confirmed.targetSha,
       executionId: byId('build-id').value.trim(), documents: await Promise.all(files.map(encodeReport)) };
+    if (coverage) data.coverage = await encodeReport(coverage);
     const preview = await submit('surefire', { ...data, preview: true, bindings: [] });
     if (!preview.tests.length) throw Error('报告中没有测试方法');
     const block = byId('bindings');
+    if (preview.coverage) block.append(coveragePanel(preview.coverage));
     const methods = new Map();
     for (const t of preview.tests) methods.set(t.test, methods.has(t.test) ? 'DUPLICATE' : t.status);
     block.append(element('p', '共 ' + preview.tests.length + ' 条结果。重复方法无法绑定，未绑定的用例记为缺失。'));
