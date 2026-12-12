@@ -9,8 +9,15 @@ const transport = new StdioClientTransport({ command: process.execPath, args: [j
 await client.connect(transport);
 try {
   const { tools } = await client.listTools();
-  for (const name of ['list_runs', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies', 'execution_options']) {
+  for (const name of ['list_plans', 'list_runs', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies', 'execution_options']) {
     assert.ok(tools.some(tool => tool.name === name && tool.annotations.readOnlyHint));
+  }
+  const plans = await client.callTool({ name: 'list_plans', arguments: { status: 'CONFIRMED', limit: 1 } });
+  assert.ok(plans.structuredContent.plans.length <= 1);
+  for (const plan of plans.structuredContent.plans) {
+    assert.equal(plan.status, 'CONFIRMED');
+    const found = await client.callTool({ name: 'list_plans', arguments: { search: plan.planId } });
+    assert.equal(found.structuredContent.total, 1);
   }
   const list = await client.callTool({ name: 'list_experiments', arguments: { limit: 100 } });
   const compare = args => client.callTool({ name: 'compare_strategies', arguments: args });

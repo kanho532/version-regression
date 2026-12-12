@@ -5,6 +5,7 @@ import { explainRun, getImpact, listRuns } from './queries.mjs';
 import { analyzeVersions, draftPlan, projects } from './analysis-service.mjs';
 import { requestStatus, runPlan, executionOptions } from './execution-service.mjs';
 import { comparison, experiments } from './experiment-reader.mjs';
+import { PlanStore } from './plans.mjs';
 
 const server = new McpServer({ name: 'version-regression', version: '0.1.0' });
 const planId = z.string().regex(/^[a-f0-9]{64}$/);
@@ -22,6 +23,10 @@ function registerTool(name, description, inputSchema, query, readOnlyHint = true
 
 const revision = z.string().trim().min(1).max(256);
 const requestId = z.string().trim().min(1).max(128);
+registerTool('list_plans', '查询已保存的草稿和确认计划，支持按项目、计划编号或提交 SHA 搜索。', {
+  search: z.string().max(256).optional(), status: z.enum(['DRAFT', 'CONFIRMED']).optional(),
+  offset: z.number().int().nonnegative().optional(), limit: z.number().int().min(1).max(100).optional()
+}, args => new PlanStore().list(args));
 registerTool('list_experiments', '按时间倒序列出实验批次。LABELED 为人工标注，JUNIT 为全量执行。', {
   offset: z.number().int().nonnegative().default(0), limit: z.number().int().min(1).max(100).default(20),
 }, async ({ offset, limit }) => {

@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { linkSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { linkSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { root } from './runtime.mjs';
 
@@ -40,6 +40,29 @@ export class PlanStore {
     const snapshot = JSON.parse(readFileSync(join(this.directory, planId + '.json'), 'utf8'));
     if (digest(snapshot) !== planId) throw new Error('Plan integrity check failed');
     return { planId, ...snapshot };
+  }
+
+  list({ search = '', status, offset = 0, limit = 20 } = {}) {
+    const rows = [];
+    const warnings = [];
+    const needle = search.trim().toLowerCase();
+    for (const file of readdirSync(this.directory)) {
+      if (!/^[a-f0-9]{64}\.json$/.test(file)) continue;
+      const planId = file.slice(0, -5);
+      try {
+        const plan = this.read(planId);
+        if (status && plan.status !== status) continue;
+        const { projectId, baseSha, targetSha, catalogVersion } = plan.analysis;
+        if (![planId, projectId, baseSha, targetSha].some(s => s?.toLowerCase().includes(needle))) continue;
+        rows.push({ planId, draftId: plan.draftId, status: plan.status, projectId, baseSha, targetSha,
+          catalogVersion, savedAt: statSync(join(this.directory, file)).mtime.toISOString(),
+          selected: plan.items.filter(item => item.selected).length, total: plan.items.length });
+      } catch (error) {
+        warnings.push({ planId, message: error.message });
+      }
+    }
+    rows.sort((a, b) => b.savedAt.localeCompare(a.savedAt) || a.planId.localeCompare(b.planId));
+    return { total: rows.length, plans: rows.slice(offset, offset + limit), warnings };
   }
 
   draft(analysis, catalog) {

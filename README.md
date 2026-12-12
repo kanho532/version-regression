@@ -195,3 +195,7 @@ Web 入口接收文件内容，不接受本地文件路径。报告版本由导�
 运行 `npm run demo:maven` 后，使用输出中的缺陷工作树路径执行 `npm run test:web-import -- <缺陷工作树路径>`，验证真实报告导入、方法冲突拦截、修订版用例及金额断言。
 
 计划确认时工作台会检查目标 SHA 是否登记给订单执行器、每个选中用例的修订是否受支持。只有两项均通过时才显示执行按钮。Agent 可以调用 `execution_options` 传入 planId 获取 registered、unsupported 与 canRun。该检查不启动浏览器，执行时仍会核对本地 Git 提交。
+
+### 检索计划归档
+
+Agent 的 `list_plans` 和工作台 GET /api/plans 支持按项目编号、计划编号或提交 SHA 搜索（search），按 DRAFT 或 CONFIRMED 筛选（status），用 offset 与 limit 翻页。保存时间取本地快照的文件修改时间。重复保存相同内容会复用原编号。完整性校验失败的快照不参与列表，另列于 warnings。用 `get_impact` 和 `execution_options` 可继续核对选择原因及执行条件。
