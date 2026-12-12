@@ -1,8 +1,22 @@
-import { existsSync } from 'node:fs';
+import { lstatSync } from 'node:fs';
 import { join } from 'node:path';
 import { history } from './history.mjs';
 import { PlanStore } from './plans.mjs';
 import { root } from './runtime.mjs';
+
+function evidenceFile(runId, caseId, name) {
+  const parts = [...runId.split('/'), caseId];
+  if (parts.length !== 3 || !parts.every(part => /^[\w-]+$/.test(part))) return { available: false };
+  let path = root;
+  for (const part of ['.local', 'runs', ...parts]) {
+    path = join(path, part);
+    if (!lstatSync(path, { throwIfNoEntry: false })?.isDirectory()) return { available: false };
+  }
+  path = join(path, name);
+  const stat = lstatSync(path, { throwIfNoEntry: false });
+  if (!stat?.isFile() || stat.nlink !== 1 || !stat.size) return { available: false };
+  return { path, available: true, bytes: stat.size };
+}
 
 export function listRuns({ planId, sha, offset = 0, limit = 20 }) {
   const { reports, warnings } = history({ planId, sha });
@@ -32,8 +46,7 @@ export function explainRun({ runId, caseId }) {
     const evidence = [];
     for (const [key, name] of [['trace', 'trace.zip'], ['screenshot', 'failure.png']]) {
       if (result?.[key] !== name) continue;
-      const path = join(root, '.local', 'runs', runId, item.caseId, name);
-      evidence.push({ kind: key, path, available: existsSync(path) });
+      evidence.push({ kind: key, ...evidenceFile(runId, item.caseId, name) });
     }
     return {
       ...item, status: execution?.status ?? 'NOT_SELECTED', reason: execution?.reason,

@@ -24,7 +24,7 @@ async function query(path) {
   return data;
 }
 
-function caseView(item) {
+function caseView(item, runId) {
   const panel = element('details');
   panel.open = ['FAIL', 'ERROR'].includes(item.status);
   const title = element('summary');
@@ -51,7 +51,24 @@ function caseView(item) {
     for (const edge of reason.path) panel.append(element('code', edge.path + ':' + edge.line), element('br'));
   }
   for (const file of item.evidence) {
-    panel.append(element('p', (file.available ? '本地证据　' : '文件缺失　') + file.path));
+    const image = file.kind === 'screenshot';
+    const label = image ? '失败截图' : 'Playwright 追踪包';
+    if (!file.available) {
+      panel.append(element('p', label + '不可用', 'mismatch'));
+      continue;
+    }
+    const link = element('a', '下载' + label + ' · ' + Math.ceil(file.bytes / 1024) + ' KB', 'artifact');
+    link.href = '/api/evidence?' + new URLSearchParams({ runId, caseId: item.caseId, kind: file.kind });
+    link.download = image ? 'failure.png' : 'trace.zip';
+    panel.append(link);
+    if (image) {
+      const preview = element('img', null, 'failure-preview');
+      preview.alt = item.caseId + ' 失败截图';
+      preview.loading = 'lazy';
+      preview.onerror = () => preview.replaceWith(element('p', '截图无法读取，请刷新记录。', 'mismatch'));
+      preview.src = link.href;
+      panel.append(preview);
+    }
   }
   return panel;
 }
@@ -86,7 +103,7 @@ async function show(run) {
     }
     if (report.error) section.append(element('p', report.error, 'mismatch'));
     if (report.unmatched.length) section.append(element('p', '未匹配结果 ' + report.unmatched.length + ' 条', 'mismatch'));
-    detail.replaceChildren(section, element('h3', '用例与证据'), ...report.cases.map(caseView));
+    detail.replaceChildren(section, element('h3', '用例与证据'), ...report.cases.map(item => caseView(item, report.runId)));
   } catch (error) {
     if (current === revision) detail.textContent = error.message;
   }

@@ -1,4 +1,6 @@
 import { createServer } from 'node:http';
+import { createReadStream } from 'node:fs';
+import { pipeline } from 'node:stream/promises';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -93,6 +95,31 @@ export function workbench() {
         const runs = reports.map(({ runId, recordedAt, sha, role, status, counts }) =>
           ({ runId, recordedAt, sha, role, status, counts }));
         response.end(JSON.stringify({ runs, warnings }));
+      } else if (url.pathname === '/api/evidence') {
+        const runId = url.searchParams.get('runId');
+        const caseId = url.searchParams.get('caseId');
+        const kind = url.searchParams.get('kind');
+        let file;
+        try {
+          if (runId && caseId) {
+            const report = explainRun({ runId, caseId });
+            file = report.cases[0].evidence.find(f => f.kind === kind && f.available);
+          }
+        } catch {
+          // Missing or inconsistent archives cannot supply evidence.
+        }
+        if (!file) {
+          response.writeHead(404).end(JSON.stringify({ error: '证据不可用' }));
+          return;
+        }
+        const image = kind === 'screenshot';
+        response.writeHead(200, {
+          'Content-Type': image ? 'image/png' : 'application/zip',
+          'Content-Disposition': image ? 'inline; filename="failure.png"' : 'attachment; filename="trace.zip"',
+          'Content-Length': file.bytes,
+          'Cross-Origin-Resource-Policy': 'same-origin',
+        });
+        await pipeline(createReadStream(file.path), response);
       } else if (url.pathname === '/api/detail') {
         const runId = url.searchParams.get('runId');
         const report = explainRun({ runId });
@@ -101,6 +128,7 @@ export function workbench() {
         response.writeHead(404).end();
       }
     } catch (error) {
+      if (response.headersSent) return response.destroy();
       response.writeHead(400).end(JSON.stringify({ error: error.message }));
     }
   });

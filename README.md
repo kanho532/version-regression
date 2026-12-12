@@ -163,3 +163,9 @@ diagnostics 统计两版诊断和分析范围外的变更，解释结果前需�
 ### 通过 Agent 核对漏选
 
 先调用 `list_experiments` 获取批次 id，支持 offset 和 limit。调用 `compare_strategies` 传入 id、从 1 开始的 sample 和可选 caseId。返回的 total 是批次内样本数。basis 为 NEW_FAILURES 时，可用 targetRun 和 caseId 调用 `explain_run` 查阅 JUnit 断言。LABELED 只代表人工标注。指定 caseId 时 selected、missed、extra 为该用例的布尔标记，召回率等指标始终按整个样本统计。
+
+### 查看浏览器失败证据
+
+执行 `npm run demo:browser` 后，在工作台按「断言失败」筛选，展开 TC-ROUND 可预览失败截图、下载 PNG 和 Playwright 追踪包。下载后在本地执行 `npx playwright show-trace <trace.zip 路径>` 查看操作时间线和网络请求。追踪包可能含页面内容及请求数据，分享前请核对。
+
+工作台仅提供归档结果已登记的 failure.png 和 trace.zip。文件缺失或链接指向其他位置时显示不可用。运行 `npm run test:web` 验证截图解码、追踪包下载与无效证据请求。

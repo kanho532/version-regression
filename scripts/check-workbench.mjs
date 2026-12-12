@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { workbench } from './workbench.mjs';
 
@@ -19,6 +20,22 @@ try {
   await page.locator('details[open] .mismatch').getByText('0.10', { exact: true }).or(
     page.locator('td.mismatch').filter({ hasText: '0.10' })).first().waitFor();
   assert.ok((await page.locator('article').innerText()).includes('DiscountPolicy'));
+  const image = page.getByAltText('TC-ROUND 失败截图');
+  await image.scrollIntoViewIfNeeded();
+  await image.evaluate(img => img.decode());
+  assert.ok(await image.evaluate(img => img.naturalWidth > 0));
+  const evidence = new URL(await image.getAttribute('src'), page.url());
+  for (const [key, value] of [['caseId', 'TC-STOCK'], ['kind', 'run.json'], ['runId', '../plans'], ['caseId', '']]) {
+    const invalid = new URL(evidence);
+    invalid.searchParams.set(key, value);
+    assert.equal((await fetch(invalid)).status, 404);
+  }
+  const pendingDownload = page.waitForEvent('download');
+  await page.getByText(/下载Playwright 追踪包/).first().click();
+  const download = await pendingDownload;
+  assert.equal(download.suggestedFilename(), 'trace.zip');
+  const data = await readFile(await download.path());
+  assert.equal(data.readUInt32LE(), 0x04034b50);
   await page.getByLabel('查找运行').fill('baseline');
   await page.getByText('没有匹配的运行记录').waitFor();
   await page.getByLabel('按结果筛选').selectOption('PASS');
