@@ -7,6 +7,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "demo:maven": "node scripts/check-maven.mjs",
     "test:surefire": "node scripts/check-surefire.mjs",
     "import:surefire": "node scripts/import-results.mjs",
     "history": "node scripts/history-cli.mjs",

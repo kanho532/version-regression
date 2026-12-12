@@ -128,3 +128,9 @@ node scripts/import-results.mjs $planId $sha build-001 bindings.json @reports
 ```
 
 同一构建的全部文件应一次提交。相同文件按 SHA-256 去重。同一计划与构建编号重复导入相同内容复用原记录；改动文件或映射会触发冲突。独立重跑请换构建编号。XML 不足以证明代码版本，系统会校验声明 SHA 与计划目标一致，并在工作台中标识来源。参数化测试名须按报告原文填写，无法唯一匹配的结果进入 unmatched。运行 `npm run test:surefire` 可验证相关规则。
+
+### 用真实 Maven 构建复核金额缺陷
+
+确保 mvn 在 PATH 中并已打包分析器，运行 `npm run demo:maven`。脚本在独立 Git 工作树分别构建 baseline、defect 和 fixed，各执行两条 JUnit Jupiter 用例。用于回测基线的计划从 defect 反向比较至 baseline，确保导入的 SHA 始终是对应计划的目标提交。
+
+每次测试都从本次工作树读取 Surefire XML，重复导入并核对运行编号，再通过工作台共用的查询服务检查实际结果。验收要求基线和修复版均通过，缺陷版只有金额边界失败，失败消息包含期望 0.09 和实测 0.10。缺陷来自可控样例，适合与 Playwright 观察交叉验证。

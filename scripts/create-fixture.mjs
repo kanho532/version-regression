@@ -10,6 +10,11 @@ export function createFixture() {
   const packagePath = join('src', 'main', 'java', 'demo', 'order');
   const code = join(repo, packagePath);
   const source = join(fixtureSources, packagePath);
+  const testPath = join('src', 'test', 'java', 'demo', 'order');
+  mkdirSync(join(repo, testPath), { recursive: true });
+  for (const file of ['pom.xml', join(testPath, 'CheckoutTest.java')]) {
+    writeFileSync(join(repo, file), readFileSync(join(fixtureSources, file)), { flag: 'wx' });
+  }
   mkdirSync(code, { recursive: true });
   for (const file of readdirSync(source)) {
     const content = readFileSync(join(source, file), 'utf8').replace(/\r\n/g, '\n');
