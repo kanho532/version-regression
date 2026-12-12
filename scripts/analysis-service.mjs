@@ -139,3 +139,30 @@ export async function discoverTests({ planId }) {
       sourceCheck: sourceCheck(previous.get(item.test), current.get(item.test)) })),
     warnings: [...base.warnings.map(w => 'BASE ' + w), ...target.warnings.map(w => 'TARGET ' + w)] };
 }
+
+export async function junitDiff({ planId, test, dependency }) {
+  const { analysis } = plans.read(planId);
+  const { baseSha, targetSha, baseTests, targetTests } = analysis;
+  plans.execution(planId, targetSha);
+  if (!baseTests?.sources || !targetTests?.sources) throw Error('此计划缺少测试依赖快照，请重新分析');
+  const before = testIndex(baseTests).get(test);
+  const after = testIndex(targetTests).get(test);
+  if (!after) throw Error('目标版本没有唯一的测试方法');
+  const files = dependency === undefined ? [before?.path, after.path].filter(Boolean)
+    : [dependencyEvidence(before, after).changedDependencies[dependency]];
+  if (!files.every(path => path?.startsWith('src/test/java/') && path.endsWith('.java')
+      && !path.split('/').some(part => !part || part === '..' || part === '.'))) {
+    throw Error('无效的测试依赖序号或路径');
+  }
+  const paths = [...new Set(files)];
+  const result = { planId, test, baseSha, targetSha, paths };
+  if (!analysis.files.some(file => paths.includes(file.oldPath) || paths.includes(file.newPath))) {
+    return { ...result, patch: '', message: '文件内容没有直接变更，请检查引用关系是否变化。' };
+  }
+  const patch = await repositoryCommand(analysis.projectId, [
+    '--literal-pathspecs', 'diff', '--no-ext-diff', '--no-textconv', '--no-color', '--no-renames',
+    '--unified=3', baseSha, targetSha, '--', ...paths
+  ]);
+  if (patch.length > 128000) throw Error('测试差异过大，请在本机 Git 中查看');
+  return { ...result, patch };
+}

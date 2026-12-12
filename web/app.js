@@ -248,7 +248,13 @@ function scheduleReplay(data) {
   return block;
 }
 
-function dependencyRoutes(item) {
+function junitPatch(planId, test, dependency) {
+  const params = new URLSearchParams({ planId, test });
+  if (dependency !== undefined) params.set('dependency', dependency);
+  return patchPanel(dependency === undefined ? '查看测试文件差异' : '查看辅助文件差异', '/api/junit-diff?' + params);
+}
+
+function dependencyRoutes(item, planId) {
   if (!item?.dependencyPaths?.length) return document.createDocumentFragment();
   const details = element('details', null, 'test-routes');
   details.append(element('summary', '查看测试依赖路径 · ' + item.changedDependencies.length + ' 个文件'),
@@ -258,6 +264,7 @@ function dependencyRoutes(item) {
     for (const [label, path] of [['基线', base], ['目标', target]]) {
       details.append(element('p', label + '　' + (path ? path.join(' → ') : '未发现可达路径')));
     }
+    details.append(junitPatch(planId, item.test, item.changedDependencies.indexOf(file)));
   }
   if (item.dependencyPaths.length < item.changedDependencies.length) {
     details.append(element('p', '仅展开前 ' + item.dependencyPaths.length + ' 个文件的路径。'));
@@ -265,7 +272,7 @@ function dependencyRoutes(item) {
   return details;
 }
 
-function schedulePanel(schedule, cases = [], replay) {
+function schedulePanel(schedule, planId, cases = [], replay) {
   const panel = element('details', null, 'schedule');
   panel.append(element('summary', '执行前排序 · ' + (schedule.strategy === 'TOTAL' ? '总覆盖行优先' : '新增覆盖行优先')),
     element('p', '基线提交　' + schedule.baseSha),
@@ -288,7 +295,7 @@ function schedulePanel(schedule, cases = [], replay) {
       '　基线' + (names[before] ?? '结果未记录') + verdict +
       (!comparison && exclusions[binding?.sourceCheck] ? ' · ' + exclusions[binding.sourceCheck] : '') +
       (dependencies.length ? ' · ' + dependencies.join('、') : '')));
-    list.lastElementChild.append(dependencyRoutes(binding));
+    list.lastElementChild.append(dependencyRoutes(binding, planId));
   }
   panel.append(list);
   return panel;
@@ -365,7 +372,7 @@ async function show(run) {
     section.append(heading, element('p', '运行编号　' + report.runId),
       element('p', '实际提交　' + report.sha), element('p', '测试计划　' + report.planId),
       element('p', Object.entries(report.counts).map(([key, count]) => names[key] + ' ' + count).join('　')));
-    if (report.schedule) section.append(schedulePanel(report.schedule, report.cases, report.scheduleReplay));
+    if (report.schedule) section.append(schedulePanel(report.schedule, report.planId, report.cases, report.scheduleReplay));
     if (report.dataset === 'surefire') {
       section.append(element('p', 'Surefire 导入　' + report.source.executionId +
         (report.source.versionSource === 'LOCAL_MAVEN' ? '　本机 Maven 执行，已核对检出提交' : '　提交由导入者声明')));
@@ -527,13 +534,22 @@ function diffPanel(analysisId, file, index) {
   if (!paths.every(path => path.startsWith('src/main/java/') && path.endsWith('.java'))) {
     return element('p', title);
   }
+  return patchPanel(title, '/api/diff?' + new URLSearchParams({ analysisId, index }));
+}
+
+function patchPanel(title, url) {
   const panel = element('details', null, 'diff');
   const code = element('pre', '正在读取差异…');
   panel.append(element('summary', title), code);
   panel.ontoggle = async () => {
     if (!panel.open || panel.dataset.loaded) return;
     try {
-      const { patch } = await query('/api/diff?' + new URLSearchParams({ analysisId, index }));
+      const { patch, message } = await query(url);
+      if (!patch) {
+        code.textContent = message || '无文本差异';
+        panel.dataset.loaded = 'true';
+        return;
+      }
       code.replaceChildren(...patch.split('\n').map(line => {
         const style = line.startsWith('+') ? 'added' : line.startsWith('-') ? 'removed' : '';
         return element('span', line + '\n', style);
@@ -989,7 +1005,7 @@ function renderReview(result) {
   draft = result.draft;
   const { baseSha, targetSha, changes, unboundTypes, diagnostics } = result.analysis;
   const summary = element('div');
-  if (draft.schedule) summary.append(schedulePanel(draft.schedule));
+  if (draft.schedule) summary.append(schedulePanel(draft.schedule, draft.planId));
   summary.append(element('code', baseSha.slice(0, 10) + ' → ' + targetSha.slice(0, 10)),
     element('p', '变更类型 ' + changes.length + ' 个　' + changes.map(change => change.type).join('、')));
   if (unboundTypes.length) summary.append(element('p', '未直接绑定用例　' + unboundTypes.join('、')));
@@ -1049,7 +1065,10 @@ byId('discover-junit').onclick = () => perform('正在读取两版测试源码�
         (method.changedDependencies.length ? ' · ' + method.changedDependencies.join('、') : '')
         : requiredTest ? '未找到计划指定的方法 ' + requiredTest : '';
       if (routes.dataset.method !== select.value) {
-        routes.replaceChildren(dependencyRoutes(method));
+        routes.replaceChildren();
+        if (method) {
+          routes.append(junitPatch(data.planId, method.test), dependencyRoutes(method, data.planId));
+        }
         routes.dataset.method = select.value;
       }
       if (method) used.add(method.test);

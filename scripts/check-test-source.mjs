@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { createFixture } from './create-fixture.mjs';
 import { analyze, git, java, root, run, writeJson } from './runtime.mjs';
 import { PlanStore } from './plans.mjs';
-import { discoverTests } from './analysis-service.mjs';
+import { discoverTests, junitDiff } from './analysis-service.mjs';
 import { compareReports, explainRun, explainSchedule } from './queries.mjs';
 import { prepareSchedule, saveSchedule } from './baseline-order.mjs';
 import { importDocuments } from './surefire.mjs';
@@ -36,6 +36,11 @@ const catalog = JSON.parse(readFileSync(join(root, 'fixtures/catalog.json')));
 const draft = store.draft({ ...changed, projectId }, catalog);
 const plan = store.confirm(draft.planId);
 const discovered = await discoverTests(plan);
+const direct = await junitDiff({ planId: plan.planId, test });
+assert.match(direct.patch, /^-.*0\.09/m);
+assert.match(direct.patch, /^\+.*0\.11/m);
+await assert.rejects(junitDiff({ planId: draft.planId, test }), /confirmation/);
+await assert.rejects(junitDiff({ planId: plan.planId, test, dependency: 0 }), /无效/);
 assert.equal(discovered.methods.find(m => m.test === test).sourceCheck, 'TEST_METHOD_CHANGED');
 assert.equal(discovered.methods.find(m => m.test.endsWith('#ordinaryOrder')).sourceCheck, 'UNCHANGED');
 const xml = (method, body = '') => Buffer.from('<testsuite><testcase classname="demo.order.CheckoutTest" name="' +
@@ -171,6 +176,14 @@ if (process.argv.includes('--browser')) {
     assert.equal(method.sourceCheck, 'TEST_DEPENDENCY_CHANGED');
     assert.deepEqual(method.dependencyPaths[0].target, ['src/test/java/checks/Inherit.java',
       'src/test/java/support/Fixture.java', 'src/test/java/support/Rules.java']);
+    const diff = args => client.callTool({ name: 'junit_diff', arguments: { planId: confirmed.planId,
+      test: method.test, ...args } });
+    const patch = (await diff({ dependency: 0 })).structuredContent;
+    assert.deepEqual(patch.paths, ['src/test/java/support/Rules.java']);
+    assert.match(patch.patch, /return 2;/);
+    assert.equal((await diff({})).structuredContent.patch, '');
+    assert.equal((await diff({ dependency: 1 })).isError, true);
+    assert.equal((await diff({ test: '../Rules.java' })).isError, true);
   } finally {
     await client.close();
   }
@@ -182,7 +195,12 @@ if (process.argv.includes('--browser')) {
     browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     page.setDefaultTimeout(10000);
-    await page.goto('http://127.0.0.1:' + server.address().port);
+    const url = 'http://127.0.0.1:' + server.address().port;
+    const params = new URLSearchParams({ planId: confirmed.planId, test: 'checks.Inherit#check' });
+    for (const invalid of ['dependency=-1', 'dependency=7', 'path=src/main/java/Other.java']) {
+      assert.equal((await fetch(url + '/api/junit-diff?' + params + '&' + invalid)).status, 400);
+    }
+    await page.goto(url);
     const click = name => page.getByRole('button', { name, exact: true }).click();
     await click('计划历史');
     await page.getByLabel('搜索计划').fill(confirmed.planId);
@@ -193,7 +211,10 @@ if (process.argv.includes('--browser')) {
     const select = page.locator('#junit-methods select');
     await select.selectOption('checks.Inherit#check');
     const routes = page.locator('#junit-methods .test-routes');
-    await routes.locator('summary').click();
+    await routes.locator(':scope > summary').click();
+    await routes.getByText('查看辅助文件差异').click();
+    await routes.locator('.added').filter({ hasText: 'return 2;' }).waitFor();
+    await routes.locator('.removed').filter({ hasText: 'return 1;' }).waitFor();
     for (const side of ['基线', '目标']) {
       await routes.getByText(side + '　src/test/java/checks/Inherit.java → src/test/java/support/Fixture.java → src/test/java/support/Rules.java').waitFor();
     }

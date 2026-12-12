@@ -425,3 +425,9 @@ npm run maven:plan -- $ordered.planId .local/methods.json --execute $sha --cover
 工作台「绑定 Maven 测试方法」和新排序计划的「执行前排序」可展开「查看测试依赖路径」。Agent 工具 discover_junit 的方法记录与 explain_schedule 的 baseline 证据中，dependencyPaths 按变化文件返回 file、base 和 target。每一侧从测试源码开始，沿文件引用逐步到达变化文件。某一侧不可达时对应值为 null，不能据此断言文件已删除。
 
 路径采用广度优先搜索。邻接文件按路径排序，等长时取先发现的一条。每个方法最多列出前 20 个变化文件的路径，changedDependencies 仍保留完整路径名列表。旧排序计划没有路径时仍展示原有证据。运行 `npm run test:test-source -- --browser` 验证双版本路径、循环引用、MCP 查询和移动端切换。
+
+### 复核测试与辅助文件差异
+
+打开确认计划的「绑定 Maven 测试方法」，选择方法后展开「查看测试文件差异」。若有变化的辅助文件，展开「查看测试依赖路径」并选择「查看辅助文件差异」。已保存的排序计划及对应运行也可从依赖路径打开辅助文件差异。仅引用关系变化时，辅助文件本身可能没有直接改动。
+
+MCP 只读工具 `junit_diff({ planId, test })` 返回测试所在文件的 Git 差异，包含文件中其他方法的改动。传入 `dependency` 可查看 discover_junit 所列 changedDependencies 的指定项，序号从 0 开始。工具不接收自定义文件路径或提交号。差异从登记仓库的计划提交读取，需要两版测试依赖快照以及仍然可用的 Git 历史。超过 128000 个字符的差异需在本机 Git 查看。
