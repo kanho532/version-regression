@@ -63,6 +63,6 @@ export function getImpact({ planId, caseId }) {
   const plan = new PlanStore().read(planId);
   const items = plan.items.filter(item => !caseId || item.caseId === caseId);
   if (!items.length && caseId) throw new Error('Unknown case ID in this plan');
-  const { baseSha, targetSha, changes, unboundTypes, removedTypes, diagnostics } = plan.analysis;
-  return { planId, status: plan.status, baseSha, targetSha, changes, unboundTypes, removedTypes, diagnostics, items };
+  const { baseSha, targetSha, changes, serviceChanges, unboundTypes, removedTypes, diagnostics } = plan.analysis;
+  return { planId, status: plan.status, baseSha, targetSha, changes, serviceChanges, unboundTypes, removedTypes, diagnostics, items };
 }

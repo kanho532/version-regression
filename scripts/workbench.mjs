@@ -106,9 +106,9 @@ export function workbench() {
         response.end(JSON.stringify(plans.list(filters)));
       } else if (url.pathname === '/api/plan') {
         const plan = plans.read(planId.parse(url.searchParams.get('planId')));
-        const { baseSha, targetSha, projectId, catalogVersion, analysisId, files, changes, unboundTypes, diagnostics } = plan.analysis;
+        const { baseSha, targetSha, projectId, catalogVersion, analysisId, files, changes, serviceChanges, unboundTypes, diagnostics } = plan.analysis;
         response.end(JSON.stringify({ planId: plan.planId, status: plan.status, items: plan.items, targetSha,
-          analysis: { baseSha, targetSha, projectId, catalogVersion, analysisId, files, changes, unboundTypes, diagnostics },
+          analysis: { baseSha, targetSha, projectId, catalogVersion, analysisId, files, changes, serviceChanges, unboundTypes, diagnostics },
           options: plan.status === 'CONFIRMED' ? await executionOptions(plan) : undefined }));
       } else if (url.pathname === '/api/catalog') {
         response.end(JSON.stringify(await projectCatalog(url.searchParams.get('projectId'))));

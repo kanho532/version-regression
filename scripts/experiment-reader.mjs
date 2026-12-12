@@ -15,6 +15,7 @@ const version = { base: z.string(), target: z.string(), baseSha: z.string(), tar
 const labels = z.array(z.object({ ...version, rows, relevant: ids, reason: z.string(), warnings: z.number() })).nonempty();
 const dispatch = z.array(z.object({
   ...version, rows, relevant: ids, outsideJavaScope: z.number().int().nonnegative(),
+  serviceChanges: z.array(z.object({ path: z.string(), before: ids, after: ids, affectedProviders: ids })).optional(),
   observations: z.array(z.object({ id: z.string(), expected: z.number(), before: z.number(), after: z.number() })),
   paths: z.array(z.object({ id: z.string(), side: z.enum(['BASE', 'TARGET']),
     edges: z.array(z.object({ from: z.string(), to: z.string(), kind: z.string(), path: z.string(), line: z.number() }))

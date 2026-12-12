@@ -42,6 +42,10 @@ try {
   await panel.getByText('漏选　Checkout、ReferenceClient').waitFor();
   await panel.getByRole('button', { name: '双版本三层' }).click();
   await panel.getByText('漏选　无').waitFor();
+  await page.locator('#sample').selectOption('2');
+  await panel.getByText('基线顺序　shop.Promo → shop.DefaultRate').waitFor();
+  await panel.getByText('目标顺序　shop.DefaultRate → shop.Promo').waitFor();
+  assert.equal(await panel.locator('.dispatch td.FAIL').count(), 2);
   assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
   await choose('junit-');
   await panel.getByText('查看目标运行').click();

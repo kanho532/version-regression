@@ -435,6 +435,17 @@ const caseList = ids => ids.join('、') || '无';
 let samples = [];
 let labRequest = 0;
 
+function serviceEvidence(block, services = []) {
+  for (const service of services) {
+    const panel = element('section');
+    panel.append(element('strong', '服务提供者变更'), element('br'), element('code', service.path),
+      element('p', '基线顺序　' + (service.before.join(' → ') || '无')),
+      element('p', '目标顺序　' + (service.after.join(' → ') || '无')),
+      element('p', '纳入分析　' + caseList(service.affectedProviders), 'path'));
+    block.append(panel);
+  }
+}
+
 function dispatchEvidence(item) {
   const block = element('div', null, 'dispatch');
   block.append(element('p', '新增失败　' + caseList(item.relevant)));
@@ -451,6 +462,7 @@ function dispatchEvidence(item) {
   const wrap = element('div', null, 'scroll-table');
   wrap.append(table);
   block.append(wrap);
+  serviceEvidence(block, item.serviceChanges);
   const paths = element('details');
   paths.append(element('summary', '查看接口候选路径（' + item.paths.length + '）'));
   for (const path of item.paths) {
@@ -650,6 +662,7 @@ function renderReview(result) {
   summary.append(element('code', baseSha.slice(0, 10) + ' → ' + targetSha.slice(0, 10)),
     element('p', '变更类型 ' + changes.length + ' 个　' + changes.map(change => change.type).join('、')));
   if (unboundTypes.length) summary.append(element('p', '未直接绑定用例　' + unboundTypes.join('、')));
+  serviceEvidence(summary, result.analysis.serviceChanges);
   const issues = [...diagnostics.base, ...diagnostics.target];
   if (issues.length || diagnostics.outsideJavaScope.length) {
     summary.append(element('p', '解析诊断 ' + issues.length + ' 条，范围外文件 ' +

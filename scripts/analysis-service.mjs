@@ -58,9 +58,9 @@ export async function analyzeVersions({ projectId, base, target, depth = 3 }) {
     });
     const analysis = { ...JSON.parse(stdout), projectId, catalogVersion };
     const { planId: analysisId } = analyses.save({ analysis, catalog });
-    const { baseSha, targetSha, changes, unboundTypes, diagnostics } = analysis;
+    const { baseSha, targetSha, changes, serviceChanges, unboundTypes, diagnostics } = analysis;
     const files = analysis.files.map(({ kind, oldPath, newPath }) => ({ kind, oldPath, newPath }));
-    return { analysisId, projectId, baseSha, targetSha, changes, files, unboundTypes, diagnostics };
+    return { analysisId, projectId, baseSha, targetSha, changes, serviceChanges, files, unboundTypes, diagnostics };
   } finally {
     await rm(task, { recursive: true, force: true });
   }

@@ -36,6 +36,11 @@ try {
       assert.equal(removed.paths[0].edges[0].kind, 'INTERFACE_DISPATCH');
       assert.equal(removed.rows.find(r => r.strategy === 'target3').missed, true);
       assert.equal(removed.rows.find(r => r.strategy === 'dual3').missed, false);
+      if (all.total >= 3) {
+        const config = (await compare({ id, sample: 3 })).structuredContent;
+        assert.deepEqual(config.serviceChanges[0].after, ['shop.DefaultRate', 'shop.Promo']);
+        assert.deepEqual(config.relevant, ['Checkout', 'ReferenceClient']);
+      }
     }
     const caseId = all.relevant[0] ?? all.rows.find(r => r.strategy === 'full').selected[0];
     const single = (await compare({ id, caseId })).structuredContent;
