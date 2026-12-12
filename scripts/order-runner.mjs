@@ -15,12 +15,12 @@ const checkoutCases = {
 function buildVersion(repo, sha, directory) {
   const classes = join(directory, 'classes');
   mkdirSync(classes, { recursive: true });
-  const sources = git(repo, 'ls-tree', '-r', '--name-only', sha, '--', 'src/main/java')
+  const sources = git(repo, '--no-replace-objects', 'ls-tree', '-r', '--name-only', sha, '--', 'src/main/java')
     .trim().split('\n').filter((path) => path.endsWith('.java'));
   const files = sources.map((path) => {
     assert.match(path, /^src\/main\/java\/demo\/order\/[A-Za-z]+\.java$/);
     const file = join(directory, path.split('/').at(-1));
-    writeFileSync(file, git(repo, 'show', sha + ':' + path));
+    writeFileSync(file, git(repo, '--no-replace-objects', 'show', sha + ':' + path));
     return file;
   });
   run(javac, ['--release', '21', '-encoding', 'UTF-8', '-d', classes, ...files]);

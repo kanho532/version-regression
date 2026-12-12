@@ -3,6 +3,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { explainRun, getImpact, listRuns } from './queries.mjs';
 import { analyzeVersions, draftPlan, projects } from './analysis-service.mjs';
+import { requestStatus, runPlan } from './execution-service.mjs';
 
 const server = new McpServer({ name: 'version-regression', version: '0.1.0' });
 const planId = z.string().regex(/^[a-f0-9]{64}$/);
@@ -19,6 +20,13 @@ function registerTool(name, description, inputSchema, query, readOnlyHint = true
 }
 
 const revision = z.string().trim().min(1).max(256);
+const requestId = z.string().trim().min(1).max(128);
+registerTool('run_plan', '运行已确认且已登记的订单样例计划。重试请复用请求编号。', {
+  requestId, planId, targetSha: z.string().regex(/^[a-f0-9]{40}$/),
+}, runPlan, false);
+registerTool('get_status', '按请求编号查看执行状态、运行编号和计数。', {
+  requestId,
+}, requestStatus);
 registerTool('list_projects', '列出已登记的本地项目编号。', {}, async () => ({
   projectIds: (await projects()).map(project => project.id),
 }));

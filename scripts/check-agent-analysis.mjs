@@ -39,6 +39,24 @@ try {
   assert.equal(impact.status, 'CONFIRMED');
   assert.equal(impact.targetSha, analysis.targetSha);
   assert.deepEqual(impact.items, draft.items);
+  const execution = { requestId: 'test-' + analysis.analysisId, planId: confirmed.planId,
+    targetSha: analysis.targetSha };
+  const denied = await client.callTool({ name: 'run_plan', arguments: execution });
+  assert.equal(denied.isError, true);
+  if (process.argv.includes('--browser')) {
+    writeJson(registry, [{ id: 'order', repo, catalog, orderFixtureCommits: [analysis.targetSha] }]);
+    const attempts = await Promise.all([call('run_plan', execution), call('run_plan', execution)]);
+    assert.equal(attempts[0].runId, attempts[1].runId);
+    const status = await call('get_status', { requestId: execution.requestId });
+    assert.equal(status.status, 'FAIL', status.error);
+    assert.equal(status.counts.FAIL, 1);
+    assert.equal(status.counts.PASS, 1);
+    assert.deepEqual(await call('run_plan', execution), status);
+    const report = await call('explain_run', { runId: status.runId, caseId: 'TC-ROUND' });
+    assert.equal(report.cases[0].assertions[1].actual, 10);
+    assert.equal((await call('list_runs', { planId: confirmed.planId })).total, 1);
+    console.log('Verified single execution, replay and evidence: ' + status.runId);
+  }
   console.log('MCP project selection, immutable catalog, CLI confirmation and retrieval passed.');
 } finally {
   await client.close();

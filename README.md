@@ -91,3 +91,15 @@ if (!(Test-Path .local/projects.json)) {
 已有列表时可追加具有唯一 id、repo、catalog 的对象。相对路径从工作台根目录解析。MCP 宿主需能找到 JDK 21+ 和已构建的 JAR。可通过环境变量 REGRESSION_PROJECTS 指定单独的登记文件。
 
 先调用 list_projects，再调用 analyze_versions，参数示例为 `{"projectId":"order","base":"baseline","target":"defect","depth":3}`。调用 draft_plan 时传入返回的 analysisId。分析保存了当时的用例目录，即使用例库随后发生变化，仍可恢复同一份推荐。确认步骤使用上文的命令行入口。执行 `node scripts/check-agent-analysis.mjs` 验证从 Agent 到命令行再回查的全过程。
+
+## 通过 MCP 执行已确认的订单测试
+
+当前执行器仅支持仓库自带的订单样例。只有明确写入本地登记文件 orderFixtureCommits 数组的可信样例提交才可编译运行。不要把未知项目提交加入这个列表。可在上方登记样例时使用以下 PowerShell 表达式生成登记对象，保留已有项目条目。
+
+```powershell
+@{id='order'; repo=$repo; catalog='fixtures/catalog.json'; orderFixtureCommits=@(git -C $repo rev-parse defect)}
+```
+
+确认计划后调用 run_plan，传入已确认的 planId、完整 targetSha 和唯一 requestId。运行通过本机 Playwright 浏览器访问回环地址。首次调用等待执行完成，重复请求复用运行编号；如需独立复跑，请换用新 requestId。get_status 按 requestId 返回状态和计数，explain_run 按 runId 展开证据。执行进程异常退出且未归档时，状态为 INTERRUPTED，可采用新请求编号复跑。
+
+在已配置浏览器和 JDK 的环境中执行 `node scripts/check-agent-analysis.mjs --browser`，自动验证未登记目标被拒绝、同一请求的并发去重、复查与金额断言。该测试在独立样例目录写登记文件。
