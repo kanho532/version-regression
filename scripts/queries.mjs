@@ -205,3 +205,46 @@ export function explainSchedule({ planId, runId, caseId }, store = new PlanStore
   }
   return summary;
 }
+
+// Use the selected run as a fixed contract. Never chain comparisons across revisions.
+export function summarizeRepeats(anchor, reports, caseId) {
+  const { runId, sha, scope, dataset } = anchor;
+  if (!sha || !scope || !dataset) throw Error('缺少运行归档范围或提交信息');
+  const rows = new Map(anchor.cases.filter(c => !caseId || c.caseId === caseId).map(c => [c.caseId, {
+    caseId: c.caseId, title: c.title, revision: c.revision, pass: 0, fail: 0, excluded: 0, observations: []
+  }]));
+  if (!rows.size) throw Error('当前计划没有对应的用例');
+  const seen = new Set();
+  const runs = [];
+  for (const report of [anchor, ...reports]) {
+    if (report.sha !== sha || report.scope !== scope || report.dataset !== dataset || seen.has(report.runId)) continue;
+    seen.add(report.runId);
+    runs.push({ runId: report.runId, recordedAt: report.recordedAt, planId: report.planId,
+      versionSource: report.source?.versionSource });
+    for (const c of compareReports(anchor, report).cases) {
+      const row = rows.get(c.caseId);
+      if (!row) continue;
+      const reason = report === anchor && ['PASS', 'FAIL'].includes(c.after) ? undefined : c.reason;
+      if (reason) row.excluded++;
+      else if (c.after === 'PASS') row.pass++;
+      else row.fail++;
+      row.observations.push({ runId: report.runId, status: c.after, reason });
+    }
+  }
+  const counts = { MIXED: 0, ALL_FAIL: 0, ALL_PASS: 0, INSUFFICIENT: 0 };
+  for (const row of rows.values()) {
+    row.pattern = row.pass + row.fail < 2 ? 'INSUFFICIENT' : row.pass && row.fail ? 'MIXED'
+      : row.fail ? 'ALL_FAIL' : 'ALL_PASS';
+    counts[row.pattern]++;
+  }
+  return { runId, sha, scope, dataset, runs, counts, cases: [...rows.values()] };
+}
+
+export function repeatResults({ runId, caseId }) {
+  const archive = history();
+  const anchor = explainRun({ runId, caseId }, archive);
+  const reports = archive.reports.filter(r => r.runId !== runId && r.status !== 'LEGACY' &&
+    r.sha === anchor.sha && r.scope === anchor.scope && r.dataset === anchor.dataset)
+    .map(r => explainRun({ runId: r.runId }, archive));
+  return summarizeRepeats(anchor, reports, caseId);
+}

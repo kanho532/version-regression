@@ -149,6 +149,58 @@ const exclusions = { TEST_ADDED: '目标版本新增测试', TEST_REMOVED: '目�
   TEST_CONTEXT_CHANGED: '测试共享上下文已变化', NO_BASELINE_VERDICT: '旧计划未记录基线结果', DIFFERENT_EXECUTOR: '执行器不同', CATALOG_CHANGED: '目录增删', REVISION_CHANGED: '用例修订变化',
   NO_VERDICT: '缺少可比结论', CONTRACT_CHANGED: '用例定义或判定规则变化' };
 
+function repeatPanel(target) {
+  const panel = element('details', null, 'repeat-results');
+  const summary = element('summary', '同一提交的重复运行');
+  const body = element('div');
+  body.setAttribute('aria-live', 'polite');
+  panel.append(summary, body);
+  let request = 0;
+  panel.ontoggle = async () => {
+    const current = ++request;
+    if (!panel.open) return;
+    body.textContent = '正在核对用例修订、断言与测试源码…';
+    try {
+      const data = await query('/api/repeats?' + new URLSearchParams({ runId: target.runId }));
+      if (current !== request) return;
+      const patterns = { MIXED: '通过与失败并存', ALL_FAIL: '重复失败', ALL_PASS: '重复通过', INSUFFICIENT: '可比结果不足' };
+      body.replaceChildren(element('p', '同一提交共 ' + data.runs.length + ' 次运行，含当前记录。以当前运行的判定条件为准，至少需要两次可比结果。'),
+        element('p', '结果波动可能与环境、数据或执行顺序有关。外部报告的提交由导入者声明。'));
+      const runs = new Map(data.runs.map(r => [r.runId, r]));
+      for (const item of data.cases) {
+        const row = element('details');
+        row.open = item.pattern === 'MIXED';
+        row.append(element('summary', item.caseId + ' · ' + patterns[item.pattern] + '　通过 ' + item.pass +
+          '　失败 ' + item.fail + '　排除 ' + item.excluded, item.pattern === 'MIXED' ? 'mismatch' : ''));
+        row.append(element('p', item.title + ' · v' + item.revision));
+        for (const observation of item.observations) {
+          const run = runs.get(observation.runId);
+          const entry = element('p', (names[observation.status] ?? observation.status) + ' · ' +
+            new Date(run.recordedAt).toLocaleString('zh-CN') +
+            (observation.reason ? ' · 排除原因　' + (exclusions[observation.reason] ?? observation.reason) : ''));
+          if (run.runId === data.runId) entry.append(element('code', '　当前运行 ' + run.runId));
+          else {
+            const open = element('button', run.runId);
+            open.type = 'button';
+            open.onclick = () => {
+              byId('search').value = run.runId;
+              byId('status').value = '';
+              selectedId = run.runId;
+              filter();
+            };
+            entry.append(element('br'), open);
+          }
+          row.append(entry);
+        }
+        body.append(row);
+      }
+    } catch (error) {
+      if (current === request) body.textContent = error.message;
+    }
+  };
+  return panel;
+}
+
 function comparisonPanel(target) {
   const panel = element('details', null, 'run-comparison');
   panel.append(element('summary', '与其他运行对比'));
@@ -389,7 +441,7 @@ async function show(run) {
     }
     if (report.error) section.append(element('p', report.error, 'mismatch'));
     if (report.unmatched.length) section.append(element('p', '未匹配结果 ' + report.unmatched.length + ' 条', 'mismatch'));
-    detail.replaceChildren(section, comparisonPanel(report), element('h3', '用例与证据'),
+    detail.replaceChildren(section, comparisonPanel(report), repeatPanel(report), element('h3', '用例与证据'),
       ...report.cases.map(item => caseView(item, report.runId, report.methodChanges ?? [])));
   } catch (error) {
     if (current === revision) detail.textContent = error.message;

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { compareReports } from './queries.mjs';
+import { compareReports, summarizeRepeats } from './queries.mjs';
 
 const item = { caseId: 'A', revision: 1, title: 'Checkout', status: 'PASS',
   assertions: [{ field: 'total', expected: 9, actual: 9 }], types: ['Order'] };
@@ -21,3 +21,20 @@ assert.equal(compareReports(base, report({ caseId: 'B' })).counts.UNCOMPARABLE, 
 assert.throws(() => compareReports(base, { ...failed, scope: 'project:other' }));
 assert.throws(() => compareReports(base, { ...failed, dataset: 'surefire' }));
 console.log('Verified result transitions, missing verdicts and changed contracts.');
+
+const anchor = { ...base, sha: 'a'.repeat(40), runId: 'one' };
+const sample = (id, change) => ({ ...anchor, ...report(change), runId: id });
+const repeated = summarizeRepeats(anchor, [
+  anchor, sample('two', failed.cases[0]), sample('two', {}), sample('three', { revision: 2 }),
+  sample('four', { status: 'ERROR' }), sample('five', { caseId: 'B' }),
+  sample('six', { assertions: [] }), { ...anchor, runId: 'different', sha: 'b'.repeat(40) },
+  { ...anchor, runId: 'external', dataset: 'surefire' }, { ...anchor, runId: 'other', scope: 'other' }
+]);
+assert.equal(repeated.runs.length, 6);
+const [row] = repeated.cases;
+assert.deepEqual([row.pattern, row.pass, row.fail, row.excluded], ['MIXED', 1, 1, 4]);
+assert.deepEqual(row.observations.slice(2).map(o => o.reason),
+  ['REVISION_CHANGED', 'NO_VERDICT', 'CATALOG_CHANGED', 'CONTRACT_CHANGED']);
+assert.equal(summarizeRepeats(anchor, []).cases[0].pattern, 'INSUFFICIENT');
+assert.throws(() => summarizeRepeats(anchor, [], 'B'));
+console.log('Verified mixed repeat outcomes, scope isolation, duplicate IDs and exclusions.');

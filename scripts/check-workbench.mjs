@@ -37,6 +37,14 @@ try {
   const data = await readFile(await download.path());
   assert.equal(data.readUInt32LE(), 0x04034b50);
   const group = evidence.searchParams.get('runId').split('/')[0];
+  await page.getByText('同一提交的重复运行').click();
+  const repeats = page.locator('.repeat-results');
+  await repeats.getByText(/TC-ROUND · 重复失败/).click();
+  await repeats.getByRole('button', { name: group + '/defect-repeat', exact: true }).waitFor();
+  assert.equal(await repeats.getByText(group + '/baseline').count(), 0);
+  await repeats.getByText(/TC-NORMAL · 重复通过/).waitFor();
+  await repeats.getByText(/TC-STOCK · 可比结果不足/).waitFor();
+  await page.getByText('同一提交的重复运行').click();
   await page.getByText('与其他运行对比').click();
   const baseline = page.getByLabel('对比基线运行');
   const comparison = page.locator('.run-comparison');

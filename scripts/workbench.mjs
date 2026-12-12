@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { root } from './runtime.mjs';
 import { history } from './history.mjs';
-import { comparisonEvidence, compareRuns, explainRun, explainSchedule } from './queries.mjs';
+import { repeatResults, comparisonEvidence, compareRuns, explainRun, explainSchedule } from './queries.mjs';
 import { z } from 'zod';
 import { importTests, catalogTests, junitDiff, discoverTests, analyzeVersions, draftPlan, projects, revisions, sourceDiff, projectCatalog, reviseCase } from './analysis-service.mjs';
 import { PlanStore } from './plans.mjs';
@@ -186,6 +186,8 @@ export function workbench() {
           'Content-Type': 'text/html; charset=utf-8',
           'Content-Disposition': 'attachment; filename="comparison-' + pair.target.planId.slice(0, 12) + '.html"'
         }).end(html);
+      } else if (url.pathname === '/api/repeats') {
+        response.end(JSON.stringify(repeatResults({ runId: url.searchParams.get('runId') })));
       } else if (url.pathname === '/api/compare-runs') {
         response.end(JSON.stringify(compareRuns({ baseRun: url.searchParams.get('baseRun'),
           targetRun: url.searchParams.get('targetRun') })));

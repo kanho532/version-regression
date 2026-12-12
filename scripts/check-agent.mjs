@@ -9,7 +9,7 @@ const transport = new StdioClientTransport({ command: process.execPath, args: [j
 await client.connect(transport);
 try {
   const { tools } = await client.listTools();
-  for (const name of ['measured_timing', 'explain_schedule', 'list_plans', 'list_runs', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies', 'execution_options']) {
+  for (const name of ['measured_timing', 'explain_schedule', 'list_plans', 'list_runs', 'repeat_results', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies', 'execution_options']) {
     assert.ok(tools.some(tool => tool.name === name && tool.annotations.readOnlyHint));
   }
   const timing = args => client.callTool({ name: 'measured_timing', arguments: args });
@@ -111,6 +111,10 @@ try {
   } else if (process.argv[2] && !process.argv[2].startsWith('order-')) {
     const runId = process.argv[2];
     if (runId.endsWith('/defect-first')) {
+      const repeats = await client.callTool({ name: 'repeat_results', arguments: { runId, caseId: 'TC-ROUND' } });
+      assert.equal(repeats.structuredContent.cases.length, 1);
+      assert.equal(repeats.structuredContent.cases[0].pattern, 'ALL_FAIL');
+      assert.ok(repeats.structuredContent.cases[0].fail >= 2);
       const group = runId.split('/')[0];
       for (const [a, b, category] of [['baseline', 'defect-first', 'NEW_FAILURE'],
         ['defect-first', 'defect-repeat', 'PERSISTENT_FAILURE'], ['defect-repeat', 'fixed', 'FIXED']]) {

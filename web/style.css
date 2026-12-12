@@ -141,3 +141,5 @@ header div { flex-wrap:wrap; }
 .target-hint small { display:block; margin:4px 0 10px 22px; }
 
 .maven-commands pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px; background:#f6f8fa; user-select:all; }
+
+.repeat-results, .repeat-results button { max-width:100%; overflow-wrap:anywhere; white-space:normal; }
