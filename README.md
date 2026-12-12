@@ -75,3 +75,19 @@ MCP 客户端以 stdio 启动 `node`，唯一参数为本仓库 `scripts/agent.m
 3. 调用 `get_impact`，传入 planId 和可选的 caseId，核对提交、依赖路径、调整理由和覆盖缺口。
 
 运行浏览器验收后，使用 `node scripts/check-agent.mjs checkout-XXXXXX/defect-first` 核对该次样例的金额断言、截图、轨迹和两层依赖路径。将 checkout-XXXXXX 换成实际运行目录名。
+
+## 从 Agent 发起版本分析
+
+在项目根目录的 PowerShell 中创建独立的样例仓库。以下命令只在首次配置时写入本地项目列表。
+
+```powershell
+$repo = node scripts/create-fixture.mjs
+if (!(Test-Path .local/projects.json)) {
+    ConvertTo-Json -InputObject @(@{id='order'; repo=$repo; catalog='fixtures/catalog.json'}) |
+        Set-Content -Encoding utf8NoBOM .local/projects.json
+}
+```
+
+已有列表时可追加具有唯一 id、repo、catalog 的对象。相对路径从工作台根目录解析。MCP 宿主需能找到 JDK 21+ 和已构建的 JAR。可通过环境变量 REGRESSION_PROJECTS 指定单独的登记文件。
+
+先调用 list_projects，再调用 analyze_versions，参数示例为 `{"projectId":"order","base":"baseline","target":"defect","depth":3}`。调用 draft_plan 时传入返回的 analysisId。分析保存了当时的用例目录，即使用例库随后发生变化，仍可恢复同一份推荐。确认步骤使用上文的命令行入口。执行 `node scripts/check-agent-analysis.mjs` 验证从 Agent 到命令行再回查的全过程。

@@ -1,0 +1,58 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { java, root } from './runtime.mjs';
+import { PlanStore } from './plans.mjs';
+
+const execute = promisify(execFile);
+const analyses = new PlanStore(join(root, '.local', 'analyses'));
+const plans = new PlanStore();
+
+export async function projects() {
+  const file = process.env.REGRESSION_PROJECTS || join(root, '.local', 'projects.json');
+  try {
+    const entries = JSON.parse(await readFile(file, 'utf8'));
+    if (!Array.isArray(entries) || entries.some(entry => !entry || typeof entry.id !== 'string'
+        || !/^[A-Za-z0-9_-]+$/.test(entry.id) || typeof entry.repo !== 'string'
+        || !entry.repo || typeof entry.catalog !== 'string' || !entry.catalog)
+        || new Set(entries.map(entry => entry.id)).size !== entries.length) {
+      throw new Error('Expected unique project IDs with repo and catalog paths');
+    }
+    return entries;
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+}
+
+export async function analyzeVersions({ projectId, base, target, depth = 3 }) {
+  const project = (await projects()).find(entry => entry.id === projectId);
+  if (!project) throw new Error('Unknown project ID');
+  const repo = await realpath(resolve(root, project.repo));
+  await realpath(join(repo, '.git'));
+  const catalog = JSON.parse(await readFile(resolve(root, project.catalog), 'utf8'));
+  const workspace = join(root, '.local', 'tasks');
+  await mkdir(workspace, { recursive: true });
+  const task = await mkdtemp(join(workspace, 'analysis-'));
+  try {
+    const snapshot = join(task, 'catalog.json');
+    await writeFile(snapshot, JSON.stringify(catalog));
+    const { stdout } = await execute(java, ['-jar', join(root, 'target', 'version-regression.jar'),
+      repo, base, target, snapshot, String(depth)], {
+      cwd: root, timeout: 90_000, maxBuffer: 32 * 1024 * 1024, windowsHide: true,
+    });
+    const analysis = { ...JSON.parse(stdout), projectId };
+    const { planId: analysisId } = analyses.save({ analysis, catalog });
+    const { baseSha, targetSha, changes, unboundTypes, diagnostics } = analysis;
+    return { analysisId, projectId, baseSha, targetSha, changes, unboundTypes, diagnostics };
+  } finally {
+    await rm(task, { recursive: true, force: true });
+  }
+}
+
+export function draftPlan({ analysisId }) {
+  const { analysis, catalog } = analyses.read(analysisId);
+  const { planId, items, status } = plans.draft({ ...analysis, analysisId }, catalog);
+  return { planId, status, analysisId, items };
+}
