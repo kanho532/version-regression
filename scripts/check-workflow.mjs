@@ -68,6 +68,7 @@ try {
   await page.locator('.diff .removed').filter({ hasText: 'BigDecimal.valueOf(quantity)' }).waitFor();
   await page.getByRole('checkbox', { name: /库存余量/ }).check();
   await page.getByPlaceholder('填写调整理由').filter({ visible: true }).fill('验证库存');
+  const confirmation = page.waitForResponse(response => response.url().endsWith('/api/confirm'));
   await click('确认计划');
   await page.getByText('绑定 Maven 测试方法').click();
   await click('查找 JUnit 方法');
@@ -76,7 +77,13 @@ try {
   for (const [i, method] of methods.entries()) await selects.nth(i).selectOption(method);
   await selects.nth(2).selectOption(methods[0]);
   assert.ok(await page.getByText('下载方法绑定 JSON').isDisabled());
+  const commands = page.locator('.maven-commands pre');
+  assert.equal(await commands.count(), 0);
   await selects.nth(2).selectOption(methods[2]);
+  const { planId } = await (await confirmation).json();
+  const prefix = 'npm run maven:plan -- ' + planId + ' ./methods-' + planId.slice(0, 12) + '.json';
+  assert.deepEqual(await commands.allTextContents(), [prefix + ' --execute ' + target,
+    prefix + ' --execute ' + target + ' --coverage', prefix + ' --baseline ' + git(repo, 'rev-parse', 'baseline').trim()]);
   const download = page.waitForEvent('download');
   await click('下载方法绑定 JSON');
   const rows = JSON.parse(readFileSync(await (await download).path(), 'utf8'));
@@ -185,9 +192,23 @@ try {
   const added = page.getByRole('checkbox', { name: /结算复核/ });
   await added.waitFor();
   assert.ok(await added.isChecked());
+  for (const row of await page.locator('#choices .choice').all()) {
+    const box = row.getByRole('checkbox');
+    if (await box.isChecked() && !(await row.innerText()).includes('TC-ADDED')) {
+      await box.uncheck();
+      await row.getByPlaceholder('填写调整理由').fill('仅验证固定方法');
+    }
+  }
   await click('确认计划');
   await page.getByText(/内置执行器不支持.*TC-ADDED v2/).waitFor();
   assert.equal(await page.locator('#execute').isVisible(), false);
+  await page.getByText('绑定 Maven 测试方法').click();
+  await click('查找 JUnit 方法');
+  await commands.first().waitFor();
+  assert.equal(await selects.count(), 1);
+  assert.ok(await selects.first().isDisabled());
+  assert.equal(await selects.first().inputValue(), test);
+  assert.match(await commands.first().textContent(), new RegExp('^npm run maven:plan -- [a-f0-9]{64} --execute ' + target + '$'));
   assert.deepEqual(errors, []);
   console.log('Web analysis, manual adjustment, confirmation and real browser execution passed:', run.runId);
 } finally {

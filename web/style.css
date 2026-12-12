@@ -139,3 +139,5 @@ header div { flex-wrap:wrap; }
 
 #case-form .target-hint input { width:auto; margin:0 8px 0 0; accent-color:#087567; }
 .target-hint small { display:block; margin:4px 0 10px 22px; }
+
+.maven-commands pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px; background:#f6f8fa; user-select:all; }

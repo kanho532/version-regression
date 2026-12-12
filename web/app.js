@@ -1247,6 +1247,9 @@ byId('discover-junit').onclick = () => perform('正在读取两版测试源码�
     return { caseId, revision, select, info, requiredTest, routes };
   });
   const notice = element('p');
+  const commands = element('div', null, 'maven-commands');
+  const frozen = fields.every(field => field.requiredTest);
+  const filename = 'methods-' + data.planId.slice(0, 12) + '.json';
   const save = element('button', '下载方法绑定 JSON');
   save.type = 'button';
   function validate() {
@@ -1267,19 +1270,35 @@ byId('discover-junit').onclick = () => perform('正在读取两版测试源码�
       if (method) used.add(method.test);
     }
     save.disabled = used.size !== fields.length;
-    notice.textContent = save.disabled ? '请为每条用例选择不同的方法。' : '已完成绑定，请核对后下载。';
+    commands.replaceChildren();
+    notice.textContent = save.disabled ? '请为每条用例选择不同的方法。'
+      : frozen ? '计划已固定全部方法，可直接运行。' : '请下载绑定文件，放到工作台根目录并保留文件名 ' + filename;
+    if (save.disabled) return;
+    const prefix = 'npm run maven:plan -- ' + data.planId + (frozen ? '' : ' ./' + filename);
+    const execute = prefix + ' --execute ' + data.targetSha;
+    commands.append(element('p', '在工作台根目录运行。Maven 将执行提交中的插件和测试，请先核实代码来源。目标运行方式任选其一。'),
+      element('small', '普通回归'), element('pre', execute),
+      element('small', '逐例采集 JaCoCo 覆盖率'), element('pre', execute + ' --coverage'));
+    const missing = fields.filter(f => !data.methods.find(m => m.test === f.select.value)?.inBaseline);
+    if (missing.length) {
+      commands.append(element('p', '基线缺少唯一同名方法，无法对全部用例采集基线覆盖率。请检查 ' +
+        missing.map(f => f.caseId).join('、'), 'mismatch'));
+    } else if (data.baseSha !== data.targetSha) {
+      commands.append(element('small', '如需按基线覆盖率排序，请先执行基线采集'),
+        element('pre', prefix + ' --baseline ' + data.baseSha));
+    }
   }
   for (const field of fields) field.select.onchange = validate;
   save.onclick = () => {
     const rows = fields.map(({ caseId, revision, select }) => ({ caseId, revision, test: select.value }));
     const url = URL.createObjectURL(new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' }));
     const link = element('a');
-    link.download = 'methods-' + data.planId.slice(0, 12) + '.json';
+    link.download = filename;
     link.href = url;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  panel.append(notice, save);
+  panel.append(notice, save, commands);
   validate();
 });
 

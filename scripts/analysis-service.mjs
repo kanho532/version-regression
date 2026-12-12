@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { join, resolve } from 'node:path';
 import { java, root } from './runtime.mjs';
 import { PlanStore } from './plans.mjs';
-import { readCatalog, saveCase, proposal, appendCases } from './catalog.mjs';
+import { readCatalog, saveCase, proposal, appendCases, junitMethod } from './catalog.mjs';
 
 const execute = promisify(execFile);
 const analyses = new PlanStore(join(root, '.local', 'analyses'));
@@ -164,13 +164,16 @@ export async function discoverTests({ planId }) {
     : await Promise.all([scanTests(repo, analysis.baseSha), scanTests(repo, analysis.targetSha)]);
   const previous = testIndex(base);
   const current = testIndex(target);
+  const excluded = [...current].filter(([test, entry]) => !entry || !junitMethod.safeParse(test).success);
+  const excludedNames = new Set(excluded.map(([test]) => test));
   return { planId, baseSha: base.sha, targetSha: target.sha,
     cases: selected.map(({ caseId, title, revision, junit }) => ({ caseId, title, revision,
       requiredTest: junit ?? schedule?.evidence.find(e => e.caseId === caseId)?.test })),
-    methods: target.methods.map(item => ({ ...item, inBaseline: previous.has(item.test),
+    methods: target.methods.filter(item => !excludedNames.has(item.test)).map(item => ({ ...item, inBaseline: Boolean(previous.get(item.test)),
       ...dependencyEvidence(previous.get(item.test), current.get(item.test)),
       sourceCheck: sourceCheck(previous.get(item.test), current.get(item.test)) })),
-    warnings: [...base.warnings.map(w => 'BASE ' + w), ...target.warnings.map(w => 'TARGET ' + w)] };
+    warnings: [...base.warnings.map(w => 'BASE ' + w), ...target.warnings.map(w => 'TARGET ' + w),
+      ...excluded.map(([test, entry]) => (entry ? 'Maven 选择器不支持 ' : '目标方法重名 ') + test)] };
 }
 
 export async function junitDiff({ planId, test, dependency }) {
