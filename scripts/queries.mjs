@@ -56,7 +56,10 @@ export function explainRun({ runId, caseId }, { reports, warnings } = history())
     };
   });
   const { items, ...summary } = report;
-  return { ...summary, baseSha: plan.analysis.baseSha, cases };
+  const seeds = new Set(selection.flatMap(item => item.reasons.map(reason => reason.seed)));
+  const methodChanges = (plan.analysis.changes ?? []).filter(c => seeds.has(c.type) && c.methods?.length)
+    .map(({ type, methods }) => ({ type, methods }));
+  return { ...summary, baseSha: plan.analysis.baseSha, methodChanges, cases };
 }
 
 export function compareRuns({ baseRun, targetRun }) {

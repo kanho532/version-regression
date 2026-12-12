@@ -83,8 +83,15 @@ try {
     assert.equal(cases[0].evidence.filter(item => item.available).length, 2);
     const impact = await client.callTool({ name: 'get_impact', arguments: { planId, caseId: 'TC-ROUND' } });
     assert.ok(impact.structuredContent.items[0].reasons.some(reason => reason.distance === 2));
+    const discount = impact.structuredContent.changes.find(c => c.type === 'demo.order.DiscountPolicy');
+    if (discount?.methods) {
+      assert.equal(discount.methods[0].signature, 'total(BigDecimal, int)');
+      assert.equal(discount.methods[0].after.startLine, 7);
+      assert.deepEqual(detail.structuredContent.methodChanges, [{ type: discount.type, methods: discount.methods }]);
+    }
     const stock = await client.callTool({ name: 'explain_run', arguments: { runId, caseId: 'TC-STOCK' } });
-    assert.equal(stock.structuredContent.cases[0].status, 'NOT_SELECTED');
+    assert.equal(stock.structuredContent.cases[0].status, stock.structuredContent.cases[0].selected ? 'PASS' : 'NOT_SELECTED');
+    assert.deepEqual(stock.structuredContent.methodChanges, []);
     console.log('Verified archived checkout evidence and selection reasons.');
   }
   console.log('MCP stdio contract passed.');

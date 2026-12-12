@@ -80,10 +80,10 @@ registerTool('list_runs', '按时间倒序列出本地回归运行，支持计�
   planId: planId.optional(), sha: z.string().regex(/^[a-f0-9]{40}$/).optional(),
   offset: z.number().int().nonnegative().optional(), limit: z.number().int().min(1).max(100).optional(),
 }, listRuns);
-registerTool('get_impact', '查看计划的两端版本、依赖路径、选择理由和未绑定类型。', {
+registerTool('get_impact', '查看计划的两端版本、变更方法签名与行号、依赖路径、选择理由和未绑定类型。', {
   planId, caseId,
 }, getImpact);
-registerTool('explain_run', '核对指定运行的断言、实测值和证据。未入选的用例标为 NOT_SELECTED。', {
+registerTool('explain_run', '核对指定运行的断言、实测值、证据及关联变更类的方法明细。未入选的用例标为 NOT_SELECTED。', {
   runId: z.string().min(1), caseId,
 }, explainRun);
 

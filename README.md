@@ -237,3 +237,5 @@ Agent 使用 list_runs 获取运行编号和范围，调用 compare_runs 并传�
 报告 1.2 在 changes[].methods 中输出直接声明的方法与构造器变更。signature 使用源码里的方法名和参数类型，构造器记作 <init>，可变参数按数组匹配。before 与 after 含路径和从 1 开始的起止行号，范围包含声明及方法体。单侧不存在时位置为 null。参数类型或方法名改变会列为删除与新增，不推断重命名。
 
 比较前去除注释并统一 AST 输出，嵌套类型单独归属。字段、导入等变更可能只有类级记录。UNKNOWN 类型不推断方法增删。方法明细用于定位，测试选择仍按类级依赖传播。执行 `npm run test:methods` 和 `npm run demo:analyze` 验证。
+
+工作台分析及历史计划显示全部变更方法。运行详情按用例推荐路径的起始变更类筛选方法列表。Agent 调用 get_impact 查看 changes[].methods，调用 explain_run 并传入 caseId 可查看该用例的 methodChanges。只展示对应分析快照的源码位置，不推断某个方法一定引起断言失败。旧归档缺少方法数据时不显示该面板。

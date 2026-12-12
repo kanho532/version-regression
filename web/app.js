@@ -24,7 +24,27 @@ async function query(path) {
   return data;
 }
 
-function caseView(item, runId) {
+function methodPanel(changes, open = false) {
+  const panel = element('details', null, 'methods');
+  const rows = changes.flatMap(change => (change.methods ?? []).map(method => ({ ...method, type: change.type })));
+  if (!rows.length) return document.createDocumentFragment();
+  panel.open = open;
+  panel.append(element('summary', '变更方法与构造器（' + rows.length + '）'),
+    element('p', '以下为关联类中的代码变化，依赖路径按类分析。'));
+  const kinds = { ADDED: '新增', MODIFIED: '修改', DELETED: '删除' };
+  for (const row of rows) {
+    const entry = element('div');
+    entry.append(element('span', kinds[row.kind] ?? row.kind, 'badge'),
+      element('code', row.type + '.' + row.signature));
+    for (const [label, loc] of [['基线', row.before], ['目标', row.after]]) {
+      if (loc) entry.append(element('p', label + '　' + loc.path + ':' + loc.startLine + '–' + loc.endLine));
+    }
+    panel.append(entry);
+  }
+  return panel;
+}
+
+function caseView(item, runId, changes) {
   const panel = element('details');
   panel.open = ['FAIL', 'ERROR'].includes(item.status);
   const title = element('summary');
@@ -53,6 +73,8 @@ function caseView(item, runId) {
     panel.append(element('p', names[reason.side] + '　' + chain.join(' → '), 'path'));
     for (const edge of reason.path) panel.append(element('code', edge.path + ':' + edge.line), element('br'));
   }
+  const seeds = new Set(item.reasons.map(r => r.seed));
+  panel.append(methodPanel(changes.filter(c => seeds.has(c.type))));
   for (const file of item.evidence) {
     const image = file.kind === 'screenshot';
     const label = image ? '失败截图' : 'Playwright 追踪包';
@@ -171,7 +193,7 @@ async function show(run) {
     if (report.error) section.append(element('p', report.error, 'mismatch'));
     if (report.unmatched.length) section.append(element('p', '未匹配结果 ' + report.unmatched.length + ' 条', 'mismatch'));
     detail.replaceChildren(section, comparisonPanel(report), element('h3', '用例与证据'),
-      ...report.cases.map(item => caseView(item, report.runId)));
+      ...report.cases.map(item => caseView(item, report.runId, report.methodChanges ?? [])));
   } catch (error) {
     if (current === revision) detail.textContent = error.message;
   }
@@ -728,6 +750,7 @@ function renderReview(result) {
     element('p', '变更类型 ' + changes.length + ' 个　' + changes.map(change => change.type).join('、')));
   if (unboundTypes.length) summary.append(element('p', '未直接绑定用例　' + unboundTypes.join('、')));
   serviceEvidence(summary, result.analysis.serviceChanges);
+  summary.append(methodPanel(changes, true));
   const issues = [...diagnostics.base, ...diagnostics.target];
   if (issues.length || diagnostics.outsideJavaScope.length) {
     summary.append(element('p', '解析诊断 ' + issues.length + ' 条，范围外文件 ' +

@@ -34,6 +34,9 @@ try {
   await page.locator('#target').fill('defect');
   await click('生成推荐计划');
   await page.locator('#choices .path').first().waitFor();
+  const signature = 'demo.order.DiscountPolicy.total(BigDecimal, int)';
+  await page.locator('#choices .methods').getByText(signature).waitFor();
+  await page.locator('#choices .methods').getByText(/目标.*DiscountPolicy.java:7–10/).waitFor();
   await page.locator('.diff summary').filter({ hasText: 'DiscountPolicy.java' }).click();
   await page.locator('.diff .added').filter({ hasText: 'RoundingMode.HALF_UP' }).waitFor();
   await page.locator('.diff .removed').filter({ hasText: 'BigDecimal.valueOf(quantity)' }).waitFor();
@@ -47,6 +50,10 @@ try {
   assert.equal(run.counts.PASS, 2);
   await page.locator('article').getByText('运行编号　' + run.runId).waitFor();
   await page.locator('article td.mismatch').filter({ hasText: '0.10' }).waitFor();
+  const changed = page.locator('article > details[open] .methods');
+  await changed.locator('summary').click();
+  await changed.getByText(signature).waitFor();
+  assert.equal(await page.locator('article > details').filter({ hasText: '库存余量' }).locator('.methods').count(), 0);
   await page.locator('article summary').filter({ hasText: '库存余量' }).click();
   await page.locator('article').getByText(/人工调整.*验证库存/).waitFor();
   await click('用例管理');
