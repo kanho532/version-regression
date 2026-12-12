@@ -30,6 +30,7 @@ function caseView(item) {
   const title = element('summary');
   title.append(element('span', item.title + ' · ' + item.caseId), badge(item.status));
   panel.append(title);
+  if (item.test) panel.append(element('p', '测试方法　' + item.test));
   if (item.adjustmentReason) panel.append(element('p', '人工调整　' + item.adjustmentReason));
   if (item.error || item.reason) panel.append(element('p', item.error || item.reason, 'mismatch'));
   if (item.assertions.length) {
@@ -80,6 +81,9 @@ async function show(run) {
     section.append(heading, element('p', '运行编号　' + report.runId),
       element('p', '实际提交　' + report.sha), element('p', '测试计划　' + report.planId),
       element('p', Object.entries(report.counts).map(([key, count]) => names[key] + ' ' + count).join('　')));
+    if (report.dataset === 'surefire') {
+      section.append(element('p', 'Surefire 导入　' + report.source.executionId + '　提交由导入者声明'));
+    }
     if (report.error) section.append(element('p', report.error, 'mismatch'));
     if (report.unmatched.length) section.append(element('p', '未匹配结果 ' + report.unmatched.length + ' 条', 'mismatch'));
     detail.replaceChildren(section, element('h3', '用例与证据'), ...report.cases.map(caseView));

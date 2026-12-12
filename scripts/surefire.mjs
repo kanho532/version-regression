@@ -1,0 +1,100 @@
+import { SaxesParser } from 'saxes';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { PlanStore } from './plans.mjs';
+import { reconcile } from './history.mjs';
+import { root, writeJson } from './runtime.mjs';
+
+const hash = value => createHash('sha256').update(value).digest('hex');
+
+export function parseReport(xml) {
+  const parser = new SaxesParser();
+  const stack = [];
+  const records = [];
+  let current;
+  const outcomes = new Map([['failure', 'FAIL'], ['error', 'ERROR'], ['skipped', 'SKIPPED']]);
+  parser.on('doctype', () => { throw new Error('DOCTYPE is unsupported'); });
+  parser.on('opentag', ({ name, attributes }) => {
+    const parent = stack.at(-1);
+    if (!parent && !['testsuite', 'testsuites'].includes(name)) throw new Error('Invalid suite root');
+    if (name === 'testcase') {
+      if (parent !== 'testsuite' || current || !attributes.classname || !attributes.name) {
+        throw new Error('Expected a named testcase directly inside testsuite');
+      }
+      current = { test: attributes.classname + '#' + attributes.name, status: 'PASS' };
+    } else if (outcomes.has(name)) {
+      if (parent !== 'testcase' || current.status !== 'PASS') throw new Error('Ambiguous test outcome');
+      current.status = outcomes.get(name);
+      current.error = attributes.message || attributes.type || name;
+    } else if (parent === 'testcase' && !['system-out', 'system-err', 'properties'].includes(name)) {
+      throw new Error('Unsupported testcase element: ' + name);
+    }
+    stack.push(name);
+  });
+  parser.on('closetag', () => {
+    if (stack.pop() === 'testcase') {
+      records.push(current);
+      current = undefined;
+    }
+  });
+  parser.write(xml).close();
+  return records;
+}
+
+export function importReports({ planId, sha, executionId, bindings, files },
+    { store = new PlanStore(), directory = join(root, '.local', 'runs') } = {}) {
+  if (!/^[a-f0-9]{40}$/.test(sha) || typeof executionId !== 'string' || !executionId.trim()) {
+    throw new Error('Expected complete SHA and a build execution ID');
+  }
+  const selected = store.execution(planId, sha);
+  const plan = store.read(planId);
+  const mapping = new Map();
+  if (!bindings || typeof bindings !== 'object' || Array.isArray(bindings)) throw new Error('Invalid bindings');
+  for (const [id, test] of Object.entries(bindings)) {
+    const item = selected.find(entry => entry.caseId === id);
+    if (!item || typeof test !== 'string' || !test.includes('#') || mapping.has(test)) {
+      throw new Error('Invalid or ambiguous binding: ' + id);
+    }
+    mapping.set(test, item);
+  }
+  if (!Array.isArray(files) || !files.length) throw new Error('No XML reports provided');
+  const documents = new Map();
+  for (const file of files) {
+    const bytes = readFileSync(file);
+    documents.set(hash(bytes), bytes);
+  }
+  const hashes = [...documents.keys()].sort();
+  const results = [];
+  for (const fingerprint of hashes) {
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(documents.get(fingerprint));
+    for (const record of parseReport(text)) {
+      const item = mapping.get(record.test);
+      results.push({ ...record, fingerprint, caseId: item?.caseId ?? null, revision: item?.revision ?? null });
+    }
+  }
+  const source = { executionId, hashes, bindings: Object.entries(bindings).sort(), versionSource: 'USER_DECLARED' };
+  const report = { planId, sha, dataset: 'surefire', source, results, finishedAt: new Date().toISOString() };
+  const group = 'surefire-' + hash(JSON.stringify([planId, executionId]));
+  mkdirSync(directory, { recursive: true });
+  const destination = join(directory, group);
+  const staging = mkdtempSync(join(directory, '.import-'));
+  try {
+    writeJson(join(staging, 'run.json'), report);
+    mkdirSync(destination, { recursive: true });
+    try {
+      renameSync(staging, join(destination, 'target'));
+    } catch (error) {
+      const existing = join(destination, 'target', 'run.json');
+      if (!existsSync(existing)) throw error;
+      const previous = JSON.parse(readFileSync(existing, 'utf8'));
+      if (JSON.stringify(previous.source) !== JSON.stringify(source)) {
+        throw new Error('Execution ID already used with different reports or bindings');
+      }
+    }
+  } finally {
+    rmSync(staging, { force: true, recursive: true });
+  }
+  const { status, counts, unmatched } = reconcile(plan, report);
+  return { runId: group + '/target', status, counts, unmatched };
+}

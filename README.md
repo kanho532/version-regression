@@ -117,3 +117,14 @@ if (!(Test-Path .local/projects.json)) {
 执行 `node scripts/check-workflow.mjs` 会创建独立样例，使用真实浏览器完成分析、补选库存检查、确认、执行及结果核对。该流程需 JDK、已打包的分析器与可用的 Playwright 浏览器。
 
 版本输入框可从已登记项目的最近 100 个提交中选择，也可手工输入更早的版本。生成计划后展开 Java 文件行可查看新旧内容，红色为删除，绿色为增加。预览按分析时保存的两个提交 SHA 读取，工作区修改不会混入。其他类型文件只显示变更类型与路径。
+
+## 导入 Maven Surefire 结果
+
+使用已确认计划编号、目标提交完整 SHA、独立构建编号和映射文件导入一批 UTF-8 XML。映射文件将计划中选中的用例编号对应到报告里的 classname#name，例如 `{"TC-ROUND":"demo.CheckoutTest#roundsAfterSum"}`。
+
+```powershell
+$reports = Get-ChildItem .\target\surefire-reports\TEST-*.xml | Select-Object -ExpandProperty FullName
+node scripts/import-results.mjs $planId $sha build-001 bindings.json @reports
+```
+
+同一构建的全部文件应一次提交。相同文件按 SHA-256 去重。同一计划与构建编号重复导入相同内容复用原记录；改动文件或映射会触发冲突。独立重跑请换构建编号。XML 不足以证明代码版本，系统会校验声明 SHA 与计划目标一致，并在工作台中标识来源。参数化测试名须按报告原文填写，无法唯一匹配的结果进入 unmatched。运行 `npm run test:surefire` 可验证相关规则。

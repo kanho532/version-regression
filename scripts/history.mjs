@@ -68,7 +68,7 @@ export function history({ directory = join(root, '.local', 'runs'), planId, sha,
         if (!plans.has(run.planId)) plans.set(run.planId, store.read(run.planId));
         const plan = plans.get(run.planId);
         reports.push({ runId, recordedAt, planId: run.planId, sha: run.sha, dataset: run.dataset,
-          browser: run.browser, error: run.error, ...reconcile(plan, run) });
+          browser: run.browser, error: run.error, source: run.source, ...reconcile(plan, run) });
       } catch (error) {
         warnings.push({ runId, message: error.message });
       }
