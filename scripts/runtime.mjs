@@ -16,9 +16,9 @@ export function git(repo, ...args) {
   return run('git', ['-C', repo, ...args]);
 }
 
-export function analyze(repo, base, target, depth = 3) {
+export function analyze(repo, base, target, depth = 3, catalog = join(root, 'fixtures', 'catalog.json')) {
   const args = ['-jar', join(root, 'target', 'version-regression.jar'), repo, base, target,
-    join(root, 'fixtures', 'catalog.json'), String(depth)];
+    catalog, String(depth)];
   return JSON.parse(run(java, args));
 }
 

@@ -44,3 +44,18 @@ java -jar target/version-regression.jar $repo baseline defect fixtures/catalog.j
 | `scripts` | 创建样例、分析验收、浏览器执行和证据归档 |
 
 之后按总体设计接入计划冻结与结果管理，再提供工作台和 Agent MCP 工具。原型中的 JSON 报告可作为这两个入口共用的数据合同。
+
+## 生成与确认测试计划
+
+在项目根目录运行以下 PowerShell 命令。计划快照保存在 `.local/plans`，每个 ID 是快照内容的 SHA-256 摘要。
+
+```powershell
+$repo = node scripts/create-fixture.mjs
+$draft = node scripts/plan-cli.mjs draft $repo baseline defect | ConvertFrom-Json
+$draft.items | Select-Object caseId,title,recommended
+$plan = node scripts/plan-cli.mjs confirm $draft.planId | ConvertFrom-Json
+node scripts/plan-cli.mjs show $plan.planId
+npm run test:plans
+```
+
+在 confirm 命令末尾加上调整文件路径即可补选或移除。文件内容示例为 `[{"caseId":"TC-STOCK","selected":true,"reason":"本轮同时复核库存"}]`。每次确认保留原始推荐、用例修订和选择理由，重复确认同一内容返回相同 ID。

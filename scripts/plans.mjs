@@ -1,0 +1,86 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { linkSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { root } from './runtime.mjs';
+
+function digest(value) {
+  return createHash('sha256').update(JSON.stringify(value)).digest('hex');
+}
+
+function validateId(id) {
+  if (typeof id !== 'string' || !/^[a-f0-9]{64}$/.test(id)) {
+    throw new Error('Invalid plan ID');
+  }
+}
+
+export class PlanStore {
+  constructor(directory = join(root, '.local', 'plans')) {
+    this.directory = directory;
+    mkdirSync(directory, { recursive: true });
+  }
+
+  save(snapshot) {
+    const planId = digest(snapshot);
+    const file = join(this.directory, planId + '.json');
+    const temporary = join(this.directory, randomUUID() + '.tmp');
+    writeFileSync(temporary, JSON.stringify(snapshot, null, 2), { flag: 'wx' });
+    try {
+      // Publish only a complete snapshot. Concurrent identical requests share the same ID.
+      linkSync(temporary, file);
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+    } finally {
+      unlinkSync(temporary);
+    }
+    return this.read(planId);
+  }
+
+  read(planId) {
+    validateId(planId);
+    const snapshot = JSON.parse(readFileSync(join(this.directory, planId + '.json'), 'utf8'));
+    if (digest(snapshot) !== planId) throw new Error('Plan integrity check failed');
+    return { planId, ...snapshot };
+  }
+
+  draft(analysis, catalog) {
+    const remaining = new Map(analysis.recommendations.map(item => [item.caseId, item]));
+    const items = catalog.cases.map(({ id, title, revision, types }) => {
+      const recommendation = remaining.get(id);
+      if (recommendation && (recommendation.revision !== revision || recommendation.title !== title)) {
+        throw new Error('Catalog changed since analysis: ' + id);
+      }
+      remaining.delete(id);
+      return { caseId: id, title, revision, types, recommended: Boolean(recommendation),
+        selected: Boolean(recommendation), reasons: recommendation?.reasons ?? [] };
+    });
+    if (remaining.size || new Set(items.map(item => item.caseId)).size !== items.length) {
+      throw new Error('Catalog does not match recommendations');
+    }
+    return this.save({ schemaVersion: 1, status: 'DRAFT', analysis, items });
+  }
+
+  confirm(draftId, adjustments = []) {
+    const draft = this.read(draftId);
+    if (draft.status !== 'DRAFT') throw new Error('Expected a draft');
+    if (!Array.isArray(adjustments)) throw new Error('Expected adjustments array');
+    const edits = new Map();
+    for (const { caseId, selected, reason } of adjustments) {
+      const item = draft.items.find(entry => entry.caseId === caseId);
+      if (!item || edits.has(caseId) || typeof selected !== 'boolean' || selected === item.recommended
+          || typeof reason !== 'string' || !reason.trim()) {
+        throw new Error('Invalid adjustment: ' + caseId);
+      }
+      edits.set(caseId, { selected, adjustmentReason: reason.trim() });
+    }
+    const items = draft.items.map(item => ({ ...item, ...edits.get(item.caseId) }));
+    if (!items.some(item => item.selected)) throw new Error('Select at least one case');
+    return this.save({ schemaVersion: 1, status: 'CONFIRMED', draftId, analysis: draft.analysis, items });
+  }
+
+  execution(planId, targetSha) {
+    const plan = this.read(planId);
+    if (plan.status !== 'CONFIRMED') throw new Error('Plan requires confirmation');
+    if (targetSha !== plan.analysis.targetSha) throw new Error('Target revision mismatch');
+    return plan.items.filter(item => item.selected);
+  }
+}
