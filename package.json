@@ -54,7 +54,9 @@
     "maven:plan": "node scripts/maven-plan.mjs",
     "test:maven-plan": "node scripts/check-maven-plan.mjs",
     "test:discovery": "node scripts/check-discovery.mjs",
-    "test:test-source": "node scripts/check-test-source.mjs"
+    "test:test-source": "node scripts/check-test-source.mjs",
+    "integration:proof": "node scripts/integration-proof.mjs",
+    "test:integration-proof": "node scripts/check-integration-proof.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"
