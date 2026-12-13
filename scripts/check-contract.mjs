@@ -1,3 +1,4 @@
+import { reviewContract, reviseContract } from './contract-review.mjs';
 import { deepseekConfig } from './deepseek-plan.mjs';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -118,10 +119,40 @@ try {
     }
     assert.throws(() => validatePlan({ ...profile, operations: [...profile.operations, ...profile.operations] },
       snapshot.plan), /未覆盖/);
+    const manifest = await cli('review', '--plan', snapshot.planId);
+    assert.equal(manifest.manifestFrozen, true);
+    assert.deepEqual(manifest.cases, snapshot.manifest);
+    const boundary = manifest.cases[1];
+    assert.equal(boundary.requirement.sha, profile.sha);
+    assert.equal(boundary.requirement.reference, '#/paths/~1' + path.slice(1) + '/get');
+    assert.equal(boundary.steps[0].resource, path + '?' + name + '=' + max);
+    assert.deepEqual(boundary.oracle.properties[property], rule);
+    assert.equal(boundary.cleanup.policy, 'READ_ONLY');
+    assert.ok(boundary.preconditions.length);
+    const stale = structuredClone(snapshot);
+    stale.manifest[0].steps[0].resource = '/different';
+    assert.throws(() => reviewContract(stale, profile), /清单已变化/);
+    assert.throws(() => reviseContract(snapshot, profile, { reason: '空修改', plan: snapshot.plan }), /没有变化/);
+    const change = { reason: '调整常规输入', plan: structuredClone(snapshot.plan) };
+    change.plan.cases[0].input[name] = 3;
+    const changes = join(temp, 'changes.json');
+    await writeFile(changes, JSON.stringify(change));
+    const revised = await cli('revise', '--plan', snapshot.planId, '--changes', changes);
+    assert.notEqual(revised.planId, snapshot.planId);
+    assert.equal(revised.parentPlanId, snapshot.planId);
+    assert.equal(revised.reason, change.reason);
+    await assert.rejects(cli('run', '--plan', revised.planId, '--approve', snapshot.planId, '--port', port),
+      /审批摘要不匹配/);
+    assert.equal(requests.length, 0);
+    const afterEdit = await cli('run', '--plan', revised.planId, '--approve', revised.planId, '--port', port);
+    assert.equal(afterEdit.rows[0].step.resource, path + '?' + name + '=3');
+    assert.deepEqual(requests.splice(0), [path + '?' + name + '=3', path + '?' + name + '=' + max]);
     const run = () => cli('run', '--approve', snapshot.planId, '--port', port);
     const broken = await run();
     assert.equal(broken.exit, 2);
     assert.deepEqual(broken.rows.map(row => row.status), ['PASS', 'FAIL']);
+    assert.equal(broken.rows[1].oracleSource, boundary.oracle.source);
+    assert.deepEqual(broken.rows[1].step, boundary.steps[0]);
     const failed = broken.rows[1].checks.find(c => !c.pass);
     assert.equal(failed.field, property);
     assert.deepEqual(failed.observed, path === '/books' ? { type: 'number', value: -1 } : 'missing');

@@ -1,0 +1,52 @@
+import { isDeepStrictEqual } from 'node:util';
+import { z } from 'zod';
+import { validatePlan } from './contract-planner.mjs';
+
+const pointer = name => name.replaceAll('~', '~0').replaceAll('/', '~1');
+
+export function reviewContract(snapshot, profile) {
+  if (snapshot.version !== 1 || !isDeepStrictEqual(snapshot.profile, profile))
+    throw Error('项目提交或契约已变化，请重新生成计划');
+  const plan = validatePlan(profile, snapshot.plan);
+  const cases = plan.cases.map(item => {
+    const op = profile.operations[item.operation];
+    const query = new URLSearchParams();
+    for (const { name } of op.query) {
+      if (Object.hasOwn(item.input, name)) query.set(name, String(item.input[name]));
+    }
+    const resource = op.path + (query.size ? '?' + query : '');
+    const reference = '#/paths/' + pointer(op.path) + '/get';
+    return {
+      ...item,
+      requirement: { file: profile.file, sha: profile.sha, contractHash: profile.contractHash, reference },
+      preconditions: ['仅在获准的本机测试实例执行', '已确认请求只读且无需登录', '查询所需数据已准备'],
+      steps: [{ method: 'GET', resource, accept: 'application/json' }],
+      oracle: { source: reference + '/responses/200/content/application~1json/schema',
+        ...op.expect, type: 'object', mediaType: 'application/json' },
+      cleanup: { policy: 'READ_ONLY', instruction: '不创建测试数据。若接口可能写入或需清理，拒绝按本计划执行。' }
+    };
+  });
+  if (snapshot.manifest && !isDeepStrictEqual(cases, snapshot.manifest))
+    throw Error('审核清单已变化，请重新生成计划');
+  return { version: 1, manifestFrozen: !!snapshot.manifest, planId: snapshot.planId, parentPlanId: snapshot.parentPlanId,
+    source: snapshot.parentPlanId ? 'REVISION' : 'MODEL', reason: snapshot.reason,
+    objective: plan.objective, model: snapshot.model, usage: snapshot.usage, cases,
+    coverage: { operations: profile.operations.length, cases: cases.length, skipped: profile.skipped ?? [] },
+    limitations: ['仅检查已声明的响应约束', '部署版本尚未核实'] };
+}
+
+export function freezeContract(draft) {
+  const { cases } = reviewContract(draft, draft.profile);
+  return { ...draft, manifest: cases };
+}
+
+export function reviseContract(snapshot, profile, input) {
+  reviewContract(snapshot, profile);
+  const { reason, plan } = z.object({
+    reason: z.string().trim().min(1).max(300), plan: z.unknown()
+  }).strict().parse(input);
+  const next = validatePlan(profile, plan);
+  if (isDeepStrictEqual(next, snapshot.plan)) throw Error('计划内容没有变化');
+  return { version: 1, model: snapshot.model, parentPlanId: snapshot.planId, reason,
+    profile, plan: next };
+}

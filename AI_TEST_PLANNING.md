@@ -121,3 +121,14 @@ npm run contract -- run --repo $repo --revision HEAD --approve $id --port 8080
 2026 年 12 月 13 日，DeepSeek V4 Pro 对虚构的 GET /books 接口生成 6 条合法请求，limit 依次为 10、2、19、7、1、20。系统单独按 count 非负的约束判定结果。初次运行 5 条通过，只有上限 20 检出了注入的负计数。切换到正确响应后，同一组 6 条均通过。接口返回用量为输入 320、输出 1768，合计 2088 个 token。该测试不包含真实仓库、部署或跨版本归因。模型生成有随机性，不能据此估计整体检出率。
 
 复测入口为 `node scripts/check-deepseek-live.mjs --allow-remote`，每次都会请求模型并可能产生费用。只发送固定规划指令和合成字段，未纳入默认测试。
+
+### 逐条审核和修订
+
+新草稿包含 manifest，每条用例同时列出契约文件、Git 提交、JSON Pointer、前置条件、实际 GET 请求、响应判定规则和清理要求。旧草稿可以查看，manifestFrozen 为 false 表示未随原始草稿冻结清单。只允许在确认无副作用的本地测试服务执行，无需清理是计划前提，不能据此推断服务真实行为。
+
+```powershell
+npm run contract -- review --repo $repo --plan $id
+npm run contract -- revise --repo $repo --plan $id --changes .local/changes.json
+```
+
+修订文件仅含 reason 和 plan，前者为修改理由，后者为草稿中完整的 plan 对象。系统按原提交重新校验，保存 parentPlanId 和新的摘要。新旧两版独立保留。执行时可同时传入 `--plan` 和 `--approve`，二者必须一致。仅用 `--approve` 时执行该摘要所指版本。每次执行重新生成清单并与冻结内容比对，出现差异时停止。

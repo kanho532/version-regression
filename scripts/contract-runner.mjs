@@ -1,17 +1,18 @@
 import { matches } from './contract-profile.mjs';
-import { validatePlan } from './contract-planner.mjs';
+import { reviewContract } from './contract-review.mjs';
 
 function scalarType(value) {
   return value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
 }
 
-async function execute(port, item, op) {
-  const url = new URL(op.path, 'http://127.0.0.1:' + port);
-  for (const [key, value] of Object.entries(item.input)) url.searchParams.set(key, String(value));
-  const row = { id: item.id, status: 'ERROR', checks: [] };
+async function execute(port, item) {
+  const [step] = item.steps;
+  const url = new URL(step.resource, 'http://127.0.0.1:' + port);
+  const row = { id: item.id, status: 'ERROR', checks: [], step, requirement: item.requirement,
+    oracleSource: item.oracle.source, cleanup: 'NOT_REQUIRED_BY_PLAN' };
   const check = (field, expected, observed, pass) => row.checks.push({ field, expected, observed, pass });
   try {
-    const res = await fetch(url, { headers: { Accept: 'application/json' }, redirect: 'manual',
+    const res = await fetch(url, { method: step.method, headers: { Accept: step.accept }, redirect: 'manual',
       signal: AbortSignal.timeout(5000) });
     check('status', 200, res.status, res.status === 200);
     if (res.status !== 200) {
@@ -38,9 +39,9 @@ async function execute(port, item, op) {
     }
     check('body', 'object', scalarType(body), scalarType(body) === 'object');
     if (scalarType(body) === 'object') {
-      for (const [name, rule] of Object.entries(op.expect.properties)) {
+      for (const [name, rule] of Object.entries(item.oracle.properties)) {
         if (!Object.hasOwn(body, name)) {
-          if (op.expect.required.includes(name)) check(name, rule, 'missing', false);
+          if (item.oracle.required.includes(name)) check(name, rule, 'missing', false);
         } else {
           const value = body[name];
           const observed = { type: scalarType(value) };
@@ -59,10 +60,8 @@ async function execute(port, item, op) {
 
 export async function executeContract(snapshot, profile, port) {
   if (!/^[1-9]\d{0,4}$/.test(String(port)) || Number(port) > 65535) throw Error('本机端口无效');
-  if (snapshot.version !== 1 || JSON.stringify(snapshot.profile) !== JSON.stringify(profile))
-    throw Error('项目提交或契约已变化，请重新生成计划');
-  const plan = validatePlan(profile, snapshot.plan);
+  const review = reviewContract(snapshot, profile);
   const rows = [];
-  for (const item of plan.cases) rows.push(await execute(port, item, profile.operations[item.operation]));
+  for (const item of review.cases) rows.push(await execute(port, item));
   return { sha: profile.sha, port: Number(port), deploymentVerified: false, rows };
 }
