@@ -6,6 +6,7 @@ function count(value) {
 }
 
 export function changedCoverage(analysis, bytes) {
+  const sourceRoot = (analysis.module ? analysis.module + '/' : '') + 'src/main/java/';
   const files = new Map();
   const parser = new SaxesParser();
   const stack = [];
@@ -24,7 +25,7 @@ export function changedCoverage(analysis, bytes) {
       pkg = a.name;
     } else if (name === 'sourcefile') {
       if (parent !== 'package' || !a.name) throw Error('Invalid JaCoCo source');
-      const path = 'src/main/java/' + (pkg ? pkg + '/' : '') + a.name;
+      const path = sourceRoot + (pkg ? pkg + '/' : '') + a.name;
       if (files.has(path)) throw Error('Ambiguous JaCoCo source: ' + path);
       source = new Map();
       files.set(path, source);
@@ -46,7 +47,7 @@ export function changedCoverage(analysis, bytes) {
   let hit = 0;
   let partial = 0;
   for (const { newPath, edits } of analysis.files) {
-    if (!newPath?.startsWith('src/main/java/') || !newPath.endsWith('.java')) continue;
+    if (!newPath?.startsWith(sourceRoot) || !newPath.endsWith('.java')) continue;
     const ranges = edits.filter(e => e.newEndExclusive > e.newStart);
     if (!ranges.length) continue;
     const lines = [];

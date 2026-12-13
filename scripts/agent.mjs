@@ -96,7 +96,7 @@ registerTool('list_projects', '列出已登记的本地项目编号。', {}, asy
   projectIds: (await projects()).map(project => project.id),
 }));
 registerTool('analyze_versions', '比较已登记项目中的两个提交并保存分析和用例快照。', {
-  projectId: z.string().min(1), base: revision, target: revision,
+  module: modulePath, projectId: z.string().min(1), base: revision, target: revision,
   depth: z.number().int().min(0).max(20).optional(),
 }, analyzeVersions, false);
 registerTool('draft_plan', '根据已保存的分析及用例修订创建待确认计划。', {

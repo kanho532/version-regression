@@ -89,22 +89,30 @@ export async function executeMaven(planId, input, sha, { baseline = false, cover
   const parent = join(root, '.local', 'maven-runs');
   mkdirSync(parent, { recursive: true });
   const directory = mkdtempSync(join(parent, 'build-'));
-  const checkout = join(directory, 'checkout');
+  const tree = join(directory, 'checkout');
+  const module = plan.analysis.module;
+  if (module && !module.split('/').every(part => /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(part))) {
+    throw Error('无效的计划模块目录');
+  }
+  const checkout = module ? join(tree, module) : tree;
   const executionId = randomUUID();
-  const request = { planId, sha, executionId, rows, baseline, coverage };
+  const request = { planId, sha, executionId, rows, baseline, coverage, module };
   writeJson(join(directory, 'request.json'), request);
   try {
-    git(directory, 'clone', '--quiet', '--no-hardlinks', '--no-checkout', '--', repo, checkout);
-    git(checkout, 'checkout', '--quiet', '--detach', sha);
+    git(directory, 'clone', '--quiet', '--no-hardlinks', '--no-checkout', '--', repo, tree);
+    git(tree, 'checkout', '--quiet', '--detach', sha);
     const verify = () => {
-      if (git(checkout, 'rev-parse', 'HEAD').trim() !== sha ||
-          git(checkout, 'status', '--porcelain', '--untracked-files=no').trim()) {
+      if (module && realpathSync(checkout) !== join(realpathSync(tree), module)) {
+        throw Error('模块目录不能通过链接跳转');
+      }
+      if (git(tree, 'rev-parse', 'HEAD').trim() !== sha ||
+          git(tree, 'status', '--porcelain', '--untracked-files=no').trim()) {
         throw Error('检出版本或已跟踪文件发生变化');
       }
     };
     verify();
-    if (!existsSync(join(checkout, 'pom.xml')) || existsSync(join(checkout, 'target'))) {
-      throw Error('要求根目录存在 pom.xml 且未提交 target 目录');
+    if (!existsSync(join(checkout, 'pom.xml')) || !lstatSync(join(checkout, 'pom.xml')).isFile() || existsSync(join(checkout, 'target'))) {
+      throw Error('要求构建目录存在 pom.xml 且未提交 target 目录');
     }
     if (coverage) {
       await import('./setup-coverage.mjs');

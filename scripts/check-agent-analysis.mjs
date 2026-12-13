@@ -93,6 +93,11 @@ try {
   git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Add dependency loop');
   const loop = await call('class_integration_order', { projectId: 'order', sha: git(repo, 'rev-parse', 'HEAD').trim() });
   const scope = { projectId: 'order', module: 'libs/core' };
+  const scoped = await call('analyze_versions', { ...scope, base: 'defect', target: loop.sha });
+  assert.equal(scoped.module, scope.module);
+  assert.deepEqual(scoped.changes.map(c => c.type), ['sample.Model']);
+  const scopedDraft = await call('draft_plan', { analysisId: scoped.analysisId });
+  assert.equal(scopedDraft.analysisId, scoped.analysisId);
   const nested = await call('class_integration_order', { ...scope, sha: loop.sha });
   assert.equal(nested.classes, 1);
   assert.equal(nested.module, scope.module);

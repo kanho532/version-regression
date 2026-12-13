@@ -79,7 +79,7 @@ async function post(path, request) {
   }).strict().parse(input));
   if (path === '/api/catalog') return reviseCase(input);
   if (path === '/api/analyze') {
-    const options = z.object({ projectId: revision, base: revision, target: revision,
+    const options = z.object({ module: z.string().max(256).optional(), projectId: revision, base: revision, target: revision,
       depth: z.number().int().min(0).max(20) }).parse(input);
     const analysis = await analyzeVersions(options);
     return { analysis, draft: draftPlan(analysis) };
@@ -153,7 +153,7 @@ export function workbench() {
         const plan = plans.read(planId.parse(url.searchParams.get('planId')));
         const { baseSha, targetSha, projectId, catalogVersion, analysisId, files, changes, serviceChanges, unboundTypes, diagnostics } = plan.analysis;
         response.end(JSON.stringify({ planId: plan.planId, status: plan.status, items: plan.items, targetSha, schedule: plan.schedule,
-          analysis: { baseSha, targetSha, projectId, catalogVersion, analysisId, files, changes, serviceChanges, unboundTypes, diagnostics },
+          analysis: { module: plan.analysis.module, baseSha, targetSha, projectId, catalogVersion, analysisId, files, changes, serviceChanges, unboundTypes, diagnostics },
           options: plan.status === 'CONFIRMED' ? await executionOptions(plan) : undefined }));
       } else if (url.pathname === '/api/catalog-tests' || url.pathname === '/api/class-order') {
         const args = z.object({ projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/),

@@ -234,7 +234,8 @@ try {
   const oneWaySha = git(repo, 'rev-parse', 'HEAD').trim();
   writeFileSync(join(repo, 'src/main/java/demo/order/Cycle.java'),
     'package demo.order; class First { Second b; } class Second { First a; }');
-  git(repo, 'add', 'src/main/java/demo/order/Cycle.java');
+  writeFileSync(join(repo, 'libs/core/src/main/java/sample/Model.java'), 'package sample; public class Model { int price; }');
+  git(repo, 'add', 'src/main/java/demo/order/Cycle.java', 'libs');
   git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Add integration cycle');
   await page.keyboard.press('Escape');
   await page.locator('#workflow').waitFor({ state: 'hidden' });
@@ -278,6 +279,18 @@ try {
   await directory.fill('');
   await integration.getByText('应用模块').click();
   await integration.getByText(/静态图成本下界 1/).waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#workflow').waitFor({ state: 'hidden' });
+  await click('新建分析');
+  await page.locator('#base').fill(oneWaySha);
+  await page.locator('#target').fill(cycleSha);
+  await page.locator('#analysis-module').fill('libs/core');
+  await click('生成推荐计划');
+  await page.getByText('计划模块 · libs/core').waitFor();
+  await page.getByText(/变更类型 1 个.*sample.Model/).waitFor();
+  await page.locator('#choices .diff summary').first().click();
+  await page.locator('#choices .diff pre').filter({ hasText: 'int price' }).waitFor();
+  assert.equal(await directory.inputValue(), 'libs/core');
   assert.deepEqual(errors, []);
   console.log('Web analysis, manual adjustment, confirmation and real browser execution passed:', run.runId);
 } finally {

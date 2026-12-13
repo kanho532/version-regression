@@ -47,7 +47,7 @@ export async function reviseCase({ projectId, ...edit }) {
   return saveCase(await registered(projectId), edit);
 }
 
-export async function analyzeVersions({ projectId, base, target, depth = 3 }) {
+export async function analyzeVersions({ projectId, base, target, module = '', depth = 3 }) {
   const project = await registered(projectId);
   const repo = await realpath(resolve(root, project.repo));
   await realpath(join(repo, '.git'));
@@ -59,14 +59,14 @@ export async function analyzeVersions({ projectId, base, target, depth = 3 }) {
     const snapshot = join(task, 'catalog.json');
     await writeFile(snapshot, JSON.stringify(catalog));
     const { stdout } = await execute(java, ['-jar', join(root, 'target', 'version-regression.jar'),
-      repo, base, target, snapshot, String(depth)], {
+      repo, base, target, snapshot, String(depth), ...(module ? [module] : [])], {
       cwd: root, timeout: 90_000, maxBuffer: 32 * 1024 * 1024, windowsHide: true,
     });
     const analysis = { ...JSON.parse(stdout), projectId, catalogVersion };
     const { planId: analysisId } = analyses.save({ analysis, catalog });
     const { baseSha, targetSha, changes, serviceChanges, unboundTypes, diagnostics } = analysis;
     const files = analysis.files.map(({ kind, oldPath, newPath }) => ({ kind, oldPath, newPath }));
-    return { analysisId, projectId, baseSha, targetSha, changes, serviceChanges, files, unboundTypes, diagnostics };
+    return { analysisId, projectId, ...(module ? { module } : {}), baseSha, targetSha, changes, serviceChanges, files, unboundTypes, diagnostics };
   } finally {
     await rm(task, { recursive: true, force: true });
   }
@@ -104,7 +104,7 @@ export async function sourceDiff(analysisId, index) {
   const file = analysis.files[index];
   if (!file) throw new Error('找不到该文件变更');
   const paths = [...new Set([file.oldPath, file.newPath].filter(Boolean))];
-  if (!paths.every(path => path.startsWith('src/main/java/') && path.endsWith('.java'))) {
+  if (!paths.every(path => path.startsWith((analysis.module ? analysis.module + '/' : '') + 'src/main/java/') && path.endsWith('.java'))) {
     throw new Error('只支持生产 Java 源码预览');
   }
   const patch = await repositoryCommand(analysis.projectId, [
@@ -203,7 +203,7 @@ export async function junitDiff({ planId, test, dependency }) {
   if (!after) throw Error('目标版本没有唯一的测试方法');
   const files = dependency === undefined ? [before?.path, after.path].filter(Boolean)
     : [dependencyEvidence(before, after).changedDependencies[dependency]];
-  if (!files.every(path => path?.startsWith('src/test/java/') && path.endsWith('.java')
+  if (!files.every(path => path?.startsWith((analysis.module ? analysis.module + '/' : '') + 'src/test/java/') && path.endsWith('.java')
       && !path.split('/').some(part => !part || part === '..' || part === '.'))) {
     throw Error('无效的测试依赖序号或路径');
   }

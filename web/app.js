@@ -589,14 +589,15 @@ async function loadRevisions() {
 
 byId('project').onchange = () => {
   byId('base').value = '';
+  byId('analysis-module').value = '';
   byId('target').value = '';
   perform('正在读取提交…', loadRevisions);
 };
 
-function diffPanel(analysisId, file, index) {
+function diffPanel(analysisId, file, index, module) {
   const paths = [...new Set([file.oldPath, file.newPath].filter(Boolean))];
   const title = file.kind + '　' + paths.join(' → ');
-  if (!paths.every(path => path.startsWith('src/main/java/') && path.endsWith('.java'))) {
+  if (!paths.every(path => path.startsWith((module ? module + '/' : '') + 'src/main/java/') && path.endsWith('.java'))) {
     return element('p', title);
   }
   return patchPanel(title, '/api/diff?' + new URLSearchParams({ analysisId, index }));
@@ -667,7 +668,7 @@ byId('compare').onsubmit = event => {
   perform('正在读取两个提交并分析依赖…', async () => {
     const result = await submit('analyze', {
       projectId: byId('project').value, base: byId('base').value,
-      target: byId('target').value, depth: Number(byId('depth').value),
+      target: byId('target').value, module: byId('analysis-module').value.trim(), depth: Number(byId('depth').value),
     });
     renderReview(result);
   });
@@ -1311,7 +1312,7 @@ function showIntegrationChanges(body, diff) {
   if (!body.querySelector('details')) body.append(element('p', '循环组成员、依赖类对和待处理状态均未变化。'));
 }
 
-function classOrderPanel({ projectId, baseSha, targetSha }) {
+function classOrderPanel({ projectId, baseSha, targetSha, module = '' }) {
   const panel = element('details', null, 'class-order');
   const version = element('select');
   version.setAttribute('aria-label', '集成排序版本');
@@ -1325,7 +1326,7 @@ function classOrderPanel({ projectId, baseSha, targetSha }) {
   directory.setAttribute('aria-label', '集成排序模块目录');
   const apply = element('button', '应用模块');
   apply.type = 'button';
-  let module = '';
+  directory.value = module;
   let request = 0;
   apply.onclick = () => {
     module = directory.value.trim();
@@ -1443,6 +1444,7 @@ function renderReview(result) {
   draft = result.draft;
   const { baseSha, targetSha, changes, unboundTypes, diagnostics } = result.analysis;
   const summary = element('div');
+  if (result.analysis.module) summary.append(element('p', '计划模块 · ' + result.analysis.module));
   if (draft.schedule) summary.append(schedulePanel(draft.schedule, draft.planId));
   summary.append(element('code', baseSha.slice(0, 10) + ' → ' + targetSha.slice(0, 10)),
     element('p', '变更类型 ' + changes.length + ' 个　' + changes.map(change => change.type).join('、')));
@@ -1455,7 +1457,7 @@ function renderReview(result) {
     summary.append(element('p', '解析诊断 ' + issues.length + ' 条，范围外文件 ' +
       diagnostics.outsideJavaScope.length + ' 个，请复核测试范围。', 'mismatch'));
   }
-  const diffs = (result.analysis.analysisId ? result.analysis.files : []).map((file, index) => diffPanel(result.analysis.analysisId, file, index));
+  const diffs = (result.analysis.analysisId ? result.analysis.files : []).map((file, index) => diffPanel(result.analysis.analysisId, file, index, result.analysis.module));
   byId('choices').replaceChildren(summary, ...diffs, ...draft.items.map(choice));
   byId('review').hidden = false;
   feedback.textContent = draft.items.some(i => i.selected !== i.recommended)

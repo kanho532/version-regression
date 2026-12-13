@@ -24,7 +24,7 @@ export function prepareSchedule(store, planId, { sha, pairs }, read) {
       new Set(pairs.map(p => p.test)).size !== pairs.length) throw Error('Expected one baseline pair per selected case');
 
   // Project old-side edit ranges into the coordinate system of the baseline XML.
-  const baseline = { files: files.map(f => ({ newPath: f.oldPath, edits: f.edits.map(e => ({
+  const baseline = { module: plan.analysis.module, files: files.map(f => ({ newPath: f.oldPath, edits: f.edits.map(e => ({
     newStart: e.oldStart, newEndExclusive: e.oldEndExclusive
   })) })) };
   const before = testIndex(plan.analysis.baseTests);

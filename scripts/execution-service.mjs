@@ -39,7 +39,7 @@ export function requestStatus({ requestId }) {
 
 async function runnerFor(plan, selected) {
   const project = (await projects()).find(entry => entry.id === plan.analysis.projectId);
-  const registered = Array.isArray(project?.orderFixtureCommits)
+  const registered = !plan.analysis.module && Array.isArray(project?.orderFixtureCommits)
     && project.orderFixtureCommits.includes(plan.analysis.targetSha);
   const unsupported = selected.filter(item => !supportsOrderCase(item)).map(({ caseId, revision }) => ({ caseId, revision }));
   return { project, registered, unsupported };
