@@ -18,11 +18,15 @@ function inlineModule(name, dependency) {
   return dependency ? source.replace(dependency, '') : source;
 }
 
+export function browserReplay() {
+  return JSON.parse(readFileSync(new URL('../fixtures/browser-replay.json', import.meta.url), 'utf8'));
+}
+
 export function portablePresentation() {
   const script = [
     inlineModule('replay-view.js'),
     inlineModule('experiment-views.js', "import { replayView } from './replay-view.js';"),
-    inlineModule('present.js', "import { renderReplay, renderBenchmarks } from './experiment-views.js';")
+    inlineModule('present.js', "import { renderReplay, renderBenchmarks, renderBrowser } from './experiment-views.js';")
   ].join('\n');
   const css = asset('style.css');
   assert.doesNotMatch(script, /<\/script/i);
@@ -30,6 +34,7 @@ export function portablePresentation() {
   const digest = createHash('sha256').update(script).digest('base64');
   const policy = "default-src 'none'; base-uri 'none'; style-src 'unsafe-inline'; script-src 'sha256-" + digest + "'";
   const data = JSON.stringify({
+    browser: { data: browserReplay() },
     repair: { data: readReplay(), report: renderReplayReport() },
     ordering: { data: integrationBenchmarks(), report: renderIntegrationReport() }
   }).replaceAll('<', '\\u003c');

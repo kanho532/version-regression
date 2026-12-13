@@ -849,3 +849,7 @@ MCP 只读工具 inspect_integration_benchmark 默认返回两组汇总。传入
 在「实验对比」选择「类集成排序」，点击「下载排序报告与完整依赖表」。命令行可运行 npm run report -- --integration integration-order.html，使用新的输出路径。两种方式均核验保存的依赖图后生成独立 HTML，不需要联网。
 
 报告首页汇总成本和适用范围。附录按工作台编号列出证明环及完整依赖表。每个编号均指向同一项目中的类型，带加号的目标表示当前类型依赖了排在后面的类型。可按行比较编号，累计目标编号大于当前编号的边数，再与证明环数量核对。浏览器测试会从下载的表格独立计数，并检查每个环首尾相接、有向边存在且不重复使用。
+
+### 订单浏览器回归演示
+
+在只读演示或单文件演示中选择“03　浏览器回归”。四轮 Playwright 记录来自人为注入舍入错误的订单样例。展开调用链可查看服务端实测路径。运行 `npm run demo:browser -- --snapshot` 可在验证通过后更新 `fixtures/browser-replay.json`，再用 `npm run export:demo -- demo-new.html` 生成新的离线文件。

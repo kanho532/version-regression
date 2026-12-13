@@ -121,6 +121,21 @@ async function checkReplay(page, batch) {
   console.log('Verified replay cohorts, strategy metrics, method filters and narrow viewport.');
 }
 
+async function checkCheckout(page) {
+  await page.getByRole('link', { name: /浏览器回归/ }).click();
+  const cards = page.locator('.checkout-grid article');
+  await cards.first().waitFor();
+  assert.equal(await cards.count(), 4);
+  assert.equal(await cards.locator('.FAIL').count(), 2);
+  assert.equal(await cards.locator('.PASS').count(), 6);
+  for (const index of [1, 2]) {
+    assert.match(await cards.nth(index).textContent(), /TC-ROUND · FAIL.*0.10 元.*10 分.*TC-NORMAL · PASS/);
+  }
+  await cards.first().locator('summary').click();
+  await cards.first().getByText(/CheckoutServer → CheckoutService → DiscountPolicy/).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+}
+
 async function checkPortable(browser, page) {
   const pending = page.waitForEvent('download');
   await page.getByText('下载单文件交互演示').click();
@@ -152,6 +167,7 @@ async function checkPortable(browser, page) {
     await demo.getByLabel('证明环项目').selectOption('gson');
     assert.equal(await demo.locator('.proof-detail .pending-edge').count(), 1);
     await report(renderIntegrationReport());
+    await checkCheckout(demo);
     assert.deepEqual(errors, []);
     console.log('Verified file-based offline demo, navigation and both embedded downloads.');
   } finally {
@@ -174,6 +190,7 @@ async function checkPresentation(browser) {
     await page.goto('http://127.0.0.1:' + server.address().port);
     await page.locator('.replay-matrix').waitFor();
     await checkPortable(browser, page);
+    await checkCheckout(page);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.getByRole('link', { name: /类集成排序/ }).click();
     await page.locator('.proof-detail').waitFor();

@@ -148,3 +148,26 @@ export function renderBenchmarks(metrics, results) {
   cycle.onchange = draw;
   choose();
 }
+
+export function renderBrowser(metrics, { browser, runs }) {
+  const labels = { baseline: '基线', 'defect-first': '缺陷首测', 'defect-repeat': '缺陷复测', fixed: '修复后' };
+  const grid = element('div', null, 'checkout-grid');
+  metrics.replaceChildren(element('h3', '订单折扣 · 一分钱的偏差'),
+    element('p', '人为注入的舍入错误。两件单价 0.05 元的商品打九折，合计后舍入应为 0.09 元。逐件舍入再相加会得到 0.10 元。'),
+    element('p', 'Playwright 实测快照 · 浏览器版本 ' + browser), grid);
+  for (const run of runs) {
+    const card = element('article');
+    card.append(element('h4', labels[run.label]));
+    for (const item of run.cases) {
+      const [ui, api] = item.assertions;
+      card.append(element('strong', item.caseId + ' · ' + item.status, item.status),
+        element('p', '页面 ' + ui.actual + ' 元（预期 ' + ui.expected + ' 元）'),
+        element('p', '接口 ' + api.actual + ' 分（预期 ' + api.expected + ' 分）'));
+    }
+    const path = element('details');
+    path.append(element('summary', '查看舍入用例调用链'),
+      element('p', run.path.map(type => type.split('.').pop()).join(' → ')));
+    card.append(path);
+    grid.append(card);
+  }
+}

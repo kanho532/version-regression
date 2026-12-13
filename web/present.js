@@ -1,4 +1,4 @@
-import { renderReplay, renderBenchmarks } from './experiment-views.js';
+import { renderReplay, renderBenchmarks, renderBrowser } from './experiment-views.js';
 
 const metrics = document.getElementById('metrics');
 const payload = document.getElementById('embedded-experiments');
@@ -18,24 +18,26 @@ async function show() {
   pending?.abort();
   const controller = new AbortController();
   pending = controller;
-  const ordering = location.hash === '#ordering';
+  const key = ['#ordering', '#browser'].includes(location.hash) ? location.hash.slice(1) : 'repair';
+  const render = { ordering: renderBenchmarks, browser: renderBrowser, repair: renderReplay }[key];
+  const route = { ordering: '/api/integration-benchmarks', browser: '/api/replay/browser',
+    repair: '/api/replay/lang-1852' }[key];
   for (const link of document.querySelectorAll('nav a')) {
-    if (link.hash === (ordering ? '#ordering' : '#repair')) link.setAttribute('aria-current', 'page');
+    if (link.hash === '#' + key) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   metrics.textContent = '正在核对实验记录…';
   try {
     if (embedded) {
-      if (ordering) renderBenchmarks(metrics, embedded.ordering.data);
-      else renderReplay(metrics, embedded.repair.data);
-      attachReport(ordering);
+      render(metrics, embedded[key].data);
+      if (embedded[key].report) attachReport(key === 'ordering');
       return;
     }
-    const response = await fetch(ordering ? '/api/integration-benchmarks' : '/api/replay/lang-1852',
+    const response = await fetch(route,
       { signal: controller.signal });
     if (!response.ok) throw Error('无法核验内置实验，请检查实验文件并刷新页面。');
     const data = await response.json();
-    if (!controller.signal.aborted) (ordering ? renderBenchmarks : renderReplay)(metrics, data);
+    if (!controller.signal.aborted) render(metrics, data);
   } catch (error) {
     if (!controller.signal.aborted) metrics.textContent = error.message;
   }

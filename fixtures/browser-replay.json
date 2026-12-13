@@ -1,0 +1,173 @@
+{
+  "browser": "159.0.4402.55",
+  "runs": [
+    {
+      "label": "baseline",
+      "cases": [
+        {
+          "caseId": "TC-ROUND",
+          "status": "PASS",
+          "assertions": [
+            {
+              "field": "uiTotal",
+              "expected": "0.09",
+              "actual": "0.09"
+            },
+            {
+              "field": "apiTotalCents",
+              "expected": 9,
+              "actual": 9
+            }
+          ]
+        },
+        {
+          "caseId": "TC-NORMAL",
+          "status": "PASS",
+          "assertions": [
+            {
+              "field": "uiTotal",
+              "expected": "1.80",
+              "actual": "1.80"
+            },
+            {
+              "field": "apiTotalCents",
+              "expected": 180,
+              "actual": 180
+            }
+          ]
+        }
+      ],
+      "path": [
+        "demo.order.CheckoutServer",
+        "demo.order.CheckoutService",
+        "demo.order.DiscountPolicy"
+      ]
+    },
+    {
+      "label": "defect-first",
+      "cases": [
+        {
+          "caseId": "TC-ROUND",
+          "status": "FAIL",
+          "assertions": [
+            {
+              "field": "uiTotal",
+              "expected": "0.09",
+              "actual": "0.10"
+            },
+            {
+              "field": "apiTotalCents",
+              "expected": 9,
+              "actual": 10
+            }
+          ]
+        },
+        {
+          "caseId": "TC-NORMAL",
+          "status": "PASS",
+          "assertions": [
+            {
+              "field": "uiTotal",
+              "expected": "1.80",
+              "actual": "1.80"
+            },
+            {
+              "field": "apiTotalCents",
+              "expected": 180,
+              "actual": 180
+            }
+          ]
+        }
+      ],
+      "path": [
+        "demo.order.CheckoutServer",
+        "demo.order.CheckoutService",
+        "demo.order.DiscountPolicy"
+      ]
+    },
+    {
+      "label": "defect-repeat",
+      "cases": [
+        {
+          "caseId": "TC-ROUND",
+          "status": "FAIL",
+          "assertions": [
+            {
+              "field": "uiTotal",
+              "expected": "0.09",
+              "actual": "0.10"
+            },
+            {
+              "field": "apiTotalCents",
+              "expected": 9,
+              "actual": 10
+            }
+          ]
+        },
+        {
+          "caseId": "TC-NORMAL",
+          "status": "PASS",
+          "assertions": [
+            {
+              "field": "uiTotal",
+              "expected": "1.80",
+              "actual": "1.80"
+            },
+            {
+              "field": "apiTotalCents",
+              "expected": 180,
+              "actual": 180
+            }
+          ]
+        }
+      ],
+      "path": [
+        "demo.order.CheckoutServer",
+        "demo.order.CheckoutService",
+        "demo.order.DiscountPolicy"
+      ]
+    },
+    {
+      "label": "fixed",
+      "cases": [
+        {
+          "caseId": "TC-ROUND",
+          "status": "PASS",
+          "assertions": [
+            {
+              "field": "uiTotal",
+              "expected": "0.09",
+              "actual": "0.09"
+            },
+            {
+              "field": "apiTotalCents",
+              "expected": 9,
+              "actual": 9
+            }
+          ]
+        },
+        {
+          "caseId": "TC-NORMAL",
+          "status": "PASS",
+          "assertions": [
+            {
+              "field": "uiTotal",
+              "expected": "1.80",
+              "actual": "1.80"
+            },
+            {
+              "field": "apiTotalCents",
+              "expected": 180,
+              "actual": 180
+            }
+          ]
+        }
+      ],
+      "path": [
+        "demo.order.CheckoutServer",
+        "demo.order.CheckoutService",
+        "demo.order.DiscountPolicy"
+      ]
+    }
+  ]
+}

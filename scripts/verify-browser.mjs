@@ -23,6 +23,7 @@ console.log('Evidence: ' + output);
 const channel = process.env.PLAYWRIGHT_CHANNEL;
 const browser = await chromium.launch(channel ? { channel } : {});
 try {
+  const runs = [];
   const stages = [
     ['baseline', 'baseline', 'PASS', '0.09', 9],
     ['defect-first', 'defect', 'FAIL', '0.10', 10],
@@ -41,6 +42,8 @@ try {
       assert.deepEqual(item.stacks[0].map(frame => frame.signature),
         ['orders(HttpExchange)', 'place(BigDecimal, int)', 'total(BigDecimal, int)']);
     }
+    runs.push({ label, cases: [round, normal].map(({ caseId, status, assertions }) =>
+      ({ caseId, status, assertions })), path: round.stacks[0].map(frame => frame.type) });
     const evidence = explainRun({ runId: basename(output) + '/' + label, caseId: 'TC-ROUND' }).cases[0];
     assert.deepEqual(evidence.observedPaths.map(r => r.side),
       label === 'fixed' ? [] : [label === 'baseline' ? 'BASE' : 'TARGET']);
@@ -57,6 +60,9 @@ try {
   assert.ok(!stock.stacks[0].some(f => f.type.endsWith('DiscountPolicy')));
   assert.deepEqual(reviewedRun.results.map(item => [item.caseId, item.status]),
     [['TC-ROUND', 'FAIL'], ['TC-STOCK', 'PASS']]);
+  if (process.argv.includes('--snapshot')) {
+    writeJson(join(root, 'fixtures/browser-replay.json'), { browser: browser.version(), runs });
+  }
   console.log('Reviewed selection executed: TC-ROUND and TC-STOCK');
 } finally {
   await browser.close();

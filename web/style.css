@@ -184,3 +184,11 @@ header div { flex-wrap:wrap; }
 .presentation #metrics { background:white; border:1px solid #d4e1e5; border-radius:12px; padding:clamp(12px,3vw,26px); }
 .presentation #metrics > h3:first-child { margin-top:0; }
 .presentation #metrics a { color:#076d62; }
+
+.checkout-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:14px; }
+.checkout-grid article { background:#f3f7fa; border-radius:10px; padding:16px; overflow-wrap:anywhere; }
+.checkout-grid h4 { margin:0 0 12px; }
+.checkout-grid p { margin:4px 0 10px; }
+.checkout-grid .FAIL { color:#a92b19; }
+.checkout-grid .PASS { color:#076d62; }
+.checkout-grid summary { cursor:pointer; }
