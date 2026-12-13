@@ -10,7 +10,7 @@ const graph = { types: ['A', 'B', 'C', 'D', 'E'], edges: [
 const result = integrationOrder(graph);
 assert.equal(result.dependencies, 4);
 assert.equal(result.cycles, 1);
-assert.deepEqual(result.pending, [edge('B','C')]);
+assert.deepEqual(result.pending, [{ ...edge('B','C'), returnPath: [edge('C','B')] }]);
 assert.deepEqual(result, integrationOrder({ types: graph.types.reverse(), edges: graph.edges.reverse() }));
 assert.throws(() => integrationOrder({ types: [], edges: [edge('A','B')] }));
 function permutations(nodes) {
@@ -25,11 +25,27 @@ for (let mask = 0; mask < 4096; mask++) {
   const cost = order => edges.filter(e => order.indexOf(e.from) < order.indexOf(e.to)).length;
   assert.equal(r.cost, Math.min(...orders.map(cost)));
   assert.equal(cost(r.groups.flatMap(g => g.order)), r.cost);
+  const distance = types.map(a => types.map(b => a === b ? 0 :
+    edges.some(e => e.from === a && e.to === b) ? 1 : Infinity));
+  for (let k = 0; k < 4; k++) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    distance[i][j] = Math.min(distance[i][j], distance[i][k] + distance[k][j]);
+  }
+  for (const e of r.pending) {
+    assert.equal(e.returnPath.length, distance[types.indexOf(e.to)][types.indexOf(e.from)]);
+    let at = e.to;
+    for (const step of e.returnPath) {
+      assert.ok(edges.includes(step));
+      assert.equal(step.from, at);
+      at = step.to;
+    }
+    assert.equal(at, e.from);
+  }
 }
 const large = Array.from({ length: 60 }, (_, i) => 'T' + i);
 const cycle = integrationOrder({ types: large, edges: large.map((n, i) => edge(n, large[(i + 1) % large.length])) });
 assert.equal(cycle.groups[0].algorithm, 'GREEDY');
 assert.equal(cycle.cost, 1);
+assert.equal(cycle.pending[0].returnPath.length, 59);
 const repo = createFixture();
 const actual = analyzeOrder(repo, 'defect');
 assert.equal(actual.sha, git(repo, 'rev-parse', 'defect').trim());

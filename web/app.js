@@ -1372,7 +1372,16 @@ function classOrderPanel({ projectId, baseSha, targetSha }) {
           types.start = first;
           for (const type of group.order) types.append(element('li', type));
           row.append(types);
-          for (const e of edges) row.append(element('p', e.from + ' → ' + e.to + ' · ' + e.kind + ' · ' + e.path + ':' + e.line));
+          for (const e of edges) {
+            const cycle = element('details', null, 'cycle-path');
+            cycle.append(element('summary', e.from + ' → ' + e.to + ' · ' + e.kind + ' · ' + e.path + ':' + e.line));
+            const route = [e.from, e.to, ...e.returnPath.map(step => step.to)];
+            cycle.append(element('p', '最短闭环（' + (route.length - 1) + ' 条边）　' + route.join(' → ')));
+            for (const step of e.returnPath) {
+              cycle.append(element('p', step.from + ' → ' + step.to + ' · ' + step.kind + ' · ' + step.path + ':' + step.line));
+            }
+            row.append(cycle);
+          }
           row.open = Boolean(term);
           list.append(row);
         }

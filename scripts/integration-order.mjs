@@ -75,6 +75,40 @@ function greedy(nodes, out, incoming) {
   return result;
 }
 
+// All forward edges lie inside an SCC. Share one BFS among clients of each supplier.
+function explainCycles(groups, pending, out) {
+  const membership = new Map();
+  for (const group of groups) for (const type of group.order) membership.set(type, group);
+  const suppliers = new Map();
+  for (const edge of pending) {
+    if (!suppliers.has(edge.to)) suppliers.set(edge.to, []);
+    suppliers.get(edge.to).push(edge);
+  }
+  const paths = new Map();
+  for (const [start, clients] of suppliers) {
+    const queue = [start];
+    const parent = new Map([[start, null]]);
+    for (const type of queue) {
+      for (const edge of out.get(type).values()) {
+        if (membership.get(edge.to) !== membership.get(start) || parent.has(edge.to)) continue;
+        parent.set(edge.to, edge);
+        queue.push(edge.to);
+      }
+    }
+    for (const edge of clients) {
+      const path = [];
+      for (let node = edge.from; node !== start;) {
+        const step = parent.get(node);
+        if (!step) throw Error('Missing return path for ' + edge.from + ' -> ' + start);
+        path.push(step);
+        node = step.from;
+      }
+      paths.set(edge, path.reverse());
+    }
+  }
+  return pending.map(edge => ({ ...edge, returnPath: paths.get(edge) }));
+}
+
 export function integrationOrder({ sha, types, edges, diagnostics = [] }) {
   const nodes = [...new Set(types)].sort();
   const out = new Map(nodes.map(n => [n, new Map()]));
@@ -110,7 +144,7 @@ export function integrationOrder({ sha, types, edges, diagnostics = [] }) {
   const links = nodes.flatMap(n => [...out.get(n).values()]);
   return { sha, classes: nodes.length, dependencies: links.length, links,
     cycles: groups.filter(g => g.order.length > 1).length, lexicalCost: forward(nodes).length,
-    cost: pending.length, groups, pending, diagnostics };
+    cost: pending.length, groups, pending: explainCycles(groups, pending, out), diagnostics };
 }
 
 export function analyzeOrder(repo, revision) {

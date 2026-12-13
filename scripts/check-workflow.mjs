@@ -247,6 +247,9 @@ try {
   await integration.getByLabel('筛选集成组').fill('First');
   await integration.getByText(/精确排序.*待处理 1 条/).waitFor();
   await integration.getByText(/First → demo.order.Second.*Cycle.java:1/).waitFor();
+  await integration.locator('.cycle-path summary').click();
+  await integration.getByText(/最短闭环（2 条边）.*First → demo.order.Second → demo.order.First/).waitFor();
+  await integration.getByText(/Second → demo.order.First.*Cycle.java:1/).waitFor();
   assert.equal(await integration.locator('li').count(), 2);
   await integration.getByLabel('集成排序版本').selectOption(oneWaySha);
   await integration.getByText(oneWaySha, { exact: true }).waitFor();

@@ -84,6 +84,15 @@ try {
     assert.equal((await call('list_runs', { planId: confirmed.planId })).total, 1);
     console.log('Verified single execution, replay and evidence: ' + status.runId);
   }
+  const source = 'src/main/java/demo/order/Loop.java';
+  writeFileSync(join(repo, source), 'package demo.order; class A { B b; } class B { C c; } class C { A a; }');
+  git(repo, 'add', source);
+  git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Add dependency loop');
+  const loop = await call('class_integration_order', { projectId: 'order', sha: git(repo, 'rev-parse', 'HEAD').trim() });
+  const link = loop.pending.find(p => p.path === source);
+  assert.equal(link.returnPath.length, 2);
+  assert.equal(link.returnPath[0].from, link.to);
+  assert.equal(link.returnPath[1].to, link.from);
   console.log('MCP project selection, immutable catalog, CLI confirmation and retrieval passed.');
 } finally {
   await client.close();
