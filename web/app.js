@@ -1054,7 +1054,13 @@ async function loadSamples() {
   metrics.textContent = '正在加载实验…';
   try {
     const timing = batch.value.startsWith('order-');
-    sample.parentElement.hidden = timing;
+    const replay = batch.value === 'replay-1852';
+    sample.parentElement.hidden = timing || replay;
+    if (replay) {
+      const evidence = await query('/api/replay/lang-1852');
+      if (request === labRequest) renderReplay(evidence);
+      return;
+    }
     const data = await query((timing ? '/api/timing?' : '/api/experiments?') + new URLSearchParams({ id: batch.value }));
     if (request !== labRequest) return;
     if (timing) return renderTiming(data);
@@ -1076,13 +1082,11 @@ byId('experiments').onclick = async () => {
     const [experiments, timings] = await Promise.all([query('/api/experiments'), query('/api/timing')]);
     const data = [...experiments, ...timings].sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
     if (request !== labRequest) return;
-    if (!data.length) {
-      metrics.textContent = '暂无实验。运行 npm run experiment 或 npm run demo:maven 后重新打开。';
-      return;
-    }
+
     const labels = { LANG: 'Commons Lang 修复实测', TIMING: '排序耗时实测', JUNIT: 'JUnit 全量执行', LABELED: '人工标注', DISPATCH: '接口调用实验' };
     batch.replaceChildren(...data.map(({ id, time, kind }) => new Option(
       labels[kind] + ' · ' + new Date(time).toLocaleString('zh-CN') + ' · ' + id.slice(-6), id)));
+    batch.add(new Option('真实修复回放 · LANG-1852 · 内置样本', 'replay-1852'));
     await loadSamples();
   } catch (error) {
     if (request === labRequest) metrics.textContent = error.message;
@@ -1824,3 +1828,62 @@ byId('plans-open').onclick = () => {
 byId('archive-close').onclick = () => archive.close();
 byId('archive-prev').onclick = () => listPlans(pageOffset - pageSize);
 byId('archive-next').onclick = () => listPlans(pageOffset + pageSize);
+
+function renderReplay({ issue, runs, methods, suite }) {
+  const heading = element('h3', issue + ' · 空字段名校验');
+  const source = element('a', '查看上游修复 ↗');
+  source.href = 'https://github.com/apache/commons-lang/commit/' + runs[1].sha;
+  source.target = '_blank';
+  source.rel = 'noopener noreferrer';
+  const note = element('p', suite + ' · ' + runs.map(r => r.sha.slice(0, 10)).join(' → ') + '　');
+  note.append(source);
+  const group = element('select');
+  group.setAttribute('aria-label', '测试方法来源');
+  group.add(new Option('全部修复版方法', 'all'));
+  group.add(new Option('基线已有同名方法', 'old'));
+  group.add(new Option('修复提交新增方法', 'added'));
+  const filter = element('select');
+  filter.setAttribute('aria-label', '查看方法范围');
+  for (const [key, label] of Object.entries({ failed: '失败转通过', selected: '双版本入选', excluded: '双版本未选', all: '全部方法' })) {
+    filter.add(new Option(label, key));
+  }
+  const chart = element('div', null, 'repair-chart');
+  const details = element('div', null, 'repair-details');
+  const controls = element('div', null, 'selectors');
+  controls.append(group, filter);
+  const legend = element('p', '橙色为入选且失败转通过，青色为入选且两版通过，灰色为未选。');
+  const caveat = element('p', '使用修复版测试分别验证两版生产代码。6 个失败方法均为修复时新增。文件映射与双版本策略的选择相同。', 'mismatch');
+  metrics.replaceChildren(heading, note, caveat, controls, chart, legend, details);
+  function draw() {
+    const pool = methods.filter(m => group.value === 'all' || m.added === (group.value === 'added'));
+    const fixes = pool.filter(m => m.failed).length;
+    chart.replaceChildren(element('strong', pool.length + ' 个方法 · 修复前失败 ' + fixes + ' · 修复后失败 0'));
+    for (const key of ['full', 'file', 'dual3']) {
+      const chosen = pool.filter(m => key === 'full' || (key === 'file' ? m.file : m.selected));
+      const hits = chosen.filter(m => m.failed).length;
+      const line = element('div', null, 'repair-line');
+      const bar = element('div', null, 'repair-bar');
+      bar.setAttribute('aria-hidden', 'true');
+      for (const count of [hits, chosen.length - hits]) {
+        const part = element('span');
+        part.style.width = count / pool.length * 100 + '%';
+        bar.append(part);
+      }
+      line.append(element('b', strategies[key]), bar, element('span', chosen.length + ' / ' + pool.length));
+      chart.append(line, element('small', '命中 ' + hits + ' · 召回率 ' + percent(fixes ? hits / fixes : null) +
+        ' · 精确率 ' + percent(chosen.length ? hits / chosen.length : null) +
+        ' · 数量减少 ' + percent((pool.length - chosen.length) / pool.length)));
+    }
+    const rows = pool.filter(m => filter.value === 'all' || (filter.value === 'excluded' ? !m.selected : m[filter.value]));
+    details.replaceChildren(element('strong', '测试明细 · ' + rows.length));
+    if (!fixes) details.append(element('p', '这组方法没有失败转通过的记录，召回率无定义。'));
+    for (const method of rows) {
+      const item = element('div');
+      item.append(element('code', method.method), element('small', (method.added ? '新增' : '已有') +
+        (method.selected ? ' · 入选' : ' · 未选') + (method.failed ? ' · 失败 → 通过' : ' · 两版通过')));
+      details.append(item);
+    }
+  }
+  group.onchange = filter.onchange = draw;
+  draw();
+}

@@ -3,91 +3,122 @@ import { once } from 'node:events';
 import { chromium } from 'playwright';
 import { workbench } from './workbench.mjs';
 
-const server = workbench();
-server.listen(0, '127.0.0.1');
-await once(server, 'listening');
-const url = 'http://127.0.0.1:' + server.address().port;
-let browser;
-try {
-  assert.equal((await fetch(url + '/api/experiments?id=../plans')).status, 400);
-  browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined });
-  const page = await browser.newPage();
-  page.setDefaultTimeout(6000);
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
-  await page.goto(url);
-  await page.getByText('实验对比', { exact: true }).click();
-  const batch = page.locator('#batch');
-  const choose = async prefix => batch.selectOption(await batch.locator('option[value^="' + prefix + '"]').first().getAttribute('value'));
-  await choose('junit-');
-  const panel = page.locator('#metrics');
-  await panel.getByText(/新增失败.*TC-ROUND/).waitFor();
-  await panel.getByRole('button', { name: '双版本一层' }).click();
-  await panel.getByText(/漏选　TC-ROUND/).waitFor();
-  await page.locator('#sample').selectOption('1');
-  await panel.getByText(/已修复　TC-ROUND/).waitFor();
-  assert.equal(await panel.locator('tbody tr').first().locator('td').nth(2).textContent(), '—');
-  await choose('batch-');
-  await panel.getByText(/^应复测/).waitFor();
-  assert.equal(await panel.locator('tbody tr').count(), 7);
+async function checkReplay(page, batch) {
+  await batch.selectOption('replay-1852');
+  const chart = page.locator('.repair-chart');
+  const details = page.locator('.repair-details');
+  await chart.getByText('45 个方法 · 修复前失败 6 · 修复后失败 0').waitFor();
+  assert.equal(await details.locator('code').count(), 6);
+  assert.match(await chart.locator('small').last().textContent(), /召回率 100%.*精确率 33.3%.*数量减少 60%/);
+  await page.getByLabel('测试方法来源').selectOption('old');
+  assert.match(await chart.textContent(), /39 个方法.*召回率 —/);
+  assert.equal(await details.locator('code').count(), 0);
+  await page.getByLabel('查看方法范围').selectOption('excluded');
+  assert.equal(await details.locator('code').count(), 27);
+  await page.getByLabel('测试方法来源').selectOption('added');
+  await page.getByLabel('查看方法范围').selectOption('selected');
+  assert.equal(await details.locator('code').count(), 6);
+  assert.match(await chart.locator('small').last().textContent(), /精确率 100%.*数量减少 0%/);
   await page.setViewportSize({ width: 375, height: 810 });
   assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
-  if (await batch.locator('option[value^="lang-"]').count()) {
-    await choose('lang-');
-    await panel.getByText('由失败转为通过　primitive').waitFor();
-    await panel.getByText('ClassNotFoundException', { exact: true }).waitFor();
-    await page.locator('#sample').selectOption('1');
-    await panel.getByText('由失败转为通过　skip').waitFor();
-    await panel.getByText('ArithmeticException', { exact: true }).waitFor();
-    await page.locator('#sample').selectOption('2');
-    await panel.getByText('由失败转为通过　index').waitFor();
-    await panel.getByText(/上游 JUnit 复验.*215.*失败 1 → 0/).click();
-    await panel.getByText(/nested-class:NoNullElements/).waitFor();
-    await panel.getByText(/测试标识集合摘要一致/).waitFor();
-    assert.equal(await panel.locator('.dispatch tbody tr').count(), 6);
-    assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
-  }
-  await choose('dispatch-');
-  await panel.locator('.dispatch td.FAIL').filter({ hasText: '95' }).first().waitFor();
-  await page.locator('#sample').selectOption('1');
-  assert.equal(await panel.locator('.dispatch td.FAIL').allTextContents().then(a => a.join(',')), '100,100');
-  await panel.getByText(/查看接口候选路径/).click();
-  await panel.locator('code').filter({ hasText: /shop.Checkout → shop.Promo.*Checkout.java:3/ }).waitFor();
-  await panel.getByRole('button', { name: '目标版三层' }).click();
-  await panel.getByText('漏选　Checkout、ReferenceClient').waitFor();
-  await panel.getByRole('button', { name: '双版本三层' }).click();
-  await panel.getByText('漏选　无').waitFor();
-  await page.locator('#sample').selectOption('2');
-  await panel.getByText('基线顺序　shop.Promo → shop.DefaultRate').waitFor();
-  await panel.getByText('目标顺序　shop.DefaultRate → shop.Promo').waitFor();
-  assert.equal(await panel.locator('.dispatch td.FAIL').count(), 2);
-  assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
-  await choose('junit-');
-  await panel.getByText('查看目标运行').click();
-  await page.locator('#detail').getByText(/0\.09.*0\.10/).first().waitFor();
-  if (process.argv[2]) {
-    const id = process.argv[2];
-    assert.equal((await fetch(url + '/api/timing?id=../plans')).status, 400);
-    const data = await (await fetch(url + '/api/timing?id=' + id)).json();
-    await page.getByText('实验对比', { exact: true }).click();
-    await batch.selectOption(id);
-    const blocks = panel.locator('.timing-round');
-    await blocks.nth(1).waitFor({ timeout: 20000 });
-    assert.ok(await page.locator('#sample').isHidden());
-    for (const [i, row] of data.rounds.entries()) {
-      const cells = await blocks.nth(i).locator('tbody tr').last().locator('td').allTextContents();
-      const format = ms => (ms > 0 ? '+' : '') + (ms / 1000).toFixed(3) + ' 秒';
-      assert.deepEqual(cells, ['差值', format(row.firstDeltaMs), format(row.totalDeltaMs)]);
-    }
-    assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
-    await blocks.nth(1).getByText('查看排序后运行').click();
-    await page.locator('#detail').getByText('运行编号　' + data.rounds[1].scheduled.runId).waitFor();
-    await page.locator('#detail').getByText(/0\.09.*0\.10/).first().waitFor();
-    console.log('Verified measured timing rows and archived failure navigation.');
-  }
-  assert.deepEqual(errors, []);
-  console.log('Verified experiment navigation, missed tests, repair, labels, mobile layout and failure evidence.');
-} finally {
-  await browser?.close();
-  server.close();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  console.log('Verified replay cohorts, strategy metrics, method filters and narrow viewport.');
 }
+
+async function main() {
+  const server = workbench();
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const url = 'http://127.0.0.1:' + server.address().port;
+  let browser;
+  try {
+    assert.equal((await fetch(url + '/api/experiments?id=../plans')).status, 400);
+    browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined });
+    const page = await browser.newPage();
+    page.setDefaultTimeout(6000);
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(url);
+    await page.getByText('实验对比', { exact: true }).click();
+    const batch = page.locator('#batch');
+    const choose = async prefix => batch.selectOption(await batch.locator('option[value^="' + prefix + '"]').first().getAttribute('value'));
+    await checkReplay(page, batch);
+    if (process.argv.includes('--replay-only')) {
+      assert.deepEqual(errors, []);
+      return;
+    }
+    await choose('junit-');
+    const panel = page.locator('#metrics');
+    await panel.getByText(/新增失败.*TC-ROUND/).waitFor();
+    await panel.getByRole('button', { name: '双版本一层' }).click();
+    await panel.getByText(/漏选　TC-ROUND/).waitFor();
+    await page.locator('#sample').selectOption('1');
+    await panel.getByText(/已修复　TC-ROUND/).waitFor();
+    assert.equal(await panel.locator('tbody tr').first().locator('td').nth(2).textContent(), '—');
+    await choose('batch-');
+    await panel.getByText(/^应复测/).waitFor();
+    assert.equal(await panel.locator('tbody tr').count(), 7);
+    await page.setViewportSize({ width: 375, height: 810 });
+    assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
+    if (await batch.locator('option[value^="lang-"]').count()) {
+      await choose('lang-');
+      await panel.getByText('由失败转为通过　primitive').waitFor();
+      await panel.getByText('ClassNotFoundException', { exact: true }).waitFor();
+      await page.locator('#sample').selectOption('1');
+      await panel.getByText('由失败转为通过　skip').waitFor();
+      await panel.getByText('ArithmeticException', { exact: true }).waitFor();
+      await page.locator('#sample').selectOption('2');
+      await panel.getByText('由失败转为通过　index').waitFor();
+      await panel.getByText(/上游 JUnit 复验.*215.*失败 1 → 0/).click();
+      await panel.getByText(/nested-class:NoNullElements/).waitFor();
+      await panel.getByText(/测试标识集合摘要一致/).waitFor();
+      assert.equal(await panel.locator('.dispatch tbody tr').count(), 6);
+      assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
+    }
+    await choose('dispatch-');
+    await panel.locator('.dispatch td.FAIL').filter({ hasText: '95' }).first().waitFor();
+    await page.locator('#sample').selectOption('1');
+    assert.equal(await panel.locator('.dispatch td.FAIL').allTextContents().then(a => a.join(',')), '100,100');
+    await panel.getByText(/查看接口候选路径/).click();
+    await panel.locator('code').filter({ hasText: /shop.Checkout → shop.Promo.*Checkout.java:3/ }).waitFor();
+    await panel.getByRole('button', { name: '目标版三层' }).click();
+    await panel.getByText('漏选　Checkout、ReferenceClient').waitFor();
+    await panel.getByRole('button', { name: '双版本三层' }).click();
+    await panel.getByText('漏选　无').waitFor();
+    await page.locator('#sample').selectOption('2');
+    await panel.getByText('基线顺序　shop.Promo → shop.DefaultRate').waitFor();
+    await panel.getByText('目标顺序　shop.DefaultRate → shop.Promo').waitFor();
+    assert.equal(await panel.locator('.dispatch td.FAIL').count(), 2);
+    assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
+    await choose('junit-');
+    await panel.getByText('查看目标运行').click();
+    await page.locator('#detail').getByText(/0\.09.*0\.10/).first().waitFor();
+    if (process.argv[2]) {
+      const id = process.argv[2];
+      assert.equal((await fetch(url + '/api/timing?id=../plans')).status, 400);
+      const data = await (await fetch(url + '/api/timing?id=' + id)).json();
+      await page.getByText('实验对比', { exact: true }).click();
+      await batch.selectOption(id);
+      const blocks = panel.locator('.timing-round');
+      await blocks.nth(1).waitFor({ timeout: 20000 });
+      assert.ok(await page.locator('#sample').isHidden());
+      for (const [i, row] of data.rounds.entries()) {
+        const cells = await blocks.nth(i).locator('tbody tr').last().locator('td').allTextContents();
+        const format = ms => (ms > 0 ? '+' : '') + (ms / 1000).toFixed(3) + ' 秒';
+        assert.deepEqual(cells, ['差值', format(row.firstDeltaMs), format(row.totalDeltaMs)]);
+      }
+      assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
+      await blocks.nth(1).getByText('查看排序后运行').click();
+      await page.locator('#detail').getByText('运行编号　' + data.rounds[1].scheduled.runId).waitFor();
+      await page.locator('#detail').getByText(/0\.09.*0\.10/).first().waitFor();
+      console.log('Verified measured timing rows and archived failure navigation.');
+    }
+    assert.deepEqual(errors, []);
+    console.log('Verified experiment navigation, missed tests, repair, labels, mobile layout and failure evidence.');
+  } finally {
+    await browser?.close();
+    server.close();
+  }
+}
+
+await main();

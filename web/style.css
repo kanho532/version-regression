@@ -149,3 +149,13 @@ header div { flex-wrap:wrap; }
 .class-order { overflow-wrap:anywhere; }
 .class-order input, .class-order select { max-width:100%; margin:6px 6px 6px 0; }
 .class-order ol { padding-left:3em; }
+
+.repair-chart { padding:16px; border:1px solid #d4e1e5; border-radius:10px; background:#fafcfd; font-variant-numeric:tabular-nums; }
+.repair-line { display:grid; grid-template-columns:6em minmax(0,1fr) 4em; align-items:center; gap:10px; margin:14px 0 3px; font-size:14px; }
+.repair-bar { display:flex; height:14px; background:#dbe4ea; border-radius:4px; overflow:hidden; }
+.repair-bar span { background:#087567; }
+.repair-bar span:first-child { background:#d97721; }
+.repair-details > div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:5px; border-bottom:1px solid #dbe4ea; padding:10px 0; }
+.repair-details code { overflow-wrap:anywhere; }
+.repair-chart small,.repair-details small { color:#455d6e; }
+#metrics .selectors select { min-width:0; }
