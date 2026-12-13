@@ -16,6 +16,7 @@ const proposal = z.object({
 
 export function validatePlan(profile, draft) {
   const plan = proposal.parse(draft);
+  if (profile.source === 'JAVA_SCALAR' && plan.cases.length !== 8) throw Error('本实验要求恰好 8 个不同输入');
   const requests = new Set(), ids = new Set(), covered = new Set();
   for (const [index, item] of plan.cases.entries()) {
     const issue = (key, message) => Error('$.cases[' + index + '].' + key + ' ' + message);
@@ -82,7 +83,9 @@ export async function generate(profile, { env = process.env, allowRemote = false
   const headers = { 'Content-Type': 'application/json' };
   if (env.VR_PLAN_KEY) headers.Authorization = 'Bearer ' + env.VR_PLAN_KEY;
   const deepseek = url.href === 'https://api.deepseek.com/chat/completions';
-  const guidance = profile.source === 'PAGE' ? instructions +
+  const guidance = profile.source === 'JAVA_SCALAR' ? instructions +
+    '\n本次为单参数数学或日期函数，路径表示需求的概念名称。仅给出恰好 8 个不同的合法整数输入，兼顾边界、典型值和特殊业务规则。不提供代码与预期。' :
+    profile.source === 'PAGE' ? instructions +
     '\n本任务中的每个操作是一个独立网页表单，path 是表单编号，query 是输入控件，requiredResponseFields 是待观察的输出控件。只设计输入，无需提供定位器或脚本。' : instructions;
   const messages = [{ role: 'system', content: guidance }, { role: 'user', content }];
   const attempts = [], usage = {};
