@@ -38,7 +38,7 @@ import java.util.Set;
 import org.eclipse.jgit.revwalk.RevCommit;
 
 record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<MethodGraph.Call> methodCalls, List<String> diagnostics,
-                    Set<String> unavailablePaths) {
+                    Set<String> unavailablePaths, List<ResourceChange.Read> resources) {
 
     static JavaSnapshot read(GitVersions git, RevCommit commit) throws IOException {
         var sourceRoot = git.prefix + GitVersions.SOURCE_ROOT;
@@ -102,6 +102,7 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<MethodGr
         var edges = new ArrayList<Edge>();
         var parents = new HashMap<String, List<String>>();
         var calls = new ArrayList<Edge>();
+        var resources = new ArrayList<ResourceChange.Read>();
         var methodCalls = new ArrayList<MethodGraph.Call>();
         for (var entry : declarations.entrySet()) {
             String from = entry.getKey();
@@ -115,6 +116,10 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<MethodGr
                 try {
                     // JavaParser may also throw on ambiguous overloads and variadic parameter inference.
                     var resolved = call.resolve();
+                    if (call.getNameAsString().startsWith("getResource")) {
+                        ResourceChange.collect(resources, call, resolved.declaringType().getQualifiedName(),
+                                git.prefix, from, path, line);
+                    }
                     recordCall(edges, calls, types, from, resolved, call.getScope().orElse(null), "CALL", path, line);
                     methodCall(methodCalls, types, from, call, resolved, "CALL", path, line);
                 } catch (RuntimeException e) {
@@ -167,7 +172,7 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<MethodGr
             }
         }
         addDispatchEdges(edges, calls, declarations, parents);
-        return new JavaSnapshot(types, edges.stream().distinct().toList(), methodCalls, diagnostics, unavailablePaths);
+        return new JavaSnapshot(types, edges.stream().distinct().toList(), methodCalls, diagnostics, unavailablePaths, resources);
     }
 
     private static void methodCall(List<MethodGraph.Call> calls, Map<String, JavaType> types, String from,

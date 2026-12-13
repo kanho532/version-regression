@@ -152,9 +152,9 @@ export function workbench() {
         response.end(JSON.stringify(await discoverTests({ planId: planId.parse(url.searchParams.get('planId')) })));
       } else if (url.pathname === '/api/plan') {
         const plan = plans.read(planId.parse(url.searchParams.get('planId')));
-        const { baseSha, targetSha, projectId, catalogVersion, analysisId, files, changes, serviceChanges, unboundTypes, diagnostics } = plan.analysis;
+        const { baseSha, targetSha, projectId, catalogVersion, analysisId, files, changes, serviceChanges, resourceChanges, unboundTypes, diagnostics } = plan.analysis;
         response.end(JSON.stringify({ planId: plan.planId, status: plan.status, items: plan.items, targetSha, schedule: plan.schedule,
-          analysis: { module: plan.analysis.module, baseSha, targetSha, projectId, catalogVersion, analysisId, files, changes, serviceChanges, unboundTypes, diagnostics },
+          analysis: { module: plan.analysis.module, baseSha, targetSha, projectId, catalogVersion, analysisId, files, changes, serviceChanges, resourceChanges, unboundTypes, diagnostics },
           options: plan.status === 'CONFIRMED' ? await executionOptions(plan) : undefined }));
       } else if (url.pathname === '/api/catalog-tests' || url.pathname === '/api/class-order') {
         const args = z.object({ projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/),

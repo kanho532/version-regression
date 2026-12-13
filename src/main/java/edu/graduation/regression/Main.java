@@ -70,8 +70,11 @@ public final class Main {
                     }
                 }
             }
-            var impacts = new ArrayList<>(analyzer.walk(before, changes, services, "BASE", depth));
-            impacts.addAll(analyzer.walk(after, changes, services, "TARGET", depth));
+            var resources = new ArrayList<ResourceChange>();
+            ResourceChange.match(resources, before, files, "BASE", handled);
+            ResourceChange.match(resources, after, files, "TARGET", handled);
+            var impacts = new ArrayList<>(analyzer.walk(before, changes, services, resources, "BASE", depth));
+            impacts.addAll(analyzer.walk(after, changes, services, resources, "TARGET", depth));
 
             var recommendations = new ArrayList<Recommendation>();
             var routes = new java.util.HashMap<String, List<MethodGraph.Route>>();
@@ -105,7 +108,7 @@ public final class Main {
                             || (f.newPath() != null && !handled.contains(f.newPath()))).toList());
             var baseTests = JunitDiscovery.read(git, base, before);
             var targetTests = base.equals(target) ? baseTests : JunitDiscovery.read(git, target, after);
-            return new Report("1.4", base.name(), target.name(), depth, files, changes, services, impacts, recommendations,
+            return new Report("1.4", base.name(), target.name(), depth, files, changes, services, resources, impacts, recommendations,
                     fileBaseline, unbound, retired, diagnostics, baseTests, targetTests, module);
         }
     }
@@ -142,7 +145,9 @@ public final class Main {
     record Recommendation(String caseId, String title, int revision, List<Impact> reasons, List<MethodGraph.Route> methodPaths) {}
     record Diagnostics(List<String> base, List<String> target, List<FileChange> outsideJavaScope) {}
     record Report(String schemaVersion, String baseSha, String targetSha, int maxDepth, List<FileChange> files,
-                  List<TypeChange> changes, List<ServiceChange> serviceChanges, List<Impact> impacts, List<Recommendation> recommendations,
+                  List<TypeChange> changes, List<ServiceChange> serviceChanges,
+                  @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)
+                  List<ResourceChange> resourceChanges, List<Impact> impacts, List<Recommendation> recommendations,
                   List<String> fileBaseline, List<String> unboundTypes, List<String> removedTypes,
                   Diagnostics diagnostics, JunitDiscovery.Result baseTests, JunitDiscovery.Result targetTests,
                   @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)

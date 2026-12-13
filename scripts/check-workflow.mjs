@@ -270,7 +270,9 @@ try {
   const oneWaySha = git(repo, 'rev-parse', 'HEAD').trim();
   writeFileSync(join(repo, 'src/main/java/demo/order/Cycle.java'),
     'package demo.order; class First { Second b; } class Second { First a; }');
-  writeFileSync(join(repo, 'libs/core/src/main/java/sample/Model.java'), 'package sample; public class Model { int price; }');
+  writeFileSync(join(repo, 'libs/core/src/main/java/sample/Model.java'), 'package sample; public class Model { int price; Object config = Model.class.getResource("/price.txt"); }');
+  mkdirSync(join(repo, 'libs/core/src/main/resources'), { recursive: true });
+  writeFileSync(join(repo, 'libs/core/src/main/resources/price.txt'), '25');
   const descriptor = 'units/alpha/src/main/resources/META-INF/services';
   mkdirSync(join(repo, descriptor), { recursive: true });
   writeFileSync(join(repo, descriptor, 'sample.Plugin'), 'sample.Alpha');
@@ -344,6 +346,7 @@ try {
   await click('生成推荐计划');
   await page.getByText('计划模块 · libs/core').waitFor();
   await page.getByText(/变更类型 1 个.*sample.Model/).waitFor();
+  await page.getByText(/目标资源读取.*price.txt.*sample.Model.*Model.java:1/).waitFor();
   await page.locator('#choices .diff summary').first().click();
   await page.locator('#choices .diff pre').filter({ hasText: 'int price' }).waitFor();
   assert.equal(await directory.inputValue(), 'libs/core');

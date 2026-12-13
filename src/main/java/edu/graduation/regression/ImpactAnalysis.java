@@ -41,11 +41,12 @@ final class ImpactAnalysis {
     }
 
     List<Impact> walk(JavaSnapshot snapshot, List<TypeChange> changes, List<ServiceChange> services,
-                      String side, int maxDepth) {
+                      List<ResourceChange> resources, String side, int maxDepth) {
         var reverse = snapshot.reverseEdges();
         var result = new ArrayList<Impact>();
         var seeds = new java.util.LinkedHashSet<String>();
         changes.forEach(change -> seeds.add(change.type()));
+        resources.stream().filter(read -> read.side().equals(side)).forEach(read -> seeds.add(read.type()));
         var sourceSeeds = Set.copyOf(seeds);
         var bindings = new java.util.HashMap<String, Set<String>>();
         for (var service : services) {

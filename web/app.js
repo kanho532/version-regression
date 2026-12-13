@@ -1531,6 +1531,10 @@ function renderReview(result) {
     element('p', '变更类型 ' + changes.length + ' 个　' + changes.map(change => change.type).join('、')));
   if (unboundTypes.length) summary.append(element('p', '未直接绑定用例　' + unboundTypes.join('、')));
   serviceEvidence(summary, result.analysis.serviceChanges);
+  for (const read of result.analysis.resourceChanges ?? []) {
+    summary.append(element('p', (read.side === 'BASE' ? '基线' : '目标') + '资源读取 · ' + read.resource +
+      ' → ' + read.type + ' · ' + read.path + ':' + read.line));
+  }
   summary.append(methodPanel(changes, true));
   if (result.analysis.projectId) summary.append(classOrderPanel(result.analysis));
   const issues = [...diagnostics.base, ...diagnostics.target];

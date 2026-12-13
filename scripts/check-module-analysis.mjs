@@ -56,3 +56,24 @@ assert.equal(service.diagnostics.outsideJavaScope.length, 0);
 assert.ok(service.impacts.some(i => i.affectedType === 'demo.order.Warehouse' && i.distance === 1));
 assert.throws(() => analyze(base, target, 'libs/missing'), /No Java types/);
 console.log('Verified module isolation, boundary moves, recommendations, JUnit paths and service bindings.');
+
+writeFileSync(join(scope, src, 'ResourceReader.java'), [
+  'package demo.order;',
+  'class ResourceReader { void read(ClassLoader loader, String name){',
+  '  loader.getResource("settings.json");',
+  '  ResourceReader.class.getResource("/settings.json");',
+  '  ResourceReader.class.getResource(name);',
+  '  getResource("settings.json");',
+  '} void getResource(String s){} }'
+].join('\n'));
+const reader = commit('Add static and dynamic resource reads');
+writeFileSync(join(scope, 'src/main/resources/settings.json'), '{}');
+writeFileSync(join(scope, 'src/main/resources/unmatched.txt'), 'untouched');
+const config = commit('Add module resources');
+const added = analyze(reader, config);
+assert.deepEqual(added.resourceChanges.map(r => [r.side, r.line]), [['TARGET', 3], ['TARGET', 4]]);
+assert.equal(added.diagnostics.outsideJavaScope.length, 1);
+assert.ok(added.diagnostics.outsideJavaScope[0].newPath.endsWith('unmatched.txt'));
+const deleted = analyze(config, reader);
+assert.deepEqual(deleted.resourceChanges.map(r => [r.side, r.line]), [['BASE', 3], ['BASE', 4]]);
+console.log('Verified module resource additions, deletions, dynamic paths and unrelated namesakes.');
