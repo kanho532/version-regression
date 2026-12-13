@@ -46,6 +46,31 @@ const cycle = integrationOrder({ types: large, edges: large.map((n, i) => edge(n
 assert.equal(cycle.groups[0].algorithm, 'GREEDY');
 assert.equal(cycle.cost, 1);
 assert.equal(cycle.pending[0].returnPath.length, 59);
+let seed = 73;
+let improvements = 0;
+const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 2 ** 32);
+for (let iteration = 0; iteration < 50; iteration++) {
+  const nodes = large.slice(0, 13 + iteration % 10);
+  const edges = nodes.flatMap((n, i) => nodes.filter((m, j) => i !== j &&
+    (j === (i + 1) % nodes.length || random() < 0.16)).map(m => edge(n, m)));
+  const r = integrationOrder({ types: nodes, edges });
+  const [group] = r.groups;
+  assert.equal(r.groups.length, 1);
+  const cost = order => edges.filter(e => order.indexOf(e.from) < order.indexOf(e.to)).length;
+  assert.equal(cost(group.order), r.cost);
+  assert.ok(r.cost <= r.previousCost && r.previousCost <= r.lexicalCost);
+  if (r.cost < r.previousCost) improvements++;
+  assert.ok(group.converged);
+  for (const n of nodes) {
+    for (let i = 0; i < nodes.length; i++) {
+      const candidate = group.order.filter(m => m !== n);
+      candidate.splice(i, 0, n);
+      assert.ok(cost(candidate) >= r.cost);
+    }
+  }
+}
+assert.ok(improvements > 0);
+console.log('Strict improvements on', improvements, 'of 50 seeded cyclic graphs.');
 const repo = createFixture();
 const actual = analyzeOrder(repo, 'defect');
 assert.equal(actual.sha, git(repo, 'rev-parse', 'defect').trim());

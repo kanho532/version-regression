@@ -75,6 +75,38 @@ function greedy(nodes, out, incoming) {
   return result;
 }
 
+// Moving one type changes only the pairs it crosses. Accept strict improvements only.
+function improve(seed, out) {
+  const order = [...seed];
+  let moves = 0;
+  for (let pass = 0; pass < 16; pass++) {
+    const previous = moves;
+    for (const n of seed) {
+      const i = order.indexOf(n);
+      let best = i;
+      let gain = 0;
+      for (const direction of [-1, 1]) {
+        let delta = 0;
+        for (let j = i + direction; j >= 0 && j < order.length; j += direction) {
+          const other = order[j];
+          delta += direction * (Number(out.get(n).has(other)) - Number(out.get(other).has(n)));
+          if (delta > gain) {
+            best = j;
+            gain = delta;
+          }
+        }
+      }
+      if (best !== i) {
+        order.splice(i, 1);
+        order.splice(best, 0, n);
+        moves++;
+      }
+    }
+    if (previous === moves) return { order, moves, converged: true };
+  }
+  return { order, moves, converged: false };
+}
+
 // All forward edges lie inside an SCC. Share one BFS among clients of each supplier.
 function explainCycles(groups, pending, out) {
   const membership = new Map();
@@ -134,15 +166,22 @@ export function integrationOrder({ sha, types, edges, diagnostics = [] }) {
   const groups = components(nodes, out, incoming).map(group => {
     if (group.length === 1) return { algorithm: 'SINGLE', order: group };
     if (group.length <= 12) return { algorithm: 'EXACT', order: exact(group, out) };
-    const order = greedy(group, out, incoming);
-    // Both candidates have identical outgoing dependencies beyond this component.
-    return forward(order).length <= forward(group).length
-      ? { algorithm: 'GREEDY', order } : { algorithm: 'LEXICAL', order: group };
+    const members = new Set(group);
+    const cost = order => forward(order).filter(e => members.has(e.to)).length;
+    const candidates = [['GREEDY', greedy(group, out, incoming)], ['LEXICAL', group]]
+      .map(([algorithm, seed]) => {
+        const improved = improve(seed, out);
+        return { ...improved, seed: algorithm, initial: cost(seed), final: cost(improved.order) };
+      });
+    const best = candidates[0].final <= candidates[1].final ? candidates[0] : candidates[1];
+    return { algorithm: best.moves ? 'INSERTION' : best.seed, ...best,
+      previousCost: Math.min(...candidates.map(c => c.initial)) };
   });
   const order = groups.flatMap(g => g.order);
   const pending = forward(order);
   const links = nodes.flatMap(n => [...out.get(n).values()]);
-  return { sha, classes: nodes.length, dependencies: links.length, links,
+  const previousCost = groups.reduce((sum, g) => sum + (g.previousCost == null ? 0 : g.previousCost - g.final), pending.length);
+  return { sha, classes: nodes.length, dependencies: links.length, links, previousCost,
     cycles: groups.filter(g => g.order.length > 1).length, lexicalCost: forward(nodes).length,
     cost: pending.length, groups, pending: explainCycles(groups, pending, out), diagnostics };
 }

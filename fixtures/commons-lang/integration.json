@@ -1,0 +1,36 @@
+{
+  "sha": "3d8a53a41ab739fdac6cab1e82167062f9cb2b77",
+  "classes": 387,
+  "dependencies": 879,
+  "cycles": 19,
+  "lexicalCost": 443,
+  "previousCost": 134,
+  "cost": 116,
+  "diagnostics": 105,
+  "largeGroups": [
+    {
+      "size": 96,
+      "algorithm": "INSERTION",
+      "moves": 14,
+      "converged": true,
+      "seed": "GREEDY",
+      "initial": 90,
+      "final": 72,
+      "previousCost": 90
+    },
+    {
+      "size": 14,
+      "algorithm": "GREEDY",
+      "moves": 0,
+      "converged": true,
+      "seed": "GREEDY",
+      "initial": 15,
+      "final": 15,
+      "previousCost": 15
+    }
+  ],
+  "cycleLengths": {
+    "2": 108,
+    "3": 8
+  }
+}
