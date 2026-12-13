@@ -14,6 +14,14 @@ import edu.graduation.regression.ImpactAnalysis.TypeChange;
 public final class Main {
     public static void main(String[] args) {
         try {
+            if ((args.length == 3 || args.length == 4) && args[0].equals("--spring")) {
+                try (var git = new GitVersions(Path.of(args[1]), args.length == 4 ? args[3] : "")) {
+                    var routes = SpringDiscovery.read(git, git.resolve(args[2]));
+                    System.out.write(new ObjectMapper().writeValueAsBytes(routes));
+                    System.out.println();
+                }
+                return;
+            }
             if ((args.length == 3 || args.length == 4) && (args[0].equals("--junit") || args[0].equals("--graph"))) {
                 try (var git = new GitVersions(Path.of(args[1]), args.length == 4 ? args[3] : "")) {
                     var commit = git.resolve(args[2]);

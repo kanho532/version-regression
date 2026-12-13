@@ -33,13 +33,13 @@ export function reviewContract(snapshot, profile) {
       if (Object.hasOwn(item.input, name)) query.set(name, String(item.input[name]));
     }
     const resource = op.path + (query.size ? '?' + query : '');
-    const reference = '#/paths/' + pointer(op.path) + '/get';
+    const reference = op.evidence?.ruleId ?? '#/paths/' + pointer(op.path) + '/get';
     return {
       ...item,
-      requirement: { file: profile.file, sha: profile.sha, contractHash: profile.contractHash, reference },
+      requirement: { ...op.evidence, file: op.evidence?.file ?? profile.file, sha: profile.sha, contractHash: profile.contractHash, reference },
       preconditions: ['仅在获准的本机测试实例执行', '已确认请求只读且无需登录', '查询所需数据已准备'],
       steps: [{ method: 'GET', resource, accept: 'application/json' }],
-      oracle: { source: reference + '/responses/200/content/application~1json/schema',
+      oracle: { source: op.evidence?.ruleId ?? reference + '/responses/200/content/application~1json/schema',
         ...op.expect, type: 'object', mediaType: 'application/json' },
       cleanup: { policy: 'READ_ONLY', instruction: '不创建测试数据。若接口可能写入或需清理，拒绝按本计划执行。' }
     };

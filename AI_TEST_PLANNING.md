@@ -14,7 +14,7 @@
 
 ## 第一个可运行版本
 
-本版只需要本地 Git 仓库、Git、Node.js 20 以上和 npm 依赖。扫描阶段无需模型、Java、用例目录或项目注册。真实生成需要兼容下述消息格式的模型服务，真实运行需要已经启动的本机测试服务。
+本版只需要本地 Git 仓库、Git、Node.js 20 以上和 npm 依赖。OpenAPI 扫描无需模型、Java、用例目录或项目注册。没有 OpenAPI 时可使用文末的 Java 源码扫描。真实生成需要兼容下述消息格式的模型服务，真实运行需要已经启动的本机测试服务。
 
 ### 1. 查看测试范围和模型输入
 
@@ -149,3 +149,38 @@ candidate 文件放入与上方示例格式一致的模型原始方案，仅需 
 审核结果的 coverage.numericBounds 逐项列出可用数值上下限及命中它们的用例编号。同值上下限合并，枚举排除的边界不计入，无数值边界时比例为 null。合法计划仍可能存在空缺，需结合风险审查。该指标不代表代码覆盖率、有效业务断言比例或故障检出率。
 
 本次真实 DeepSeek V4 Pro 联调首稿返回 1、10、20 三个 limit 输入。两个边界均覆盖，只有 20 检出负计数，修复后均通过。接口记录输入 404、输出 1322，共 1726 个 token。自动修订和超限拒绝另以模拟服务验证。
+
+## 没有 OpenAPI 的 Spring 项目
+
+先执行 `mvn package` 构建分析器，并让 JAVA_HOME 指向 JDK 21 或更高版本。项目没有识别到契约文件时，inspect 自动尝试扫描源码，也可以用 `--spring` 显式选择。多模块项目按模块指定 `--module service`，根模块省略该选项。扫描只读取提交中的 src/main/java，不运行被测项目，也不上传源码。
+
+```powershell
+npm run contract -- inspect --repo $repo --spring --module service
+```
+
+candidates 包含候选路径、控制器、方法、行号和请求参数。当前识别直接标注的 RestController、类级 RequestMapping、方法级 GetMapping、显式命名的 RequestParam，以及简单整数 Min 和 Max。动态路径、复杂类型、无明确参数名、重复路由等需要另行确认。注解解析是静态候选发现，不保证运行时绑定、鉴权、上下文路径或业务语义。检查 skipped 后再决定是否纳入计划。
+
+响应判断需要独立的验收规则。以下是根据“可用座位数不得为负”编写的示例文件 .local/trip-rules.json。它只定义规则，不提供测试用例或输入值。
+
+```json
+{
+  "rules": [{
+    "id": "TRIP-02",
+    "path": "/v1/trips",
+    "response": {
+      "type": "object",
+      "required": ["available"],
+      "properties": { "available": { "type": "integer", "minimum": 0 } }
+    }
+  }]
+}
+```
+
+```powershell
+npm run contract -- inspect --repo $repo --module service --rules .local/trip-rules.json
+npm run contract -- draft --repo $repo --module service --rules .local/trip-rules.json --deepseek --allow-remote
+```
+
+后续 review、revise、check 和 run 都须携带相同的模块和规则参数。模型仅看到允许纳入计划的路径、参数约束和必填响应字段。缺少独立规则的候选不参与生成。计划绑定源码 SHA、文件行号、规则编号及规则文件内容摘要，任何规则文件变化都会导致旧计划拒绝执行。
+
+本地验证使用 `npm run test:spring`。真实模型联调使用 `node scripts/check-spring.mjs --allow-remote`，仅提交合成的余票查询摘要。首次 DeepSeek V4 Pro 实测生成五个不同查询，人数上限 12 触发负余票错误，修复后全部通过。输入 419、输出 2406，共 2825 个 token。控制器来自临时 Git 仓库，运行对象是独立的本地模拟 HTTP 服务，未构建 Spring 应用，不计入保留项目实验。

@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { git } from './runtime.mjs';
+import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { readProposal } from './plan-format.mjs';
+import { git, java, root, run } from './runtime.mjs';
 
 const key = z.string().regex(/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/)
   .refine(name => !Object.hasOwn(Object.prototype, name));
@@ -59,11 +62,13 @@ function normalize(path, entry, security) {
     expect: { status: 200, required, properties } };
 }
 
-export function inspectContract(repo, revision = 'HEAD', file) {
+export function inspectContract(repo, revision = 'HEAD', file, { spring, rules, module } = {}) {
   const cmd = (...args) => git(repo, '--no-replace-objects', ...args);
   const sha = cmd('rev-parse', '--verify', '--end-of-options', revision + '^{commit}').trim();
   const names = cmd('ls-tree', '-r', '--name-only', '-z', sha).split('\0');
   const candidates = names.filter(name => /(^|\/)(openapi|swagger)\.json$/i.test(name));
+  if (file && (spring || rules || module)) throw Error('源码模式不能同时指定契约文件');
+  if (!file && (spring || rules || module || !candidates.length)) return inspectSpring(repo, sha, rules, module);
   if (!file && candidates.length !== 1) throw Error('请指定一个契约文件。发现 ' + candidates.length + ' 个候选');
   file ??= candidates[0];
   if (!names.includes(file) || !file.endsWith('.json')) throw Error('提交中不存在指定的 JSON 文件');
@@ -83,4 +88,57 @@ export function inspectContract(repo, revision = 'HEAD', file) {
     }
   }
   return { sha, file, contractHash: createHash('sha256').update(raw).digest('hex'), operations, skipped };
+}
+
+const rulesSchema = z.object({
+  rules: z.array(z.object({
+    id: z.string().trim().min(1).max(120), path: z.string().min(1), response
+  }).strict()).nonempty()
+}).strict();
+
+function inspectSpring(repo, sha, rulesFile, module = '') {
+  const result = JSON.parse(run(java, ['-jar', join(root, 'target', 'version-regression.jar'),
+    '--spring', repo, sha, ...(module ? [module] : [])], { maxBuffer: 8 * 1024 * 1024 }));
+  if (result.sha !== sha) throw Error('源码提交不匹配');
+  const raw = rulesFile ? readFileSync(rulesFile, 'utf8') : '';
+  const rules = rulesFile ? rulesSchema.parse(readProposal(raw).draft).rules : [];
+  const byPath = new Map(rules.map(rule => [rule.path, rule]));
+  if (byPath.size !== rules.length || new Set(rules.map(rule => rule.id)).size !== rules.length)
+    throw Error('规则编号和路径必须分别唯一');
+  const operations = [];
+  const skipped = result.diagnostics.map(reason => ({ reason }));
+  const seen = new Set(), ambiguous = new Set();
+  for (const { path } of result.routes) {
+    if (seen.has(path)) ambiguous.add(path);
+    seen.add(path);
+  }
+  for (const route of result.routes) {
+    const { path, file, line, method, controller } = route;
+    const rule = byPath.get(path);
+    const skip = reason => skipped.push({ path, file, line, reason });
+    if (ambiguous.has(path)) {
+      skip('多个控制器映射到同一路径');
+      continue;
+    }
+    if (!rule) {
+      skip('缺少独立的响应规则，待确认');
+      continue;
+    }
+    const parameters = route.query.map(({ name, required, type, minimum, maximum }) => ({
+      name, required, in: 'query', schema: { type,
+        ...(minimum != null && { minimum }), ...(maximum != null && { maximum }) }
+    }));
+    const responses = { 200: { content: { 'application/json': { schema: rule.response } } } };
+    try {
+      const op = normalize(path, { get: { parameters, responses } }, []);
+      operations.push({ ...op, evidence: { ruleId: rule.id, controller, method, file, line } });
+    } catch (error) {
+      skip(error.message);
+    }
+  }
+  for (const rule of rules) {
+    if (!seen.has(rule.path)) skipped.push({ path: rule.path, reason: '规则未匹配源码入口' });
+  }
+  return { sha, module, source: 'SPRING', contractHash: createHash('sha256').update(raw).digest('hex'),
+    candidates: result.routes, operations, skipped };
 }

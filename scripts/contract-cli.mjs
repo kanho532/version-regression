@@ -13,13 +13,14 @@ import { executeContract } from './contract-runner.mjs';
 const { values, positionals } = parseArgs({ allowPositionals: true, options: {
   candidate: { type: 'string' }, 'no-repair': { type: 'boolean' },
   plan: { type: 'string' }, changes: { type: 'string' },
+  spring: { type: 'boolean' }, rules: { type: 'string' }, module: { type: 'string' },
   repo: { type: 'string' }, revision: { type: 'string' }, file: { type: 'string' },
   deepseek: { type: 'boolean' }, 'allow-remote': { type: 'boolean' }, approve: { type: 'string' }, port: { type: 'string' }
 } });
 async function main() {
   const [action] = positionals;
   if (!values.repo || positionals.length !== 1) throw Error('请提供 inspect、check、draft、review、revise 或 run 和 --repo 项目目录');
-  const profile = inspectContract(values.repo, values.revision, values.file);
+  const profile = inspectContract(values.repo, values.revision, values.file, values);
   if (action === 'inspect') return { profile, modelPayload: modelInput(profile) };
   if (action === 'check') {
     if (!values.candidate) throw Error('检查需要 --candidate 计划文件');
