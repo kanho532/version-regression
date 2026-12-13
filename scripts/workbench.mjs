@@ -105,7 +105,18 @@ async function post(path, request) {
   throw new Error('未知操作');
 }
 
+const reportAssets = new Map([
+  ['/', ['present.html', 'text/html']],
+  ['/present.js', ['present.js', 'text/javascript']],
+  ['/experiment-views.js', ['experiment-views.js', 'text/javascript']],
+  ['/style.css', ['style.css', 'text/css']],
+  ['/replay-view.js', ['replay-view.js', 'text/javascript']]
+]);
+const reportRoutes = new Set(['/api/replay/lang-1852', '/api/integration-benchmarks',
+  '/api/replay/lang-1852.html', '/api/integration-benchmarks.html']);
+
 const assets = new Map([
+  ['/experiment-views.js', ['experiment-views.js', 'text/javascript']],
   ['/replay-view.js', ['replay-view.js', 'text/javascript']],
   ['/integration-diff.js', ['integration-diff.js', 'text/javascript']],
   ['/', ['index.html', 'text/html']],
@@ -113,14 +124,14 @@ const assets = new Map([
   ['/style.css', ['style.css', 'text/css']],
 ]);
 
-export function workbench() {
+export function workbench({ reportsOnly = false } = {}) {
   return createServer(async (request, response) => {
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'; base-uri 'none'");
     const host = '127.0.0.1:' + request.socket.localPort;
     const writing = request.method === 'POST';
-    if (request.headers.host !== host || (writing
+    if ((reportsOnly && writing) || request.headers.host !== host || (writing
       ? request.headers.origin !== 'http://' + host || request.headers['content-type'] !== 'application/json'
       : request.method !== 'GET')) {
       response.writeHead(403).end();
@@ -133,13 +144,17 @@ export function workbench() {
         response.end(JSON.stringify(await post(url.pathname, request)));
         return;
       }
-      const asset = assets.get(url.pathname);
+      const asset = (reportsOnly ? reportAssets : assets).get(url.pathname);
       if (asset) {
         const content = await readFile(join(root, 'web', asset[0]));
         response.writeHead(200, { 'Content-Type': asset[1] + '; charset=utf-8' }).end(content);
         return;
       }
       response.setHeader('Content-Type', 'application/json; charset=utf-8');
+      if (reportsOnly && !reportRoutes.has(url.pathname)) {
+        response.writeHead(404).end(JSON.stringify({ error: '演示模式仅提供内置实验' }));
+        return;
+      }
       if (url.pathname === '/api/plans') {
         const filters = z.object({
           search: z.string().max(256).optional(), status: z.enum(['', 'DRAFT', 'CONFIRMED']).optional(),

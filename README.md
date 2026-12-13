@@ -21,7 +21,7 @@ Windows 若已经安装 Microsoft Edge，可用 `$env:PLAYWRIGHT_CHANNEL = 'msed
 完成安装后运行 `npm run present`。通过八项检查后，终端会打印工作台地址。默认只在本机 127.0.0.1 的 4173 端口监听，也可以设置 PORT。若端口已占用，工作台改用系统分配的空闲端口，原服务保持运行。以终端输出的实际地址为准，按 Ctrl+C 停止服务。
 
 - `npm run present -- --check` 仅检查环境，完成后退出。
-- `npm run present -- --reports` 只检查两份内置报告的生成条件，随后启动工作台。进入「实验对比」查看真实修复回放和类集成实验。此模式跳过 Java、Maven 和浏览器检查，仍是完整工作台，未验证现场构建及真实执行能力。
+- `npm run present -- --reports` 检查两份内置报告后启动独立的只读演示页。默认打开真实缺陷回放，点击「类集成排序」或在地址后加 #ordering 切换到排序实验。两页都支持下载完整 HTML。此模式无需 Java、Maven 或 Playwright 浏览器，仍需 Node.js 及项目依赖。只读服务不提供登记项目、运行历史、计划和写入接口。要执行测试，请退出后运行 npm run present。
 - `npm run test:present` 在回环地址临时占用一个端口，核对自动切换、原服务和两个实验接口。
 
 启动器只为当前进程及其子进程设置环境。优先保留显式 JAVA_HOME 和 PLAYWRIGHT_CHANNEL。未设置 JAVA_HOME 时尝试从 PATH 中的 javac 定位 JDK。PATH 缺少 Maven 时尝试项目内 .local/tools/apache-maven-3.9.11/bin。Windows 未安装 Playwright 默认 Chromium 且发现 Edge 时使用 msedge。启动器不会下载依赖或修改系统配置。

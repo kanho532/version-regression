@@ -174,3 +174,13 @@ header div { flex-wrap:wrap; }
 .proof-detail li { padding:9px;font-size:14px }
 .proof-detail p { margin:4px 0 }
 .proof-detail .pending-edge { color:#8b400b;background:#fff0db;border-radius:6px }
+
+.presentation main { display:block; max-width:980px; padding:24px 4vw 64px; }
+.presentation header small { color:#cbebe8; }
+.presentation h1 { font-size:clamp(21px,4vw,30px); margin-bottom:6px; }
+.presentation nav { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0; }
+.presentation nav a { padding:10px 16px; border-radius:8px; background:#e0e9ef; text-decoration:none; color:#16374b; }
+.presentation nav a[aria-current] { color:white; background:#076d62; }
+.presentation #metrics { background:white; border:1px solid #d4e1e5; border-radius:12px; padding:clamp(12px,3vw,26px); }
+.presentation #metrics > h3:first-child { margin-top:0; }
+.presentation #metrics a { color:#076d62; }

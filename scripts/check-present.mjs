@@ -39,3 +39,29 @@ try {
     service?.closeAllConnections();
   }
 }
+
+const demo = await listenWorkbench(0, true);
+try {
+  const url = 'http://127.0.0.1:' + demo.address().port;
+  const html = await (await fetch(url)).text();
+  assert.match(html, /只读演示/);
+  assert.doesNotMatch(html, /新建分析|运行历史/);
+  for (const path of ['/app.js', '/api/projects', '/api/plans', '/api/runs', '/api/experiments', '/api/timing']) {
+    assert.equal((await fetch(url + path)).status, 404, path);
+  }
+  const post = await fetch(url + '/api/analyze', { method: 'POST', body: '{}',
+    headers: { Origin: url, 'Content-Type': 'application/json' } });
+  assert.equal(post.status, 403);
+  for (const path of ['/api/replay/lang-1852', '/api/integration-benchmarks']) {
+    const result = await fetch(url + path);
+    assert.equal(result.status, 200);
+    assert.ok(await result.json());
+    const report = await fetch(url + path + '.html');
+    assert.match(report.headers.get('content-disposition'), /attachment/);
+    assert.ok((await report.text()).includes('</html>'));
+  }
+  console.log('Verified read-only demo routes and offline exports.');
+} finally {
+  demo.close();
+  demo.closeAllConnections();
+}

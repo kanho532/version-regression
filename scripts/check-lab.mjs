@@ -117,6 +117,35 @@ async function checkReplay(page, batch) {
   console.log('Verified replay cohorts, strategy metrics, method filters and narrow viewport.');
 }
 
+async function checkPresentation(browser) {
+  const server = workbench({ reportsOnly: true });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const page = await browser.newPage({ viewport: { width: 375, height: 810 } });
+  page.setDefaultTimeout(6000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('response', response => { if (!response.ok()) errors.push(response.url()); });
+  try {
+    await page.goto('http://127.0.0.1:' + server.address().port);
+    await page.locator('.replay-matrix').waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.getByRole('link', { name: /类集成排序/ }).click();
+    await page.locator('.proof-detail').waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.reload();
+    await page.locator('.proof-detail').waitFor();
+    await page.getByRole('link', { name: /真实缺陷回放/ }).click();
+    await page.locator('.replay-matrix').waitFor();
+    assert.deepEqual(errors, []);
+    console.log('Verified report-only navigation, reload and narrow screen.');
+  } finally {
+    await page.close();
+    server.close();
+    server.closeAllConnections();
+  }
+}
+
 async function main() {
   const server = workbench();
   server.listen(0, '127.0.0.1');
@@ -126,6 +155,7 @@ async function main() {
   try {
     assert.equal((await fetch(url + '/api/experiments?id=../plans')).status, 400);
     browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined });
+    await checkPresentation(browser);
     const page = await browser.newPage();
     page.setDefaultTimeout(6000);
     const errors = [];

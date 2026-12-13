@@ -31,10 +31,10 @@ export async function configure(env = process.env) {
   }
 }
 
-export async function listenWorkbench(port) {
+export async function listenWorkbench(port, reportsOnly = false) {
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw Error('端口应为 0 到 65535 的整数');
   const { workbench } = await import('./workbench.mjs');
-  const server = workbench();
+  const server = workbench({ reportsOnly });
   async function bind(number) {
     server.listen(number, '127.0.0.1');
     await once(server, 'listening');
@@ -61,8 +61,8 @@ async function main() {
     return;
   }
   if (values.check) return;
-  const server = await listenWorkbench(Number(process.env.PORT || 4173));
-  console.log('打开 http://127.0.0.1:' + server.address().port + ' ，进入「实验对比」。按 Ctrl+C 退出。');
+  const server = await listenWorkbench(Number(process.env.PORT || 4173), Boolean(values.reports));
+  console.log('打开 http://127.0.0.1:' + server.address().port + (values.reports ? ' · 只读实验演示' : ' · 完整工作台') + '。按 Ctrl+C 退出。');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
