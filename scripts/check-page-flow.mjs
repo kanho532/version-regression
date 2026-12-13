@@ -18,9 +18,9 @@ const server = workbench();
 try {
   await writeFile(process.env.REGRESSION_PROJECTS, JSON.stringify([{ id: 'delivery', repo: temp, catalog: 'fixtures/empty-catalog.json' }]));
   git(temp, 'init', '-q');
-  async function commit(extra) {
+  async function commit(extra, max = 8) {
     await writeFile(join(temp, 'index.html'), `<!doctype html><meta charset="utf-8">
-    <form id="quote"><label>箱数<input type="number" name="boxes" min="1" max="8"></label>
+    <form id="quote"><label>箱数<input type="number" name="boxes" min="1" max="${max}"></label>
     <button type="submit" id="calculate">计算</button><output id="amount"></output></form>
     <script>document.forms[0].onsubmit = e => {
       e.preventDefault();
@@ -33,6 +33,8 @@ try {
     return git(temp, 'rev-parse', 'HEAD').trim();
   }
   const base = await commit(0), target = await commit(1);
+  const fixed = await commit(0);
+  const changed = await commit(0, 9);
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const url = 'http://127.0.0.1:' + server.address().port;
@@ -101,6 +103,41 @@ try {
   assert.equal(await page.locator('#generated-run').inputValue(), runId);
   assert.equal(await page.locator('#generated-plan').inputValue(), draft.planId);
   await page.getByText(/目标复测.*35/).first().waitFor();
+  const inherit = { planId: draft.planId, runId, target: fixed, confirmRules: true };
+  assert.equal((await post('reuse', { ...inherit, confirmRules: false })).status, 400);
+  assert.equal((await post('reuse', { ...inherit, runId: '0'.repeat(64) })).status, 400);
+  const drift = await post('reuse', { ...inherit, target: changed });
+  assert.equal(drift.status, 400);
+  assert.match((await drift.json()).error, /输入范围/);
+  await page.getByRole('button', { name: '选择新目标' }).click();
+  await page.getByLabel('复用目标提交').selectOption(fixed);
+  await page.getByLabel(/已核实原业务规则/).check();
+  const ready = page.waitForResponse(r => r.url() === url + '/api/page/reuse');
+  await page.getByRole('button', { name: '生成复用清单' }).click();
+  const reused = await (await ready).json();
+  assert.deepEqual(reused.manifest, draft.manifest);
+  assert.notEqual(reused.planId, draft.planId);
+  assert.deepEqual(reused.versions.map(v => v.sha), [target, fixed]);
+  const bad = await post('execute', { planId: reused.planId, previewId: reused.previewId, approvedPlan: draft.planId });
+  assert.equal(bad.status, 400);
+  await page.getByRole('button', { name: '运行复用计划' }).click();
+  await page.getByText('请确认新计划后再执行。').waitFor();
+  await page.getByLabel(/确认以上新计划/).check();
+  const rerun = page.waitForResponse(r => r.url() === url + '/api/page/execute', { timeout: 90000 });
+  await page.getByRole('button', { name: '运行复用计划' }).click();
+  const replay = await (await rerun).json();
+  assert.equal(replay.planId, reused.planId, JSON.stringify(replay));
+  await page.locator('#generated-result').getByText(/已修复/).first().click();
+  await page.getByText('历史目标实测 35').waitFor();
+  const query = new URLSearchParams({ kind: 'page', planId: replay.planId, runId: replay.runId });
+  const report = await (await fetch(url + '/api/generated/detail?' + query)).json();
+  assert.equal(report.reuse.runId, runId);
+  assert.equal(report.reuse.planId, draft.planId);
+  assert.equal(report.usage, undefined);
+  const repair = report.run.rows.find(r => r.change === 'FIXED');
+  assert.deepEqual([repair.previousActual, repair.base.actual, repair.target.actual], ['35', '35', '34']);
+  assert.ok(report.run.rows.every(r => ['FIXED', 'STILL_PASSING'].includes(r.change)));
+  assert.ok(await page.locator('#generated').evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
   await el('start').click();
   assert.ok(await el('review').isHidden());
   assert.deepEqual(errors, []);

@@ -212,3 +212,6 @@ header div { flex-wrap:wrap; }
 #page-flow section { border-top:1px solid #dde5ed; padding:6px; }
 #page-flow summary { justify-content:flex-start; margin:10px 0; }
 #page-status { position:sticky; bottom:0; padding:8px; background:#edf5f4; color:#184b48; }
+.page-reuse { margin-top:18px; border-top:2px solid #d5dfe4; padding:12px 0; }
+.page-reuse pre { max-height:250px; overflow:auto; }
+.page-reuse select { max-width:100%; }

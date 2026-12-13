@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+import { aiArchive } from './ai-archive.mjs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { z } from 'zod';
@@ -67,6 +69,41 @@ export async function draftPage(input) {
     usage: saved.usage, objective: saved.plan.objective, manifest: saved.manifest };
 }
 
+function verifySource(planId, runId) {
+  const record = aiArchive.detail({ kind: 'page', planId, runId });
+  if (!record.projectId || record.run.warnings.length ||
+      record.run.rows.some(row => ['UNSTABLE', 'INCONCLUSIVE', 'BASE_DRIFT'].includes(row.change))) {
+    throw Error('来源未登记、证据不全或存在未稳定复现的用例，不能直接复用');
+  }
+  return record.run.rows.map(row => ({ id: row.id, actual: row.target.actual }));
+}
+
+export const reuseSchema = z.object({
+  planId: digest, runId: digest, target: sha, confirmRules: z.literal(true)
+}).strict();
+
+export async function reusePage(input) {
+  const { planId, runId, target } = reuseSchema.parse(input);
+  const previous = verifySource(planId, runId);
+  const plans = new PlanStore(folder('plans'));
+  const original = plans.read(planId);
+  const { projectId, profile: prior, plan } = original;
+  const { file, sha: base } = prior.versions[1];
+  const rules = prior.operations.map(op => op.rule);
+  const { profile, previewId } = await previewPage({ projectId, base, target, file, rules });
+  if (!isDeepStrictEqual(profile.versions[0], prior.versions[1]) ||
+      !isDeepStrictEqual(profile.operations, prior.operations)) {
+    throw Error('控件、输入范围或规则与来源不一致，请重新设计测试');
+  }
+  const draft = { version: 1, source: 'REUSED', projectId, profile, plan, previewId,
+    reuse: { planId, runId, previous, rulesConfirmed: true } };
+  const manifest = pageManifest(draft, profile);
+  if (!isDeepStrictEqual(manifest, original.manifest)) throw Error('复用清单与来源不一致');
+  const saved = plans.save({ ...draft, manifest });
+  return { planId: saved.planId, previewId, objective: plan.objective, manifest,
+    versions: profile.versions, skipped: profile.skipped };
+}
+
 export async function executePage(input) {
   const { planId, approvedPlan, previewId } = z.object({
     planId: digest, approvedPlan: digest, previewId: digest
@@ -74,6 +111,10 @@ export async function executePage(input) {
   if (approvedPlan !== planId) throw Error('审批摘要和所选计划不一致');
   const snapshot = new PlanStore(folder('plans')).read(planId);
   if (!snapshot.projectId || snapshot.previewId !== previewId) throw Error('审批与页面预览不一致');
+  if (snapshot.reuse) {
+    const { planId: parent, runId, previous } = snapshot.reuse;
+    if (!isDeepStrictEqual(previous, verifySource(parent, runId))) throw Error('历史观察值不一致');
+  }
   const [base, target] = snapshot.profile.versions;
   const rules = snapshot.profile.operations.map(op => op.rule);
   const scope = { projectId: snapshot.projectId, base: base.sha, target: target.sha, file: base.file, rules };

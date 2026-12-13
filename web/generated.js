@@ -1,9 +1,10 @@
+import { reuseControls } from './page-reuse.js';
 import { connectPageFlow } from './page-flow.js';
 import { element } from './experiment-views.js';
 
 const byId = key => document.getElementById('generated-' + key);
 const changes = {
-  STILL_PASSING: '持续通过', NEW_FAILURE: '新增失败', FIXED: '已修复', STILL_FAILING: '持续失败',
+  BASE_DRIFT: '基线结果变化', STILL_PASSING: '持续通过', NEW_FAILURE: '新增失败', FIXED: '已修复', STILL_FAILING: '持续失败',
   UNSTABLE: '复测不一致', INCONCLUSIVE: '无法判定', PASS: '符合契约', FAIL: '违反契约',
   REVIEW: '待复核', ERROR: '执行错误'
 };
@@ -16,10 +17,11 @@ function show(data) {
   if (run) meta.append(element('p', '运行 ' + run.runId));
   data.versions.forEach(({ sha, file }, i) => meta.append(element('p',
     (data.kind === 'page' ? (i ? '目标 ' : '基线 ') : '契约 ') + sha + ' ' + (file ?? '源码规则'))));
+  if (data.reuse) meta.append(element('p', '来源计划 ' + data.reuse.planId), element('p', '来源运行 ' + data.reuse.runId));
   if (data.parentPlanId) meta.append(element('p', '修订自 ' + data.parentPlanId + '，' + data.reason));
   if (data.attempts) meta.append(element('pre', JSON.stringify(data.attempts, null, 2)));
   container.replaceChildren(element('h3', data.objective), element('p', data.scope),
-    element('p', (data.model === 'CANDIDATE' ? '导入候选' : data.model) +
+    element('p', (data.reuse ? '复用历史用例' : data.model === 'CANDIDATE' ? '导入候选' : data.model) +
       (data.usage?.total_tokens ? '，共 ' + data.usage.total_tokens + ' tokens' : '') +
       '，数值边界覆盖 ' + (bounds.total ? bounds.covered + '/' + bounds.total : '不适用')), meta);
   if (data.skipped?.length) {
@@ -41,6 +43,7 @@ function show(data) {
       element('p', '输入 ' + JSON.stringify(item.input)));
     if (row && data.kind === 'page') {
       block.append(element('p', '依据 ' + row.requirement + '，预期 ' + row.expected));
+      if (row.previousActual != null) block.append(element('p', '历史目标实测 ' + row.previousActual));
       const strip = element('div', null, 'evidence-strip');
       for (const [stage, label] of [['base', '基线'], ['target', '目标'], ['repeat', '目标复测']]) {
         const sample = row[stage];
@@ -88,6 +91,8 @@ export function connectArchive(query, submit) {
       const data = await query('/api/generated/detail?' + args);
       if (token !== epoch) return;
       show(data);
+      if (data.kind === 'page' && data.projectId && data.run)
+        byId('result').append(reuseControls(data, query, submit, openResult));
       status.textContent = !data.run ? '仅查看计划，未选择执行记录' :
         data.run.warnings.length ? '证据不完整，请查看下方提示' : '已核对归档摘要和用例关联';
     } catch {
@@ -124,7 +129,7 @@ export function connectArchive(query, submit) {
       if (token === epoch) status.textContent = '无法读取计划列表。';
     }
   }
-  connectPageFlow(query, submit, async (planId, runId) => {
+  async function openResult(planId, runId) {
     kind.value = 'page';
     await load();
     if (!plans.some(item => item.planId === planId)) return;
@@ -134,7 +139,8 @@ export function connectArchive(query, submit) {
       run.value = runId;
       await detail();
     }
-  });
+  }
+  connectPageFlow(query, submit, openResult);
   byId('open').onclick = () => { dialog.showModal(); load(); };
   byId('close').onclick = () => dialog.close();
   byId('prev').onclick = () => load(offset - limit);

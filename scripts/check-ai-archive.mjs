@@ -105,6 +105,18 @@ try {
   assert.equal(await page.locator('#generated-plan').inputValue(), api.planId);
   await page.getByText(/TC-X.*违反契约/).click();
   await page.locator('#generated-result pre').filter({ hasText: '"boolean"' }).first().waitFor();
+  // A changed observation for the same SHA must not be presented as a confirmed repair.
+  const repeatProfile = await pageProfile(browser, [...versions].reverse(), { rules: profile.operations.map(op => op.rule) });
+  const repeated = { version: 1, source: 'REUSED', projectId: 'example', profile: repeatProfile, plan,
+    reuse: { planId: snapshot.planId, runId, previous: [{ id: 'TC-X', actual: '10' }], rulesConfirmed: true } };
+  const repeatedPlan = plans.save({ ...repeated, manifest: pageManifest(repeated, repeatProfile) });
+  const changed = await runPagePair(browser, [...versions].reverse(), repeatProfile, repeatedPlan, join(temp, 'page-evidence'));
+  assert.equal(changed.results[0].base.actual, '9');
+  assert.equal(changed.results[0].target.actual, '8');
+  assert.equal(changed.results[0].change, 'BASE_DRIFT');
+  const changedRecord = store('page-runs').save({ approvedPlan: repeatedPlan.planId, time: new Date().toISOString(), result: changed });
+  const checked = await inspect({ kind: 'page', planId: repeatedPlan.planId, runId: changedRecord.planId });
+  assert.equal(checked.structuredContent.run.rows[0].change, 'BASE_DRIFT');
   const name = result.results[0].target.evidence;
   await writeFile(join(temp, 'page-evidence', name), 'damaged');
   assert.equal((await http('/image', { runId, name })).status, 400);

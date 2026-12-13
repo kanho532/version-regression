@@ -59,7 +59,9 @@ export async function runPagePair(browser, versions, profile, snapshot, director
   if (!isDeepStrictEqual(identities, profile.versions)) throw Error('浏览器加载内容与提交快照不符');
   mkdirSync(directory, { recursive: true });
   const results = [];
-  for (const item of manifest) {
+  for (const [index, item] of manifest.entries()) {
+    const previous = snapshot.reuse?.previous[index];
+    if (snapshot.reuse && previous?.id !== item.id) throw Error('来源用例编号不匹配');
     const definition = profile.operations[item.operation].form;
     const run = revision => attempt(browser, revision, item, definition, directory);
     const base = await run(versions[0]);
@@ -67,11 +69,12 @@ export async function runPagePair(browser, versions, profile, snapshot, director
     const repeat = target.status === 'FAIL' ? await run(versions[1]) : null;
     let change;
     if ([base, target, repeat].some(row => row?.status === 'ERROR')) change = 'INCONCLUSIVE';
+    else if (previous && previous.actual !== base.actual) change = 'BASE_DRIFT';
     else if (repeat && (target.actual !== repeat.actual || target.status !== repeat.status)) change = 'UNSTABLE';
     else if (base.status === 'PASS') change = target.status === 'PASS' ? 'STILL_PASSING' : 'NEW_FAILURE';
     else change = target.status === 'PASS' ? 'FIXED' : 'STILL_FAILING';
     results.push({ id: item.id, requirement: item.requirement, expected: item.oracle.expected,
-      base, target, repeat, change });
+      base, target, repeat, change, ...(previous && { previousActual: previous.actual }) });
   }
   return { browser: browser.version(), versions: identities, results };
 }

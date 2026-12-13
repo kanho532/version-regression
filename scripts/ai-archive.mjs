@@ -27,7 +27,7 @@ function readImage(folder, name) {
   return bytes;
 }
 
-function checkPage(folder, row, item) {
+function checkPage(folder, row, item, previous) {
   ensure(row.expected === item.oracle.expected && row.requirement === item.requirement);
   ensure(Boolean(row.repeat) === (row.target.status === 'FAIL'));
   const warnings = [];
@@ -43,7 +43,10 @@ function checkPage(folder, row, item) {
     }
   }
   const { base, target, repeat } = row;
+  if (previous) ensure(previous.id === row.id && previous.actual === row.previousActual);
+  else ensure(row.previousActual === undefined);
   const expectedChange = [base, target, repeat].some(s => s?.status === 'ERROR') ? 'INCONCLUSIVE'
+    : previous && previous.actual !== base.actual ? 'BASE_DRIFT'
     : repeat && target.actual !== repeat.actual ? 'UNSTABLE'
     : base.status === 'PASS' ? target.status === 'PASS' ? 'STILL_PASSING' : 'NEW_FAILURE'
       : target.status === 'PASS' ? 'FIXED' : 'STILL_FAILING';
@@ -108,7 +111,8 @@ export function createArchive(folder = join(root, '.local')) {
     const page = kind === 'page';
     const cases = page ? pageManifest(snapshot, profile) : reviewContract(snapshot, profile).cases;
     if (page) ensure(isDeepStrictEqual(snapshot.manifest, cases), '浏览器计划清单不一致');
-    const data = { kind, planId, objective: snapshot.plan.objective, model: snapshot.model ?? snapshot.source,
+    const data = { kind, planId, projectId: snapshot.projectId, reuse: snapshot.reuse,
+      rules: page ? profile.operations.map(op => op.rule) : undefined, objective: snapshot.plan.objective, model: snapshot.model ?? snapshot.source,
       usage: snapshot.usage, attempts: snapshot.attempts, parentPlanId: snapshot.parentPlanId,
       reason: snapshot.reason, versions: page ? profile.versions : [{ sha: profile.sha, file: profile.file }],
       bounds: boundaryCoverage(profile, cases), skipped: profile.skipped, cases,
@@ -125,7 +129,7 @@ export function createArchive(folder = join(root, '.local')) {
     rows.forEach((row, i) => {
       const item = cases[i];
       ensure(row.id === item.id);
-      const problems = page ? checkPage(folder, row, item) : checkContract(row, item);
+      const problems = page ? checkPage(folder, row, item, snapshot.reuse?.previous[i]) : checkContract(row, item);
       for (const message of problems) warnings.push({ id: row.id, message });
     });
     return { ...data, run: { runId, time: run.time, browser: result.browser, rows, warnings } };
