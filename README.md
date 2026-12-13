@@ -722,4 +722,8 @@ MCP 工具 list_java_modules 接收 projectId、revision 和可选的 base，返
 
 提供基线后，网页用箭头显示两版生产和测试文件数，选择目录可分别查看新增、修改、删除数量。MCP 响应包含 baseSha，各行的 base 保存旧版文件数和构建文件状态，production 和 tests 分别返回 added、modified、deleted、total，pomChanged 表示模块自身的 pom.xml 是否变化。
 
-模块状态依据标准 Java 文件及同级 pom.xml 判断。ADDED 和 DELETED 代表 Java 源码目录出现或消失，MODIFIED 表示有文件内容或路径变化，UNCHANGED 表示上述范围内无变化。重命名计为一次删除和一次新增。资源、父模块配置和其他目录的变更不会反映在此清单中。仅含测试的目录可用于测试扫描，两版均无生产类型时无法生成模块推荐计划。
+模块状态依据标准 Java 文件、生产和测试资源及同级 pom.xml 判断。ADDED 和 DELETED 代表 Java 源码目录出现或消失，MODIFIED 表示有文件内容或路径变化，UNCHANGED 表示上述范围内无变化。重命名计为一次删除和一次新增。父模块配置和其他目录的变更不会反映在此清单中。仅含测试的目录可用于测试扫描，两版均无生产类型时无法生成模块推荐计划。
+
+跨版本清单还会对每个已识别的 Java 目录比较 src/main/resources 和 src/test/resources。resources.production 和 resources.tests 分别统计资源文件的增删改，resources.services 单独列出生产资源中 META-INF/services 直属文件的路径和变化类型。这些配置已计入生产资源总数。清单只比较文件内容和路径，是否改变服务绑定需结合推荐计划中的服务解析结果判断。
+
+仅有资源而两版均没有标准 Java 文件的目录不会单独成组。资源内嵌的示例工程按资源统计。普通配置、测试数据的变动会提示复核，无法据此直接判断受影响的 Java 类型。

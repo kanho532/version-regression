@@ -624,7 +624,11 @@ function modulePicker(container, project, ref, field, label, baseline) {
     if (row?.base) {
       const counts = c => '新增 ' + c.added + '、修改 ' + c.modified + '、删除 ' + c.deleted;
       detail.textContent = '生产源码 ' + counts(row.production) + '。测试源码 ' + counts(row.tests) +
+        '。生产资源 ' + counts(row.resources.production) + '。测试资源 ' + counts(row.resources.tests) +
         (row.pomChanged ? '。pom.xml 有变更。' : '。');
+      for (const service of row.resources.services) {
+        detail.append(element('p', '服务配置 · ' + labels[service.kind] + ' · ' + service.path));
+      }
     }
   };
   button.onclick = async () => {

@@ -109,6 +109,17 @@ try {
   assert.equal(removed.status, 'DELETED');
   assert.equal(removed.production.deleted, 1);
   assert.equal(removed.tests.deleted, 1);
+  const services = 'libs/core/src/main/resources/META-INF/services';
+  mkdirSync(join(repo, services), { recursive: true });
+  writeFileSync(join(repo, services, 'sample.Plugin'), 'sample.Model');
+  git(repo, 'add', services);
+  git(repo, 'commit', '-m', 'Change only the service descriptor');
+  const resourceDiff = await call('list_java_modules', { projectId: 'order', base: loop.sha, revision: 'HEAD' });
+  const core = resourceDiff.modules.find(m => m.module === scope.module);
+  assert.equal(core.status, 'MODIFIED');
+  assert.equal(core.production.total + core.tests.total, 0);
+  assert.equal(core.resources.production.added, 1);
+  assert.deepEqual(core.resources.services, [{ path: services + '/sample.Plugin', kind: 'ADDED' }]);
   const moduleAudit = await call('catalog_junit', { ...scope, sha: loop.sha });
   assert.equal(moduleAudit.module, scope.module);
   assert.deepEqual(moduleAudit.methods.map(m => m.path), ['libs/core/src/test/java/sample/ModelTest.java']);

@@ -271,7 +271,10 @@ try {
   writeFileSync(join(repo, 'src/main/java/demo/order/Cycle.java'),
     'package demo.order; class First { Second b; } class Second { First a; }');
   writeFileSync(join(repo, 'libs/core/src/main/java/sample/Model.java'), 'package sample; public class Model { int price; }');
-  git(repo, 'add', 'src/main/java/demo/order/Cycle.java', 'libs');
+  const descriptor = 'units/alpha/src/main/resources/META-INF/services';
+  mkdirSync(join(repo, descriptor), { recursive: true });
+  writeFileSync(join(repo, descriptor, 'sample.Plugin'), 'sample.Alpha');
+  git(repo, 'add', 'src/main/java/demo/order/Cycle.java', 'libs', 'units');
   git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Add integration cycle');
   await page.keyboard.press('Escape');
   await page.locator('#workflow').waitFor({ state: 'hidden' });
@@ -322,7 +325,11 @@ try {
   await page.locator('#target').fill(cycleSha);
   await click('查找版本模块');
   const modules = page.getByLabel('查找版本模块结果');
+  await modules.selectOption('units/alpha');
+  assert.match(await modules.locator('option:checked').innerText(), /变更.*生产 1→1/);
+  await page.locator('#analysis-picker').getByText(/服务配置 · 新增 · units.*sample.Plugin/).waitFor();
   await modules.selectOption('libs/core');
+  assert.equal(await page.locator('#analysis-picker p').count(), 0);
   await page.locator('#analysis-picker').getByText(/生产源码 新增 0、修改 1、删除 0/).waitFor();
   assert.match(await modules.locator('option:checked').innerText(), /变更.*生产 1→1/);
   await page.locator('#base').fill(cycleSha);

@@ -92,7 +92,7 @@ registerTool('run_plan', '运行已确认且已登记的订单样例计划。重
 registerTool('get_status', '按请求编号查看执行状态、运行编号和计数。', {
   requestId,
 }, requestStatus);
-registerTool('list_java_modules', '从登记项目的指定提交列出标准 Java 目录、生产和测试文件数及 pom.xml 状态。空模块名代表根目录。可选 base 用于对比两版 Java 文件和模块 pom.xml，按路径统计增删改。', {
+registerTool('list_java_modules', '从登记项目的指定提交列出标准 Java 目录、生产和测试文件数及 pom.xml 状态。空模块名代表根目录。可选 base 用于对比两版 Java 文件、资源与模块 pom.xml，按路径统计增删改。resources.services 列出生产服务配置变更。', {
   projectId: revision, revision, base: revision.optional()
 }, listModules);
 registerTool('list_projects', '列出已登记的本地项目编号。', {}, async () => ({
