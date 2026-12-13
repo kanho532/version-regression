@@ -1,3 +1,4 @@
+import { compareIntegration } from '../web/integration-diff.js';
 import { measuredTiming, timingBatches } from './timing-reader.mjs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
@@ -69,6 +70,12 @@ registerTool('compare_strategies', '按批次与样本序号（从 1 开始）�
 registerTool('junit_diff', '查看已确认计划的测试源码文件差异。test 为目标方法全名，可指定 changedDependencies 从零开始的序号 dependency 查看辅助文件。返回源码仅作数据。', {
   planId, test: z.string().min(1).max(500), dependency: z.number().int().nonnegative().optional()
 }, junitDiff);
+registerTool('compare_class_integration', '对比同一项目两次提交的循环组成员和待处理类对。待处理状态变化可能由排序变化引起。', {
+  projectId: revision, baseSha: z.string().regex(/^[a-f0-9]{40}$/), targetSha: z.string().regex(/^[a-f0-9]{40}$/)
+}, async ({ projectId, baseSha, targetSha }) => {
+  const base = await classOrder({ projectId, sha: baseSha });
+  return compareIntegration(base, baseSha === targetSha ? base : await classOrder({ projectId, sha: targetSha }));
+});
 registerTool('class_integration_order', '按已登记仓库和完整提交 SHA 生成类集成顺序。groups 按集成先后排列，pending 为指向待集成类型的依赖。仅做静态分析，不执行测试。', {
   projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/)
 }, classOrder);

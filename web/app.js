@@ -1,3 +1,4 @@
+import { compareIntegration } from './integration-diff.js';
 const byId = id => document.getElementById(id);
 const names = { PASS: '通过', FAIL: '断言失败', ERROR: '执行错误', INCOMPLETE: '不完整',
   LEGACY: '早期归档', MISSING: '无结果', SKIPPED: '跳过', NOT_SELECTED: '未入选',
@@ -1276,6 +1277,34 @@ byId('case-form').onsubmit = async event => {
   }
 };
 
+function showIntegrationChanges(body, diff) {
+  const { base, target } = diff;
+  body.replaceChildren(element('code', base.sha + ' → ' + target.sha),
+    element('p', '循环组 ' + base.cycles + ' → ' + target.cycles + ' · 循环内类型 ' + base.cyclicTypes +
+      ' → ' + target.cyclicTypes + ' · 待处理依赖 ' + base.cost + ' → ' + target.cost),
+    element('p', '按全限定名匹配。组内顺序变化不计入成员变化。待处理状态也会受排序影响，不能据此判断源码引用增删。'));
+  if (base.diagnostics || target.diagnostics) body.append(element('p', '分析诊断　基线 ' + base.diagnostics +
+    ' 条，目标 ' + target.diagnostics + ' 条。请切换版本核对可能遗漏的依赖。', 'mismatch'));
+  function section(title, items, format) {
+    if (!items.length) return;
+    const block = element('details');
+    block.append(element('summary', title + '（' + items.length + '）'));
+    const rows = element('ul');
+    for (const item of items) rows.append(element('li', format(item)));
+    block.append(rows);
+    body.append(block);
+  }
+  const describe = other => item => item.type + (item.presentOnBothSides ? ' · 两版均有此类型' : ' · ' + other + '未识别此类型');
+  const edge = e => e.from + ' → ' + e.to + ' · ' + e.kind + ' · ' + e.path + ':' + e.line;
+  section('进入循环', diff.entered, describe('基线'));
+  section('退出循环', diff.exited, describe('目标'));
+  section('目标版特有的循环组', diff.currentGroups, g => g.join('、'));
+  section('基线版特有的循环组', diff.previousGroups, g => g.join('、'));
+  section('新增待处理依赖', diff.newlyPending, edge);
+  section('不再待处理的依赖', diff.noLongerPending, edge);
+  if (!body.querySelector('details')) body.append(element('p', '循环组成员和待处理类对均未变化。'));
+}
+
 function classOrderPanel({ projectId, baseSha, targetSha }) {
   const panel = element('details', null, 'class-order');
   const version = element('select');
@@ -1285,13 +1314,24 @@ function classOrderPanel({ projectId, baseSha, targetSha }) {
   const body = element('div');
   body.setAttribute('aria-live', 'polite');
   panel.append(element('summary', '类集成测试排序'), version, body);
+  version.add(new Option('对比两版循环依赖', 'compare'));
   const cache = new Map();
+  function load(sha) {
+    if (!cache.has(sha)) cache.set(sha, query('/api/class-order?' + new URLSearchParams({ projectId, sha }))
+      .catch(error => { cache.delete(sha); throw error; }));
+    return cache.get(sha);
+  }
   async function showOrder() {
     const sha = version.value;
     body.textContent = '正在读取生产类依赖图…';
     try {
-      if (!cache.has(sha)) cache.set(sha, query('/api/class-order?' + new URLSearchParams({ projectId, sha })));
-      const data = await cache.get(sha);
+      if (sha === 'compare') {
+        const before = await load(baseSha);
+        const after = await load(targetSha);
+        if (version.value === sha) showIntegrationChanges(body, compareIntegration(before, after));
+        return;
+      }
+      const data = await load(sha);
       if (version.value !== sha) return;
       const filter = element('input');
       filter.type = 'search';
@@ -1345,7 +1385,6 @@ function classOrderPanel({ projectId, baseSha, targetSha }) {
       body.append(filter, mode, list);
       draw();
     } catch (error) {
-      cache.delete(sha);
       if (sha === version.value) body.textContent = error.message;
     }
   }

@@ -103,6 +103,7 @@ async function post(path, request) {
 }
 
 const assets = new Map([
+  ['/integration-diff.js', ['integration-diff.js', 'text/javascript']],
   ['/', ['index.html', 'text/html']],
   ['/app.js', ['app.js', 'text/javascript']],
   ['/style.css', ['style.css', 'text/css']],

@@ -247,6 +247,12 @@ try {
   await integration.getByText(helperSha, { exact: true }).waitFor();
   await integration.getByLabel('集成组范围').selectOption('cycles');
   await integration.getByText('没有匹配的集成组。').waitFor();
+  await integration.getByLabel('集成排序版本').selectOption('compare');
+  await integration.getByText(/循环组 0 → 1.*循环内类型 0 → 2/).waitFor();
+  await integration.getByText('进入循环（2）').click();
+  await integration.getByText('demo.order.First · 基线未识别此类型').waitFor();
+  await integration.getByText('新增待处理依赖（1）').click();
+  await integration.getByText(/First → demo.order.Second.*Cycle.java:1/).waitFor();
   assert.deepEqual(errors, []);
   console.log('Web analysis, manual adjustment, confirmation and real browser execution passed:', run.runId);
 } finally {

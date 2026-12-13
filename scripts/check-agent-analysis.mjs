@@ -32,6 +32,10 @@ try {
   const args = { projectId: 'order', sha: analysis.targetSha };
   const order = await call('class_integration_order', args);
   assert.equal(order.sha, args.sha);
+  const delta = await call('compare_class_integration', { projectId: 'order', baseSha: analysis.baseSha, targetSha: args.sha });
+  assert.equal(delta.base.sha, analysis.baseSha);
+  assert.equal(delta.target.cost, order.cost);
+  assert.deepEqual(delta.entered, []);
   const names = order.groups.flatMap(g => g.order);
   const policy = names.indexOf('demo.order.DiscountPolicy');
   assert.ok(policy >= 0 && names.indexOf('demo.order.CheckoutService') > policy);
