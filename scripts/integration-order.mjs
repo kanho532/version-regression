@@ -1,0 +1,128 @@
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { writeFileSync } from 'node:fs';
+import { java, root, run } from './runtime.mjs';
+
+// Finish the transpose first so suppliers precede clients in the second pass.
+function components(nodes, out, incoming) {
+  const seen = new Set();
+  const finish = [];
+  for (const start of nodes) {
+    if (seen.has(start)) continue;
+    seen.add(start);
+    const stack = [[start, incoming.get(start).values()]];
+    while (stack.length) {
+      const [node, iterator] = stack.at(-1);
+      const next = iterator.next();
+      if (next.done) {
+        finish.push(node);
+        stack.pop();
+      } else if (!seen.has(next.value)) {
+        seen.add(next.value);
+        stack.push([next.value, incoming.get(next.value).values()]);
+      }
+    }
+  }
+  const groups = [];
+  for (const start of finish.reverse()) {
+    if (!seen.delete(start)) continue;
+    const group = [start];
+    for (const node of group) {
+      for (const target of out.get(node).keys()) if (seen.delete(target)) group.push(target);
+    }
+    groups.push(group.sort());
+  }
+  return groups;
+}
+
+// State mask contains classes still to integrate. Choosing i now incurs one
+// forward reference for each supplier that will only be integrated later.
+function exact(nodes, out) {
+  const masks = nodes.map(n => nodes.reduce((bits, m, i) => out.get(n).has(m) ? bits | (1 << i) : bits, 0));
+  const size = 1 << nodes.length;
+  const bits = new Uint8Array(size);
+  const cost = new Uint16Array(size);
+  const choice = new Uint8Array(size);
+  for (let mask = 1; mask < size; mask++) {
+    bits[mask] = bits[mask >> 1] + (mask & 1);
+    cost[mask] = 65535;
+    for (let i = 0; i < nodes.length; i++) {
+      if (!(mask & (1 << i))) continue;
+      const rest = mask ^ (1 << i);
+      const total = cost[rest] + bits[masks[i] & rest];
+      if (total < cost[mask]) {
+        cost[mask] = total;
+        choice[mask] = i;
+      }
+    }
+  }
+  const result = [];
+  for (let mask = size - 1; mask; mask ^= 1 << choice[mask]) result.push(nodes[choice[mask]]);
+  return result;
+}
+
+function greedy(nodes, out, incoming) {
+  const left = new Set(nodes);
+  const degree = new Map(nodes.map(n => [n, [...out.get(n).keys()].filter(m => left.has(m)).length]));
+  const result = [];
+  while (left.size) {
+    let best;
+    for (const n of left) if (best === undefined || degree.get(n) < degree.get(best)) best = n;
+    result.push(best);
+    left.delete(best);
+    for (const n of incoming.get(best)) if (left.has(n)) degree.set(n, degree.get(n) - 1);
+  }
+  return result;
+}
+
+export function integrationOrder({ sha, types, edges, diagnostics = [] }) {
+  const nodes = [...new Set(types)].sort();
+  const out = new Map(nodes.map(n => [n, new Map()]));
+  const incoming = new Map(nodes.map(n => [n, new Set()]));
+  const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+  for (const edge of [...edges].sort((a, b) => compare(a.from, b.from) || compare(a.to, b.to)
+      || compare(a.path, b.path) || a.line - b.line || compare(a.kind, b.kind))) {
+    const { from, to } = edge;
+    if (!out.has(from) || !out.has(to)) throw Error('Unknown graph endpoint');
+    if (from === to || out.get(from).has(to)) continue;
+    out.get(from).set(to, edge);
+    incoming.get(to).add(from);
+  }
+  function forward(order) {
+    const done = new Set();
+    const pending = [];
+    for (const n of order) {
+      done.add(n);
+      for (const edge of out.get(n).values()) if (!done.has(edge.to)) pending.push(edge);
+    }
+    return pending;
+  }
+  const groups = components(nodes, out, incoming).map(group => {
+    if (group.length === 1) return { algorithm: 'SINGLE', order: group };
+    if (group.length <= 12) return { algorithm: 'EXACT', order: exact(group, out) };
+    const order = greedy(group, out, incoming);
+    // Both candidates have identical outgoing dependencies beyond this component.
+    return forward(order).length <= forward(group).length
+      ? { algorithm: 'GREEDY', order } : { algorithm: 'LEXICAL', order: group };
+  });
+  const order = groups.flatMap(g => g.order);
+  const pending = forward(order);
+  return { sha, classes: nodes.length, dependencies: [...out.values()].reduce((s, m) => s + m.size, 0),
+    cycles: groups.filter(g => g.order.length > 1).length, lexicalCost: forward(nodes).length,
+    cost: pending.length, groups, pending, diagnostics };
+}
+
+export function analyzeOrder(repo, revision) {
+  const graph = JSON.parse(run(java, ['-jar', join(root, 'target/version-regression.jar'), '--graph', resolve(repo), revision],
+    { timeout: 300000, maxBuffer: 128 * 1024 * 1024 }));
+  return integrationOrder(graph);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [, , repo, revision, file] = process.argv;
+  if (!repo || !revision || !file) throw Error('请提供仓库路径、提交和输出文件');
+  const result = analyzeOrder(repo, revision);
+  writeFileSync(file, JSON.stringify(result, null, 2), { flag: 'wx' });
+  const { groups, pending, diagnostics, ...summary } = result;
+  console.log({ ...summary, diagnostics: diagnostics.length });
+}

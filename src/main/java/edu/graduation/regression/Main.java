@@ -14,10 +14,14 @@ import edu.graduation.regression.ImpactAnalysis.TypeChange;
 public final class Main {
     public static void main(String[] args) {
         try {
-            if (args.length == 3 && args[0].equals("--junit")) {
+            if (args.length == 3 && (args[0].equals("--junit") || args[0].equals("--graph"))) {
                 try (var git = new GitVersions(Path.of(args[1]))) {
                     var commit = git.resolve(args[2]);
-                    var result = JunitDiscovery.read(git, commit, JavaSnapshot.read(git, commit));
+                    var snapshot = JavaSnapshot.read(git, commit);
+                    Object result = args[0].equals("--graph")
+                            ? new Graph(commit.name(), snapshot.types().keySet().stream().sorted().toList(),
+                                    snapshot.edges(), snapshot.diagnostics())
+                            : JunitDiscovery.read(git, commit, snapshot);
                     System.out.write(new ObjectMapper().writeValueAsBytes(result));
                     System.out.println();
                 }
@@ -110,6 +114,8 @@ public final class Main {
         return changes.stream().anyMatch(change -> (oldType != null && oldType.path().equals(change.oldPath()))
                 || (newType != null && newType.path().equals(change.newPath())));
     }
+
+    record Graph(String sha, List<String> types, List<JavaSnapshot.Edge> edges, List<String> diagnostics) {}
 
     public record Catalog(List<TestCase> cases) {
         void validate() {
