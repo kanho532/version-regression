@@ -1,3 +1,5 @@
+import { readReplay } from './verified-replay.mjs';
+import { replayView } from '../web/replay-view.js';
 import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { comparisonEvidence, explainRun } from './queries.mjs';
@@ -40,7 +42,7 @@ function caseBlock(item) {
   return parts.join('') + '</section>';
 }
 
-function header(title) {
+function header(title, extraStyle = '') {
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -51,7 +53,47 @@ p{margin:.4em 0;white-space:pre-wrap}section{border-left:3px solid #a9c8cf;paddi
 table{width:100%;border-collapse:collapse;margin:1em 0;table-layout:fixed}td,th{padding:.45em;border:1px solid #adc1ce;text-align:left}
 th{background:#eef5f7}tr,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}
 @media print{body{font-size:10pt;padding:0}section{break-inside:avoid}}@page{margin:16mm}
-</style></head><body><h1>${escape(title)}</h1>`;
+${extraStyle}</style></head><body><h1>${escape(title)}</h1>`;
+}
+
+export function renderReplayReport() {
+  const { issue, suite, matrix, methods } = readReplay();
+  const names = { full: '全量', file: '文件映射', dual3: '双版本三层' };
+  const cohorts = { all: '全部', old: '基线已有', added: '修复时新增' };
+  const percent = n => n === null ? '—' : Number((100 * n).toFixed(1)) + '%';
+  const scores = Object.entries(cohorts).flatMap(([cohort, label]) => {
+    const { total, metrics } = replayView(methods, { cohort });
+    return metrics.map(m => [label, names[m.strategy], m.selected + ' / ' + total, m.hits,
+      percent(m.recall), percent(m.precision), percent(m.reduction)]);
+  });
+  const html = [header(issue + ' · 空字段名校验回归实验', [
+    'table{font-size:14px}td,th{text-align:center;padding:6px 3px}',
+    'tbody tr:nth-child(even){background:#f4f8fa}',
+    '.methods th:first-child{width:51%}.methods td:first-child{text-align:left;font-family:monospace}',
+    '.methods tbody tr:nth-child(-n+6){background:#fff0db;color:#753707}',
+    '@media print{table{font-size:9pt}.methods{break-before:page}}',
+    '@media(max-width:520px){table{font-size:12px}td,th{padding:4px 1px}.methods th:first-child{width:40%}}'
+  ].join('')),
+  line('Apache Commons Lang', suite),
+  '<section><h2>主要结果</h2><p>基线版测试未暴露空字段名问题。修复时新增的 6 个方法在旧代码上全部失败，在修复后全部通过。</p>',
+  '<p>文件映射和双版本策略都选中 18 个方法，覆盖全部 6 个失败。相对全量减少 60% 的方法，未测量耗时收益。</p></section>',
+  '<h2>两套测试交叉执行</h2><p>单元格给出失败数 / 执行数。每套测试分别编译一次，再运行于两版生产代码。</p>',
+  table(['测试源码', '修复前代码', '修复后代码'], matrix.map((pair, i) => [
+    i ? '修复版' : '基线版', ...pair.runs.map(r => r.failed + ' / ' + r.started)
+  ])),
+  '<h2>按测试来源比较策略</h2>',
+  table(['来源', '策略', '入选 / 总数', '命中', '召回率', '精确率', '数量减少'], scores),
+  '<p>策略使用修复版测试。基线已有指基线存在同名方法。命中指选中了失败转通过的方法。该组没有失败时，召回率记为横线。</p>',
+  '<div class="methods"><h2>逐方法结果</h2><p>两种筛选策略选中的集合相同。修复后全部通过。</p>',
+  table(['测试方法', '来源', '入选', '修复前'], [...methods].sort((a, b) => Number(b.failed) - Number(a.failed))
+    .map(m => [m.method, m.added ? '新增' : '已有', m.selected ? '是' : '否', m.failed ? '失败' : '通过'])),
+  '</div><h2>复核依据</h2>'];
+  for (const [i, pair] of matrix.entries()) {
+    html.push('<section><h3>' + (i ? '修复版' : '基线版') + '</h3>', line('Git 提交', pair.testSha),
+      line('测试类源码 SHA-256', pair.sourceHash), line('JUnit 标识集合 SHA-256', pair.runs[0].testSetHash), '</section>');
+  }
+  html.push('<p>本报告读取仓库内保存的实验记录。运行 npm run test:lang-1852 核对记录，运行 npm run experiment:lang-1852 从源码重新验证。</p></body></html>');
+  return html.join('\n');
 }
 
 function provenance(report) {
@@ -132,10 +174,11 @@ export function renderComparison({ base, target, comparison }) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const args = process.argv.slice(2);
+    const replay = args[0] === '--lang-1852';
     const compare = args[0] === '--compare';
     const file = args.at(-1);
     if (!file || !/\.html$/i.test(file) || args.length !== (compare ? 4 : 2)) throw Error('请提供运行编号和新的 .html 文件路径');
-    const html = compare ? renderComparison(comparisonEvidence({ baseRun: args[1], targetRun: args[2] }))
+    const html = replay ? renderReplayReport() : compare ? renderComparison(comparisonEvidence({ baseRun: args[1], targetRun: args[2] }))
       : renderReport(explainRun({ runId: args[0] }));
     writeFileSync(file, html, { flag: 'wx' });
     console.log(file);

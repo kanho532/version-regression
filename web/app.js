@@ -1837,7 +1837,10 @@ function renderReplay({ issue, runs, methods, suite, matrix }) {
   source.target = '_blank';
   source.rel = 'noopener noreferrer';
   const note = element('p', suite + ' · ' + runs.map(r => r.sha.slice(0, 10)).join(' → ') + '　');
-  note.append(source);
+  const download = element('a', '下载完整离线报告');
+  download.href = '/api/replay/lang-1852.html';
+  download.download = 'LANG-1852.html';
+  note.append(source, '　', download);
   const group = element('select');
   group.setAttribute('aria-label', '测试方法来源');
   group.add(new Option('全部修复版方法', 'all'));

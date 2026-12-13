@@ -1,5 +1,5 @@
 import { readReplay } from './verified-replay.mjs';
-import { renderComparison, renderReport } from './report.mjs';
+import { renderReplayReport, renderComparison, renderReport } from './report.mjs';
 import { measuredTiming, timingBatches } from './timing-reader.mjs';
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
@@ -168,6 +168,11 @@ export function workbench() {
       } else if (url.pathname === '/api/timing') {
         const id = url.searchParams.get('id');
         response.end(JSON.stringify(id === null ? await timingBatches() : await measuredTiming(id)));
+      } else if (url.pathname === '/api/replay/lang-1852.html') {
+        const html = renderReplayReport();
+        response.setHeader('Content-Type', 'text/html; charset=utf-8');
+        response.setHeader('Content-Disposition', 'attachment; filename="LANG-1852.html"');
+        response.end(html);
       } else if (url.pathname === '/api/replay/lang-1852') {
         response.end(JSON.stringify(readReplay()));
       } else if (url.pathname === '/api/experiments') {

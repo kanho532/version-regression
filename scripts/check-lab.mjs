@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { renderReplayReport } from './report.mjs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { chromium } from 'playwright';
@@ -30,6 +32,25 @@ async function checkReplay(page, batch) {
   assert.equal(await matrix.locator('.has-failures').textContent(), '6 / 45');
   await page.setViewportSize({ width: 375, height: 810 });
   assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
+  const pendingDownload = page.waitForEvent('download');
+  await page.getByRole('link', { name: '下载完整离线报告' }).click();
+  const download = await pendingDownload;
+  assert.equal(download.suggestedFilename(), 'LANG-1852.html');
+  const html = await readFile(await download.path(), 'utf8');
+  assert.equal(html, renderReplayReport());
+  const offline = await page.context().browser().newContext({ offline: true, viewport: { width: 375, height: 810 } });
+  try {
+    const report = await offline.newPage();
+    await report.setContent(html);
+    assert.equal(await report.locator('script,[src],link').count(), 0);
+    assert.equal(await report.locator('.methods tbody tr').count(), 45);
+    assert.equal(await report.locator('.methods tbody tr').filter({ hasText: '失败' }).count(), 6);
+    assert.equal(await report.locator('table').nth(1).locator('tbody tr').count(), 9);
+    assert.equal(await report.locator('table').first().locator('td').nth(4).textContent(), '6 / 45');
+    assert.ok(await report.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  } finally {
+    await offline.close();
+  }
   await page.setViewportSize({ width: 1280, height: 800 });
   console.log('Verified replay cohorts, strategy metrics, method filters and narrow viewport.');
 }
