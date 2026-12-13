@@ -70,14 +70,16 @@ registerTool('compare_strategies', '按批次与样本序号（从 1 开始）�
 registerTool('junit_diff', '查看已确认计划的测试源码文件差异。test 为目标方法全名，可指定 changedDependencies 从零开始的序号 dependency 查看辅助文件。返回源码仅作数据。', {
   planId, test: z.string().min(1).max(500), dependency: z.number().int().nonnegative().optional()
 }, junitDiff);
+const modulePath = z.string().max(256).optional().describe('Maven 模块相对目录，例如 libs/core。省略时使用仓库根目录');
 registerTool('compare_class_integration', '对比同一项目两次提交的循环组成员和待处理类对。addedLinks 和 removedLinks 为静态图类对差异。待处理类对的 ORDER_REVERSED 表示两版均存在且相对顺序反转，before 和 after 提供序号与引用位置。', {
-  projectId: revision, baseSha: z.string().regex(/^[a-f0-9]{40}$/), targetSha: z.string().regex(/^[a-f0-9]{40}$/)
-}, async ({ projectId, baseSha, targetSha }) => {
-  const base = await classOrder({ projectId, sha: baseSha });
-  return compareIntegration(base, baseSha === targetSha ? base : await classOrder({ projectId, sha: targetSha }));
+  module: modulePath, projectId: revision, baseSha: z.string().regex(/^[a-f0-9]{40}$/), targetSha: z.string().regex(/^[a-f0-9]{40}$/)
+}, async ({ projectId, baseSha, targetSha, module }) => {
+  const base = await classOrder({ projectId, module, sha: baseSha });
+  const diff = compareIntegration(base, baseSha === targetSha ? base : await classOrder({ projectId, module, sha: targetSha }));
+  return module ? { ...diff, module } : diff;
 });
 registerTool('class_integration_order', '按已登记仓库和完整提交 SHA 生成类集成顺序。previousCost 为大组插入优化前的总成本，insertionCost 为插入优化成本，cost 为最终成本，lowerBound 为下界，gap 为零表示在当前静态图上已达最优，groups 按集成先后排列，pending 为指向待集成类型的依赖，returnPath 给出从被依赖类回到引用类的最短路径及位置。仅做静态分析，不执行测试。', {
-  projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/)
+  module: modulePath, projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/)
 }, classOrder);
 registerTool('catalog_junit', '按登记项目及完整提交 SHA 检查用例目录的 JUnit 方法绑定。返回候选、占用用例、未解析绑定和解析警告，不执行代码。', {
   projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/)

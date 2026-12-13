@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { join } from 'node:path';
@@ -224,6 +224,9 @@ try {
   assert.ok(await selects.first().isDisabled());
   assert.equal(await selects.first().inputValue(), test);
   assert.match(await commands.first().textContent(), new RegExp('^npm run maven:plan -- [a-f0-9]{64} --execute ' + target + '$'));
+  mkdirSync(join(repo, 'libs/core/src/main/java/sample'), { recursive: true });
+  writeFileSync(join(repo, 'libs/core/src/main/java/sample/Model.java'), 'package sample; public class Model {}');
+  git(repo, 'add', 'libs');
   writeFileSync(join(repo, 'src/main/java/demo/order/Cycle.java'),
     'package demo.order;\nclass First { Second b; } class Second {}');
   git(repo, 'add', 'src/main/java/demo/order/Cycle.java');
@@ -265,6 +268,16 @@ try {
   await integration.getByText(/相对顺序反转.*Cycle.java:2.*Cycle.java:1/).waitFor();
   await integration.getByText('仅目标图识别的依赖（1）').click();
   await integration.getByText(/Second → demo.order.First.*Cycle.java:1/).waitFor();
+  const directory = integration.getByLabel('集成排序模块目录');
+  await directory.fill('libs/core');
+  await directory.press('Enter');
+  await integration.getByText('分析目录 · libs/core/src/main/java').waitFor();
+  await integration.getByText(/循环组 0 → 0/).waitFor();
+  await integration.getByLabel('集成排序版本').selectOption(cycleSha);
+  await integration.getByText(/1 个类型 · 0 条依赖/).waitFor();
+  await directory.fill('');
+  await integration.getByText('应用模块').click();
+  await integration.getByText(/静态图成本下界 1/).waitFor();
   assert.deepEqual(errors, []);
   console.log('Web analysis, manual adjustment, confirmation and real browser execution passed:', run.runId);
 } finally {

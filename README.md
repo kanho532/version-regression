@@ -667,3 +667,17 @@ npm run integration:proof -- fixtures/gson/integration-proof.json
 | Gson 2.11.0 核心模块 | 104 | 438 | 214 | 42 | 32 | 32 | 32 | 34 |
 
 Gson 在插入优化阶段已达到下界，后续求解没有进一步降低成本。两个样本的最优性均限于已抽取的图。诊断中包括无法解析的方法调用，实际项目可能存在未计入的依赖。尚不能据此推断其他项目的优化幅度或实际测试耗时。
+
+### 网页与 Agent 选择集成排序模块
+
+在已生成计划的「类集成测试排序」中输入模块目录，例如 gson 或 libs/core，按回车或点击「应用模块」。结果上方会显示实际分析的源码目录。清空输入并再次应用即可返回仓库根目录。「对比两版循环依赖」会对两个提交使用同一目录，两版都需能识别 Java 类型。模块选择只影响类集成分析，原计划与用例执行范围保持不变。
+
+MCP 的 class_integration_order 和 compare_class_integration 接受可选字符串 module。以下为已登记项目 gson 的单版工具参数。目录相对于登记仓库，使用正斜杠分隔，无需附加 src/main/java。
+
+```json
+{
+  "projectId": "gson",
+  "sha": "828a97be0f8d58108b140b77df8dc76b657f4a87",
+  "module": "gson"
+}
+```

@@ -123,16 +123,20 @@ async function scanTests(repo, sha) {
   return result;
 }
 
-export async function classOrder({ projectId, sha }) {
+export async function classOrder({ projectId, sha, module = '' }) {
+  if (module && (module.length > 256 || !module.split('/').every(part => /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(part)))) {
+    throw Error('模块目录应为仓库内的相对路径，例如 libs/core');
+  }
   if (!/^[a-f0-9]{40}$/.test(sha)) throw Error('需要完整的提交 SHA');
   const project = await registered(projectId);
   const repo = await realpath(resolve(root, project.repo));
   await realpath(join(repo, '.git'));
-  const { stdout } = await execute(java, ['-jar', join(root, 'target/version-regression.jar'), '--graph', repo, sha],
+  const { stdout } = await execute(java, ['-jar', join(root, 'target/version-regression.jar'), '--graph', repo, sha, ...(module ? [module] : [])],
     { cwd: root, windowsHide: true, timeout: 300000, maxBuffer: 128 * 1024 * 1024 });
   const graph = JSON.parse(stdout);
   if (graph.sha !== sha) throw Error('类依赖图版本不符');
-  return { projectId, ...integrationOrder(graph) };
+  if (!graph.types.length) throw Error('未找到可分析的 Java 类型，请核对提交和模块目录');
+  return { projectId, ...(module ? { module } : {}), ...integrationOrder(graph) };
 }
 
 export async function catalogTests({ projectId, sha }) {

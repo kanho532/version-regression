@@ -156,7 +156,8 @@ export function workbench() {
           analysis: { baseSha, targetSha, projectId, catalogVersion, analysisId, files, changes, serviceChanges, unboundTypes, diagnostics },
           options: plan.status === 'CONFIRMED' ? await executionOptions(plan) : undefined }));
       } else if (url.pathname === '/api/catalog-tests' || url.pathname === '/api/class-order') {
-        const args = z.object({ projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/) })
+        const args = z.object({ projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/),
+          ...(url.pathname === '/api/class-order' ? { module: z.string().max(256).optional() } : {}) })
           .strict().parse(Object.fromEntries(url.searchParams));
         response.end(JSON.stringify(await (url.pathname === '/api/class-order' ? classOrder : catalogTests)(args)));
       } else if (url.pathname === '/api/catalog') {

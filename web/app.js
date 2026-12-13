@@ -1319,26 +1319,49 @@ function classOrderPanel({ projectId, baseSha, targetSha }) {
   version.add(new Option('基线版 · ' + baseSha.slice(0, 10), baseSha));
   const body = element('div');
   body.setAttribute('aria-live', 'polite');
-  panel.append(element('summary', '类集成测试排序'), version, body);
+  const directory = element('input');
+  directory.placeholder = '模块目录，留空使用仓库根目录';
+  directory.maxLength = 256;
+  directory.setAttribute('aria-label', '集成排序模块目录');
+  const apply = element('button', '应用模块');
+  apply.type = 'button';
+  let module = '';
+  let request = 0;
+  apply.onclick = () => {
+    module = directory.value.trim();
+    showOrder();
+  };
+  directory.onkeydown = event => {
+    if (event.key === 'Enter') { event.preventDefault(); apply.click(); }
+  };
+  panel.append(element('summary', '类集成测试排序'), version, directory, apply, body);
   version.add(new Option('对比两版循环依赖', 'compare'));
   const cache = new Map();
-  function load(sha) {
-    if (!cache.has(sha)) cache.set(sha, query('/api/class-order?' + new URLSearchParams({ projectId, sha }))
-      .catch(error => { cache.delete(sha); throw error; }));
-    return cache.get(sha);
+  function load(sha, module) {
+    const key = JSON.stringify([sha, module]);
+    if (!cache.has(key)) cache.set(key, query('/api/class-order?' + new URLSearchParams({ projectId, sha, module }))
+      .catch(error => { cache.delete(key); throw error; }));
+    return cache.get(key);
   }
   async function showOrder() {
     const sha = version.value;
+    const id = ++request;
+    const scope = module;
+    const caption = element('p', '分析目录 · ' + (scope ? scope + '/' : '') + 'src/main/java');
     body.textContent = '正在读取生产类依赖图…';
     try {
       if (sha === 'compare') {
-        const before = await load(baseSha);
-        const after = await load(targetSha);
-        if (version.value === sha) showIntegrationChanges(body, compareIntegration(before, after));
+        const before = await load(baseSha, scope);
+        if (id !== request) return;
+        const after = await load(targetSha, scope);
+        if (id === request) {
+          showIntegrationChanges(body, compareIntegration(before, after));
+          body.prepend(caption);
+        }
         return;
       }
-      const data = await load(sha);
-      if (version.value !== sha) return;
+      const data = await load(sha, scope);
+      if (id !== request) return;
       const filter = element('input');
       filter.type = 'search';
       filter.placeholder = '按类名筛选，保留所在组';
@@ -1394,7 +1417,7 @@ function classOrderPanel({ projectId, baseSha, targetSha }) {
         if (!list.children.length) list.append(element('p', '没有匹配的集成组。'));
       }
       filter.oninput = mode.onchange = draw;
-      body.replaceChildren(element('code', data.sha), element('p', data.classes + ' 个类型 · ' + data.dependencies +
+      body.replaceChildren(caption, element('code', data.sha), element('p', data.classes + ' 个类型 · ' + data.dependencies +
         ' 条依赖 · ' + data.cycles + ' 个循环组'), element('p', '指向后续类型的依赖　字典序 ' + data.lexicalCost +
         ' → 初始排序 ' + data.previousCost + ' → 插入优化 ' + data.insertionCost + ' → 集成顺序 ' + data.cost + '。仅供类集成规划，不改变用例执行顺序。'));
       body.append(element('p', '静态图成本下界 ' + data.lowerBound + (data.gap === 0
@@ -1408,7 +1431,7 @@ function classOrderPanel({ projectId, baseSha, targetSha }) {
       body.append(filter, mode, list);
       draw();
     } catch (error) {
-      if (sha === version.value) body.textContent = error.message;
+      if (id === request) body.textContent = error.message;
     }
   }
   panel.ontoggle = () => { if (panel.open) showOrder(); };

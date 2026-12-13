@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { copyFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, copyFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
@@ -84,11 +84,25 @@ try {
     assert.equal((await call('list_runs', { planId: confirmed.planId })).total, 1);
     console.log('Verified single execution, replay and evidence: ' + status.runId);
   }
+  mkdirSync(join(repo, 'libs/core/src/main/java/sample'), { recursive: true });
+  writeFileSync(join(repo, 'libs/core/src/main/java/sample/Model.java'), 'package sample; public class Model {}');
+  git(repo, 'add', 'libs');
   const source = 'src/main/java/demo/order/Loop.java';
   writeFileSync(join(repo, source), 'package demo.order; class A { B b; } class B { C c; } class C { A a; }');
   git(repo, 'add', source);
   git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Add dependency loop');
   const loop = await call('class_integration_order', { projectId: 'order', sha: git(repo, 'rev-parse', 'HEAD').trim() });
+  const scope = { projectId: 'order', module: 'libs/core' };
+  const nested = await call('class_integration_order', { ...scope, sha: loop.sha });
+  assert.equal(nested.classes, 1);
+  assert.equal(nested.module, scope.module);
+  assert.deepEqual(nested.groups[0].order, ['sample.Model']);
+  const diff = await call('compare_class_integration', { ...scope, baseSha: loop.sha, targetSha: loop.sha });
+  assert.equal(diff.module, scope.module);
+  for (const module of ['missing', '../core']) {
+    assert.equal((await client.callTool({ name: 'class_integration_order',
+      arguments: { projectId: 'order', sha: loop.sha, module } })).isError, true);
+  }
   const link = loop.pending.find(p => p.path === source);
   assert.equal(link.returnPath.length, 2);
   assert.equal(link.returnPath[0].from, link.to);
