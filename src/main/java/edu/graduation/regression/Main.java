@@ -14,11 +14,10 @@ import edu.graduation.regression.ImpactAnalysis.TypeChange;
 public final class Main {
     public static void main(String[] args) {
         try {
-            if ((args.length == 3 && args[0].equals("--junit"))
-                    || ((args.length == 3 || args.length == 4) && args[0].equals("--graph"))) {
-                try (var git = new GitVersions(Path.of(args[1]))) {
+            if ((args.length == 3 || args.length == 4) && (args[0].equals("--junit") || args[0].equals("--graph"))) {
+                try (var git = new GitVersions(Path.of(args[1]), args.length == 4 ? args[3] : "")) {
                     var commit = git.resolve(args[2]);
-                    var snapshot = JavaSnapshot.read(git, commit, args.length == 4 ? args[3] : "");
+                    var snapshot = JavaSnapshot.read(git, commit);
                     Object result = args[0].equals("--graph")
                             ? new Graph(commit.name(), snapshot.types().keySet().stream().sorted().toList(),
                                     snapshot.edges(), snapshot.diagnostics())
@@ -28,18 +27,18 @@ public final class Main {
                 }
                 return;
             }
-            if (args.length < 4 || args.length > 5) {
+            if (args.length < 4 || args.length > 6) {
                 throw new IllegalArgumentException("Usage: java -jar version-regression.jar <repo> <base> <target> "
-                        + "<catalog.json> [max-depth]");
+                        + "<catalog.json> [max-depth [module]]");
             }
-            int depth = args.length == 5 ? Integer.parseInt(args[4]) : 3;
+            int depth = args.length >= 5 ? Integer.parseInt(args[4]) : 3;
             if (depth < 0 || depth > 20) {
                 throw new IllegalArgumentException("Depth must be between 0 and 20");
             }
             var json = new ObjectMapper();
             var catalog = json.readValue(Path.of(args[3]).toFile(), Catalog.class);
             catalog.validate();
-            var report = analyze(Path.of(args[0]), args[1], args[2], catalog, depth);
+            var report = analyze(Path.of(args[0]), args[1], args[2], catalog, depth, args.length == 6 ? args[5] : "");
             System.out.write(json.writerWithDefaultPrettyPrinter().writeValueAsBytes(report));
             System.out.println();
         } catch (IOException | IllegalArgumentException e) {
@@ -48,14 +47,17 @@ public final class Main {
         }
     }
 
-    static Report analyze(Path repository, String baseRef, String targetRef, Catalog catalog, int depth)
+    static Report analyze(Path repository, String baseRef, String targetRef, Catalog catalog, int depth, String module)
             throws IOException {
-        try (var git = new GitVersions(repository)) {
+        try (var git = new GitVersions(repository, module)) {
             var base = git.resolve(baseRef);
             var target = git.resolve(targetRef);
             var files = git.diff(base, target);
             var before = JavaSnapshot.read(git, base);
             var after = base.equals(target) ? before : JavaSnapshot.read(git, target);
+            if (!module.isEmpty() && before.types().isEmpty() && after.types().isEmpty()) {
+                throw new IllegalArgumentException("No Java types found in module " + module);
+            }
             var analyzer = new ImpactAnalysis();
             var changes = analyzer.changes(before, after, files);
             var handled = new HashSet<String>();
@@ -98,13 +100,13 @@ public final class Main {
             var retired = changes.stream().filter(change -> change.kind().equals("DELETED"))
                     .map(TypeChange::type).toList();
             var diagnostics = new Diagnostics(before.diagnostics(), warnings, files.stream()
-                    .filter(f -> !GitVersions.isJava(f.oldPath()) && !GitVersions.isJava(f.newPath()))
+                    .filter(f -> !git.isJava(f.oldPath()) && !git.isJava(f.newPath()))
                     .filter(f -> (f.oldPath() != null && !handled.contains(f.oldPath()))
                             || (f.newPath() != null && !handled.contains(f.newPath()))).toList());
             var baseTests = JunitDiscovery.read(git, base, before);
             var targetTests = base.equals(target) ? baseTests : JunitDiscovery.read(git, target, after);
             return new Report("1.4", base.name(), target.name(), depth, files, changes, services, impacts, recommendations,
-                    fileBaseline, unbound, retired, diagnostics, baseTests, targetTests);
+                    fileBaseline, unbound, retired, diagnostics, baseTests, targetTests, module);
         }
     }
 
@@ -142,5 +144,7 @@ public final class Main {
     record Report(String schemaVersion, String baseSha, String targetSha, int maxDepth, List<FileChange> files,
                   List<TypeChange> changes, List<ServiceChange> serviceChanges, List<Impact> impacts, List<Recommendation> recommendations,
                   List<String> fileBaseline, List<String> unboundTypes, List<String> removedTypes,
-                  Diagnostics diagnostics, JunitDiscovery.Result baseTests, JunitDiscovery.Result targetTests) {}
+                  Diagnostics diagnostics, JunitDiscovery.Result baseTests, JunitDiscovery.Result targetTests,
+                  @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)
+                  String module) {}
 }

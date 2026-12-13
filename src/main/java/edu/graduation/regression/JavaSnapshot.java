@@ -41,14 +41,7 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<MethodGr
                     Set<String> unavailablePaths) {
 
     static JavaSnapshot read(GitVersions git, RevCommit commit) throws IOException {
-        return read(git, commit, "");
-    }
-
-    static JavaSnapshot read(GitVersions git, RevCommit commit, String module) throws IOException {
-        if (!module.isEmpty() && !module.matches("[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*")) {
-            throw new IllegalArgumentException("Invalid module path");
-        }
-        var sourceRoot = (module.isEmpty() ? "" : module + "/") + GitVersions.SOURCE_ROOT;
+        var sourceRoot = git.prefix + GitVersions.SOURCE_ROOT;
         var root = Files.createTempDirectory("regression-snapshot-");
         try {
             return parse(git, commit, root, sourceRoot);

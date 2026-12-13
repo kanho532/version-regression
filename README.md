@@ -681,3 +681,17 @@ MCP 的 class_integration_order 和 compare_class_integration 接受可选字符
   "module": "gson"
 }
 ```
+
+### 命令行按模块分析代码变更和测试推荐
+
+Java 分析器接受可选的模块目录。比较两版时将目录放在最大传播深度之后，单独发现 JUnit 方法时放在提交号之后。下面以 libs/core 为例。
+
+```sh
+java -jar target/version-regression.jar repo base target catalog.json 3 libs/core
+java -jar target/version-regression.jar --junit repo target libs/core
+npm run test:module-analysis
+```
+
+两版使用相同模块目录，报告的 module 字段记录该目录。文件路径仍从仓库根目录起算。比较范围限于模块目录下的文件，移出视为删除，移入视为新增。生产类、JUnit 方法和服务提供者配置均从该模块提取。允许单侧缺少模块以分析整体新增或删除，两侧都没有可识别类型时拒绝生成模块报告。
+
+请使用与模块匹配的测试目录。类型绑定依赖全限定类名，跨模块同名类不能通过类名区分。此命令仅生成静态推荐，不运行 Maven，也不跟踪其他模块的调用方。

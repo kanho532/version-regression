@@ -50,7 +50,7 @@ final class ImpactAnalysis {
         var bindings = new java.util.HashMap<String, Set<String>>();
         for (var service : services) {
             var providers = new HashSet<>(side.equals("BASE") ? service.before() : service.after());
-            var contract = service.path().substring(GitVersions.SERVICES.length());
+            var contract = service.path().substring(service.path().lastIndexOf('/') + 1);
             for (var provider : service.affectedProviders()) {
                 if (providers.contains(provider)) {
                     seeds.add(provider);

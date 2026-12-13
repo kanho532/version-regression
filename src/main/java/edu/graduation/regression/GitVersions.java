@@ -22,7 +22,16 @@ final class GitVersions implements AutoCloseable {
     static final String SERVICES = "src/main/resources/META-INF/services/";
     private final Repository repository;
 
-    GitVersions(Path path) throws IOException {
+    private final String module;
+    final String prefix;
+
+    GitVersions(Path path, String module) throws IOException {
+        if (module.length() > 256 || (!module.isEmpty()
+                && !module.matches("[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*"))) {
+            throw new IllegalArgumentException("Invalid module path");
+        }
+        this.module = module;
+        prefix = module.isEmpty() ? "" : module + "/";
         var builder = new FileRepositoryBuilder().findGitDir(path.toAbsolutePath().toFile());
         if (builder.getGitDir() == null) {
             throw new IOException("No Git repository at " + path);
@@ -43,6 +52,10 @@ final class GitVersions implements AutoCloseable {
     List<FileChange> diff(RevCommit base, RevCommit target) throws IOException {
         try (var formatter = new DiffFormatter(OutputStream.nullOutputStream())) {
             formatter.setRepository(repository);
+            // Restrict both trees before rename detection so boundary moves become adds/deletes.
+            if (!module.isEmpty()) {
+                formatter.setPathFilter(org.eclipse.jgit.treewalk.filter.PathFilter.create(module));
+            }
             formatter.setDetectRenames(true);
             var changes = new ArrayList<FileChange>();
             for (var entry : formatter.scan(base.getTree(), target.getTree())) {
@@ -124,7 +137,7 @@ final class GitVersions implements AutoCloseable {
             tree.setRecursive(true);
             while (tree.next()) {
                 var path = tree.getPathString();
-                if (!path.startsWith("src/test/java/") || !path.endsWith(".java")) continue;
+                if (!path.startsWith(prefix + "src/test/java/") || !path.endsWith(".java")) continue;
                 var mode = tree.getFileMode(0);
                 if (!mode.equals(FileMode.REGULAR_FILE) && !mode.equals(FileMode.EXECUTABLE_FILE)) {
                     warnings.add("Unsupported test entry: " + path);
@@ -140,8 +153,8 @@ final class GitVersions implements AutoCloseable {
         }
     }
 
-    static boolean isJava(String path) {
-        return path != null && path.startsWith(SOURCE_ROOT) && path.endsWith(".java");
+    boolean isJava(String path) {
+        return path != null && path.startsWith(prefix + SOURCE_ROOT) && path.endsWith(".java");
     }
 
     private static String path(String value) {
