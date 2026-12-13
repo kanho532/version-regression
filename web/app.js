@@ -1829,4 +1829,4 @@ byId('archive-close').onclick = () => archive.close();
 byId('archive-prev').onclick = () => listPlans(pageOffset - pageSize);
 byId('archive-next').onclick = () => listPlans(pageOffset + pageSize);
 
-connectArchive(query);
+connectArchive(query, submit);

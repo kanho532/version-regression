@@ -9,7 +9,7 @@ const transport = new StdioClientTransport({ command: process.execPath, args: [j
 await client.connect(transport);
 try {
   const { tools } = await client.listTools();
-  for (const name of ['inspect_browser_replay', 'inspect_integration_benchmark', 'inspect_repair_replay', 'measured_timing', 'explain_schedule', 'list_plans', 'list_runs', 'repeat_results', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies', 'execution_options']) {
+  for (const name of ['preview_page_pair', 'inspect_browser_replay', 'inspect_integration_benchmark', 'inspect_repair_replay', 'measured_timing', 'explain_schedule', 'list_plans', 'list_runs', 'repeat_results', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies', 'execution_options']) {
     assert.ok(tools.some(tool => tool.name === name && tool.annotations.readOnlyHint));
   }
   const checkout = args => client.callTool({ name: 'inspect_browser_replay', arguments: args });

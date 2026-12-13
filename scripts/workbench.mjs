@@ -1,3 +1,4 @@
+import { previewPage, draftPage, executePage } from './page-service.mjs';
 import { aiArchive } from './ai-archive.mjs';
 import { browserReplay } from './browser-replay.mjs';
 import { portablePresentation } from './portable.mjs';
@@ -35,6 +36,9 @@ async function post(path, request) {
     if (body.length > (['/api/surefire', '/api/schedule', '/api/isolated'].includes(path) ? 12000000 : 100000)) throw new Error('请求过大');
   }
   const input = JSON.parse(body);
+  if (path === '/api/page/preview') return previewPage(input);
+  if (path === '/api/page/draft') return draftPage(input);
+  if (path === '/api/page/execute') return executePage(input);
   if (path === '/api/schedule' || path === '/api/isolated') {
     const xml = z.string().min(1).base64();
     const common = {
@@ -119,6 +123,7 @@ const reportRoutes = new Set(['/api/replay/browser.html', '/api/replay/browser',
   '/api/replay/lang-1852.html', '/api/integration-benchmarks.html']);
 
 const assets = new Map([
+  ['/page-flow.js', ['page-flow.js', 'text/javascript']],
   ['/generated.js', ['generated.js', 'text/javascript']],
   ['/experiment-views.js', ['experiment-views.js', 'text/javascript']],
   ['/replay-view.js', ['replay-view.js', 'text/javascript']],

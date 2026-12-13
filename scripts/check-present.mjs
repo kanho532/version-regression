@@ -46,7 +46,7 @@ try {
   const html = await (await fetch(url)).text();
   assert.match(html, /只读演示/);
   assert.doesNotMatch(html, /新建分析|运行历史/);
-  for (const path of ['/generated.js', '/api/generated', '/api/generated/detail', '/api/generated/image', '/app.js', '/api/projects', '/api/plans', '/api/runs', '/api/experiments', '/api/timing']) {
+  for (const path of ['/page-flow.js', '/generated.js', '/api/generated', '/api/generated/detail', '/api/generated/image', '/app.js', '/api/projects', '/api/plans', '/api/runs', '/api/experiments', '/api/timing']) {
     assert.equal((await fetch(url + path)).status, 404, path);
   }
   const post = await fetch(url + '/api/analyze', { method: 'POST', body: '{}',

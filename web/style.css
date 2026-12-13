@@ -202,3 +202,13 @@ header div { flex-wrap:wrap; }
 .evidence-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr)); gap:12px; }
 .evidence-strip figure { margin:0; }
 .evidence-strip img { display:block; max-width:100%; margin:6px 0 14px; border:1px solid #d5dfe4; }
+
+#page-flow { width:min(720px,94vw); }
+#page-flow fieldset { min-width:0; margin:16px 0; border:1px solid #d5dfe4; border-radius:10px; }
+#page-flow legend { font-weight:600; padding:0 6px; }
+#page-flow label:not([hidden]) { display:block; margin:10px 0; }
+#page-flow :is(select,textarea,input:not([type=checkbox])) { display:block; width:100%; margin-top:4px; }
+#page-flow pre { overflow-wrap:anywhere; white-space:pre-wrap; max-height:270px; overflow:auto; background:#f0f5f8; padding:12px; }
+#page-flow section { border-top:1px solid #dde5ed; padding:6px; }
+#page-flow summary { justify-content:flex-start; margin:10px 0; }
+#page-status { position:sticky; bottom:0; padding:8px; background:#edf5f4; color:#184b48; }

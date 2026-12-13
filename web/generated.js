@@ -1,3 +1,4 @@
+import { connectPageFlow } from './page-flow.js';
 import { element } from './experiment-views.js';
 
 const byId = key => document.getElementById('generated-' + key);
@@ -72,7 +73,7 @@ function show(data) {
   }
 }
 
-export function connectArchive(query) {
+export function connectArchive(query, submit) {
   const dialog = document.getElementById('generated');
   const kind = byId('kind'), plan = byId('plan'), run = byId('run'), status = byId('status');
   let offset = 0, epoch = 0, plans = [];
@@ -123,6 +124,17 @@ export function connectArchive(query) {
       if (token === epoch) status.textContent = '无法读取计划列表。';
     }
   }
+  connectPageFlow(query, submit, async (planId, runId) => {
+    kind.value = 'page';
+    await load();
+    if (!plans.some(item => item.planId === planId)) return;
+    plan.value = planId;
+    await selectPlan();
+    if (run.value !== runId) {
+      run.value = runId;
+      await detail();
+    }
+  });
   byId('open').onclick = () => { dialog.showModal(); load(); };
   byId('close').onclick = () => dialog.close();
   byId('prev').onclick = () => load(offset - limit);

@@ -1,0 +1,169 @@
+import { element } from './experiment-views.js';
+
+const node = key => document.getElementById('page-' + key);
+const value = key => node(key).value;
+function field(parent, label, type) {
+  const row = element('label', label);
+  const input = element('input');
+  input.type = type;
+  row.append(input);
+  parent.append(row);
+  return input;
+}
+
+function collectForms({ candidates, skipped }) {
+  const area = node('fields');
+  area.replaceChildren();
+  const readers = [];
+  for (const form of candidates.base) {
+    if (!candidates.target.some(other => JSON.stringify(other) === JSON.stringify(form))) continue;
+    const box = element('section');
+    const enabled = field(box, '纳入表单 ' + form.form, 'checkbox');
+    enabled.checked = true;
+    const id = field(box, '规则编号', 'text');
+    const label = element('label', '观察字段');
+    const output = element('select');
+    for (const key of form.outputs) output.add(new Option(key, key));
+    label.append(output);
+    box.append(label);
+    const constant = field(box, '固定值', 'number');
+    const coefficients = form.query.map(q => {
+      const input = field(box, q.name + ' 的系数（输入范围 ' + q.minimum + ' 至 ' + q.maximum + '）', 'number');
+      return [q.name, input];
+    });
+    readers.push(() => {
+      if (!enabled.checked) return [];
+      if (!id.value.trim() || [constant, ...coefficients.map(pair => pair[1])]
+          .some(input => !Number.isSafeInteger(input.valueAsNumber) || Math.abs(input.valueAsNumber) > 1000000))
+        throw Error('请填写规则编号和所有整数系数，绝对值不能超过 100 万。');
+      return [{ form: form.form, id: id.value.trim(), output: output.value, constant: constant.valueAsNumber,
+        coefficients: Object.fromEntries(coefficients.map(([name, input]) => [name, input.valueAsNumber])) }];
+    });
+    area.append(box);
+  }
+  for (const issue of skipped.filter(s => s.reason !== '缺少独立业务规则'))
+    area.append(element('p', (issue.form || '未命名表单') + '　' + issue.reason));
+  node('preview').disabled = !readers.length;
+  if (!readers.length) area.append(element('p', '没有两端一致且符合要求的数字表单。请检查页面和版本。'));
+  return () => readers.flatMap(read => read());
+}
+
+export function connectPageFlow(query, submit, onResult) {
+  const dialog = node('flow');
+  const status = node('status');
+  let busy = false, readRules, previewId, planId;
+  function invalidate(step) {
+    if (step <= 1) node('rules').hidden = true;
+    if (step <= 2) {
+      node('create').hidden = true;
+      previewId = undefined;
+      node('authorize').checked = false;
+    }
+    node('review').hidden = true;
+    node('approve').checked = false;
+    planId = undefined;
+    status.textContent = '';
+  }
+  async function perform(message, fn) {
+    if (busy) return;
+    busy = true;
+    for (const el of dialog.querySelectorAll('fieldset,#page-close')) el.disabled = true;
+    status.textContent = message;
+    try {
+      await fn();
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      busy = false;
+      for (const el of dialog.querySelectorAll('fieldset,#page-close')) el.disabled = false;
+    }
+  }
+  async function revisions() {
+    node('base').replaceChildren();
+    node('target').replaceChildren();
+    if (!value('project')) {
+      status.textContent = '尚无已登记项目，请先使用 npm run project:add 登记本地仓库。';
+      return;
+    }
+    const rows = await query('/api/revisions?projectId=' + encodeURIComponent(value('project')));
+    for (const row of rows) {
+      const title = row.sha.slice(0, 10) + '　' + (row.refs || row.subject);
+      for (const key of ['base', 'target']) node(key).add(new Option(title, row.sha));
+    }
+    if (rows.length > 1) node('base').selectedIndex = 1;
+    status.textContent = rows.length > 1 ? '请核对提交顺序和页面路径。' : '需要至少两个提交。';
+  }
+  function scope() {
+    if (!value('base') || value('base') === value('target')) throw Error('请选择两个不同的提交。');
+    return { projectId: value('project'), base: value('base'), target: value('target'), file: value('file').trim() };
+  }
+  dialog.oncancel = event => { if (busy) event.preventDefault(); };
+  node('close').onclick = () => dialog.close();
+  node('start').onclick = () => {
+    invalidate(1);
+    node('candidate').value = '';
+    dialog.showModal();
+    perform('读取登记项目…', async () => {
+      const ids = await query('/api/projects');
+      node('project').replaceChildren(...ids.map(id => new Option(id, id)));
+      await revisions();
+    });
+  };
+  node('project').onchange = () => perform('读取提交…', revisions);
+  node('controls').oninput = () => invalidate(1);
+  node('rules').oninput = () => invalidate(2);
+  node('create').oninput = () => invalidate(3);
+  node('mode').onchange = () => {
+    node('authorize').checked = false;
+    node('consent').hidden = value('mode') !== 'deepseek';
+    node('editor').hidden = !node('consent').hidden;
+  };
+  node('discover').onclick = () => perform('正在离线加载两端页面…', async () => {
+    invalidate(1);
+    const { profile } = await submit('page/preview', scope());
+    readRules = collectForms(profile);
+    node('rules').hidden = false;
+    status.textContent = '识别完成。请为需要执行的表单填写规则。';
+  });
+  node('preview').onclick = () => perform('核对独立规则…', async () => {
+    invalidate(2);
+    const rules = readRules();
+    if (!rules.length) throw Error('请至少选择一个表单。');
+    const preview = await submit('page/preview', { ...scope(), rules });
+    if (preview.modelPayload.length !== rules.length) throw Error('表单与规则不一致，请重新识别。');
+    previewId = preview.previewId;
+    node('payload').textContent = JSON.stringify(preview.modelPayload, null, 2);
+    node('create').hidden = false;
+    status.textContent = '尚未调用模型，请核对字段和标签文字。';
+  });
+  node('draft').onclick = () => perform('正在校验计划…', async () => {
+    invalidate(3);
+    const mode = value('mode');
+    if (mode === 'deepseek' && !node('authorize').checked) throw Error('请先核对摘要并确认外发。');
+    if (mode === 'candidate' && !value('candidate').trim()) throw Error('请粘贴 JSON 候选方案。');
+    const options = mode === 'deepseek' ? { allowRemote: true } : { candidate: value('candidate') };
+    node('authorize').checked = false;
+    status.textContent = '生成和校验中，请稍候…';
+    const draft = await submit('page/draft', { ...scope(), rules: readRules(), previewId, mode, ...options });
+    planId = draft.planId;
+    const area = node('manifest');
+    area.replaceChildren(element('h3', draft.objective), element('p', '基线 ' + value('base')),
+      element('p', '目标 ' + value('target')), element('p', '计划 ' + planId),
+      element('p', draft.model + '　' + draft.manifest.length + ' 条用例'));
+    for (const item of draft.manifest) {
+      const info = element('details');
+      info.append(element('summary', item.id + '　' + item.title + '　预期 ' + item.oracle.expected),
+        element('pre', JSON.stringify(item, null, 2)));
+      area.append(info);
+    }
+    node('review').hidden = false;
+    status.textContent = '计划已保存，尚未执行。';
+  });
+  node('execute').onclick = () => perform('正在执行两端计划并保存证据…', async () => {
+    if (!node('approve').checked || !planId) throw Error('请核对清单并确认执行。');
+    node('approve').checked = false;
+    const result = await submit('page/execute', { planId, approvedPlan: planId, previewId });
+    dialog.close();
+    await onResult(result.planId, result.runId);
+  });
+}
