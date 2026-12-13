@@ -1,3 +1,4 @@
+import { deepseekConfig } from './deepseek-plan.mjs';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
@@ -53,6 +54,16 @@ const port = String(service.address().port);
 const env = { VR_PLAN_URL: 'http://127.0.0.1:' + port + '/v1/chat/completions',
   VR_PLAN_MODEL: 'mock', VR_PLAN_KEY: 'mock-secret' };
 try {
+  const config = { env: {}, directory: join(temp, 'repo'), approved: true };
+  assert.throws(() => deepseekConfig({ ...config, approved: false }), /授权/);
+  const dummy = ['sk', 'dummy'].join('-');
+  for (const value of [dummy, 'DEEPSEEK_API_KEY="' + dummy + '"']) {
+    await writeFile(join(temp, '.env'), value);
+    const provider = deepseekConfig(config);
+    assert.equal(provider.VR_PLAN_MODEL, 'deepseek-v4-pro');
+    assert.equal(provider.VR_PLAN_URL, 'https://api.deepseek.com/chat/completions');
+    assert.equal(provider.VR_PLAN_KEY, dummy);
+  }
   for (const [path, name, max, property, rule] of [
     ['/books', 'limit', 20, 'count', { type: 'integer', minimum: 0 }],
     ['/weather', 'days', 7, 'city', { type: 'string' }]

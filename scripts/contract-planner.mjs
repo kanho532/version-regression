@@ -71,15 +71,21 @@ export async function generate(profile, { env = process.env, allowRemote = false
   if (content.length > 24000) throw Error('契约摘要过长，请缩小范围');
   const headers = { 'Content-Type': 'application/json' };
   if (env.VR_PLAN_KEY) headers.Authorization = 'Bearer ' + env.VR_PLAN_KEY;
+  const deepseek = url.href === 'https://api.deepseek.com/chat/completions';
   const result = await fetch(url, {
     method: 'POST', headers, redirect: 'error', signal: AbortSignal.timeout(90000),
-    body: JSON.stringify({ model, stream: false, messages: [
+    body: JSON.stringify({ model, stream: false, ...(deepseek && { response_format: { type: 'json_object' } }), messages: [
       { role: 'system', content: instructions }, { role: 'user', content }
     ] })
   });
   if (!result.ok) throw Error('生成失败，模型接口 HTTP ' + result.status);
-  const reply = (await result.json()).choices?.[0]?.message?.content;
+  const data = await result.json();
+  const reply = data.choices?.[0]?.message?.content;
+  const usage = {};
+  for (const key of ['prompt_tokens', 'completion_tokens', 'total_tokens']) {
+    if (Number.isSafeInteger(data.usage?.[key])) usage[key] = data.usage[key];
+  }
   let draft;
   try { draft = JSON.parse(reply); } catch { throw Error('模型输出不是合法 JSON'); }
-  return { version: 1, model, profile, plan: validatePlan(profile, draft) };
+  return { version: 1, model, ...(Object.keys(usage).length && { usage }), profile, plan: validatePlan(profile, draft) };
 }
