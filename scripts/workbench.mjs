@@ -172,7 +172,7 @@ export function workbench() {
       } else if (url.pathname === '/api/projects') {
         response.end(JSON.stringify((await projects()).map(project => project.id)));
       } else if (url.pathname === '/api/modules') {
-        const args = z.object({ projectId: revision, revision }).strict().parse(Object.fromEntries(url.searchParams));
+        const args = z.object({ projectId: revision, revision, base: revision.optional() }).strict().parse(Object.fromEntries(url.searchParams));
         response.end(JSON.stringify(await listModules(args)));
       } else if (url.pathname === '/api/revisions') {
         response.end(JSON.stringify(await revisions(url.searchParams.get('projectId'))));

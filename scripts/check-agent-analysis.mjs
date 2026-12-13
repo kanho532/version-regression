@@ -103,6 +103,12 @@ try {
   assert.ok(inventory.modules.some(m => m.module === '' && m.pom));
   const original = await call('list_java_modules', { projectId: 'order', revision: 'defect' });
   assert.deepEqual(original.modules.map(m => m.module), ['']);
+  const reversed = await call('list_java_modules', { projectId: 'order', base: loop.sha, revision: 'defect' });
+  assert.equal(reversed.baseSha, loop.sha);
+  const removed = reversed.modules.find(m => m.module === scope.module);
+  assert.equal(removed.status, 'DELETED');
+  assert.equal(removed.production.deleted, 1);
+  assert.equal(removed.tests.deleted, 1);
   const moduleAudit = await call('catalog_junit', { ...scope, sha: loop.sha });
   assert.equal(moduleAudit.module, scope.module);
   assert.deepEqual(moduleAudit.methods.map(m => m.path), ['libs/core/src/test/java/sample/ModelTest.java']);

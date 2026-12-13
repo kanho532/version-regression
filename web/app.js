@@ -588,17 +588,22 @@ async function loadRevisions() {
   feedback.textContent = '';
 }
 
-function modulePicker(container, project, ref, field, label) {
+function modulePicker(container, project, ref, field, label, baseline) {
   const button = element('button', label);
   button.type = 'button';
   const select = element('select');
   select.setAttribute('aria-label', label + '结果');
   const status = element('small');
   status.setAttribute('role', 'status');
-  container.append(button, select, status);
+  const detail = element('small');
+  const labels = { ADDED: '新增', DELETED: '已移除', MODIFIED: '变更', UNCHANGED: '未变' };
+  let rows = [];
+  container.append(button, select, status, detail);
   let generation = 0;
   function reset() {
     generation++;
+    rows = [];
+    detail.textContent = '';
     select.replaceChildren();
     select.hidden = true;
     button.disabled = false;
@@ -607,13 +612,20 @@ function modulePicker(container, project, ref, field, label) {
   reset();
   project.addEventListener('change', reset);
   ref.addEventListener('input', reset);
-  field.addEventListener('input', () => { select.selectedIndex = 0; });
+  baseline?.addEventListener('input', reset);
+  field.addEventListener('input', () => { select.selectedIndex = 0; detail.textContent = ''; });
   select.onchange = () => {
-    if (!select.selectedIndex) return;
+    if (select.selectedIndex <= 0) { detail.textContent = ''; return; }
     const index = select.selectedIndex;
     field.value = select.value;
     field.dispatchEvent(new Event('input', { bubbles: true }));
     select.selectedIndex = index;
+    const row = rows[index - 1];
+    if (row?.base) {
+      const counts = c => '新增 ' + c.added + '、修改 ' + c.modified + '、删除 ' + c.deleted;
+      detail.textContent = '生产源码 ' + counts(row.production) + '。测试源码 ' + counts(row.tests) +
+        (row.pomChanged ? '。pom.xml 有变更。' : '。');
+    }
   };
   button.onclick = async () => {
     reset();
@@ -623,15 +635,19 @@ function modulePicker(container, project, ref, field, label) {
     button.disabled = true;
     status.textContent = '正在读取提交目录…';
     try {
-      const data = await query('/api/modules?' + new URLSearchParams({ projectId: project.value, revision }));
+      const base = baseline?.value.trim();
+      const data = await query('/api/modules?' + new URLSearchParams({ projectId: project.value, revision, ...(base ? { base } : {}) }));
       if (current !== generation) return;
       select.add(new Option('选择模块填入目录', ''));
-      for (const row of data.modules) {
-        select.add(new Option((row.module || '根目录') + ' · 生产 ' + row.javaFiles + ' · 测试 ' +
-          row.testFiles + (row.pom ? ' · Maven' : ''), row.module));
+      rows = data.modules;
+      for (const row of rows) {
+        const prefix = row.status ? labels[row.status] + ' · ' : '';
+        const count = key => row.base ? row.base[key] + '→' + row[key] : row[key];
+        select.add(new Option(prefix + (row.module || '根目录') + ' · 生产 ' + count('javaFiles') +
+          ' · 测试 ' + count('testFiles') + (row.pom ? ' · Maven' : ''), row.module));
       }
       select.hidden = !data.modules.length;
-      status.textContent = data.sha.slice(0, 10) + ' · ' + data.modules.length + ' 个 Java 目录' +
+      status.textContent = (data.baseSha ? data.baseSha.slice(0, 10) + ' → ' : '') + data.sha.slice(0, 10) + ' · ' + data.modules.length + ' 个 Java 目录' +
         (data.unsupported.length ? ' · 不支持的路径 ' + data.unsupported.join('、') : '');
     } catch (error) {
       if (current === generation) status.textContent = error.message;
@@ -643,7 +659,7 @@ function modulePicker(container, project, ref, field, label) {
 }
 
 const resetAnalysisPicker = modulePicker(byId('analysis-picker'), byId('project'), byId('target'),
-  byId('analysis-module'), '从目标版本查找模块');
+  byId('analysis-module'), '查找版本模块', byId('base'));
 byId('project').onchange = () => {
   byId('base').value = '';
   byId('analysis-module').value = '';

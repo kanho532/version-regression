@@ -714,8 +714,12 @@ npm run test:module-analysis
 
 ### 从提交发现 Java 模块
 
-新建分析时填写目标版本，点击「从目标版本查找模块」。用例管理中填写测试源码提交，点击「从测试提交查找模块」。选择结果会填入目录，选择根目录会清空输入框。切换版本后请重新查询。若模块已在目标版删除，可手动填写基线版的目录。
+新建分析时填写目标版本，点击「查找版本模块」。用例管理中填写测试源码提交，点击「从测试提交查找模块」。选择结果会填入目录，选择根目录会清空输入框。切换版本后请重新查询。同时填写基线版本即可从两版目录的并集中选择，包括目标版已移除的模块。
 
-MCP 工具 list_java_modules 接收 projectId 和 revision，返回解析后的提交 SHA、modules 和 unsupported。模块名为空字符串表示根目录。javaFiles 和 testFiles 分别统计 src/main/java 和 src/test/java 下的普通 Java 文件，pom 表示同级存在普通 pom.xml 文件。登记预览也会列出 HEAD 的模块清单。
+MCP 工具 list_java_modules 接收 projectId、revision 和可选的 base，返回解析后的提交 SHA、modules 和 unsupported。模块名为空字符串表示根目录。javaFiles 和 testFiles 分别统计 src/main/java 和 src/test/java 下的普通 Java 文件，pom 表示同级存在普通 pom.xml 文件。登记预览也会列出 HEAD 的模块清单。
 
 清单来自 Git 提交树，忽略未提交文件和符号链接。仅测试目录也会列出。文件数与解析后的类型数分别统计，存在 pom.xml 并不能保证模块可独立构建。运行 npm run test:module-inventory 可复核路径识别规则。
+
+提供基线后，网页用箭头显示两版生产和测试文件数，选择目录可分别查看新增、修改、删除数量。MCP 响应包含 baseSha，各行的 base 保存旧版文件数和构建文件状态，production 和 tests 分别返回 added、modified、deleted、total，pomChanged 表示模块自身的 pom.xml 是否变化。
+
+模块状态依据标准 Java 文件及同级 pom.xml 判断。ADDED 和 DELETED 代表 Java 源码目录出现或消失，MODIFIED 表示有文件内容或路径变化，UNCHANGED 表示上述范围内无变化。重命名计为一次删除和一次新增。资源、父模块配置和其他目录的变更不会反映在此清单中。仅含测试的目录可用于测试扫描，两版均无生产类型时无法生成模块推荐计划。

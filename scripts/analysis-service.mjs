@@ -91,13 +91,21 @@ async function repositoryCommand(projectId, args, maxBuffer = 4 * 1024 * 1024) {
   return stdout;
 }
 
-export async function listModules({ projectId, revision }) {
+async function resolveModuleCommit(projectId, revision) {
   const sha = (await repositoryCommand(projectId, [
     'rev-parse', '--verify', '--end-of-options', revision + '^{commit}'
   ])).trim();
   if (!/^[a-f0-9]{40}$/.test(sha)) throw Error('无法确定提交版本');
-  const tree = await repositoryCommand(projectId, ['ls-tree', '-rz', sha], 64 * 1024 * 1024);
-  return { projectId, sha, ...moduleInventory(tree) };
+  return sha;
+}
+
+export async function listModules({ projectId, revision, base }) {
+  const sha = await resolveModuleCommit(projectId, revision);
+  const baseSha = !base ? undefined : base === revision ? sha : await resolveModuleCommit(projectId, base);
+  const readTree = commit => repositoryCommand(projectId, ['ls-tree', '-rz', commit], 64 * 1024 * 1024);
+  const tree = await readTree(sha);
+  const baseline = !baseSha ? undefined : baseSha === sha ? tree : await readTree(baseSha);
+  return { projectId, sha, ...(baseSha ? { baseSha } : {}), ...moduleInventory(tree, baseline) };
 }
 
 export async function revisions(projectId) {

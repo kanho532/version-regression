@@ -320,8 +320,15 @@ try {
   await click('新建分析');
   await page.locator('#base').fill(oneWaySha);
   await page.locator('#target').fill(cycleSha);
-  await click('从目标版本查找模块');
-  const modules = page.getByLabel('从目标版本查找模块结果');
+  await click('查找版本模块');
+  const modules = page.getByLabel('查找版本模块结果');
+  await modules.selectOption('libs/core');
+  await page.locator('#analysis-picker').getByText(/生产源码 新增 0、修改 1、删除 0/).waitFor();
+  assert.match(await modules.locator('option:checked').innerText(), /变更.*生产 1→1/);
+  await page.locator('#base').fill(cycleSha);
+  assert.ok(await modules.isHidden());
+  await page.locator('#base').fill(oneWaySha);
+  await click('查找版本模块');
   await modules.selectOption('libs/core');
   assert.equal(await page.locator('#analysis-module').inputValue(), 'libs/core');
   await page.locator('#target').fill(oneWaySha);
