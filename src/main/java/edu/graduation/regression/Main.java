@@ -14,10 +14,11 @@ import edu.graduation.regression.ImpactAnalysis.TypeChange;
 public final class Main {
     public static void main(String[] args) {
         try {
-            if (args.length == 3 && (args[0].equals("--junit") || args[0].equals("--graph"))) {
+            if ((args.length == 3 && args[0].equals("--junit"))
+                    || ((args.length == 3 || args.length == 4) && args[0].equals("--graph"))) {
                 try (var git = new GitVersions(Path.of(args[1]))) {
                     var commit = git.resolve(args[2]);
-                    var snapshot = JavaSnapshot.read(git, commit);
+                    var snapshot = JavaSnapshot.read(git, commit, args.length == 4 ? args[3] : "");
                     Object result = args[0].equals("--graph")
                             ? new Graph(commit.name(), snapshot.types().keySet().stream().sorted().toList(),
                                     snapshot.edges(), snapshot.diagnostics())

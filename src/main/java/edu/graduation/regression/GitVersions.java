@@ -82,7 +82,7 @@ final class GitVersions implements AutoCloseable {
     }
 
     List<String> materializeSources(RevCommit commit, Path snapshotRoot, List<String> diagnostics,
-                                    Set<String> unavailablePaths)
+                                    Set<String> unavailablePaths, String sourceRoot)
             throws IOException {
         var paths = new ArrayList<String>();
         var root = snapshotRoot.toAbsolutePath().normalize();
@@ -91,10 +91,10 @@ final class GitVersions implements AutoCloseable {
             tree.setRecursive(true);
             while (tree.next()) {
                 var path = tree.getPathString();
-                if (!isJava(path)) {
+                if (!path.startsWith(sourceRoot) || !path.endsWith(".java")) {
                     continue;
                 }
-                var file = root.resolve(path.substring(SOURCE_ROOT.length())).normalize();
+                var file = root.resolve(path.substring(sourceRoot.length())).normalize();
                 var mode = tree.getFileMode(0);
                 if (!file.startsWith(root) || (!mode.equals(FileMode.REGULAR_FILE)
                         && !mode.equals(FileMode.EXECUTABLE_FILE))) {

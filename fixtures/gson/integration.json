@@ -1,0 +1,14 @@
+{
+  "lowerBound": 32,
+  "gap": 0,
+  "insertionCost": 32,
+  "sha": "828a97be0f8d58108b140b77df8dc76b657f4a87",
+  "classes": 104,
+  "dependencies": 438,
+  "previousCost": 42,
+  "cycles": 7,
+  "lexicalCost": 214,
+  "cost": 32,
+  "module": "gson",
+  "diagnostics": 34
+}

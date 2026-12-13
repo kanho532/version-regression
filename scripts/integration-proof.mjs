@@ -55,6 +55,7 @@ export function certify(snapshot) {
 
 export function verify({ sha, order, edges, cycles }) {
   assert.match(sha, /^[a-f0-9]{40}$/);
+  assert.ok(Array.isArray(order) && order.length > 0, 'Empty class graph');
   assert.ok(order.every(t => typeof t === 'string' && t.length));
   assert.equal(new Set(order).size, order.length, 'Duplicate class');
   const index = n => Number.isInteger(n) && n >= 0 && n < order.length;

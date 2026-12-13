@@ -649,3 +649,21 @@ npm run integration:proof -- snapshot.json new-proof.json
 Commons Lang 样本包含 387 个类和 879 条边。证书列出 108 个二元环、3 个三元环和 4 个四元环，共给出 115 的下界。候选顺序实际成本也为 115，因此在该图的单位边成本模型下达到最优。这里按环逐个计数，多个环可以属于同一个强连通分量。
 
 验证器独立检查证书内部的图和顺序。源码版本及抽取完整性需另外核对，样本仍有 105 条分析诊断。其他图若出现正差距，仅说明当前贪心选环未能证明最优。
+
+### 跨项目复现实验
+
+构建分析器后，排序命令的最后一个可选参数指定单个 Maven 模块目录。默认扫描仓库根目录的 src/main/java。指定模块时只统计该模块内部依赖，保留从仓库根目录起算的源码路径。未识别到类型时命令会报错。
+
+```sh
+git clone --depth 1 --branch gson-parent-2.11.0 https://github.com/google/gson.git .local/gson-211
+npm run integration:order -- .local/gson-211 828a97be0f8d58108b140b77df8dc76b657f4a87 .local/gson-order.json gson
+npm run integration:proof -- .local/gson-order.json .local/gson-proof.json
+npm run integration:proof -- fixtures/gson/integration-proof.json
+```
+
+| 样本 | 类型 | 依赖 | 字典序 | 初始启发式 | 插入优化 | 最终成本 | 独立下界 | 诊断数 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Commons Lang | 387 | 879 | 443 | 134 | 116 | 115 | 115 | 105 |
+| Gson 2.11.0 核心模块 | 104 | 438 | 214 | 42 | 32 | 32 | 32 | 34 |
+
+Gson 在插入优化阶段已达到下界，后续求解没有进一步降低成本。两个样本的最优性均限于已抽取的图。诊断中包括无法解析的方法调用，实际项目可能存在未计入的依赖。尚不能据此推断其他项目的优化幅度或实际测试耗时。

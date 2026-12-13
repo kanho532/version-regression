@@ -241,16 +241,17 @@ export function integrationOrder({ sha, types, edges, diagnostics = [] }) {
     cost: pending.length, groups, pending: explainCycles(groups, pending, out), diagnostics };
 }
 
-export function analyzeOrder(repo, revision) {
-  const graph = JSON.parse(run(java, ['-jar', join(root, 'target/version-regression.jar'), '--graph', resolve(repo), revision],
+export function analyzeOrder(repo, revision, module = "") {
+  const graph = JSON.parse(run(java, ['-jar', join(root, 'target/version-regression.jar'), '--graph', resolve(repo), revision, ...(module ? [module] : [])],
     { timeout: 300000, maxBuffer: 128 * 1024 * 1024 }));
-  return integrationOrder(graph);
+  if (!graph.types.length) throw Error('未找到可分析的 Java 类型，请核对提交和模块路径 src/main/java');
+  return { ...integrationOrder(graph), ...(module ? { module } : {}) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [, , repo, revision, file] = process.argv;
+  const [, , repo, revision, file, module] = process.argv;
   if (!repo || !revision || !file) throw Error('请提供仓库路径、提交和输出文件');
-  const result = analyzeOrder(repo, revision);
+  const result = analyzeOrder(repo, revision, module);
   writeFileSync(file, JSON.stringify(result, null, 2), { flag: 'wx' });
   const { groups, pending, links, diagnostics, ...summary } = result;
   console.log({ ...summary, diagnostics: diagnostics.length });

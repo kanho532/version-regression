@@ -1,3 +1,5 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { integrationOrder, analyzeOrder } from './integration-order.mjs';
 import { createFixture } from './create-fixture.mjs';
@@ -90,3 +92,17 @@ const order = actual.groups.flatMap(g => g.order);
 const policy = order.indexOf('demo.order.DiscountPolicy');
 assert.ok(policy >= 0 && policy < order.indexOf('demo.order.CheckoutService'));
 console.log('Verified all 4096 four-node digraphs, a 60-class cycle and a committed Java snapshot.');
+
+const moduleRoot = join(repo, 'libs/core/src/main/java/sample');
+mkdirSync(moduleRoot, { recursive: true });
+writeFileSync(join(moduleRoot, 'Model.java'), 'package sample; public class Model {}');
+writeFileSync(join(moduleRoot, 'View.java'), 'package sample; public class View { Model value; }');
+git(repo, 'add', 'libs');
+git(repo, 'commit', '-m', 'Add nested module');
+const nested = analyzeOrder(repo, 'HEAD', 'libs/core');
+assert.equal(nested.classes, 2);
+assert.equal(nested.dependencies, 1);
+assert.equal(nested.links[0].path, 'libs/core/src/main/java/sample/View.java');
+assert.throws(() => analyzeOrder(repo, 'HEAD', 'missing'), /未找到/);
+assert.throws(() => analyzeOrder(repo, 'HEAD', 'libs/../core'));
+console.log('Verified nested module isolation, source paths and missing module rejection.');

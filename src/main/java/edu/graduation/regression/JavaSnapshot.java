@@ -41,9 +41,17 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<MethodGr
                     Set<String> unavailablePaths) {
 
     static JavaSnapshot read(GitVersions git, RevCommit commit) throws IOException {
+        return read(git, commit, "");
+    }
+
+    static JavaSnapshot read(GitVersions git, RevCommit commit, String module) throws IOException {
+        if (!module.isEmpty() && !module.matches("[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*")) {
+            throw new IllegalArgumentException("Invalid module path");
+        }
+        var sourceRoot = (module.isEmpty() ? "" : module + "/") + GitVersions.SOURCE_ROOT;
         var root = Files.createTempDirectory("regression-snapshot-");
         try {
-            return parse(git, commit, root);
+            return parse(git, commit, root, sourceRoot);
         } finally {
             try (var paths = Files.walk(root)) {
                 for (var path : paths.sorted(Comparator.reverseOrder()).toList()) {
@@ -53,10 +61,10 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<MethodGr
         }
     }
 
-    private static JavaSnapshot parse(GitVersions git, RevCommit commit, Path root) throws IOException {
+    private static JavaSnapshot parse(GitVersions git, RevCommit commit, Path root, String sourceRoot) throws IOException {
         var diagnostics = new ArrayList<String>();
         var unavailablePaths = new HashSet<String>();
-        var sources = git.materializeSources(commit, root, diagnostics, unavailablePaths);
+        var sources = git.materializeSources(commit, root, diagnostics, unavailablePaths, sourceRoot);
         var configuration = new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_21);
         // Include platform modules such as jdk.httpserver without exposing analyzer dependencies.
         var solver = new CombinedTypeSolver(new ClassLoaderTypeSolver(ClassLoader.getPlatformClassLoader()),
@@ -67,7 +75,7 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<MethodGr
         var types = new LinkedHashMap<String, JavaType>();
         var duplicateNames = new HashSet<String>();
         for (var source : sources) {
-            var result = parser.parse(root.resolve(source.substring(GitVersions.SOURCE_ROOT.length())));
+            var result = parser.parse(root.resolve(source.substring(sourceRoot.length())));
             if (!result.isSuccessful()) {
                 diagnostics.add("Parse failed: " + source + " " + result.getProblems());
                 unavailablePaths.add(source);
