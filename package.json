@@ -70,7 +70,9 @@
     "test:present": "node scripts/check-present.mjs",
     "export:demo": "node scripts/portable.mjs",
     "ask": "node scripts/ask.mjs",
-    "test:ask": "node scripts/check-ask.mjs"
+    "test:ask": "node scripts/check-ask.mjs",
+    "contract": "node scripts/contract-cli.mjs",
+    "test:contract": "node scripts/check-contract.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"
