@@ -1,7 +1,8 @@
-import { browserReplay, portablePresentation } from './portable.mjs';
+import { browserReplay } from './browser-replay.mjs';
+import { portablePresentation } from './portable.mjs';
 import { integrationBenchmarks } from './integration-benchmarks.mjs';
 import { readReplay } from './verified-replay.mjs';
-import { renderIntegrationReport, renderReplayReport, renderComparison, renderReport } from './report.mjs';
+import { renderBrowserReport, renderIntegrationReport, renderReplayReport, renderComparison, renderReport } from './report.mjs';
 import { measuredTiming, timingBatches } from './timing-reader.mjs';
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
@@ -113,7 +114,7 @@ const reportAssets = new Map([
   ['/style.css', ['style.css', 'text/css']],
   ['/replay-view.js', ['replay-view.js', 'text/javascript']]
 ]);
-const reportRoutes = new Set(['/api/replay/browser', '/api/presentation.html', '/api/replay/lang-1852', '/api/integration-benchmarks',
+const reportRoutes = new Set(['/api/replay/browser.html', '/api/replay/browser', '/api/presentation.html', '/api/replay/lang-1852', '/api/integration-benchmarks',
   '/api/replay/lang-1852.html', '/api/integration-benchmarks.html']);
 
 const assets = new Map([
@@ -201,6 +202,11 @@ export function workbench({ reportsOnly = false } = {}) {
         const html = renderReplayReport();
         response.setHeader('Content-Type', 'text/html; charset=utf-8');
         response.setHeader('Content-Disposition', 'attachment; filename="LANG-1852.html"');
+        response.end(html);
+      } else if (url.pathname === '/api/replay/browser.html') {
+        const html = renderBrowserReport();
+        response.setHeader('Content-Type', 'text/html; charset=utf-8');
+        response.setHeader('Content-Disposition', 'attachment; filename="checkout.html"');
         response.end(html);
       } else if (url.pathname === '/api/replay/browser') {
         response.end(JSON.stringify(browserReplay()));

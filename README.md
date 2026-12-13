@@ -853,3 +853,5 @@ MCP 只读工具 inspect_integration_benchmark 默认返回两组汇总。传入
 ### 订单浏览器回归演示
 
 在只读演示或单文件演示中选择“03　浏览器回归”。四轮 Playwright 记录来自人为注入舍入错误的订单样例。展开调用链可查看服务端实测路径。运行 `npm run demo:browser -- --snapshot` 可在验证通过后更新 `fixtures/browser-replay.json`，再用 `npm run export:demo -- demo-new.html` 生成新的离线文件。
+
+选择“下载订单回归报告”可保存独立 HTML，打印四轮测试的 16 条断言。导出前会检查各阶段的用例、金额、状态和调用链。此检查只验证数据与样例预期一致，重新执行实验请使用 `npm run demo:browser`。

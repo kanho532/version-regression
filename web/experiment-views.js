@@ -151,8 +151,11 @@ export function renderBenchmarks(metrics, results) {
 
 export function renderBrowser(metrics, { browser, runs }) {
   const labels = { baseline: '基线', 'defect-first': '缺陷首测', 'defect-repeat': '缺陷复测', fixed: '修复后' };
+  const download = element('a', '下载订单回归报告');
+  download.href = '/api/replay/browser.html';
+  download.download = 'checkout.html';
   const grid = element('div', null, 'checkout-grid');
-  metrics.replaceChildren(element('h3', '订单折扣 · 一分钱的偏差'),
+  metrics.replaceChildren(element('h3', '订单折扣 · 一分钱的偏差'), download,
     element('p', '人为注入的舍入错误。两件单价 0.05 元的商品打九折，合计后舍入应为 0.09 元。逐件舍入再相加会得到 0.10 元。'),
     element('p', 'Playwright 实测快照 · 浏览器版本 ' + browser), grid);
   for (const run of runs) {

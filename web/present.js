@@ -4,8 +4,7 @@ const metrics = document.getElementById('metrics');
 const payload = document.getElementById('embedded-experiments');
 const embedded = payload && JSON.parse(payload.textContent);
 const downloads = new Map();
-function attachReport(ordering) {
-  const key = ordering ? 'ordering' : 'repair';
+function attachReport(key) {
   if (!downloads.has(key)) {
     const blob = new Blob([embedded[key].report], { type: 'text/html;charset=utf-8' });
     downloads.set(key, URL.createObjectURL(blob));
@@ -30,7 +29,7 @@ async function show() {
   try {
     if (embedded) {
       render(metrics, embedded[key].data);
-      if (embedded[key].report) attachReport(key === 'ordering');
+      attachReport(key);
       return;
     }
     const response = await fetch(route,

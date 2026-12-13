@@ -1,3 +1,4 @@
+import { browserReplay } from './browser-replay.mjs';
 import { integrationBenchmarks } from './integration-benchmarks.mjs';
 import { readReplay } from './verified-replay.mjs';
 import { replayView } from '../web/replay-view.js';
@@ -55,6 +56,26 @@ table{width:100%;border-collapse:collapse;margin:1em 0;table-layout:fixed}td,th{
 th{background:#eef5f7}tr,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}
 @media print{body{font-size:10pt;padding:0}section{break-inside:avoid}}@page{margin:16mm}
 ${extraStyle}</style></head><body><h1>${escape(title)}</h1>`;
+}
+
+export function renderBrowserReport(snapshot) {
+  const { browser, runs } = browserReplay(snapshot);
+  const html = [header('订单折扣回归实验 · Playwright'),
+    line('样例范围', '人为注入的舍入缺陷，以下为真实浏览器执行记录。'),
+    line('浏览器版本', browser),
+    line('规则 R-07', '两件商品合计后打九折，再舍入到分。0.05 元 × 2 × 90% = 0.09 元。逐件舍入则多收 1 分。'),
+    line('对照组', '普通订单单价 1.00 元，两件折后应付 1.80 元。')];
+  const titles = ['基线', '缺陷首测', '缺陷复测', '修复后'];
+  runs.forEach(({ label, cases, path }, index) => {
+    html.push('<section><h2>' + escape(titles[index] + ' · ' + label) + '</h2>',
+      table(['用例', '断言', '预期', '实测', '判定'], cases.flatMap(item =>
+        item.assertions.map(({ field, expected, actual }) => [
+          item.caseId, field === 'uiTotal' ? '页面（元）' : '接口（分）', expected, actual,
+          expected === actual ? 'PASS' : 'FAIL'
+        ]))),
+      line('TC-ROUND 实测调用链', path.join(' → ')), '</section>');
+  });
+  return html.join('\n') + '</body></html>';
 }
 
 export function renderIntegrationReport() {

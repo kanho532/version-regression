@@ -1,10 +1,11 @@
+import { browserReplay } from './browser-replay.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { integrationBenchmarks } from './integration-benchmarks.mjs';
 import { readReplay } from './verified-replay.mjs';
-import { renderIntegrationReport, renderReplayReport } from './report.mjs';
+import { renderBrowserReport, renderIntegrationReport, renderReplayReport } from './report.mjs';
 
 function asset(name) {
   return readFileSync(new URL('../web/' + name, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
@@ -18,10 +19,6 @@ function inlineModule(name, dependency) {
   return dependency ? source.replace(dependency, '') : source;
 }
 
-export function browserReplay() {
-  return JSON.parse(readFileSync(new URL('../fixtures/browser-replay.json', import.meta.url), 'utf8'));
-}
-
 export function portablePresentation() {
   const script = [
     inlineModule('replay-view.js'),
@@ -33,8 +30,9 @@ export function portablePresentation() {
   assert.doesNotMatch(css, /<\/style/i);
   const digest = createHash('sha256').update(script).digest('base64');
   const policy = "default-src 'none'; base-uri 'none'; style-src 'unsafe-inline'; script-src 'sha256-" + digest + "'";
+  const checkout = browserReplay();
   const data = JSON.stringify({
-    browser: { data: browserReplay() },
+    browser: { data: checkout, report: renderBrowserReport(checkout) },
     repair: { data: readReplay(), report: renderReplayReport() },
     ordering: { data: integrationBenchmarks(), report: renderIntegrationReport() }
   }).replaceAll('<', '\\u003c');

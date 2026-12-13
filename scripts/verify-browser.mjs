@@ -1,3 +1,4 @@
+import { browserReplay } from './browser-replay.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -61,7 +62,7 @@ try {
   assert.deepEqual(reviewedRun.results.map(item => [item.caseId, item.status]),
     [['TC-ROUND', 'FAIL'], ['TC-STOCK', 'PASS']]);
   if (process.argv.includes('--snapshot')) {
-    writeJson(join(root, 'fixtures/browser-replay.json'), { browser: browser.version(), runs });
+    writeJson(join(root, 'fixtures/browser-replay.json'), browserReplay({ browser: browser.version(), runs }));
   }
   console.log('Reviewed selection executed: TC-ROUND and TC-STOCK');
 } finally {

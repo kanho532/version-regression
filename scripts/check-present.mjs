@@ -52,7 +52,7 @@ try {
   const post = await fetch(url + '/api/analyze', { method: 'POST', body: '{}',
     headers: { Origin: url, 'Content-Type': 'application/json' } });
   assert.equal(post.status, 403);
-  for (const path of ['/api/replay/lang-1852', '/api/integration-benchmarks']) {
+  for (const path of ['/api/replay/browser', '/api/replay/lang-1852', '/api/integration-benchmarks']) {
     const result = await fetch(url + path);
     assert.equal(result.status, 200);
     assert.ok(await result.json());

@@ -1,9 +1,10 @@
+import { browserReplay } from './browser-replay.mjs';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { portablePresentation } from './portable.mjs';
 import { readFile, mkdtemp, unlink, rmdir } from 'node:fs/promises';
-import { renderIntegrationReport, renderReplayReport } from './report.mjs';
+import { renderBrowserReport, renderIntegrationReport, renderReplayReport } from './report.mjs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { chromium } from 'playwright';
@@ -168,8 +169,22 @@ async function checkPortable(browser, page) {
     assert.equal(await demo.locator('.proof-detail .pending-edge').count(), 1);
     await report(renderIntegrationReport());
     await checkCheckout(demo);
+    const checkout = renderBrowserReport();
+    assert.equal(checkout.match(/<td>FAIL<\/td>/g).length, 4);
+    assert.equal(checkout.match(/<td>PASS<\/td>/g).length, 12);
+    assert.match(checkout, /<td>0\.09<\/td><td>0\.10<\/td><td>FAIL/);
+    await report(checkout);
+    for (const change of [
+      run => { run.cases[0].status = 'PASS'; },
+      run => { run.cases[0].assertions[1].actual = 9; },
+      run => { run.path.pop(); }
+    ]) {
+      const snapshot = browserReplay();
+      change(snapshot.runs[1]);
+      assert.throws(() => renderBrowserReport(snapshot), assert.AssertionError);
+    }
     assert.deepEqual(errors, []);
-    console.log('Verified file-based offline demo, navigation and both embedded downloads.');
+    console.log('Verified file-based offline demo, navigation and all three embedded downloads.');
   } finally {
     await context.close();
     await unlink(file);
