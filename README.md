@@ -1,6 +1,6 @@
 # 版本回归测试工作台
 
-毕业设计《面向软件版本演化的代码变更分析与测试管理系统设计与实现》的第一阶段原型。输入两个 Git 提交和一份用例目录，输出文件差异、Java 类变化、各版本的依赖路径、推荐用例与映射缺口。Playwright 验证脚本从固定提交编译订单应用，在真实浏览器里执行推荐的结算用例并留存证据。
+毕业设计《面向软件版本演化的代码变更分析与测试管理系统设计与实现》的实现。输入两个 Git 提交和一份用例目录，输出文件差异、Java 类变化、各版本的依赖路径、推荐用例与映射缺口。Playwright 验证脚本从固定提交编译订单应用，在真实浏览器里执行推荐的结算用例并留存证据。
 
 ## 安装与运行
 
@@ -16,6 +16,22 @@ npm run demo:browser
 
 Windows 若已经安装 Microsoft Edge，可用 `$env:PLAYWRIGHT_CHANNEL = 'msedge'` 后执行 `npm run demo:browser`。此时使用 Edge 的 Chromium 引擎，浏览器实际版本写入结果。
 
+## 答辩前环境自检
+
+完成依赖安装和 Java 打包后运行 npm run doctor。自检依次核对 Node.js、两份内置离线报告、Git、Java 与编译器主版本、Maven、订单示例的真实双版本推荐、临时工作台接口以及 Playwright 离线渲染。检查失败时打印修复建议，继续检查其他项目并最终返回退出码 1。自检在 .local/fixtures 生成独立的订单示例仓库，不改动已登记项目，不安装依赖。
+
+只需核对离线报告生成能力时运行 npm run doctor -- --offline，该模式只要求 Node.js 和已安装的项目依赖。读取已经导出的 HTML 文件仅需浏览器。自动化可使用 node scripts/doctor.mjs --json，检查 profile、ok 和 checks。完整自检验证的是环境和示例流程，未执行用户项目构建，也不保证默认工作台端口未被占用。
+
+Windows 本机若已在 .local/tools 解压 Maven 3.9.11、设置 JAVA_HOME 并安装 Edge，可以在当前 PowerShell 会话执行以下命令。其他环境请使用实际安装路径。
+
+```powershell
+$env:Path = "$PWD/.local/tools/apache-maven-3.9.11/bin;$env:JAVA_HOME/bin;$env:Path"
+$env:PLAYWRIGHT_CHANNEL = 'msedge'
+npm run doctor
+```
+
+运行 npm run test:doctor 还会在子进程内模拟 JDK 缺失，检查离线模式、退出码和故障隔离。该测试要求正常环境先通过完整自检。
+
 ## 分析其他本地版本
 
 ```powershell
@@ -23,7 +39,7 @@ $repo = node scripts/create-fixture.mjs
 java -jar target/version-regression.jar $repo baseline defect fixtures/catalog.json 3
 ```
 
-参数依次为仓库目录、基线、目标、用例目录及可选的传播层数。前两项版本会解析为完整 SHA。当前分析范围为单模块项目的 `src/main/java/`，类标识使用全限定名。用例目录的每项须有唯一 `id`、`title`、正整数 `revision` 和非空的 `types`。报告中的行区间为一基编号、尾端不包含。
+参数依次为仓库目录、基线、目标、用例目录、可选的传播层数和模块目录。前两项版本会解析为完整 SHA。每次分析一个模块，默认读取仓库根目录下的 `src/main/java/`，类标识使用全限定名。用例目录的每项须有唯一 `id`、`title`、正整数 `revision` 和非空的 `types`。报告中的行区间为一基编号、尾端不包含。
 
 每个版本独立提取项目内类型与调用依赖。证据路径沿“使用者 → 被依赖类”展示，标注 `BASE` 或 `TARGET`。未解析符号、源码读取或语法问题、范围外的文件变化均进入诊断。接口分派依赖运行时配置时，需要后续扩展来缩小候选范围。当前浏览器运行入口只构建和执行本仓库的演示样例。
 

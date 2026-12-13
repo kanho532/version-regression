@@ -63,7 +63,9 @@
     "test:resource-plan": "node scripts/check-resource-plan.mjs",
     "experiment:lang-1852": "node scripts/lang-1852.mjs",
     "test:lang-1852": "node scripts/check-lang-1852.mjs",
-    "test:replay-ui": "node scripts/check-lab.mjs --replay-only"
+    "test:replay-ui": "node scripts/check-lab.mjs --replay-only",
+    "doctor": "node scripts/doctor.mjs",
+    "test:doctor": "node scripts/check-doctor.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"
