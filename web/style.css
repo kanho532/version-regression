@@ -164,3 +164,13 @@ header div { flex-wrap:wrap; }
 .replay-matrix td,.replay-matrix th { text-align:center; font-variant-numeric:tabular-nums; }
 .replay-matrix .all-passed { background:#edf8f4; color:#145d51; }
 .replay-matrix .has-failures { background:#fff0de; color:#994517; font-weight:700; }
+
+.benchmark-cards { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px }
+.benchmark-cards article,.proof-detail { border:1px solid #d4e1e5;border-radius:10px;padding:16px;background:#fafcfd }
+.benchmark-cards h3 { margin:0 }
+.benchmark-cards .repair-bar span:first-child { background:#427797 }
+.benchmark-cards .repair-line:last-of-type .repair-bar span { background:#087567 }
+.proof-detail ol { padding-left:1.6em;margin-bottom:0 }
+.proof-detail li { padding:9px;font-size:14px }
+.proof-detail p { margin:4px 0 }
+.proof-detail .pending-edge { color:#8b400b;background:#fff0db;border-radius:6px }

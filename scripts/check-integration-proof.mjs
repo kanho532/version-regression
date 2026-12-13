@@ -32,3 +32,13 @@ for (let mask = 0; mask < 4096; mask++) {
   assert.equal(check.cost, graph.cost);
 }
 console.log('Verified Commons Lang, Gson, corruption checks and 4096 four-class graphs');
+import { verifyBenchmark, integrationBenchmarks } from './integration-benchmarks.mjs';
+const benchmarks = integrationBenchmarks();
+assert.deepEqual(benchmarks.map(b => b.cycles.length), [115, 32]);
+for (const b of benchmarks) {
+  for (const cycle of b.cycles) {
+    assert.equal(cycle.filter((node, i) => node.rank < cycle[(i + 1) % cycle.length].rank).length, 1);
+  }
+}
+assert.throws(() => verifyBenchmark(load('gson/integration-proof'), { ...load('gson/integration'), previousCost: 99 }));
+console.log('Recomputed benchmark orders, stage costs and pending edges in every certificate cycle.');

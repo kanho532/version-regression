@@ -9,9 +9,19 @@ const transport = new StdioClientTransport({ command: process.execPath, args: [j
 await client.connect(transport);
 try {
   const { tools } = await client.listTools();
-  for (const name of ['inspect_repair_replay', 'measured_timing', 'explain_schedule', 'list_plans', 'list_runs', 'repeat_results', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies', 'execution_options']) {
+  for (const name of ['inspect_integration_benchmark', 'inspect_repair_replay', 'measured_timing', 'explain_schedule', 'list_plans', 'list_runs', 'repeat_results', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies', 'execution_options']) {
     assert.ok(tools.some(tool => tool.name === name && tool.annotations.readOnlyHint));
   }
+  const benchmark = args => client.callTool({ name: 'inspect_integration_benchmark', arguments: args });
+  const projects = (await benchmark({})).structuredContent.projects;
+  assert.deepEqual(projects.map(p => [p.cost, p.cycleCount, p.gap]), [[115, 115, 0], [32, 32, 0]]);
+  const ring = (await benchmark({ project: 'gson', cycle: 32 })).structuredContent.projects[0];
+  assert.equal(ring.edges.length, 2);
+  assert.equal(ring.edges.reduce((sum, edge) => sum + edge.cost, 0), 1);
+  assert.deepEqual(ring.edges[0].from, ring.edges[1].to);
+  assert.equal((await benchmark({ project: 'gson', cycle: 33 })).isError, true);
+  assert.equal((await benchmark({ cycle: 1 })).isError, true);
+  console.log('Verified benchmark summaries and one-based cycle lookup over MCP.');
   const inspect = args => client.callTool({ name: 'inspect_repair_replay', arguments: args });
   const replay = (await inspect({})).structuredContent;
   assert.equal(replay.source, 'REFERENCE');

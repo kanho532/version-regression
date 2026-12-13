@@ -6,6 +6,22 @@ import { chromium } from 'playwright';
 import { workbench } from './workbench.mjs';
 
 async function checkReplay(page, batch) {
+  await batch.selectOption('integration-benchmarks');
+  const proof = page.locator('.proof-detail');
+  await proof.getByText(/115 个互不共边/).waitFor();
+  assert.deepEqual(await page.locator('.benchmark-cards b').allTextContents(),
+    ['443', '134', '116', '115', '214', '42', '32', '32']);
+  assert.equal(await proof.locator('li').count(), 4);
+  assert.equal(await proof.locator('.pending-edge').count(), 1);
+  await page.getByLabel('选择证明环').selectOption('0');
+  assert.equal(await proof.locator('li').count(), 2);
+  await page.getByLabel('证明环项目').selectOption('gson');
+  assert.equal(await page.getByLabel('选择证明环').locator('option').count(), 32);
+  assert.match(await proof.textContent(), /com\.google\.gson/);
+  assert.equal(await proof.locator('.pending-edge').count(), 1);
+  await page.setViewportSize({ width: 375, height: 810 });
+  assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
+  console.log('Verified class ordering benchmarks, cycle navigation and mobile layout.');
   await batch.selectOption('replay-1852');
   const matrix = page.locator('.replay-matrix');
   await matrix.waitFor();

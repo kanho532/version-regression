@@ -1,3 +1,4 @@
+import { integrationBenchmarks } from './integration-benchmarks.mjs';
 import { replayView } from '../web/replay-view.js';
 import { readReplay } from './verified-replay.mjs';
 import { compareIntegration } from '../web/integration-diff.js';
@@ -40,6 +41,21 @@ registerTool('list_plans', '查询已保存的草稿和确认计划，支持按�
 registerTool('measured_timing', '省略 id 列出订单实测批次。传入 id 核验两轮 Maven 运行并返回毫秒耗时和运行编号。差值为排序后减原计划，仅用于当前样例。', {
   id: z.string().regex(/^order-[A-Za-z0-9]{6}$/).optional()
 }, async ({ id }) => id ? measuredTiming(id) : { batches: (await timingBatches()).map(({ id, time }) => ({ id, time: time.toISOString() })) });
+registerTool('inspect_integration_benchmark', '从内置图重新计算类集成排序成本并验证下界。指定 project 和网页中的 cycle 编号（从 1 开始）查看环上每条边的成本。结论仅适用于提取的单位成本静态图。', {
+  project: z.enum(['commons-lang', 'gson']).optional(), cycle: z.number().int().positive().optional()
+}, ({ project, cycle }) => {
+  if (cycle && !project) throw Error('查询证明环需要项目名称');
+  const results = integrationBenchmarks().filter(row => !project || row.project === project);
+  return { source: 'REFERENCE', projects: results.map(({ cycles, ...summary }) => {
+    const nodes = cycles[cycle - 1];
+    if (cycle && !nodes) throw Error('证明环编号超出范围');
+    return { ...summary, cycleCount: cycles.length, cycle,
+      edges: nodes?.map((from, i) => {
+        const to = nodes[(i + 1) % nodes.length];
+        return { from, to, cost: Number(from.rank < to.rank) };
+      }) };
+  }) };
+});
 registerTool('inspect_repair_replay', '读取已核验的 LANG-1852 参考回放。cohort 决定指标分母，strategy 和 filter 仅筛选明细。failed 表示修复前失败、修复后通过。不会运行上游代码。', {
   cohort: z.enum(['all', 'old', 'added']).default('all'),
   strategy: z.enum(['full', 'file', 'dual3']).default('dual3'),

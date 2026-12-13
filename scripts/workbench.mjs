@@ -1,3 +1,4 @@
+import { integrationBenchmarks } from './integration-benchmarks.mjs';
 import { readReplay } from './verified-replay.mjs';
 import { renderReplayReport, renderComparison, renderReport } from './report.mjs';
 import { measuredTiming, timingBatches } from './timing-reader.mjs';
@@ -168,6 +169,8 @@ export function workbench() {
       } else if (url.pathname === '/api/timing') {
         const id = url.searchParams.get('id');
         response.end(JSON.stringify(id === null ? await timingBatches() : await measuredTiming(id)));
+      } else if (url.pathname === '/api/integration-benchmarks') {
+        response.end(JSON.stringify(integrationBenchmarks()));
       } else if (url.pathname === '/api/replay/lang-1852.html') {
         const html = renderReplayReport();
         response.setHeader('Content-Type', 'text/html; charset=utf-8');

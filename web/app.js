@@ -1056,7 +1056,13 @@ async function loadSamples() {
   try {
     const timing = batch.value.startsWith('order-');
     const replay = batch.value === 'replay-1852';
-    sample.parentElement.hidden = timing || replay;
+    const benchmark = batch.value === 'integration-benchmarks';
+    sample.parentElement.hidden = timing || replay || benchmark;
+    if (benchmark) {
+      const results = await query('/api/integration-benchmarks');
+      if (request === labRequest) renderBenchmarks(results);
+      return;
+    }
     if (replay) {
       const evidence = await query('/api/replay/lang-1852');
       if (request === labRequest) renderReplay(evidence);
@@ -1088,6 +1094,7 @@ byId('experiments').onclick = async () => {
     batch.replaceChildren(...data.map(({ id, time, kind }) => new Option(
       labels[kind] + ' · ' + new Date(time).toLocaleString('zh-CN') + ' · ' + id.slice(-6), id)));
     batch.add(new Option('真实修复回放 · LANG-1852 · 内置样本', 'replay-1852'));
+    batch.add(new Option('类集成排序 · Commons Lang 与 Gson', 'integration-benchmarks'));
     await loadSamples();
   } catch (error) {
     if (request === labRequest) metrics.textContent = error.message;
@@ -1903,4 +1910,64 @@ function renderReplay({ issue, runs, methods, suite, matrix }) {
   }
   group.onchange = strategyChoice.onchange = filter.onchange = draw;
   draw();
+}
+
+function renderBenchmarks(results) {
+  const names = { 'commons-lang': 'Commons Lang', gson: 'Gson · 核心模块' };
+  const cards = element('div', null, 'benchmark-cards');
+  const project = element('select');
+  project.setAttribute('aria-label', '证明环项目');
+  for (const result of results) {
+    project.add(new Option(names[result.project], result.project));
+    const card = element('article');
+    card.append(element('h3', names[result.project]),
+      element('p', result.classes + ' 个类型 · ' + result.dependencies + ' 条依赖 · ' + result.cyclicGroups + ' 个循环组'));
+    for (const [key, label] of [['lexicalCost', '字典序'], ['previousCost', '初始排序'],
+      ['insertionCost', '插入优化'], ['cost', '最终排序']]) {
+      const row = element('div', null, 'repair-line');
+      const track = element('div', null, 'repair-bar');
+      const bar = element('span');
+      bar.style.width = result[key] / result.lexicalCost * 100 + '%';
+      track.append(bar);
+      row.append(element('span', label), track, element('b', result[key]));
+      card.append(row);
+    }
+    card.append(element('p', '达到下界 ' + result.lowerBound + ' · 较字典序降低 ' +
+      percent(1 - result.cost / result.lexicalCost)), element('small', '提交 ' + result.sha.slice(0, 10) +
+      ' · 原始分析诊断 ' + result.diagnostics + ' 条'));
+    cards.append(card);
+  }
+  const cycle = element('select');
+  cycle.setAttribute('aria-label', '选择证明环');
+  const proof = element('div', null, 'proof-detail');
+  const controls = element('div', null, 'selectors');
+  controls.append(project, cycle);
+  metrics.replaceChildren(element('h3', '类集成顺序与成本下界'),
+    element('p', '依赖方先于被依赖方集成时，成本加一。各项目以自身字典序成本为满格，数值越低越好。'),
+    cards, element('h3', '逐环核对下界'),
+    element('p', '每个有向环至少产生一次成本。下列证明环可以共用类，但没有共用有向边，因此成本下界可以相加。'),
+    controls, proof, element('p', '已从保存的图重新计算各阶段成本。最优性仅适用于当前提取的单位成本依赖图，无法据此推断实际测试耗时。', 'mismatch'));
+  function draw() {
+    const result = results[project.selectedIndex];
+    const nodes = result.cycles[Number(cycle.value)];
+    const list = element('ol');
+    for (const [i, node] of nodes.entries()) {
+      const next = nodes[(i + 1) % nodes.length];
+      const pending = node.rank < next.rank;
+      const row = element('li', null, pending ? 'pending-edge' : '');
+      row.append(element('b', pending ? '待处理 · 成本 +1' : '已集成 · 成本 0'),
+        element('p', '#' + node.rank + ' ' + node.type + ' → #' + next.rank + ' ' + next.type));
+      list.append(row);
+    }
+    proof.replaceChildren(element('strong', result.cycles.length + ' 个互不共边的证明环 · 编号为集成顺序'), list);
+  }
+  function choose() {
+    const result = results[project.selectedIndex];
+    const choices = result.cycles.map((nodes, i) => ({ i, size: nodes.length })).sort((a, b) => b.size - a.size);
+    cycle.replaceChildren(...choices.map(({ i, size }) => new Option('环 ' + (i + 1) + ' · ' + size + ' 条边', i)));
+    draw();
+  }
+  project.onchange = choose;
+  cycle.onchange = draw;
+  choose();
 }
