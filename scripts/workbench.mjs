@@ -74,6 +74,7 @@ async function post(path, request) {
     return importDocuments({ ...data, bindings, documents, coverageBytes });
   }
   if (path === '/api/catalog-import') return importTests(z.object({
+    module: z.string().max(256).optional(), scanId: z.string().regex(/^[a-f0-9]{64}$/),
     projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/), token: z.string().length(64),
     tests: z.array(z.string().min(1).max(500)).min(1).max(100)
   }).strict().parse(input));
@@ -157,7 +158,7 @@ export function workbench() {
           options: plan.status === 'CONFIRMED' ? await executionOptions(plan) : undefined }));
       } else if (url.pathname === '/api/catalog-tests' || url.pathname === '/api/class-order') {
         const args = z.object({ projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/),
-          ...(url.pathname === '/api/class-order' ? { module: z.string().max(256).optional() } : {}) })
+          module: z.string().max(256).optional() })
           .strict().parse(Object.fromEntries(url.searchParams));
         response.end(JSON.stringify(await (url.pathname === '/api/class-order' ? classOrder : catalogTests)(args)));
       } else if (url.pathname === '/api/catalog') {

@@ -86,6 +86,9 @@ try {
   }
   mkdirSync(join(repo, 'libs/core/src/main/java/sample'), { recursive: true });
   writeFileSync(join(repo, 'libs/core/src/main/java/sample/Model.java'), 'package sample; public class Model {}');
+  mkdirSync(join(repo, 'libs/core/src/test/java/sample'), { recursive: true });
+  writeFileSync(join(repo, 'libs/core/src/test/java/sample/ModelTest.java'),
+    'package sample; class ModelTest { @org.junit.jupiter.api.Test void create(){ new Model(); } }');
   git(repo, 'add', 'libs');
   const source = 'src/main/java/demo/order/Loop.java';
   writeFileSync(join(repo, source), 'package demo.order; class A { B b; } class B { C c; } class C { A a; }');
@@ -93,6 +96,9 @@ try {
   git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Add dependency loop');
   const loop = await call('class_integration_order', { projectId: 'order', sha: git(repo, 'rev-parse', 'HEAD').trim() });
   const scope = { projectId: 'order', module: 'libs/core' };
+  const moduleAudit = await call('catalog_junit', { ...scope, sha: loop.sha });
+  assert.equal(moduleAudit.module, scope.module);
+  assert.deepEqual(moduleAudit.methods.map(m => m.path), ['libs/core/src/test/java/sample/ModelTest.java']);
   const scoped = await call('analyze_versions', { ...scope, base: 'defect', target: loop.sha });
   assert.equal(scoped.module, scope.module);
   assert.deepEqual(scoped.changes.map(c => c.type), ['sample.Model']);

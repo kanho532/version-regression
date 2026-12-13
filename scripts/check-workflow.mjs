@@ -18,7 +18,16 @@ writeFileSync(join(repo, 'src/test/java/demo/order/HelperTest.java'), [
 ].join('\n'));
 writeFileSync(join(repo, 'src/test/java/demo/order/OrderChecks.java'),
   'package demo.order; class OrderChecks { void verify() { new InventoryService().stock(); } }');
-git(repo, 'add', 'src/test/java');
+for (const name of ['alpha', 'beta']) {
+  const module = join(repo, 'units', name);
+  mkdirSync(join(module, 'src/main/java/sample'), { recursive: true });
+  mkdirSync(join(module, 'src/test/java/sample'), { recursive: true });
+  const type = name === 'alpha' ? 'Alpha' : 'Beta';
+  writeFileSync(join(module, 'src/main/java/sample', type + '.java'), 'package sample; public class ' + type + ' { public void run(){} }');
+  writeFileSync(join(module, 'src/test/java/sample/SharedTest.java'),
+    'package sample; class SharedTest { @org.junit.jupiter.api.Test void check(){ new ' + type + '().run(); } }');
+}
+git(repo, 'add', 'src/test/java', 'units');
 git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Test helper discovery');
 const helperSha = git(repo, 'rev-parse', 'HEAD').trim();
 const target = git(repo, 'rev-parse', 'defect').trim();
@@ -199,6 +208,31 @@ try {
   await catalog.getByText(/已新增 2 条用例/).waitFor();
   assert.equal(await page.locator('#case-title').inputValue(), '保留草稿');
   assert.equal(await page.locator('#catalog-case option[value^="JU-"]').count(), 2);
+  const scope = page.locator('#catalog-module');
+  await scope.fill('units/alpha');
+  const firstScan = page.waitForResponse(r => r.url().includes('/api/catalog-tests?'));
+  await click('扫描测试源码');
+  const previous = await (await firstScan).json();
+  await batch.getByText(/sample.Alpha/).waitFor();
+  await scope.fill('units/beta');
+  assert.ok(await page.locator('#catalog-results').isHidden());
+  await click('扫描测试源码');
+  await catalog.getByText(/units\/beta\/src\/test\/java · 发现 1 个唯一方法/).waitFor();
+  await batch.getByText(/sample.Beta/).waitFor();
+  const stale = await page.evaluate(async scan => {
+    const response = await fetch('/api/catalog-import', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ projectId: scan.projectId, module: 'units/beta', sha: scan.sha,
+        token: scan.token, scanId: scan.scanId, tests: [scan.methods[0].test] }) });
+    return response.text();
+  }, previous);
+  assert.match(stale, /扫描范围或候选方法已变化/);
+  await boxes.first().check();
+  await page.locator('#batch-save').click();
+  await catalog.getByText(/已新增 1 条用例/).waitFor();
+  const persisted = await (await fetch(url + '/api/catalog?projectId=order')).json();
+  assert.deepEqual(persisted.catalog.cases.filter(c => c.junit === 'sample.SharedTest#check')
+    .map(c => c.types), [['sample.Beta']]);
+  assert.equal(await page.locator('#catalog-case option[value^="JU-"]').count(), 3);
   await catalog.getByText('关闭').click();
   await click('新建分析');
   await page.locator('#base').fill('baseline');

@@ -82,7 +82,7 @@ registerTool('class_integration_order', '按已登记仓库和完整提交 SHA �
   module: modulePath, projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/)
 }, classOrder);
 registerTool('catalog_junit', '按登记项目及完整提交 SHA 检查用例目录的 JUnit 方法绑定。返回候选、占用用例、未解析绑定和解析警告，不执行代码。', {
-  projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/)
+  projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/), module: modulePath
 }, catalogTests);
 registerTool('discover_junit', '从确认计划对应的两版提交静态查找 JUnit 方法候选，返回目标源码行和基线同名标记。需人工核对绑定，未执行代码。', { planId }, discoverTests);
 registerTool('execution_options', '核对已确认计划的订单执行器登记和用例修订支持情况。', { planId }, executionOptions);

@@ -1025,6 +1025,7 @@ let currentCatalog;
 
 const scanPanel = byId('catalog-discovery');
 const scanSha = byId('catalog-sha');
+const scanModule = byId('catalog-module');
 const scanStatus = byId('catalog-scan-status');
 const scanChoice = byId('catalog-method');
 const scanFilter = byId('catalog-filter');
@@ -1043,6 +1044,7 @@ function resetScan(clearCommits = false) {
   if (clearCommits) {
     scanPanel.open = false;
     scanSha.value = '';
+    scanModule.value = '';
     byId('catalog-commits').replaceChildren();
   }
 }
@@ -1059,7 +1061,7 @@ scanPanel.ontoggle = async () => {
     if (request === scanRequest) scanStatus.textContent = error.message;
   }
 };
-scanSha.oninput = () => resetScan();
+scanSha.oninput = scanModule.oninput = () => resetScan();
 
 function showMethod() {
   const method = scanned?.methods.find(m => m.test === scanChoice.value);
@@ -1113,7 +1115,7 @@ batchSave.onclick = async () => {
   scanStatus.textContent = '正在复核提交并保存…';
   try {
     const data = await submit('catalog-import', { projectId: projectChoice.value,
-      sha: scanned.sha, token: scanned.token, tests });
+      sha: scanned.sha, module: scanned.module, scanId: scanned.scanId, token: scanned.token, tests });
     if (request !== catalogRequest) return;
     const selected = caseChoice.value;
     currentCatalog = data;
@@ -1176,11 +1178,11 @@ byId('catalog-scan').onclick = async () => {
   byId('catalog-scan').disabled = true;
   scanStatus.textContent = '正在读取提交中的测试方法…';
   try {
-    const data = await query('/api/catalog-tests?' + new URLSearchParams({ projectId: projectChoice.value, sha }));
+    const data = await query('/api/catalog-tests?' + new URLSearchParams({ projectId: projectChoice.value, sha, module: scanModule.value.trim() }));
     if (request !== scanRequest) return;
     if (data.token !== currentCatalog.token) throw Error('目录已变化，请重新打开用例管理。');
     scanned = data;
-    scanStatus.textContent = '发现 ' + data.methods.length + ' 个唯一方法，' + data.unresolved.length + ' 条绑定需要复核。';
+    scanStatus.textContent = (data.module ? data.module + '/' : '') + 'src/test/java · 发现 ' + data.methods.length + ' 个唯一方法，' + data.unresolved.length + ' 条绑定需要复核。';
     byId('catalog-issues').replaceChildren(
       ...data.unresolved.map(m => element('p', m.caseId + ' · ' + m.test +
         (m.reason === 'AMBIGUOUS' ? ' · 存在同名声明' : ' · 未发现该方法'))),

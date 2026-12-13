@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { integrationOrder } from './integration-order.mjs';
 import { dependencyEvidence, sourceCheck, testIndex } from './test-source.mjs';
 import { execFile } from 'node:child_process';
@@ -114,19 +115,24 @@ export async function sourceDiff(analysisId, index) {
   return { patch };
 }
 
-async function scanTests(repo, sha) {
+async function scanTests(repo, sha, module = '') {
+  validateModule(module);
   if (!/^[a-f0-9]{40}$/.test(sha)) throw Error('需要完整的提交 SHA');
-  const { stdout } = await execute(java, ['-jar', join(root, 'target/version-regression.jar'), '--junit', repo, sha],
+  const { stdout } = await execute(java, ['-jar', join(root, 'target/version-regression.jar'), '--junit', repo, sha, ...(module ? [module] : [])],
     { cwd: root, windowsHide: true, timeout: 60000, maxBuffer: 8388608 });
   const result = JSON.parse(stdout);
   if (result.sha !== sha) throw Error('测试源码版本不符');
   return result;
 }
 
-export async function classOrder({ projectId, sha, module = '' }) {
+function validateModule(module) {
   if (module && (module.length > 256 || !module.split('/').every(part => /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(part)))) {
     throw Error('模块目录应为仓库内的相对路径，例如 libs/core');
   }
+}
+
+export async function classOrder({ projectId, sha, module = '' }) {
+  validateModule(module);
   if (!/^[a-f0-9]{40}$/.test(sha)) throw Error('需要完整的提交 SHA');
   const project = await registered(projectId);
   const repo = await realpath(resolve(root, project.repo));
@@ -139,12 +145,12 @@ export async function classOrder({ projectId, sha, module = '' }) {
   return { projectId, ...(module ? { module } : {}), ...integrationOrder(graph) };
 }
 
-export async function catalogTests({ projectId, sha }) {
+export async function catalogTests({ projectId, sha, module = '' }) {
   const project = await registered(projectId);
   const repo = await realpath(resolve(root, project.repo));
   await realpath(join(repo, '.git'));
   const { catalog, token, version } = await readCatalog(project);
-  const snapshot = await scanTests(repo, sha);
+  const snapshot = await scanTests(repo, sha, module);
   const bindings = new Map(catalog.cases.filter(c => c.junit).map(c => [c.junit, c.id]));
   const index = new Map();
   for (const item of snapshot.methods) index.set(item.test, index.has(item.test) ? null : item);
@@ -157,13 +163,15 @@ export async function catalogTests({ projectId, sha }) {
   for (const method of methods) method.proposal = proposal(method);
   const unresolved = [...bindings].filter(([test]) => !index.get(test)).map(([test, caseId]) =>
     ({ caseId, test, reason: index.has(test) ? 'AMBIGUOUS' : 'NOT_FOUND' }));
-  return { projectId, sha, token, version, methods, ambiguous, unresolved, warnings: snapshot.warnings };
+  const scanId = createHash('sha256').update(JSON.stringify([projectId, sha, module, token, methods])).digest('hex');
+  return { projectId, sha, ...(module ? { module } : {}), scanId, token, version, methods, ambiguous, unresolved, warnings: snapshot.warnings };
 }
 
-export async function importTests({ projectId, sha, token, tests }) {
+export async function importTests({ projectId, sha, module = '', scanId, token, tests }) {
   const project = await registered(projectId);
-  const scan = await catalogTests({ projectId, sha });
+  const scan = await catalogTests({ projectId, sha, module });
   if (scan.token !== token) throw Error('目录已变化，请重新扫描');
+  if ((module || scanId !== undefined) && scanId !== scan.scanId) throw Error('扫描范围或候选方法已变化，请重新扫描');
   const index = new Map(scan.methods.map(m => [m.test, m.proposal]));
   const rows = tests.map(test => index.get(test));
   if (rows.some(row => !row) || new Set(tests).size !== tests.length) throw Error('请选择未绑定且有关联类的唯一方法');
@@ -178,7 +186,7 @@ export async function discoverTests({ planId }) {
   await realpath(join(repo, '.git'));
   const [base, target] = analysis.baseTests && analysis.targetTests
     ? [analysis.baseTests, analysis.targetTests]
-    : await Promise.all([scanTests(repo, analysis.baseSha), scanTests(repo, analysis.targetSha)]);
+    : await Promise.all([scanTests(repo, analysis.baseSha, analysis.module), scanTests(repo, analysis.targetSha, analysis.module)]);
   const previous = testIndex(base);
   const current = testIndex(target);
   const excluded = [...current].filter(([test, entry]) => !entry || !junitMethod.safeParse(test).success);

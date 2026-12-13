@@ -106,6 +106,7 @@
         <label>JUnit 方法（选填）<input id="case-junit" maxlength="500" placeholder="demo.order.CheckoutTest#ordinaryOrder"></label>
         <details id="catalog-discovery">
           <summary>从提交选择 JUnit 方法</summary>
+          <label>测试模块目录<input id="catalog-module" maxlength="256" placeholder="例如 libs/core，留空使用根目录"></label>
           <label>测试源码提交<input id="catalog-sha" list="catalog-commits" placeholder="选择最近提交或粘贴完整 SHA"></label>
           <datalist id="catalog-commits"></datalist>
           <button type="button" id="catalog-scan">扫描测试源码</button>
