@@ -46,6 +46,8 @@ try {
     assert.equal(all.basis, kind === 'LANG' ? 'FIXES' : kind === 'LABELED' ? 'LABELED' : 'NEW_FAILURES');
     if (kind === 'LANG') {
       assert.equal(all.total, 3);
+      assert.deepEqual(all.upstream.runs.map(r => r.failed), [3, 0]);
+      assert.equal(all.upstream.runs[0].testSetHash, all.upstream.runs[1].testSetHash);
       const repaired = (await compare({ id, sample: 2, caseId: 'skip' })).structuredContent;
       assert.deepEqual(repaired.observations, [{ id: 'skip', expected: '5', before: 'ArithmeticException', after: '5' }]);
       assert.deepEqual(repaired.relevant, ['skip']);

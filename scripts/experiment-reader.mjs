@@ -1,3 +1,4 @@
+import { attachUpstream } from './upstream-reader.mjs';
 import { readdir, readFile, lstat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
@@ -60,7 +61,7 @@ export async function experiments() {
 export async function comparison(id) {
   const { path } = await fileInfo(id);
   const data = JSON.parse(await readFile(path, 'utf8'));
-  if (id.startsWith('lang-')) return lang.parse(data).map(item => ({ ...item, basis: 'FIXES' }));
+  if (id.startsWith('lang-')) return attachUpstream(join(directory, id), lang.parse(data).map(item => ({ ...item, basis: 'FIXES' })));
   if (id.startsWith('batch-')) return labels.parse(data);
   if (id.startsWith('dispatch-')) return dispatch.parse(data);
   const { runs, comparisons } = execution.parse(data);

@@ -45,7 +45,7 @@ registerTool('list_experiments', '按时间倒序列出实验批次。LABELED �
     id, time: time.toISOString(), kind
   })) };
 });
-registerTool('compare_strategies', '按批次与样本序号（从 1 开始）查看策略指标和漏选。指定用例时仅压缩明细，指标仍覆盖整个样本。', {
+registerTool('compare_strategies', '按批次与样本序号（从 1 开始）查看策略指标和漏选。指定用例时仅压缩明细，指标仍覆盖整个样本。LANG 的 upstream 是整个测试类的复验证据，source 为 REFERENCE 时来自仓库参考数据。', {
   id: z.string().min(1).max(48), sample: z.number().int().positive().default(1), caseId,
 }, async ({ id, sample, caseId }) => {
   const samples = await comparison(id);

@@ -573,3 +573,7 @@ LANG-1844 修改了内部类 StrBuilderReader 的 skip。用例绑定外层 StrB
 | LANG-1849 | ValidateTest | 215 | 1 | 0 |
 
 共 721 对执行实例，包含参数化和嵌套测试。LANG-1848 的三次失败是同一方法的三个输入。三个类的结果均支持对应修复，未运行其余上游测试类。这组证据用于交叉验证，不参与前述六个检查的选测指标计算。
+
+在工作台「实验对比」选择 Commons Lang 批次，展开「上游 JUnit 复验」查看执行次数、失败方法、参数化或嵌套实例标识及两侧测试集合摘要。Agent 的 compare_strategies 返回同一份 upstream 数据，即使按 caseId 查询，复验结果仍对应整个测试类。
+
+优先读取批次内最新写入的 upstream-*/results.json。没有本机摘要时会明确标注仓库参考数据（REFERENCE）。读取时会核对问题编号、两侧提交、计数、失败实例和测试集合摘要是否一致。最新摘要校验失败时显示警告，不回退到参考数据。这里检查的是归档摘要的一致性，要重新生成原始 XML 请执行 test:lang-upstream。运行 `node scripts/check-upstream.mjs` 可独立测试异常数据处理。

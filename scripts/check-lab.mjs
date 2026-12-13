@@ -41,6 +41,9 @@ try {
     await panel.getByText('ArithmeticException', { exact: true }).waitFor();
     await page.locator('#sample').selectOption('2');
     await panel.getByText('由失败转为通过　index').waitFor();
+    await panel.getByText(/上游 JUnit 复验.*215.*失败 1 → 0/).click();
+    await panel.getByText(/nested-class:NoNullElements/).waitFor();
+    await panel.getByText(/测试标识集合摘要一致/).waitFor();
     assert.equal(await panel.locator('.dispatch tbody tr').count(), 6);
     assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
   }
