@@ -82,7 +82,9 @@ export async function generate(profile, { env = process.env, allowRemote = false
   const headers = { 'Content-Type': 'application/json' };
   if (env.VR_PLAN_KEY) headers.Authorization = 'Bearer ' + env.VR_PLAN_KEY;
   const deepseek = url.href === 'https://api.deepseek.com/chat/completions';
-  const messages = [{ role: 'system', content: instructions }, { role: 'user', content }];
+  const guidance = profile.source === 'PAGE' ? instructions +
+    '\n本任务中的每个操作是一个独立网页表单，path 是表单编号，query 是输入控件，requiredResponseFields 是待观察的输出控件。只设计输入，无需提供定位器或脚本。' : instructions;
+  const messages = [{ role: 'system', content: guidance }, { role: 'user', content }];
   const attempts = [], usage = {};
   const promptHash = fingerprint(JSON.stringify(messages));
   for (let round = 0; round < (repair ? 2 : 1); round++) {

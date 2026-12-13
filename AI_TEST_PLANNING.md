@@ -184,3 +184,35 @@ npm run contract -- draft --repo $repo --module service --rules .local/trip-rule
 后续 review、revise、check 和 run 都须携带相同的模块和规则参数。模型仅看到允许纳入计划的路径、参数约束和必填响应字段。缺少独立规则的候选不参与生成。计划绑定源码 SHA、文件行号、规则编号及规则文件内容摘要，任何规则文件变化都会导致旧计划拒绝执行。
 
 本地验证使用 `npm run test:spring`。真实模型联调使用 `node scripts/check-spring.mjs --allow-remote`，仅提交合成的余票查询摘要。首次 DeepSeek V4 Pro 实测生成五个不同查询，人数上限 12 触发负余票错误，修复后全部通过。输入 419、输出 2406，共 2825 个 token。控制器来自临时 Git 仓库，运行对象是独立的本地模拟 HTTP 服务，未构建 Spring 应用，不计入保留项目实验。
+
+## 双版本离线页面测试
+
+适合仓库内可以独立运行的 HTML 页面。安装项目依赖和 Playwright 浏览器后，指定同一个文件在两个提交中的路径。脚本从 Git 读取页面到独立的离线浏览器上下文，禁止依赖后端或加载外部脚本。仅在获准测试的可信仓库中使用。未提交文件的内容不会参与运行。实际比较对象是这两个 HTML 快照，不能推断整个线上系统的状态。
+
+```powershell
+$env:PLAYWRIGHT_CHANNEL = 'msedge'
+npm run page -- inspect --repo $repo --base v1 --target v2 --file quote.html
+```
+
+支持有唯一 ID、无需导航的表单、1 至 8 个具名整数输入、一个有 ID 的提交按钮和有 ID 的 output。每个输入需声明整数上下限，步长为 1。检查时两端控件必须一致。候选控件与缺口记录在 candidates 和 skipped。没有独立规则时允许探索，不能生成可执行计划。当前版本支持业务结果为固定值加各输入整数倍之和的页面，按完整文本比较结果。输出区域必须初始为空，提交后显示最终结果。分步加载、登录、外部 JS 和复杂交互不在本版验证范围。
+
+例如独立需求规定配送费为起步价 10 加每箱 3，在 .local/page-rules.json 中记录如下规则。
+
+```json
+{"rules":[{"id":"DELIVERY-4","form":"quote","output":"amount","constant":10,"coefficients":{"boxes":3}}]}
+```
+
+```powershell
+$pair = @('--repo', $repo, '--base', 'v1', '--target', 'v2', '--file', 'quote.html', '--rules', '.local/page-rules.json')
+npm run page -- inspect @pair
+npm run page -- draft @pair --deepseek --allow-remote
+npm run page -- run @pair --approve $id
+```
+
+先核对 modelPayload 中的表单标识、控件名称、标签文字和允许范围，确认可发送再调用模型。模型只提议输入，程序按页面控件绑定填入、点击和观察步骤，从独立规则计算预期。也可用 `--candidate 文件` 替代模型参数，导入与接口计划相同结构的候选方案。审批前核对 manifest 中每个步骤和预期，再把 draft 返回的 planId 赋给 $id。执行时检查两端提交、内容摘要、表单和规则。每次尝试关闭独立浏览器上下文。
+
+测试结果中 NEW_FAILURE 表示基线通过且目标两次出现相同的错误输出，FIXED 表示基线失败、目标通过。目标失败后复测不一致标记 UNSTABLE，定位、加载或读取失败标记 INCONCLUSIVE。发生未通过或不可判定项时命令退出码为 2。计划、运行和截图分别存于 .local/page-plans、.local/page-runs 和 .local/page-evidence。截图使用 SHA-256 命名，含原始画面，仅留在本机。
+
+`npm run test:page` 新建临时配送费仓库并使用本地候选输入验证。追加 `-- --allow-remote` 后首次缺陷比较使用 DeepSeek V4 Pro 生成输入，修复对照使用固定输入。人工植入的偏差与真实上游错误分开统计。
+
+首次真实模型实验收到 8 条有效输入，覆盖 1 至 8 箱。前 7 条两版均通过，8 箱的独立预期与基线均为 34，目标和复测均为 35。固定的 3 箱、8 箱用例用于另一个提交对的修复对照，8 箱恢复为 34。模型一次生成，接口返回输入 452、输出 2475，共 2927 个 token。该样例用于开发验证，不计入保留项目。
