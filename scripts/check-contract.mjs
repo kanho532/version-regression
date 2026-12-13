@@ -119,6 +119,16 @@ try {
     }
     assert.throws(() => validatePlan({ ...profile, operations: [...profile.operations, ...profile.operations] },
       snapshot.plan), /未覆盖/);
+    const candidate = join(temp, 'candidate.txt');
+    await writeFile(candidate, JSON.stringify(snapshot.plan));
+    const recognized = await cli('check', '--candidate', candidate);
+    assert.equal(recognized.valid, true);
+    assert.equal(recognized.review.source, 'CANDIDATE');
+    assert.deepEqual(recognized.review.cases, snapshot.manifest);
+    await writeFile(candidate, 'bad input');
+    const refused = await cli('check', '--candidate', candidate);
+    assert.equal(refused.valid, false);
+    assert.equal(refused.exit, 2);
     const manifest = await cli('review', '--plan', snapshot.planId);
     assert.equal(manifest.manifestFrozen, true);
     assert.deepEqual(manifest.cases, snapshot.manifest);

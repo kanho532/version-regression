@@ -1,8 +1,26 @@
+import { matches } from './contract-profile.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { validatePlan } from './contract-planner.mjs';
 
 const pointer = name => name.replaceAll('~', '~0').replaceAll('/', '~1');
+
+export function boundaryCoverage(profile, cases) {
+  const boundaries = [];
+  for (const [operation, op] of profile.operations.entries()) {
+    for (const rule of op.query) {
+      for (const value of new Set([rule.minimum, rule.maximum])) {
+        if (value == null || !matches(rule, value)) continue;
+        const caseIds = cases.filter(item => item.operation === operation && item.input[rule.name] === value)
+          .map(item => item.id);
+        boundaries.push({ operation, parameter: rule.name, value, caseIds });
+      }
+    }
+  }
+  const covered = boundaries.filter(b => b.caseIds.length).length;
+  return { total: boundaries.length, covered, ratio: boundaries.length ? covered / boundaries.length : null,
+    boundaries };
+}
 
 export function reviewContract(snapshot, profile) {
   if (snapshot.version !== 1 || !isDeepStrictEqual(snapshot.profile, profile))
@@ -29,9 +47,10 @@ export function reviewContract(snapshot, profile) {
   if (snapshot.manifest && !isDeepStrictEqual(cases, snapshot.manifest))
     throw Error('审核清单已变化，请重新生成计划');
   return { version: 1, manifestFrozen: !!snapshot.manifest, planId: snapshot.planId, parentPlanId: snapshot.parentPlanId,
-    source: snapshot.parentPlanId ? 'REVISION' : 'MODEL', reason: snapshot.reason,
+    source: snapshot.parentPlanId ? 'REVISION' : snapshot.model ? 'MODEL' : 'CANDIDATE', reason: snapshot.reason,
+    attempts: snapshot.attempts, promptHash: snapshot.promptHash,
     objective: plan.objective, model: snapshot.model, usage: snapshot.usage, cases,
-    coverage: { operations: profile.operations.length, cases: cases.length, skipped: profile.skipped ?? [] },
+    coverage: { numericBounds: boundaryCoverage(profile, cases), operations: profile.operations.length, cases: cases.length, skipped: profile.skipped ?? [] },
     limitations: ['仅检查已声明的响应约束', '部署版本尚未核实'] };
 }
 
