@@ -10,7 +10,7 @@ import { root } from './runtime.mjs';
 import { history } from './history.mjs';
 import { repeatResults, comparisonEvidence, compareRuns, explainRun, explainSchedule } from './queries.mjs';
 import { z } from 'zod';
-import { importTests, catalogTests, junitDiff, discoverTests, analyzeVersions, draftPlan, projects, revisions, sourceDiff, projectCatalog, reviseCase } from './analysis-service.mjs';
+import { classOrder, importTests, catalogTests, junitDiff, discoverTests, analyzeVersions, draftPlan, projects, revisions, sourceDiff, projectCatalog, reviseCase } from './analysis-service.mjs';
 import { PlanStore } from './plans.mjs';
 import { runPlan, executionOptions } from './execution-service.mjs';
 import { importDocuments, importIsolatedDocuments } from './surefire.mjs';
@@ -154,10 +154,10 @@ export function workbench() {
         response.end(JSON.stringify({ planId: plan.planId, status: plan.status, items: plan.items, targetSha, schedule: plan.schedule,
           analysis: { baseSha, targetSha, projectId, catalogVersion, analysisId, files, changes, serviceChanges, unboundTypes, diagnostics },
           options: plan.status === 'CONFIRMED' ? await executionOptions(plan) : undefined }));
-      } else if (url.pathname === '/api/catalog-tests') {
+      } else if (url.pathname === '/api/catalog-tests' || url.pathname === '/api/class-order') {
         const args = z.object({ projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/) })
           .strict().parse(Object.fromEntries(url.searchParams));
-        response.end(JSON.stringify(await catalogTests(args)));
+        response.end(JSON.stringify(await (url.pathname === '/api/class-order' ? classOrder : catalogTests)(args)));
       } else if (url.pathname === '/api/catalog') {
         response.end(JSON.stringify(await projectCatalog(url.searchParams.get('projectId'))));
       } else if (url.pathname === '/api/timing') {

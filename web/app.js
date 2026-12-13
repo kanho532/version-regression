@@ -1276,6 +1276,84 @@ byId('case-form').onsubmit = async event => {
   }
 };
 
+function classOrderPanel({ projectId, baseSha, targetSha }) {
+  const panel = element('details', null, 'class-order');
+  const version = element('select');
+  version.setAttribute('aria-label', '集成排序版本');
+  version.add(new Option('目标版 · ' + targetSha.slice(0, 10), targetSha));
+  version.add(new Option('基线版 · ' + baseSha.slice(0, 10), baseSha));
+  const body = element('div');
+  body.setAttribute('aria-live', 'polite');
+  panel.append(element('summary', '类集成测试排序'), version, body);
+  const cache = new Map();
+  async function showOrder() {
+    const sha = version.value;
+    body.textContent = '正在读取生产类依赖图…';
+    try {
+      if (!cache.has(sha)) cache.set(sha, query('/api/class-order?' + new URLSearchParams({ projectId, sha })));
+      const data = await cache.get(sha);
+      if (version.value !== sha) return;
+      const filter = element('input');
+      filter.type = 'search';
+      filter.placeholder = '按类名筛选，保留所在组';
+      filter.setAttribute('aria-label', '筛选集成组');
+      filter.onkeydown = event => { if (event.key === 'Enter') event.preventDefault(); };
+      const mode = element('select');
+      mode.setAttribute('aria-label', '集成组范围');
+      mode.add(new Option('全部集成组', 'all'));
+      mode.add(new Option('仅循环依赖组', 'cycles'));
+      const list = element('div');
+      const labels = { SINGLE: '独立成组', EXACT: '精确排序', GREEDY: '贪心排序', LEXICAL: '字典序回退' };
+      const pending = new Map();
+      for (const edge of data.pending) {
+        if (!pending.has(edge.from)) pending.set(edge.from, []);
+        pending.get(edge.from).push(edge);
+      }
+      function draw() {
+        const term = filter.value.trim().toLowerCase();
+        list.replaceChildren();
+        let position = 1;
+        for (const [index, group] of data.groups.entries()) {
+          const first = position;
+          position += group.order.length;
+          if (mode.value === 'cycles' && group.order.length === 1) continue;
+          if (!group.order.some(t => t.toLowerCase().includes(term))) continue;
+          const row = element('details');
+          const edges = group.order.flatMap(t => pending.get(t) ?? []);
+          row.append(element('summary', '第 ' + (index + 1) + ' 组 · ' + labels[group.algorithm] + ' · ' +
+            group.order.length + ' 个类型 · 待处理 ' + edges.length + ' 条 · ' + group.order[0]));
+          const types = element('ol');
+          types.start = first;
+          for (const type of group.order) types.append(element('li', type));
+          row.append(types);
+          for (const e of edges) row.append(element('p', e.from + ' → ' + e.to + ' · ' + e.kind + ' · ' + e.path + ':' + e.line));
+          row.open = Boolean(term);
+          list.append(row);
+        }
+        if (!list.children.length) list.append(element('p', '没有匹配的集成组。'));
+      }
+      filter.oninput = mode.onchange = draw;
+      body.replaceChildren(element('code', data.sha), element('p', data.classes + ' 个类型 · ' + data.dependencies +
+        ' 条依赖 · ' + data.cycles + ' 个循环组'), element('p', '指向后续类型的依赖　字典序 ' + data.lexicalCost +
+        ' → 集成顺序 ' + data.cost + '。仅供类集成规划，不改变用例执行顺序。'));
+      if (data.diagnostics.length) {
+        const warnings = element('details');
+        warnings.append(element('summary', '分析诊断 ' + data.diagnostics.length + ' 条，依赖图可能不完整'));
+        for (const message of data.diagnostics) warnings.append(element('p', message));
+        body.append(warnings);
+      }
+      body.append(filter, mode, list);
+      draw();
+    } catch (error) {
+      cache.delete(sha);
+      if (sha === version.value) body.textContent = error.message;
+    }
+  }
+  panel.ontoggle = () => { if (panel.open) showOrder(); };
+  version.onchange = showOrder;
+  return panel;
+}
+
 function renderReview(result) {
   draft = result.draft;
   const { baseSha, targetSha, changes, unboundTypes, diagnostics } = result.analysis;
@@ -1286,6 +1364,7 @@ function renderReview(result) {
   if (unboundTypes.length) summary.append(element('p', '未直接绑定用例　' + unboundTypes.join('、')));
   serviceEvidence(summary, result.analysis.serviceChanges);
   summary.append(methodPanel(changes, true));
+  if (result.analysis.projectId) summary.append(classOrderPanel(result.analysis));
   const issues = [...diagnostics.base, ...diagnostics.target];
   if (issues.length || diagnostics.outsideJavaScope.length) {
     summary.append(element('p', '解析诊断 ' + issues.length + ' 条，范围外文件 ' +

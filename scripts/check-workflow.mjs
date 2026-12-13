@@ -224,6 +224,29 @@ try {
   assert.ok(await selects.first().isDisabled());
   assert.equal(await selects.first().inputValue(), test);
   assert.match(await commands.first().textContent(), new RegExp('^npm run maven:plan -- [a-f0-9]{64} --execute ' + target + '$'));
+  writeFileSync(join(repo, 'src/main/java/demo/order/Cycle.java'),
+    'package demo.order; class First { Second b; } class Second { First a; }');
+  git(repo, 'add', 'src/main/java/demo/order/Cycle.java');
+  git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Add integration cycle');
+  await page.keyboard.press('Escape');
+  await page.locator('#workflow').waitFor({ state: 'hidden' });
+  const cycleSha = git(repo, 'rev-parse', 'HEAD').trim();
+  await click('新建分析');
+  await page.locator('#base').fill(helperSha);
+  await page.locator('#target').fill(cycleSha);
+  await click('生成推荐计划');
+  const integration = page.locator('#choices .class-order');
+  await integration.getByText('类集成测试排序').click();
+  await integration.getByText(cycleSha, { exact: true }).waitFor();
+  await integration.getByLabel('集成组范围').selectOption('cycles');
+  await integration.getByLabel('筛选集成组').fill('First');
+  await integration.getByText(/精确排序.*待处理 1 条/).waitFor();
+  await integration.getByText(/First → demo.order.Second.*Cycle.java:1/).waitFor();
+  assert.equal(await integration.locator('li').count(), 2);
+  await integration.getByLabel('集成排序版本').selectOption(helperSha);
+  await integration.getByText(helperSha, { exact: true }).waitFor();
+  await integration.getByLabel('集成组范围').selectOption('cycles');
+  await integration.getByText('没有匹配的集成组。').waitFor();
   assert.deepEqual(errors, []);
   console.log('Web analysis, manual adjustment, confirmation and real browser execution passed:', run.runId);
 } finally {

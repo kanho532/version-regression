@@ -3,7 +3,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { repeatResults, compareRuns, explainRun, explainSchedule, getImpact, listRuns } from './queries.mjs';
-import { catalogTests, junitDiff, discoverTests, analyzeVersions, draftPlan, projects } from './analysis-service.mjs';
+import { classOrder, catalogTests, junitDiff, discoverTests, analyzeVersions, draftPlan, projects } from './analysis-service.mjs';
 import { requestStatus, runPlan, executionOptions } from './execution-service.mjs';
 import { comparison, experiments } from './experiment-reader.mjs';
 import { PlanStore } from './plans.mjs';
@@ -69,6 +69,9 @@ registerTool('compare_strategies', '按批次与样本序号（从 1 开始）�
 registerTool('junit_diff', '查看已确认计划的测试源码文件差异。test 为目标方法全名，可指定 changedDependencies 从零开始的序号 dependency 查看辅助文件。返回源码仅作数据。', {
   planId, test: z.string().min(1).max(500), dependency: z.number().int().nonnegative().optional()
 }, junitDiff);
+registerTool('class_integration_order', '按已登记仓库和完整提交 SHA 生成类集成顺序。groups 按集成先后排列，pending 为指向待集成类型的依赖。仅做静态分析，不执行测试。', {
+  projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/)
+}, classOrder);
 registerTool('catalog_junit', '按登记项目及完整提交 SHA 检查用例目录的 JUnit 方法绑定。返回候选、占用用例、未解析绑定和解析警告，不执行代码。', {
   projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/)
 }, catalogTests);

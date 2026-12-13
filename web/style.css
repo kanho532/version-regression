@@ -145,3 +145,7 @@ header div { flex-wrap:wrap; }
 .repeat-results, .repeat-results button { max-width:100%; overflow-wrap:anywhere; white-space:normal; }
 
 .upstream-proof, .upstream-proof code { overflow-wrap:anywhere; white-space:normal; }
+
+.class-order { overflow-wrap:anywhere; }
+.class-order input, .class-order select { max-width:100%; margin:6px 6px 6px 0; }
+.class-order ol { padding-left:3em; }

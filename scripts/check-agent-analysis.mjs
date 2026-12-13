@@ -29,6 +29,15 @@ try {
   assert.equal(rejected.isError, true);
   const analysis = await call('analyze_versions', request);
   assert.equal(analysis.targetSha, git(repo, 'rev-parse', 'defect').trim());
+  const args = { projectId: 'order', sha: analysis.targetSha };
+  const order = await call('class_integration_order', args);
+  assert.equal(order.sha, args.sha);
+  const names = order.groups.flatMap(g => g.order);
+  const policy = names.indexOf('demo.order.DiscountPolicy');
+  assert.ok(policy >= 0 && names.indexOf('demo.order.CheckoutService') > policy);
+  for (const bad of [{ ...args, sha: 'HEAD' }, { ...args, projectId: 'unknown' }]) {
+    assert.equal((await client.callTool({ name: 'class_integration_order', arguments: bad })).isError, true);
+  }
   const audit = await call('catalog_junit', { projectId: 'order', sha: analysis.targetSha });
   assert.equal(audit.methods.length, 3);
   assert.deepEqual(audit.methods.find(m => m.test.endsWith('#availableStock')).targets.map(t => t.type),

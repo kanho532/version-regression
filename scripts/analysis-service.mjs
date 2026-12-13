@@ -1,3 +1,4 @@
+import { integrationOrder } from './integration-order.mjs';
 import { dependencyEvidence, sourceCheck, testIndex } from './test-source.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -120,6 +121,18 @@ async function scanTests(repo, sha) {
   const result = JSON.parse(stdout);
   if (result.sha !== sha) throw Error('测试源码版本不符');
   return result;
+}
+
+export async function classOrder({ projectId, sha }) {
+  if (!/^[a-f0-9]{40}$/.test(sha)) throw Error('需要完整的提交 SHA');
+  const project = await registered(projectId);
+  const repo = await realpath(resolve(root, project.repo));
+  await realpath(join(repo, '.git'));
+  const { stdout } = await execute(java, ['-jar', join(root, 'target/version-regression.jar'), '--graph', repo, sha],
+    { cwd: root, windowsHide: true, timeout: 300000, maxBuffer: 128 * 1024 * 1024 });
+  const graph = JSON.parse(stdout);
+  if (graph.sha !== sha) throw Error('类依赖图版本不符');
+  return { projectId, ...integrationOrder(graph) };
 }
 
 export async function catalogTests({ projectId, sha }) {
