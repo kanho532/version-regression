@@ -1,4 +1,8 @@
-import { readFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { portablePresentation } from './portable.mjs';
+import { readFile, mkdtemp, unlink, rmdir } from 'node:fs/promises';
 import { renderIntegrationReport, renderReplayReport } from './report.mjs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -117,6 +121,46 @@ async function checkReplay(page, batch) {
   console.log('Verified replay cohorts, strategy metrics, method filters and narrow viewport.');
 }
 
+async function checkPortable(browser, page) {
+  const pending = page.waitForEvent('download');
+  await page.getByText('下载单文件交互演示').click();
+  const download = await pending;
+  assert.equal(download.suggestedFilename(), 'version-regression.html');
+  const dir = await mkdtemp(join(tmpdir(), 'portable-demo-'));
+  const file = join(dir, '答辩 演示.html');
+  await download.saveAs(file);
+  const context = await browser.newContext({ offline: true });
+  try {
+    assert.equal(await readFile(file, 'utf8'), portablePresentation());
+    const demo = await context.newPage();
+    demo.setDefaultTimeout(6000);
+    const errors = [];
+    demo.on('pageerror', e => errors.push(e.message));
+    demo.on('request', r => { if (/^https?:/.test(r.url())) errors.push(r.url()); });
+    await demo.goto(pathToFileURL(file).href);
+    await demo.locator('.replay-matrix').waitFor();
+    await demo.getByLabel('测试方法来源').selectOption('old');
+    assert.match(await demo.locator('.repair-chart').textContent(), /39 个方法.*召回率 —/);
+    async function report(expected) {
+      const saved = demo.waitForEvent('download');
+      await demo.locator('#metrics a[download]').click();
+      assert.equal(await readFile(await (await saved).path(), 'utf8'), expected);
+    }
+    await report(renderReplayReport());
+    await demo.getByRole('link', { name: /类集成排序/ }).click();
+    await demo.reload();
+    await demo.getByLabel('证明环项目').selectOption('gson');
+    assert.equal(await demo.locator('.proof-detail .pending-edge').count(), 1);
+    await report(renderIntegrationReport());
+    assert.deepEqual(errors, []);
+    console.log('Verified file-based offline demo, navigation and both embedded downloads.');
+  } finally {
+    await context.close();
+    await unlink(file);
+    await rmdir(dir);
+  }
+}
+
 async function checkPresentation(browser) {
   const server = workbench({ reportsOnly: true });
   server.listen(0, '127.0.0.1');
@@ -129,6 +173,7 @@ async function checkPresentation(browser) {
   try {
     await page.goto('http://127.0.0.1:' + server.address().port);
     await page.locator('.replay-matrix').waitFor();
+    await checkPortable(browser, page);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.getByRole('link', { name: /类集成排序/ }).click();
     await page.locator('.proof-detail').waitFor();

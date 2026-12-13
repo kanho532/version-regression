@@ -16,6 +16,16 @@ npm run demo:browser
 
 Windows 若已经安装 Microsoft Edge，可用 `$env:PLAYWRIGHT_CHANNEL = 'msedge'` 后执行 `npm run demo:browser`。此时使用 Edge 的 Chromium 引擎，浏览器实际版本写入结果。
 
+## 单文件离线答辩
+
+在已安装依赖的开发机运行 `npm run export:demo -- ../version-regression.html`，或在只读演示页点击「下载单文件交互演示」。命令行只创建新文件。将生成的 HTML 复制到答辩电脑，用支持 JavaScript 的现代浏览器直接打开。无需安装 Node.js、Java 或启动本地服务。
+
+- 「真实缺陷回放」可查看 LANG-1852 的四组交叉验证，切换测试来源，核对六个失败转通过的方法。
+- 「类集成排序」可对照 Commons Lang 和 Gson 的成本变化，并按环编号检查依赖方向。
+- 两页都能在断网时下载完整静态报告。上游 GitHub 链接需要网络。演示仅嵌入仓库内置样本，不包含本机运行历史、项目登记和个人目录。
+
+导出阶段会检查实验记录并重算排序成本。打开文件仅展示已保存的结果。运行 `npm run test:replay-ui` 可验证下载、断网打开、交互和报告内容一致性。
+
 ## 答辩启动
 
 完成安装后运行 `npm run present`。通过八项检查后，终端会打印工作台地址。默认只在本机 127.0.0.1 的 4173 端口监听，也可以设置 PORT。若端口已占用，工作台改用系统分配的空闲端口，原服务保持运行。以终端输出的实际地址为准，按 Ctrl+C 停止服务。
