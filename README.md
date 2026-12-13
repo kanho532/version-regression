@@ -16,6 +16,16 @@ npm run demo:browser
 
 Windows 若已经安装 Microsoft Edge，可用 `$env:PLAYWRIGHT_CHANNEL = 'msedge'` 后执行 `npm run demo:browser`。此时使用 Edge 的 Chromium 引擎，浏览器实际版本写入结果。
 
+## 答辩启动
+
+完成安装后运行 `npm run present`。通过八项检查后，终端会打印工作台地址。默认只在本机 127.0.0.1 的 4173 端口监听，也可以设置 PORT。若端口已占用，工作台改用系统分配的空闲端口，原服务保持运行。以终端输出的实际地址为准，按 Ctrl+C 停止服务。
+
+- `npm run present -- --check` 仅检查环境，完成后退出。
+- `npm run present -- --reports` 只检查两份内置报告的生成条件，随后启动工作台。进入「实验对比」查看真实修复回放和类集成实验。此模式跳过 Java、Maven 和浏览器检查，仍是完整工作台，未验证现场构建及真实执行能力。
+- `npm run test:present` 在回环地址临时占用一个端口，核对自动切换、原服务和两个实验接口。
+
+启动器只为当前进程及其子进程设置环境。优先保留显式 JAVA_HOME 和 PLAYWRIGHT_CHANNEL。未设置 JAVA_HOME 时尝试从 PATH 中的 javac 定位 JDK。PATH 缺少 Maven 时尝试项目内 .local/tools/apache-maven-3.9.11/bin。Windows 未安装 Playwright 默认 Chromium 且发现 Edge 时使用 msedge。启动器不会下载依赖或修改系统配置。
+
 ## 答辩前环境自检
 
 完成依赖安装和 Java 打包后运行 npm run doctor。自检依次核对 Node.js、两份内置离线报告、Git、Java 与编译器主版本、Maven、订单示例的真实双版本推荐、临时工作台接口以及 Playwright 离线渲染。检查失败时打印修复建议，继续检查其他项目并最终返回退出码 1。自检在 .local/fixtures 生成独立的订单示例仓库，不改动已登记项目，不安装依赖。
