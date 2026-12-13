@@ -19,3 +19,22 @@ export function browserReplay(data = JSON.parse(readFileSync(
   }
   return { browser: data.browser, runs: data.runs.map(({ label, cases, path }) => ({ label, cases, path })) };
 }
+
+export function inspectBrowserReplay({ caseId }) {
+  const { browser, runs } = browserReplay();
+  const cases = runs[0].cases.filter(item => !caseId || item.caseId === caseId).map(item => {
+    let previous;
+    const stages = runs.map(run => {
+      const { status, assertions } = run.cases.find(entry => entry.caseId === item.caseId);
+      const transition = previous == null ? 'BASELINE'
+        : status === 'FAIL' ? (previous === 'FAIL' ? 'STILL_FAILING' : 'NEW_FAILURE')
+          : (previous === 'FAIL' ? 'FIXED' : 'STILL_PASSING');
+      previous = status;
+      const api = assertions.find(entry => entry.field === 'apiTotalCents');
+      return { label: run.label, status, transition, assertions, deltaCents: api.actual - api.expected,
+        ...(item.caseId === 'TC-ROUND' ? { path: run.path } : {}) };
+    });
+    return { caseId: item.caseId, stages };
+  });
+  return { source: 'REFERENCE', injectedDefect: true, browser, cases };
+}

@@ -1,3 +1,4 @@
+import { inspectBrowserReplay } from './browser-replay.mjs';
 import { integrationBenchmarks } from './integration-benchmarks.mjs';
 import { replayView } from '../web/replay-view.js';
 import { readReplay } from './verified-replay.mjs';
@@ -28,6 +29,9 @@ function registerTool(name, description, inputSchema, query, readOnlyHint = true
 
 const revision = z.string().trim().min(1).max(256);
 const requestId = z.string().trim().min(1).max(128);
+registerTool('inspect_browser_replay', '查询人为注入舍入缺陷的订单 Playwright 快照。按相邻阶段判断新增失败、重复失败和修复。deltaCents 为接口实测减预期，单位为分。仅 TC-ROUND 提供调用链。不会启动测试。', {
+  caseId: z.enum(['TC-ROUND', 'TC-NORMAL']).optional()
+}, inspectBrowserReplay);
 registerTool('compare_runs', '按基线到目标顺序比较同一范围与执行器的两次运行，分别统计新增失败、持续失败、修复、持续通过和不可比较项。', {
   baseRun: z.string().min(1), targetRun: z.string().min(1)
 }, compareRuns);

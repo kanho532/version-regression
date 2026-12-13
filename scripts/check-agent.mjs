@@ -9,9 +9,24 @@ const transport = new StdioClientTransport({ command: process.execPath, args: [j
 await client.connect(transport);
 try {
   const { tools } = await client.listTools();
-  for (const name of ['inspect_integration_benchmark', 'inspect_repair_replay', 'measured_timing', 'explain_schedule', 'list_plans', 'list_runs', 'repeat_results', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies', 'execution_options']) {
+  for (const name of ['inspect_browser_replay', 'inspect_integration_benchmark', 'inspect_repair_replay', 'measured_timing', 'explain_schedule', 'list_plans', 'list_runs', 'repeat_results', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies', 'execution_options']) {
     assert.ok(tools.some(tool => tool.name === name && tool.annotations.readOnlyHint));
   }
+  const checkout = args => client.callTool({ name: 'inspect_browser_replay', arguments: args });
+  const evidence = (await checkout({})).structuredContent;
+  assert.equal(evidence.source, 'REFERENCE');
+  assert.equal(evidence.injectedDefect, true);
+  const [round, normal] = evidence.cases;
+  assert.deepEqual(round.stages.map(s => [s.label, s.transition, s.deltaCents]), [
+    ['baseline', 'BASELINE', 0], ['defect-first', 'NEW_FAILURE', 1],
+    ['defect-repeat', 'STILL_FAILING', 1], ['fixed', 'FIXED', 0]
+  ]);
+  assert.equal(round.stages[1].assertions[0].actual, '0.10');
+  assert.equal(round.stages[1].path.at(-1), 'demo.order.DiscountPolicy');
+  assert.ok(normal.stages.every(s => s.status === 'PASS' && !s.path));
+  assert.deepEqual((await checkout({ caseId: 'TC-NORMAL' })).structuredContent.cases, [normal]);
+  assert.equal((await checkout({ caseId: 'TC-STOCK' })).isError, true);
+  console.log('Verified injected checkout regression and repair over MCP.');
   const benchmark = args => client.callTool({ name: 'inspect_integration_benchmark', arguments: args });
   const projects = (await benchmark({})).structuredContent.projects;
   assert.deepEqual(projects.map(p => [p.cost, p.cycleCount, p.gap]), [[115, 115, 0], [32, 32, 0]]);
