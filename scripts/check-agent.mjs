@@ -9,9 +9,27 @@ const transport = new StdioClientTransport({ command: process.execPath, args: [j
 await client.connect(transport);
 try {
   const { tools } = await client.listTools();
-  for (const name of ['measured_timing', 'explain_schedule', 'list_plans', 'list_runs', 'repeat_results', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies', 'execution_options']) {
+  for (const name of ['inspect_repair_replay', 'measured_timing', 'explain_schedule', 'list_plans', 'list_runs', 'repeat_results', 'get_impact', 'explain_run', 'list_experiments', 'compare_strategies', 'execution_options']) {
     assert.ok(tools.some(tool => tool.name === name && tool.annotations.readOnlyHint));
   }
+  const inspect = args => client.callTool({ name: 'inspect_repair_replay', arguments: args });
+  const replay = (await inspect({})).structuredContent;
+  assert.equal(replay.source, 'REFERENCE');
+  assert.equal(replay.total, 45);
+  assert.equal(replay.rows.length, 6);
+  assert.ok(replay.rows.every(m => m.failed && m.selected && m.added));
+  assert.equal(replay.metrics.find(m => m.strategy === 'dual3').reduction, 0.6);
+  const old = (await inspect({ cohort: 'old', strategy: 'file', filter: 'excluded' })).structuredContent;
+  assert.equal(old.total, 39);
+  assert.equal(old.rows.length, 27);
+  assert.ok(old.metrics.every(m => m.recall === null));
+  const all = (await inspect({ cohort: 'old', strategy: 'full', filter: 'excluded' })).structuredContent;
+  assert.equal(all.rows.length, 0);
+  assert.deepEqual(all.metrics, old.metrics);
+  const added = (await inspect({ cohort: 'added', filter: 'selected' })).structuredContent;
+  assert.ok(added.metrics.every(m => m.precision === 1 && m.recall === 1 && m.reduction === 0));
+  assert.equal((await inspect({ cohort: 'invalid' })).isError, true);
+  console.log('Verified reference replay evidence, filters and undefined recall over MCP.');
   const timing = args => client.callTool({ name: 'measured_timing', arguments: args });
   assert.equal((await timing({ id: '../plans' })).isError, true);
   if (process.argv[2]?.startsWith('order-')) {

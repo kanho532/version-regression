@@ -15,6 +15,11 @@ async function checkReplay(page, batch) {
   assert.equal(await details.locator('code').count(), 0);
   await page.getByLabel('查看方法范围').selectOption('excluded');
   assert.equal(await details.locator('code').count(), 27);
+  await page.getByLabel('明细推荐策略').selectOption('full');
+  assert.equal(await details.locator('code').count(), 0);
+  await page.getByLabel('明细推荐策略').selectOption('file');
+  assert.equal(await details.locator('code').count(), 27);
+  assert.match(await chart.textContent(), /39 个方法.*召回率 —/);
   await page.getByLabel('测试方法来源').selectOption('added');
   await page.getByLabel('查看方法范围').selectOption('selected');
   assert.equal(await details.locator('code').count(), 6);

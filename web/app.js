@@ -1,3 +1,4 @@
+import { replayView } from './replay-view.js';
 import { compareIntegration } from './integration-diff.js';
 const byId = id => document.getElementById(id);
 const names = { PASS: '通过', FAIL: '断言失败', ERROR: '执行错误', INCOMPLETE: '不完整',
@@ -1842,39 +1843,37 @@ function renderReplay({ issue, runs, methods, suite }) {
   group.add(new Option('全部修复版方法', 'all'));
   group.add(new Option('基线已有同名方法', 'old'));
   group.add(new Option('修复提交新增方法', 'added'));
+  const strategyChoice = element('select');
+  strategyChoice.setAttribute('aria-label', '明细推荐策略');
+  for (const key of ['dual3', 'file', 'full']) strategyChoice.add(new Option('明细 · ' + strategies[key], key));
   const filter = element('select');
   filter.setAttribute('aria-label', '查看方法范围');
-  for (const [key, label] of Object.entries({ failed: '失败转通过', selected: '双版本入选', excluded: '双版本未选', all: '全部方法' })) {
+  for (const [key, label] of Object.entries({ failed: '失败转通过', selected: '策略入选', excluded: '策略未选', all: '全部方法' })) {
     filter.add(new Option(label, key));
   }
   const chart = element('div', null, 'repair-chart');
   const details = element('div', null, 'repair-details');
   const controls = element('div', null, 'selectors');
-  controls.append(group, filter);
+  controls.append(group, strategyChoice, filter);
   const legend = element('p', '橙色为入选且失败转通过，青色为入选且两版通过，灰色为未选。');
   const caveat = element('p', '使用修复版测试分别验证两版生产代码。6 个失败方法均为修复时新增。文件映射与双版本策略的选择相同。', 'mismatch');
   metrics.replaceChildren(heading, note, caveat, controls, chart, legend, details);
   function draw() {
-    const pool = methods.filter(m => group.value === 'all' || m.added === (group.value === 'added'));
-    const fixes = pool.filter(m => m.failed).length;
-    chart.replaceChildren(element('strong', pool.length + ' 个方法 · 修复前失败 ' + fixes + ' · 修复后失败 0'));
-    for (const key of ['full', 'file', 'dual3']) {
-      const chosen = pool.filter(m => key === 'full' || (key === 'file' ? m.file : m.selected));
-      const hits = chosen.filter(m => m.failed).length;
+    const { total, fixes, rows, metrics: scores } = replayView(methods, { cohort: group.value, strategy: strategyChoice.value, filter: filter.value });
+    chart.replaceChildren(element('strong', total + ' 个方法 · 修复前失败 ' + fixes + ' · 修复后失败 0'));
+    for (const { strategy, selected, hits, recall, precision, reduction } of scores) {
       const line = element('div', null, 'repair-line');
       const bar = element('div', null, 'repair-bar');
       bar.setAttribute('aria-hidden', 'true');
-      for (const count of [hits, chosen.length - hits]) {
+      for (const count of [hits, selected - hits]) {
         const part = element('span');
-        part.style.width = count / pool.length * 100 + '%';
+        part.style.width = count / total * 100 + '%';
         bar.append(part);
       }
-      line.append(element('b', strategies[key]), bar, element('span', chosen.length + ' / ' + pool.length));
-      chart.append(line, element('small', '命中 ' + hits + ' · 召回率 ' + percent(fixes ? hits / fixes : null) +
-        ' · 精确率 ' + percent(chosen.length ? hits / chosen.length : null) +
-        ' · 数量减少 ' + percent((pool.length - chosen.length) / pool.length)));
+      line.append(element('b', strategies[strategy]), bar, element('span', selected + ' / ' + total));
+      chart.append(line, element('small', '命中 ' + hits + ' · 召回率 ' + percent(recall) +
+        ' · 精确率 ' + percent(precision) + ' · 数量减少 ' + percent(reduction)));
     }
-    const rows = pool.filter(m => filter.value === 'all' || (filter.value === 'excluded' ? !m.selected : m[filter.value]));
     details.replaceChildren(element('strong', '测试明细 · ' + rows.length));
     if (!fixes) details.append(element('p', '这组方法没有失败转通过的记录，召回率无定义。'));
     for (const method of rows) {
@@ -1884,6 +1883,6 @@ function renderReplay({ issue, runs, methods, suite }) {
       details.append(item);
     }
   }
-  group.onchange = filter.onchange = draw;
+  group.onchange = strategyChoice.onchange = filter.onchange = draw;
   draw();
 }
