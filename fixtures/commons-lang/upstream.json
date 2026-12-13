@@ -1,0 +1,91 @@
+[
+  {
+    "issue": "LANG-1848",
+    "suite": "org.apache.commons.lang3.ClassUtilsTest",
+    "method": "testGetClassNormalizesPrimitiveNames",
+    "runs": [
+      {
+        "sha": "dcd9349915afdf047380c96a52323b53d33f2473",
+        "started": 412,
+        "passed": 409,
+        "failed": 3,
+        "skipped": 0,
+        "aborted": 0,
+        "testSetHash": "af45f3854b6f2abed90b52e91ce44a996c263ac73b09eab1bf289e31d3dd7447",
+        "failedIds": [
+          "[engine:junit-jupiter]/[class:org.apache.commons.lang3.ClassUtilsTest]/[test-template:testGetClassNormalizesPrimitiveNames(java.lang.String)]/[test-template-invocation:#1]",
+          "[engine:junit-jupiter]/[class:org.apache.commons.lang3.ClassUtilsTest]/[test-template:testGetClassNormalizesPrimitiveNames(java.lang.String)]/[test-template-invocation:#2]",
+          "[engine:junit-jupiter]/[class:org.apache.commons.lang3.ClassUtilsTest]/[test-template:testGetClassNormalizesPrimitiveNames(java.lang.String)]/[test-template-invocation:#3]"
+        ]
+      },
+      {
+        "sha": "a5e539db7869b7e985eed6e0cdd09883d11569f5",
+        "started": 412,
+        "passed": 412,
+        "failed": 0,
+        "skipped": 0,
+        "aborted": 0,
+        "testSetHash": "af45f3854b6f2abed90b52e91ce44a996c263ac73b09eab1bf289e31d3dd7447",
+        "failedIds": []
+      }
+    ]
+  },
+  {
+    "issue": "LANG-1844",
+    "suite": "org.apache.commons.lang3.text.StrBuilderTest",
+    "method": "testAsReader",
+    "runs": [
+      {
+        "sha": "d2e2296755d6b659677d58616d4eaf0432fda8d6",
+        "started": 94,
+        "passed": 93,
+        "failed": 1,
+        "skipped": 0,
+        "aborted": 0,
+        "testSetHash": "4ef56435bb364813c764af3ec58f1266dafcc49af6b39a22956ef44b46affbc1",
+        "failedIds": [
+          "[engine:junit-jupiter]/[class:org.apache.commons.lang3.text.StrBuilderTest]/[method:testAsReader()]"
+        ]
+      },
+      {
+        "sha": "618ab31f8e0d306d69ac75459866b213b6efb4fb",
+        "started": 94,
+        "passed": 94,
+        "failed": 0,
+        "skipped": 0,
+        "aborted": 0,
+        "testSetHash": "4ef56435bb364813c764af3ec58f1266dafcc49af6b39a22956ef44b46affbc1",
+        "failedIds": []
+      }
+    ]
+  },
+  {
+    "issue": "LANG-1849",
+    "suite": "org.apache.commons.lang3.ValidateTest",
+    "method": "shouldReportIndexOfNullElementAfterNonNullElements",
+    "runs": [
+      {
+        "sha": "8a088212813d20fb53be84da750406cf7f002c7a",
+        "started": 215,
+        "passed": 214,
+        "failed": 1,
+        "skipped": 0,
+        "aborted": 0,
+        "testSetHash": "b53bf54b251d3e1763b8de237c98651851fff98db69541a98fc185f27d48b86b",
+        "failedIds": [
+          "[engine:junit-jupiter]/[class:org.apache.commons.lang3.ValidateTest]/[nested-class:NoNullElements]/[nested-class:WithCollection]/[nested-class:WithoutMessage]/[method:shouldReportIndexOfNullElementAfterNonNullElements()]"
+        ]
+      },
+      {
+        "sha": "3d8a53a41ab739fdac6cab1e82167062f9cb2b77",
+        "started": 215,
+        "passed": 215,
+        "failed": 0,
+        "skipped": 0,
+        "aborted": 0,
+        "testSetHash": "b53bf54b251d3e1763b8de237c98651851fff98db69541a98fc185f27d48b86b",
+        "failedIds": []
+      }
+    ]
+  }
+]

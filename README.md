@@ -559,3 +559,17 @@ npm run test:lang
 | 双版本三层 | 14 | 3/3 | 22.2% |
 
 LANG-1844 修改了内部类 StrBuilderReader 的 skip。用例绑定外层 StrBuilder，直接类匹配漏选。基线 StrBuilder.java 第 1496 行存在外层到内部类的类型引用，一层传播即可命中。文件匹配也能命中，因为两者位于同一个文件。LANG-1848 中，StringUtils 经 ArrayUtils 关联 ClassUtils，两层传播扩大了复测范围，但 trim 的结果保持不变。每个样本两侧各有 105 条分析诊断，另有一项测试文件变更位于生产图范围外。该小样本中，文件匹配在覆盖所有修复项的策略中选中最少，尚不能证明双版本策略对其他项目也有相同表现。
+
+#### 用上游 JUnit 测试交叉验证
+
+完成 experiment:lang 后，保留生成的 classes 目录，运行 `npm run test:lang-upstream -- lang-XXXXXX`，将占位符替换为实际批次编号。若使用自定义仓库，在编号后追加仓库路径。首次运行从 Maven Central 获取 JUnit Console 1.12.2 和 Pioneer 2.3.0，校验 SHA-256。只在可信批次上运行，脚本会执行上游测试和本地编译产物。
+
+每对版本使用修复提交中的测试源码，编译一次，分别链接父提交和修复提交的生产类。按完整测试类启动 Jupiter，核对 XML 中的执行标识集合、失败方法、跳过数及中止数。日志和 XML 位于批次内的 upstream-* 目录。[实测摘要](fixtures/commons-lang/upstream.json)记录了提交、标识集合摘要和失败实例。
+
+| 修复 | 上游测试类 | 每侧执行次数 | 修复前失败 | 修复后失败 |
+| --- | --- | ---: | ---: | ---: |
+| LANG-1848 | ClassUtilsTest | 412 | 3 | 0 |
+| LANG-1844 | StrBuilderTest | 94 | 1 | 0 |
+| LANG-1849 | ValidateTest | 215 | 1 | 0 |
+
+共 721 对执行实例，包含参数化和嵌套测试。LANG-1848 的三次失败是同一方法的三个输入。三个类的结果均支持对应修复，未运行其余上游测试类。这组证据用于交叉验证，不参与前述六个检查的选测指标计算。
