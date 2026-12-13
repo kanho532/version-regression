@@ -737,3 +737,17 @@ MCP 工具 list_java_modules 接收 projectId、revision 和可选的 base，返
 运行 npm run test:resource-plan 可复现实验，环境要求与 test:module-plan 相同。临时订单仓库用常量拼接出 stock.txt，两个版本仅将该文件中的库存值从 12 改为 11。未识别读取关系时没有推荐。加入读取关系后，库存服务和间接调用它的订单服务器分别关联库存、折扣用例。基线两条均通过，目标版库存断言预期 12、实际 11，折扣用例仍通过。这是人为注入的配置缺陷，说明静态推荐的影响范围可能包含行为未改变的用例。
 
 npm run test:module-analysis 还会检查模块内资源的新增和删除、动态路径以及自定义同名方法。
+
+### 真实修复回放 LANG-1852
+
+[Apache Commons Lang 上游修复](https://github.com/apache/commons-lang/commit/58a253f05815a7420f434d210e5148274fe97e94) 统一了 DiffBuilder 对空字段名的检查。基线为其父提交 5cf3a0b6aa247ade624a5df0735b3b0f40c5d661。实验从修复版 DiffBuilderTest 自动发现并绑定 45 个方法，在查看运行结果之前生成推荐。测试只编译一次，分别加载两版生产类执行完整测试类，通过 JUnit 唯一标识集合的 SHA-256 核对测试集合。
+
+| 策略 | 入选方法 | 命中修复 | 召回率 | 精确率 | 数量减少 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 全部方法 | 45 | 6 | 100% | 13.33% | 0% |
+| 文件级 | 18 | 6 | 100% | 33.33% | 60% |
+| 双版本三层传播 | 18 | 6 | 100% | 33.33% | 60% |
+
+基线 39 条通过、6 条失败，修复版 45 条全部通过。6 条失败均来自修复提交新增的方法。该样本验证了对修复版回归测试的选择能力，无法证明仅使用旧版用例即可发现问题。文件级和双版本策略在该测试类中选择相同，数量减少比例不能直接换算为执行耗时。
+
+运行 npm run test:lang-1852 离线复核 fixtures/commons-lang/lang-1852.json 的方法身份、失败集合和主要指标。完整回放需先构建分析器，在 .local/tools 准备 JUnit Platform Console Standalone 1.12.2 和 JUnit Pioneer 2.3.0，脚本会校验依赖摘要。运行 npm run experiment:lang-1852 -- .local/commons-lang，仓库需包含上述两个提交。完整分析、JUnit XML 和控制台日志保存在本次新建的 .local/lang1852-* 目录。仅对可信上游代码执行回放。

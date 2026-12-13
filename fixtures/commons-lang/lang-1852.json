@@ -1,0 +1,402 @@
+{
+  "issue": "LANG-1852",
+  "suite": "org.apache.commons.lang3.builder.DiffBuilderTest",
+  "runs": [
+    {
+      "sha": "5cf3a0b6aa247ade624a5df0735b3b0f40c5d661",
+      "started": 45,
+      "failed": 6,
+      "failedIds": [
+        "[engine:junit-jupiter]/[class:org.apache.commons.lang3.builder.DiffBuilderTest]/[method:testDiffResultRejectsNullFieldName()]",
+        "[engine:junit-jupiter]/[class:org.apache.commons.lang3.builder.DiffBuilderTest]/[method:testDiffResultRejectsNullFieldNameWhenEmpty()]",
+        "[engine:junit-jupiter]/[class:org.apache.commons.lang3.builder.DiffBuilderTest]/[method:testNullFieldNameWithEqualArrayValues()]",
+        "[engine:junit-jupiter]/[class:org.apache.commons.lang3.builder.DiffBuilderTest]/[method:testNullFieldNameWithEqualObjects()]",
+        "[engine:junit-jupiter]/[class:org.apache.commons.lang3.builder.DiffBuilderTest]/[method:testNullFieldNameWithEqualPrimitiveValues()]",
+        "[engine:junit-jupiter]/[class:org.apache.commons.lang3.builder.DiffBuilderTest]/[method:testNullFieldNameWithObjectValues()]"
+      ],
+      "testSetHash": "7b78b9130fcf57f1e31dba5ba1bccbc2690a7171f02288873b471f12b9d476b8"
+    },
+    {
+      "sha": "58a253f05815a7420f434d210e5148274fe97e94",
+      "started": 45,
+      "failed": 0,
+      "failedIds": [],
+      "testSetHash": "7b78b9130fcf57f1e31dba5ba1bccbc2690a7171f02288873b471f12b9d476b8"
+    }
+  ],
+  "metrics": [
+    {
+      "strategy": "full",
+      "selected": 45,
+      "hits": 6,
+      "recall": 1,
+      "precision": 0.13333333333333333,
+      "reduction": 0
+    },
+    {
+      "strategy": "file",
+      "selected": 18,
+      "hits": 6,
+      "recall": 1,
+      "precision": 0.3333333333333333,
+      "reduction": 0.6
+    },
+    {
+      "strategy": "direct",
+      "selected": 18,
+      "hits": 6,
+      "recall": 1,
+      "precision": 0.3333333333333333,
+      "reduction": 0.6
+    },
+    {
+      "strategy": "target3",
+      "selected": 18,
+      "hits": 6,
+      "recall": 1,
+      "precision": 0.3333333333333333,
+      "reduction": 0.6
+    },
+    {
+      "strategy": "dual1",
+      "selected": 18,
+      "hits": 6,
+      "recall": 1,
+      "precision": 0.3333333333333333,
+      "reduction": 0.6
+    },
+    {
+      "strategy": "dual2",
+      "selected": 18,
+      "hits": 6,
+      "recall": 1,
+      "precision": 0.3333333333333333,
+      "reduction": 0.6
+    },
+    {
+      "strategy": "dual3",
+      "selected": 18,
+      "hits": 6,
+      "recall": 1,
+      "precision": 0.3333333333333333,
+      "reduction": 0.6
+    }
+  ],
+  "methods": [
+    {
+      "method": "testArraysEqual",
+      "added": false,
+      "selected": true,
+      "file": true,
+      "failed": false
+    },
+    {
+      "method": "testArraysEqualDeprecated",
+      "added": false,
+      "selected": true,
+      "file": true,
+      "failed": false
+    },
+    {
+      "method": "testBoolean",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testBooleanArray",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testByte",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testByteArray",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testChar",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testCharArray",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testDiffResult",
+      "added": false,
+      "selected": true,
+      "file": true,
+      "failed": false
+    },
+    {
+      "method": "testDiffResultEquals",
+      "added": false,
+      "selected": true,
+      "file": true,
+      "failed": false
+    },
+    {
+      "method": "testDiffResultRejectsNullFieldName",
+      "added": true,
+      "selected": true,
+      "file": true,
+      "failed": true
+    },
+    {
+      "method": "testDiffResultRejectsNullFieldNameWhenEmpty",
+      "added": true,
+      "selected": true,
+      "file": true,
+      "failed": true
+    },
+    {
+      "method": "testDouble",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testDoubleArray",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testFloat",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testFloatArray",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testInt",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testIntArray",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testLong",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testLongArray",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testNestedDiffableNo",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testNestedDiffableYesNestedNot",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testNestedDiffableYesNestedOnly",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testNestedDiffableYesNestedYes",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testNullFieldNameWithEqualArrayValues",
+      "added": true,
+      "selected": true,
+      "file": true,
+      "failed": true
+    },
+    {
+      "method": "testNullFieldNameWithEqualObjects",
+      "added": true,
+      "selected": true,
+      "file": true,
+      "failed": true
+    },
+    {
+      "method": "testNullFieldNameWithEqualPrimitiveValues",
+      "added": true,
+      "selected": true,
+      "file": true,
+      "failed": true
+    },
+    {
+      "method": "testNullFieldNameWithObjectValues",
+      "added": true,
+      "selected": true,
+      "file": true,
+      "failed": true
+    },
+    {
+      "method": "testNullLhs",
+      "added": false,
+      "selected": true,
+      "file": true,
+      "failed": false
+    },
+    {
+      "method": "testNullLhs_4args",
+      "added": false,
+      "selected": true,
+      "file": true,
+      "failed": false
+    },
+    {
+      "method": "testNullRhs",
+      "added": false,
+      "selected": true,
+      "file": true,
+      "failed": false
+    },
+    {
+      "method": "testNullRhs_4args",
+      "added": false,
+      "selected": true,
+      "file": true,
+      "failed": false
+    },
+    {
+      "method": "testObject",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testObjectArray",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testObjectArrayEqual",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testObjectsNotSameButEqual",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testObjectsNotSameNorEqual",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testObjectsSameAndEqual",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testSameObjectIgnoresAppends",
+      "added": false,
+      "selected": true,
+      "file": true,
+      "failed": false
+    },
+    {
+      "method": "testShort",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testShortArray",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testSimilarObjectIgnoresAppends",
+      "added": false,
+      "selected": true,
+      "file": true,
+      "failed": false
+    },
+    {
+      "method": "testStylePassedToDiffResult",
+      "added": false,
+      "selected": false,
+      "file": false,
+      "failed": false
+    },
+    {
+      "method": "testTriviallyEqualTestDisabled",
+      "added": false,
+      "selected": true,
+      "file": true,
+      "failed": false
+    },
+    {
+      "method": "testTriviallyEqualTestEnabled",
+      "added": false,
+      "selected": true,
+      "file": true,
+      "failed": false
+    }
+  ]
+}

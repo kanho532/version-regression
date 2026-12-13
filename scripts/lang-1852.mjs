@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { replaySuite } from './replay-suite.mjs';
+import { summarize } from './lang-1852-evidence.mjs';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { proposal } from './catalog.mjs';
+import { root, git, java, run, writeJson } from './runtime.mjs';
+
+const repo = resolve(process.argv[2] ?? join(root, '.local/commons-lang'));
+const target = '58a253f05815a7420f434d210e5148274fe97e94';
+const base = '5cf3a0b6aa247ade624a5df0735b3b0f40c5d661';
+assert.equal(git(repo, 'rev-parse', target + '^').trim(), base);
+const suite = 'org.apache.commons.lang3.builder.DiffBuilderTest';
+const dir = mkdtempSync(join(root, '.local/lang1852-'));
+console.log(dir);
+const jar = join(root, 'target/version-regression.jar');
+const limits = { timeout: 300000, maxBuffer: 128 * 1024 * 1024 };
+const scan = JSON.parse(run(java, ['-jar', jar, '--junit', repo, target], limits));
+assert.equal(scan.sha, target);
+const methods = scan.methods.filter(m => m.test.startsWith(suite + '#'));
+const cases = methods.map(proposal).filter(Boolean);
+assert.equal(new Set(cases.map(c => c.junit)).size, cases.length);
+console.log('Detected', methods.length, 'bound', cases.length);
+const catalog = join(dir, 'catalog.json');
+writeJson(catalog, { cases });
+const report = JSON.parse(run(java, ['-jar', jar, repo, base, target, catalog, '3'], limits));
+assert.equal(report.baseSha, base);
+assert.equal(report.targetSha, target);
+writeJson(join(dir, 'analysis.json'), report);
+console.log('Selected', report.recommendations.length);
+
+const runs = replaySuite(repo, dir, base, target, suite);
+const evidence = summarize(report, cases, runs, suite);
+writeJson(join(dir, 'evidence.json'), evidence);
+const fixture = join(root, 'fixtures/commons-lang/lang-1852.json');
+assert.deepEqual(evidence, JSON.parse(readFileSync(fixture)));
+console.table(evidence.metrics);
