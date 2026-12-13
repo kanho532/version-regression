@@ -1,3 +1,4 @@
+import { integrationBenchmarks } from './integration-benchmarks.mjs';
 import { readReplay } from './verified-replay.mjs';
 import { replayView } from '../web/replay-view.js';
 import { writeFileSync } from 'node:fs';
@@ -54,6 +55,56 @@ table{width:100%;border-collapse:collapse;margin:1em 0;table-layout:fixed}td,th{
 th{background:#eef5f7}tr,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}
 @media print{body{font-size:10pt;padding:0}section{break-inside:avoid}}@page{margin:16mm}
 ${extraStyle}</style></head><body><h1>${escape(title)}</h1>`;
+}
+
+export function renderIntegrationReport() {
+  const results = integrationBenchmarks({ includeGraph: true });
+  const names = { 'commons-lang': 'Commons Lang', gson: 'Gson 核心模块' };
+  const html = [header('类集成测试排序实验', [
+    'a{color:#075e54}nav{display:flex;flex-wrap:wrap;gap:1em}',
+    '.pending{font-weight:bold;color:#923900;background:#fff1dc}',
+    'tr:target{outline:2px solid #127466;outline-offset:-2px}',
+    '.graph th:first-child,.rings th:first-child{width:12%}',
+    '.graph th:nth-child(2){width:50%}.graph td{font:13px/1.55 monospace}',
+    '@media print{nav{display:none}.appendix{break-before:page}.graph td{font-size:8pt}}',
+    '@media(max-width:540px){td,th{font-size:12px;padding:3px}.graph td{font-size:11px}}'
+  ].join('')), '<nav id="top"><a href="#commons-lang">Commons Lang 证明环</a><a href="#gson">Gson 证明环</a></nav>',
+  '<h2>实验范围</h2>', table(['项目', '类型', '有向依赖', '循环组', '分析诊断'],
+    results.map(r => [names[r.project], r.classes, r.dependencies, r.cyclicGroups, r.diagnostics])),
+  '<h2>各阶段成本</h2>', table(['阶段', ...results.map(r => names[r.project])],
+    [['字典序', 'lexicalCost'], ['初始排序', 'previousCost'], ['插入优化', 'insertionCost'],
+      ['最终排序', 'cost'], ['独立下界', 'lowerBound']].map(([label, key]) => [label, ...results.map(r => r[key])])
+      .concat([['相对字典序降幅', ...results.map(r => (100 * (1 - r.cost / r.lexicalCost)).toFixed(2) + '%')]])),
+  '<section><h3>如何核对最优性</h3><p>按最终集成顺序从 1 编号。若第 i 个类型依赖第 j 个类型且 i 小于 j，则该边计入一次成本。附录按行列出所有依赖，带 + 的橙色编号表示待处理边的目标。</p>',
+  '<p>沿有向环无法始终走向更小的编号，因此每个环至少贡献一次成本。证书中的环互不共用有向边，环数即为一个下界。两张图的最终成本均等于该下界。</p>',
+  '<p>结果仅适用于保存的单位成本依赖图。原始分析诊断提示可能存在遗漏，成本降幅不能直接换算为测试耗时降幅。</p></section>'];
+  for (const r of results) {
+    const key = r.project;
+    const link = (rank, pending) => '<a href="#' + key + '-' + rank + '"' +
+      (pending ? ' class="pending">+' : '>') + rank + '</a>';
+    html.push('<h2 class="appendix" id="' + key + '">' + names[key] + ' · 证明环</h2>',
+      line('提交', r.sha), line('复核命令', 'npm run integration:proof -- fixtures/' + key + '/integration-proof.json'),
+      '<nav><a href="#top">返回汇总</a><a href="#' + key + '-graph">查看完整依赖表</a></nav>',
+      '<p>每条路径最后回到起点。点击编号可定位到对应类型。环编号与工作台一致。</p>',
+      '<table class="rings"><thead><tr><th>环号</th><th>集成编号路径</th></tr></thead><tbody>');
+    r.cycles.forEach((nodes, i) => {
+      const path = [link(nodes[0].rank, false)];
+      nodes.forEach((node, j) => {
+        const next = nodes[(j + 1) % nodes.length];
+        path.push(link(next.rank, next.rank > node.rank));
+      });
+      html.push('<tr><td>' + (i + 1) + '</td><td>' + path.join(' → ') + '</td></tr>');
+    });
+    html.push('</tbody></table><h2 class="appendix" id="' + key + '-graph">' + names[key] + ' · 完整依赖表</h2>',
+      '<nav><a href="#top">返回汇总</a><a href="#' + key + '">返回证明环</a></nav>',
+      '<table class="graph"><thead><tr><th>编号</th><th>类型</th><th>被依赖类型的编号</th></tr></thead><tbody>');
+    r.graph.forEach(({ type, targets }, i) => {
+      html.push('<tr id="' + key + '-' + (i + 1) + '"><td>' + (i + 1) + '</td><td>' + escape(type) +
+        '</td><td>' + (targets.map(n => link(n, n > i + 1)).join(' · ') || '—') + '</td></tr>');
+    });
+    html.push('</tbody></table>');
+  }
+  return html.join('\n') + '</body></html>';
 }
 
 export function renderReplayReport() {
@@ -178,7 +229,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const compare = args[0] === '--compare';
     const file = args.at(-1);
     if (!file || !/\.html$/i.test(file) || args.length !== (compare ? 4 : 2)) throw Error('请提供运行编号和新的 .html 文件路径');
-    const html = replay ? renderReplayReport() : compare ? renderComparison(comparisonEvidence({ baseRun: args[1], targetRun: args[2] }))
+    const html = args[0] === '--integration' ? renderIntegrationReport() : replay ? renderReplayReport() : compare ? renderComparison(comparisonEvidence({ baseRun: args[1], targetRun: args[2] }))
       : renderReport(explainRun({ runId: args[0] }));
     writeFileSync(file, html, { flag: 'wx' });
     console.log(file);

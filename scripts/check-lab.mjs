@@ -1,9 +1,54 @@
 import { readFile } from 'node:fs/promises';
-import { renderReplayReport } from './report.mjs';
+import { renderIntegrationReport, renderReplayReport } from './report.mjs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { chromium } from 'playwright';
 import { workbench } from './workbench.mjs';
+
+async function checkIntegrationDownload(page) {
+  const pending = page.waitForEvent('download');
+  await page.getByRole('link', { name: '下载排序报告与完整依赖表' }).click();
+  const file = await pending;
+  assert.equal(file.suggestedFilename(), 'integration-order.html');
+  const html = await readFile(await file.path(), 'utf8');
+  assert.equal(html, renderIntegrationReport());
+  const context = await page.context().browser().newContext({ offline: true, viewport: { width: 375, height: 810 } });
+  try {
+    const report = await context.newPage();
+    await report.setContent(html);
+    const result = await report.evaluate(() => {
+      const graphs = Array.from(document.querySelectorAll('.graph'));
+      return graphs.map((table, i) => {
+        const rows = [...table.tBodies[0].rows];
+        const edges = new Set();
+        let cost = 0;
+        for (const row of rows) {
+          for (const link of row.querySelectorAll('a')) {
+            const to = document.getElementById(link.hash.slice(1));
+            if (!table.contains(to)) throw Error('Invalid target');
+            if (Number(row.cells[0].textContent) < Number(to.cells[0].textContent)) cost++;
+            edges.add(row.id + '/' + to.id);
+          }
+        }
+        const dependencies = edges.size;
+        const rings = document.querySelectorAll('.rings')[i].tBodies[0].rows;
+        for (const ring of rings) {
+          const ids = [...ring.querySelectorAll('a')].map(a => a.hash.slice(1));
+          if (ids.at(-1) !== ids[0] || ring.querySelectorAll('.pending').length !== 1) throw Error('Invalid ring');
+          for (let j = 1; j < ids.length; j++) {
+            if (!edges.delete(ids[j - 1] + '/' + ids[j])) throw Error('Missing or reused edge');
+          }
+        }
+        return [rows.length, dependencies, cost, rings.length];
+      });
+    });
+    assert.deepEqual(result, [[387, 879, 115, 115], [104, 438, 32, 32]]);
+    assert.ok(await report.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    console.log('Verified offline costs and every cycle against the exported dependency tables.');
+  } finally {
+    await context.close();
+  }
+}
 
 async function checkReplay(page, batch) {
   await batch.selectOption('integration-benchmarks');
@@ -22,6 +67,7 @@ async function checkReplay(page, batch) {
   await page.setViewportSize({ width: 375, height: 810 });
   assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
   console.log('Verified class ordering benchmarks, cycle navigation and mobile layout.');
+  await checkIntegrationDownload(page);
   await batch.selectOption('replay-1852');
   const matrix = page.locator('.replay-matrix');
   await matrix.waitFor();

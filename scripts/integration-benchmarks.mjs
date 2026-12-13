@@ -19,9 +19,16 @@ export function verifyBenchmark(proof, baseline) {
   };
 }
 
-export function integrationBenchmarks() {
+export function integrationBenchmarks({ includeGraph = false } = {}) {
   return ['commons-lang', 'gson'].map(project => {
     const load = name => JSON.parse(readFileSync(new URL('../fixtures/' + project + '/' + name + '.json', import.meta.url)));
-    return { project, ...verifyBenchmark(load('integration-proof'), load('integration')) };
+    const proof = load('integration-proof');
+    const result = { project, ...verifyBenchmark(proof, load('integration')) };
+    if (includeGraph) {
+      const graph = proof.order.map(type => ({ type, targets: [] }));
+      for (const [from, to] of proof.edges) graph[from].targets.push(to + 1);
+      result.graph = graph;
+    }
+    return result;
   });
 }

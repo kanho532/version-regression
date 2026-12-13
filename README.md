@@ -807,3 +807,9 @@ npm run test:module-analysis 还会检查模块内资源的新增和删除、动
 MCP 只读工具 inspect_integration_benchmark 默认返回两组汇总。传入 {"project":"gson","cycle":32} 可复核 Gson 第 32 个环。project 可取 commons-lang 或 gson，cycle 使用网页展示的编号，从 1 开始。网页按环长度降序展示，保留证书原编号。
 
 运行 npm run test:integration-proof 复核成本、顺序和证书。npm run test:replay-ui 验证网页切换及窄屏布局。
+
+### 离线复核类集成排序
+
+在「实验对比」选择「类集成排序」，点击「下载排序报告与完整依赖表」。命令行可运行 npm run report -- --integration integration-order.html，使用新的输出路径。两种方式均核验保存的依赖图后生成独立 HTML，不需要联网。
+
+报告首页汇总成本和适用范围。附录按工作台编号列出证明环及完整依赖表。每个编号均指向同一项目中的类型，带加号的目标表示当前类型依赖了排在后面的类型。可按行比较编号，累计目标编号大于当前编号的边数，再与证明环数量核对。浏览器测试会从下载的表格独立计数，并检查每个环首尾相接、有向边存在且不重复使用。

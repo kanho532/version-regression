@@ -1942,7 +1942,10 @@ function renderBenchmarks(results) {
   const proof = element('div', null, 'proof-detail');
   const controls = element('div', null, 'selectors');
   controls.append(project, cycle);
-  metrics.replaceChildren(element('h3', '类集成顺序与成本下界'),
+  const download = element('a', '下载排序报告与完整依赖表');
+  download.href = '/api/integration-benchmarks.html';
+  download.download = 'integration-order.html';
+  metrics.replaceChildren(element('h3', '类集成顺序与成本下界'), download,
     element('p', '依赖方先于被依赖方集成时，成本加一。各项目以自身字典序成本为满格，数值越低越好。'),
     cards, element('h3', '逐环核对下界'),
     element('p', '每个有向环至少产生一次成本。下列证明环可以共用类，但没有共用有向边，因此成本下界可以相加。'),
