@@ -1349,7 +1349,7 @@ function classOrderPanel({ projectId, baseSha, targetSha }) {
       mode.add(new Option('全部集成组', 'all'));
       mode.add(new Option('仅循环依赖组', 'cycles'));
       const list = element('div');
-      const labels = { SINGLE: '独立成组', EXACT: '精确排序', GREEDY: '贪心排序', LEXICAL: '字典序', INSERTION: '插入优化' };
+      const labels = { SINGLE: '独立成组', EXACT: '精确排序', GREEDY: '贪心排序', LEXICAL: '字典序', INSERTION: '插入优化', REDUCED_EXACT: '消去双向依赖后精确排序' };
       const pending = new Map();
       for (const edge of data.pending) {
         if (!pending.has(edge.from)) pending.set(edge.from, []);
@@ -1369,8 +1369,11 @@ function classOrderPanel({ projectId, baseSha, targetSha }) {
           row.append(element('summary', '第 ' + (index + 1) + ' 组 · ' + labels[group.algorithm] + ' · ' +
             group.order.length + ' 个类型 · 待处理 ' + edges.length + ' 条 · ' + group.order[0]));
           if (group.seed) row.append(element('p', '优化前较优顺序 ' + group.previousCost + ' 条 → 当前 ' +
-            group.final + ' 条 · 起点为' + labels[group.seed] + ' · 移动 ' + group.moves + ' 次 · ' +
+            group.insertionCost + ' 条（插入优化） · 起点为' + labels[group.seed] + ' · 移动 ' + group.moves + ' 次 · ' +
             (group.converged ? '单类移动已无法继续改善' : '达到搜索轮数限制')));
+          if (group.seed) row.append(element('p', '双向依赖固定成本 ' + group.reciprocal +
+            ' · 剩余循环组 ' + (group.blocks.map(b => b.size + ' 个类型' + (b.exact ? '（精确）' : '（仅下界）')).join('、') || '无') +
+            ' · 本组下界 ' + group.lowerBound + ' · 最终成本 ' + group.final));
           const types = element('ol');
           types.start = first;
           for (const type of group.order) types.append(element('li', type));
@@ -1393,7 +1396,9 @@ function classOrderPanel({ projectId, baseSha, targetSha }) {
       filter.oninput = mode.onchange = draw;
       body.replaceChildren(element('code', data.sha), element('p', data.classes + ' 个类型 · ' + data.dependencies +
         ' 条依赖 · ' + data.cycles + ' 个循环组'), element('p', '指向后续类型的依赖　字典序 ' + data.lexicalCost +
-        ' → 初始排序 ' + data.previousCost + ' → 集成顺序 ' + data.cost + '。仅供类集成规划，不改变用例执行顺序。'));
+        ' → 初始排序 ' + data.previousCost + ' → 插入优化 ' + data.insertionCost + ' → 集成顺序 ' + data.cost + '。仅供类集成规划，不改变用例执行顺序。'));
+      body.append(element('p', '静态图成本下界 ' + data.lowerBound + (data.gap === 0
+        ? ' · 当前顺序达到下界' : ' · 与下界相差 ' + data.gap + ' 条，尚未证明最优')));
       if (data.diagnostics.length) {
         const warnings = element('details');
         warnings.append(element('summary', '分析诊断 ' + data.diagnostics.length + ' 条，依赖图可能不完整'));

@@ -243,6 +243,7 @@ try {
   const integration = page.locator('#choices .class-order');
   await integration.getByText('类集成测试排序').click();
   await integration.getByText(cycleSha, { exact: true }).waitFor();
+  await integration.getByText(/静态图成本下界 1.*当前顺序达到下界/).waitFor();
   await integration.getByLabel('集成组范围').selectOption('cycles');
   await integration.getByLabel('筛选集成组').fill('First');
   await integration.getByText(/精确排序.*待处理 1 条/).waitFor();

@@ -76,7 +76,7 @@ registerTool('compare_class_integration', '对比同一项目两次提交的循�
   const base = await classOrder({ projectId, sha: baseSha });
   return compareIntegration(base, baseSha === targetSha ? base : await classOrder({ projectId, sha: targetSha }));
 });
-registerTool('class_integration_order', '按已登记仓库和完整提交 SHA 生成类集成顺序。previousCost 为大组插入优化前的总成本，cost 为优化后成本，groups 按集成先后排列，pending 为指向待集成类型的依赖，returnPath 给出从被依赖类回到引用类的最短路径及位置。仅做静态分析，不执行测试。', {
+registerTool('class_integration_order', '按已登记仓库和完整提交 SHA 生成类集成顺序。previousCost 为大组插入优化前的总成本，insertionCost 为插入优化成本，cost 为最终成本，lowerBound 为下界，gap 为零表示在当前静态图上已达最优，groups 按集成先后排列，pending 为指向待集成类型的依赖，returnPath 给出从被依赖类回到引用类的最短路径及位置。仅做静态分析，不执行测试。', {
   projectId: revision, sha: z.string().regex(/^[a-f0-9]{40}$/)
 }, classOrder);
 registerTool('catalog_junit', '按登记项目及完整提交 SHA 检查用例目录的 JUnit 方法绑定。返回候选、占用用例、未解析绑定和解析警告，不执行代码。', {

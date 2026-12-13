@@ -25,6 +25,16 @@ for (let mask = 0; mask < 4096; mask++) {
   const cost = order => edges.filter(e => order.indexOf(e.from) < order.indexOf(e.to)).length;
   assert.equal(r.cost, Math.min(...orders.map(cost)));
   assert.equal(cost(r.groups.flatMap(g => g.order)), r.cost);
+  assert.equal(r.lowerBound, r.cost);
+  // Connect the 4-node graph to a reciprocal star to exercise the large-group
+  // reduction with an independently known optimum (12 fixed pairs).
+  const padded = [...types, ...Array.from({ length: 9 }, (_, i) => 'P' + i)];
+  const star = padded.filter(n => n !== 'P0')
+    .flatMap(n => [edge('P0', n), edge(n, 'P0')]);
+  const reduced = integrationOrder({ types: padded, edges: [...edges, ...star] });
+  assert.equal(reduced.groups.length, 1);
+  assert.equal(reduced.cost, r.cost + 12);
+  assert.equal(reduced.gap, 0);
   const distance = types.map(a => types.map(b => a === b ? 0 :
     edges.some(e => e.from === a && e.to === b) ? 1 : Infinity));
   for (let k = 0; k < 4; k++) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
@@ -58,7 +68,9 @@ for (let iteration = 0; iteration < 50; iteration++) {
   assert.equal(r.groups.length, 1);
   const cost = order => edges.filter(e => order.indexOf(e.from) < order.indexOf(e.to)).length;
   assert.equal(cost(group.order), r.cost);
-  assert.ok(r.cost <= r.previousCost && r.previousCost <= r.lexicalCost);
+  assert.ok(r.lowerBound <= r.cost && r.cost <= r.insertionCost && r.insertionCost <= r.previousCost && r.previousCost <= r.lexicalCost);
+  assert.equal(r.gap, r.cost - r.lowerBound);
+  if (nodes.length <= 16) assert.equal(r.gap, 0);
   if (r.cost < r.previousCost) improvements++;
   assert.ok(group.converged);
   for (const n of nodes) {

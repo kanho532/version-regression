@@ -107,6 +107,52 @@ function improve(seed, out) {
   return { order, moves, converged: false };
 }
 
+// Each reciprocal pair costs exactly one in every linear order. Removing both
+// directions preserves the optimum up to that constant and may split the SCC.
+function reduceGroup(nodes, out) {
+  const residual = new Map(nodes.map(n => [n, new Map()]));
+  const reverse = new Map(nodes.map(n => [n, new Set()]));
+  let reciprocal = 0;
+  for (const from of nodes) {
+    for (const [to, edge] of out.get(from)) {
+      if (!residual.has(to)) continue;
+      if (out.get(to).has(from)) {
+        if (from < to) reciprocal++;
+      } else {
+        residual.get(from).set(to, edge);
+        reverse.get(to).add(from);
+      }
+    }
+  }
+  let lowerBound = reciprocal;
+  const blocks = [];
+  const order = [];
+  for (const part of components(nodes, residual, reverse)) {
+    if (part.length === 1) {
+      order.push(part[0]);
+      continue;
+    }
+    if (part.length > 16) {
+      // Any remaining strong component contains at least one directed cycle.
+      lowerBound++;
+      blocks.push({ size: part.length, bound: 1, exact: false });
+      continue;
+    }
+    const local = exact(part, residual);
+    const index = new Map(local.map((n, i) => [n, i]));
+    let bound = 0;
+    for (const from of local) {
+      for (const to of residual.get(from).keys()) {
+        if (index.has(to) && index.get(from) < index.get(to)) bound++;
+      }
+    }
+    lowerBound += bound;
+    blocks.push({ size: part.length, bound, exact: true });
+    order.push(...local);
+  }
+  return { reciprocal, blocks, lowerBound, solution: order.length === nodes.length ? order : null };
+}
+
 // All forward edges lie inside an SCC. Share one BFS among clients of each supplier.
 function explainCycles(groups, pending, out) {
   const membership = new Map();
@@ -174,14 +220,23 @@ export function integrationOrder({ sha, types, edges, diagnostics = [] }) {
         return { ...improved, seed: algorithm, initial: cost(seed), final: cost(improved.order) };
       });
     const best = candidates[0].final <= candidates[1].final ? candidates[0] : candidates[1];
-    return { algorithm: best.moves ? 'INSERTION' : best.seed, ...best,
+    const { solution, ...bound } = reduceGroup(group, out);
+    if (bound.lowerBound > best.final || (solution && cost(solution) !== bound.lowerBound)) {
+      throw Error('Invalid integration bound');
+    }
+    const refined = solution && bound.lowerBound < best.final;
+    return { ...best, ...bound, insertionCost: best.final,
+      algorithm: refined ? 'REDUCED_EXACT' : best.moves ? 'INSERTION' : best.seed,
+      order: refined ? solution : best.order, final: refined ? bound.lowerBound : best.final,
       previousCost: Math.min(...candidates.map(c => c.initial)) };
   });
   const order = groups.flatMap(g => g.order);
   const pending = forward(order);
   const links = nodes.flatMap(n => [...out.get(n).values()]);
   const previousCost = groups.reduce((sum, g) => sum + (g.previousCost == null ? 0 : g.previousCost - g.final), pending.length);
-  return { sha, classes: nodes.length, dependencies: links.length, links, previousCost,
+  const gap = groups.reduce((sum, g) => sum + (g.seed ? g.final - g.lowerBound : 0), 0);
+  const insertionCost = groups.reduce((sum, g) => sum + (g.seed ? g.insertionCost - g.final : 0), pending.length);
+  return { lowerBound: pending.length - gap, gap, insertionCost, sha, classes: nodes.length, dependencies: links.length, links, previousCost,
     cycles: groups.filter(g => g.order.length > 1).length, lexicalCost: forward(nodes).length,
     cost: pending.length, groups, pending: explainCycles(groups, pending, out), diagnostics };
 }

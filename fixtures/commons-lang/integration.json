@@ -5,32 +5,59 @@
   "cycles": 19,
   "lexicalCost": 443,
   "previousCost": 134,
-  "cost": 116,
+  "insertionCost": 116,
+  "cost": 115,
+  "lowerBound": 115,
+  "gap": 0,
   "diagnostics": 105,
   "largeGroups": [
     {
       "size": 96,
-      "algorithm": "INSERTION",
       "moves": 14,
       "converged": true,
       "seed": "GREEDY",
       "initial": 90,
-      "final": 72,
+      "final": 71,
+      "reciprocal": 64,
+      "blocks": [
+        {
+          "size": 16,
+          "bound": 4,
+          "exact": true
+        },
+        {
+          "size": 3,
+          "bound": 1,
+          "exact": true
+        },
+        {
+          "size": 9,
+          "bound": 2,
+          "exact": true
+        }
+      ],
+      "lowerBound": 71,
+      "insertionCost": 72,
+      "algorithm": "REDUCED_EXACT",
       "previousCost": 90
     },
     {
       "size": 14,
-      "algorithm": "GREEDY",
       "moves": 0,
       "converged": true,
       "seed": "GREEDY",
       "initial": 15,
       "final": 15,
+      "reciprocal": 15,
+      "blocks": [],
+      "lowerBound": 15,
+      "insertionCost": 15,
+      "algorithm": "GREEDY",
       "previousCost": 15
     }
   ],
   "cycleLengths": {
     "2": 108,
-    "3": 8
+    "3": 7
   }
 }
