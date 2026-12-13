@@ -853,7 +853,7 @@ function dispatchEvidence(item) {
       const { suite, method, source, runs: [before, after] } = item.upstream;
       const proof = element('details', null, 'upstream-proof');
       proof.append(element('summary', '上游 JUnit 复验 · 每侧 ' + before.started + ' 次 · 失败 ' + before.failed + ' → ' + after.failed),
-        element('p', source === 'REFERENCE' ? '来源为仓库参考数据，本批次尚无本机复验摘要。' : '本机复验批次 ' + source),
+        element('p', source === 'REFERENCE' ? '来源为仓库参考数据，本批次尚无本机复验摘要。' : '本机复验批次 ' + source + ' · 已核对原始 XML'),
         element('p', '固定修复版测试代码，分别执行两个版本的生产类。以下结果不计入选测指标。'),
         element('code', suite + '#' + method),
         element('p', '测试标识集合摘要一致 · SHA-256 ' + before.testSetHash),

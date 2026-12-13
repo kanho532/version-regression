@@ -1,3 +1,4 @@
+import { jupiterEvidence } from './jupiter-evidence.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -62,17 +63,11 @@ for (const { target: issue, baseSha, targetSha } of JSON.parse(readFileSync(join
     const row = { sha, started: count('started'), passed: count('successful'), failed: count('failed'),
       skipped: count('skipped'), aborted: count('aborted') };
     const xml = readFileSync(join(cwd, sha, 'TEST-junit-jupiter.xml'), 'utf8');
-    const records = [...xml.matchAll(/<testcase\s[\s\S]*?<\/testcase>/g)].map(([text]) => ({
-      id: text.match(/^unique-id: (.+)$/m)?.[1].trim(), failed: /<(failure|error)[\s>]/.test(text)
-    }));
-    const ids = records.map(r => r.id).sort();
-    assert.ok(ids.every(id => id?.startsWith('[engine:junit-jupiter]')));
-    assert.equal(new Set(ids).size, row.started);
-    assert.equal(ids.length, row.started);
+    const evidence = jupiterEvidence(xml, suite);
+    assert.equal(row.started, evidence.started);
+    assert.equal(row.failed, evidence.failed);
     assert.equal(row.skipped, 0);
-    row.testSetHash = createHash('sha256').update(JSON.stringify(ids)).digest('hex');
-    row.failedIds = records.filter(r => r.failed).map(r => r.id).sort();
-    assert.equal(row.failedIds.length, row.failed);
+    Object.assign(row, evidence);
     assert.ok(row.failedIds.every(id => id.includes(':' + method + '(')));
     console.log(issue, row.started, row.failed);
     runs.push(row);

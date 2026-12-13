@@ -576,4 +576,4 @@ LANG-1844 修改了内部类 StrBuilderReader 的 skip。用例绑定外层 StrB
 
 在工作台「实验对比」选择 Commons Lang 批次，展开「上游 JUnit 复验」查看执行次数、失败方法、参数化或嵌套实例标识及两侧测试集合摘要。Agent 的 compare_strategies 返回同一份 upstream 数据，即使按 caseId 查询，复验结果仍对应整个测试类。
 
-优先读取批次内最新写入的 upstream-*/results.json。没有本机摘要时会明确标注仓库参考数据（REFERENCE）。读取时会核对问题编号、两侧提交、计数、失败实例和测试集合摘要是否一致。最新摘要校验失败时显示警告，不回退到参考数据。这里检查的是归档摘要的一致性，要重新生成原始 XML 请执行 test:lang-upstream。运行 `node scripts/check-upstream.mjs` 可独立测试异常数据处理。
+优先读取批次内最新写入的 upstream-*/results.json。没有本机摘要时会明确标注仓库参考数据（REFERENCE）。读取时会核对问题编号、两侧提交、计数、失败实例和测试集合摘要是否一致。最新摘要校验失败时显示警告，不回退到参考数据。本机记录还会逐份解析六份原始 Jupiter XML，重算执行标识集合摘要并核对失败标识和计数。缺失或不一致时隐藏整批上游证据，选测结果仍可查看。Agent 通过 xmlVerified 区分已核对本机 XML 和仅有参考摘要的情况。重新生成原始 XML 请执行 test:lang-upstream。运行 `node scripts/check-upstream.mjs` 可独立测试异常数据处理。

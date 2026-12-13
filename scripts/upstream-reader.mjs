@@ -1,3 +1,5 @@
+import { jupiterEvidence } from './jupiter-evidence.mjs';
+import assert from 'node:assert/strict';
 import { lstat, readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
@@ -45,8 +47,24 @@ export async function attachUpstream(dir, samples) {
   const path = latest?.path ?? join(root, 'fixtures/commons-lang/upstream.json');
   try {
     const evidence = validateUpstream(samples, JSON.parse(await readFile(path, 'utf8')));
-    return samples.map((item, i) => ({ ...item, upstream: { ...evidence[i], source: latest?.name ?? 'REFERENCE' } }));
+    if (latest) {
+      const folder = join(dir, latest.name);
+      const children = await readdir(folder, { withFileTypes: true });
+      for (const entry of evidence) {
+        const matches = children.filter(d => d.isDirectory() && d.name.startsWith(entry.issue + '-'));
+        assert.equal(matches.length, 1);
+        for (const { sha, started, failed, failedIds, testSetHash } of entry.runs) {
+          const run = join(folder, matches[0].name, sha);
+          assert.ok((await lstat(run)).isDirectory());
+          const xml = join(run, 'TEST-junit-jupiter.xml');
+          assert.ok((await lstat(xml)).isFile());
+          assert.deepEqual(jupiterEvidence(await readFile(xml, 'utf8'), entry.suite),
+            { started, failed, failedIds, testSetHash });
+        }
+      }
+    }
+    return samples.map((item, i) => ({ ...item, upstream: { ...evidence[i], xmlVerified: Boolean(latest), source: latest?.name ?? 'REFERENCE' } }));
   } catch {
-    return samples.map(item => ({ ...item, upstreamWarning: '上游复验摘要未通过核对，已隐藏。请重新运行 test:lang-upstream。' }));
+    return samples.map(item => ({ ...item, upstreamWarning: '上游复验摘要或 XML 未通过核对，已隐藏。请重新运行 test:lang-upstream。' }));
   }
 }
