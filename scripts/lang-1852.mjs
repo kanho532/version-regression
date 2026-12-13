@@ -29,9 +29,10 @@ assert.equal(report.targetSha, target);
 writeJson(join(dir, 'analysis.json'), report);
 console.log('Selected', report.recommendations.length);
 
-const runs = replaySuite(repo, dir, base, target, suite);
-const evidence = summarize(report, cases, runs, suite);
+const matrix = replaySuite(repo, dir, base, target, suite);
+const evidence = summarize(report, cases, matrix[1].runs, suite);
 writeJson(join(dir, 'evidence.json'), evidence);
 const fixture = join(root, 'fixtures/commons-lang/lang-1852.json');
 assert.deepEqual(evidence, JSON.parse(readFileSync(fixture)));
+assert.deepEqual(matrix, JSON.parse(readFileSync(join(root, 'fixtures/commons-lang/lang-1852-matrix.json'))));
 console.table(evidence.metrics);

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 
 export function readReplay() {
   const data = JSON.parse(readFileSync(new URL('../fixtures/commons-lang/lang-1852.json', import.meta.url)));
+  data.matrix = JSON.parse(readFileSync(new URL('../fixtures/commons-lang/lang-1852-matrix.json', import.meta.url)));
   return verifyReplay(data);
 }
 
@@ -40,5 +41,17 @@ export function verifyReplay(data) {
       precision: hits / selection.length, reduction: (methods.length - selection.length) / methods.length
     });
   }
+  const { matrix } = data;
+  assert.deepEqual(matrix.map(pair => pair.testSha), runs.map(run => run.sha));
+  assert.deepEqual(matrix.map(pair => pair.sourceHash), [
+    '83467acc7adb733c23632337ff2cbb9f5136f708444ea80bde0ac2dcf52fc082',
+    '24bae838f9bbf17fde7c16bef599732162305a0da4610aaed34e62b9eab74749'
+  ]);
+  const oldIds = methods.filter(m => !m.added).map(id).sort();
+  const oldHash = createHash('sha256').update(JSON.stringify(oldIds)).digest('hex');
+  assert.deepEqual(matrix[0].runs, runs.map(({ sha }) => ({
+    sha, started: oldIds.length, failed: 0, failedIds: [], testSetHash: oldHash
+  })));
+  assert.deepEqual(matrix[1].runs, runs);
   return data;
 }

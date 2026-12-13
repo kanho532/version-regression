@@ -16,11 +16,14 @@ try {
   const replay = (await inspect({})).structuredContent;
   assert.equal(replay.source, 'REFERENCE');
   assert.equal(replay.total, 45);
+  assert.deepEqual(replay.matrix.flatMap(p => p.runs.map(r => [r.started, r.failed])),
+    [[39, 0], [39, 0], [45, 6], [45, 0]]);
   assert.equal(replay.rows.length, 6);
   assert.ok(replay.rows.every(m => m.failed && m.selected && m.added));
   assert.equal(replay.metrics.find(m => m.strategy === 'dual3').reduction, 0.6);
   const old = (await inspect({ cohort: 'old', strategy: 'file', filter: 'excluded' })).structuredContent;
   assert.equal(old.total, 39);
+  assert.deepEqual(old.matrix, replay.matrix);
   assert.equal(old.rows.length, 27);
   assert.ok(old.metrics.every(m => m.recall === null));
   const all = (await inspect({ cohort: 'old', strategy: 'full', filter: 'excluded' })).structuredContent;

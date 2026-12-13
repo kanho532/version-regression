@@ -740,7 +740,7 @@ npm run test:module-analysis 还会检查模块内资源的新增和删除、动
 
 ### 真实修复回放 LANG-1852
 
-[Apache Commons Lang 上游修复](https://github.com/apache/commons-lang/commit/58a253f05815a7420f434d210e5148274fe97e94) 统一了 DiffBuilder 对空字段名的检查。基线为其父提交 5cf3a0b6aa247ade624a5df0735b3b0f40c5d661。实验从修复版 DiffBuilderTest 自动发现并绑定 45 个方法，在查看运行结果之前生成推荐。测试只编译一次，分别加载两版生产类执行完整测试类，通过 JUnit 唯一标识集合的 SHA-256 核对测试集合。
+[Apache Commons Lang 上游修复](https://github.com/apache/commons-lang/commit/58a253f05815a7420f434d210e5148274fe97e94) 统一了 DiffBuilder 对空字段名的检查。基线为其父提交 5cf3a0b6aa247ade624a5df0735b3b0f40c5d661。实验从修复版 DiffBuilderTest 自动发现并绑定 45 个方法，在查看运行结果之前生成推荐。基线版和修复版测试各编译一次，各自分别加载两版生产类执行完整测试类，通过 JUnit 唯一标识集合的 SHA-256 核对测试集合。
 
 | 策略 | 入选方法 | 命中修复 | 召回率 | 精确率 | 数量减少 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -748,7 +748,7 @@ npm run test:module-analysis 还会检查模块内资源的新增和删除、动
 | 文件级 | 18 | 6 | 100% | 33.33% | 60% |
 | 双版本三层传播 | 18 | 6 | 100% | 33.33% | 60% |
 
-基线 39 条通过、6 条失败，修复版 45 条全部通过。6 条失败均来自修复提交新增的方法。该样本验证了对修复版回归测试的选择能力，无法证明仅使用旧版用例即可发现问题。文件级和双版本策略在该测试类中选择相同，数量减少比例不能直接换算为执行耗时。
+基线 39 条通过、6 条失败，修复版 45 条全部通过。6 条失败均来自修复提交新增的方法。该样本验证了对修复版回归测试的选择能力。独立执行旧版测试的四组对照见下文。文件级和双版本策略在该测试类中选择相同，数量减少比例不能直接换算为执行耗时。
 
 运行 npm run test:lang-1852 离线复核 fixtures/commons-lang/lang-1852.json 的方法身份、失败集合和主要指标。完整回放需先构建分析器，在 .local/tools 准备 JUnit Platform Console Standalone 1.12.2 和 JUnit Pioneer 2.3.0，脚本会校验依赖摘要。运行 npm run experiment:lang-1852 -- .local/commons-lang，仓库需包含上述两个提交。完整分析、JUnit XML 和控制台日志保存在本次新建的 .local/lang1852-* 目录。仅对可信上游代码执行回放。
 
@@ -780,3 +780,14 @@ npm run test:module-analysis 还会检查模块内资源的新增和删除、动
 ```
 
 返回 total 为 39，rows 有 27 条。三种策略的 recall 均为 null，因为这 39 个方法中没有失败转通过的记录。fullTestSetHash 始终对应完整执行集合。方法身份只按名称匹配，不能据此断言旧版测试代码未发生变化。
+
+### LANG-1852 测试源码与生产代码交叉验证
+
+| 测试源码 | 修复前生产代码 | 修复后生产代码 |
+| --- | --- | --- |
+| 基线版 DiffBuilderTest | 39 通过，0 失败 | 39 通过，0 失败 |
+| 修复版 DiffBuilderTest | 39 通过，6 失败 | 45 通过，0 失败 |
+
+每套测试从对应提交单独提取，使用同一提交的生产类编译，再分别加载两版生产类。四组均执行完整测试类。每一行两次执行的测试标识集合必须相同，测试类源码摘要和运行记录保存在 fixtures/commons-lang/lang-1852-matrix.json。完整回放的 matrix 子目录按测试提交、生产提交分层保存控制台日志和 XML。
+
+基线版测试没有检测出该缺陷，新增测试使其可被观察到。这个结论限于该测试类和提交对。工作台「完整测试对照」及 MCP inspect_repair_replay 的 matrix 字段固定展示四次完整执行。下方策略筛选及 MCP 的 cohort 始终使用修复版测试，old 表示从修复版中筛出基线已有的同名方法。

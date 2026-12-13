@@ -159,3 +159,8 @@ header div { flex-wrap:wrap; }
 .repair-details code { overflow-wrap:anywhere; }
 .repair-chart small,.repair-details small { color:#455d6e; }
 #metrics .selectors select { min-width:0; }
+
+.replay-matrix caption { text-align:left; font-weight:600; padding:8px 0; }
+.replay-matrix td,.replay-matrix th { text-align:center; font-variant-numeric:tabular-nums; }
+.replay-matrix .all-passed { background:#edf8f4; color:#145d51; }
+.replay-matrix .has-failures { background:#fff0de; color:#994517; font-weight:700; }

@@ -26,30 +26,40 @@ export function replaySuite(repo, dir, base, target, suite) {
     writeFileSync(join(cwd, 'sources.txt'), sources.map(p => '"' + p + '"').join('\n'));
     run(javac, ['-proc:none', '-encoding', 'UTF-8', '-d', 'classes', '@sources.txt'], { cwd, timeout: 180000 });
   }
-  extract(dir, target, 'src/test/java');
-  run(javac, ['-proc:none', '-encoding', 'UTF-8', '-cp', [classes(target), junit, pioneer].join(delimiter),
-    '-sourcepath', 'src/test/java', '-d', 'tests', 'src/test/java/' + suite.replaceAll('.', '/') + '.java'], { cwd: dir });
-  const runs = [base, target].map(sha => {
-    let output;
-    try {
-      output = run(java, ['-Duser.language=en', '-Duser.country=US', '-jar', junit, 'execute',
-        '--disable-ansi-colors', '--details=summary', '--fail-if-no-tests', '--reports-dir', sha,
-        '-cp', ['tests', classes(sha), pioneer].join(delimiter), '-c', suite], { cwd: dir });
-    } catch (error) {
-      if (error.status !== 1 || sha !== base) throw error;
-      output = error.stdout;
-    }
-    writeFileSync(join(dir, sha, 'console.log'), output);
-    const xml = readFileSync(join(dir, sha, 'TEST-junit-jupiter.xml'), 'utf8');
-    const evidence = jupiterEvidence(xml, suite);
-    assert.match(xml, /errors="0"/);
-    assert.equal(evidence.failed, Number(output.match(/(\d+) tests? failed/)?.[1]));
-    assert.equal(evidence.started - evidence.failed, Number(output.match(/(\d+) tests? successful/)?.[1]));
-    console.log(sha, evidence.started, evidence.failed);
-    return { sha, ...evidence };
-  });
-  assert.equal(runs[0].testSetHash, runs[1].testSetHash);
-  assert.ok(runs[0].failed && !runs[1].failed);
-  writeJson(join(dir, 'runs.json'), runs);
-  return runs;
+  function pair(testSha) {
+    const dir = join(matrix, testSha);
+    mkdirSync(dir, { recursive: true });
+    extract(dir, testSha, 'src/test/java');
+    run(javac, ['-proc:none', '-encoding', 'UTF-8', '-cp', [classes(testSha), junit, pioneer].join(delimiter),
+      '-sourcepath', 'src/test/java', '-d', 'tests', 'src/test/java/' + suite.replaceAll('.', '/') + '.java'], { cwd: dir });
+    const testPath = 'src/test/java/' + suite.replaceAll('.', '/') + '.java';
+    const sourceHash = createHash('sha256').update(readFileSync(join(dir, testPath))).digest('hex');
+    const runs = [base, target].map(sha => {
+      mkdirSync(join(dir, sha));
+      let output;
+      try {
+        output = run(java, ['-Duser.language=en', '-Duser.country=US', '-jar', junit, 'execute',
+          '--disable-ansi-colors', '--details=summary', '--fail-if-no-tests', '--reports-dir', sha,
+          '-cp', ['tests', classes(sha), pioneer].join(delimiter), '-c', suite], { cwd: dir });
+      } catch (error) {
+        if (error.status !== 1 || sha !== base) throw error;
+        output = error.stdout;
+      }
+      writeFileSync(join(dir, sha, 'console.log'), output);
+      const xml = readFileSync(join(dir, sha, 'TEST-junit-jupiter.xml'), 'utf8');
+      const evidence = jupiterEvidence(xml, suite);
+      assert.match(xml, /errors="0"/);
+      assert.equal(evidence.failed, Number(output.match(/(\d+) tests? failed/)?.[1]));
+      assert.equal(evidence.started - evidence.failed, Number(output.match(/(\d+) tests? successful/)?.[1]));
+      console.log(testSha, sha, evidence.started, evidence.failed);
+      return { sha, ...evidence };
+    });
+    assert.equal(runs[0].testSetHash, runs[1].testSetHash);
+    writeJson(join(dir, 'runs.json'), runs);
+    return { testSha, sourceHash, runs };
+  }
+  const matrix = join(dir, 'matrix');
+  const result = [pair(base), pair(target)];
+  writeJson(join(dir, 'matrix.json'), result);
+  return result;
 }

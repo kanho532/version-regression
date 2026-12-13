@@ -1,0 +1,49 @@
+[
+  {
+    "testSha": "5cf3a0b6aa247ade624a5df0735b3b0f40c5d661",
+    "sourceHash": "83467acc7adb733c23632337ff2cbb9f5136f708444ea80bde0ac2dcf52fc082",
+    "runs": [
+      {
+        "sha": "5cf3a0b6aa247ade624a5df0735b3b0f40c5d661",
+        "started": 39,
+        "failed": 0,
+        "failedIds": [],
+        "testSetHash": "7d4cc54584f19bdc25c5bb21eafaa54767fa227e3d7463aac368c51dd1bf5a60"
+      },
+      {
+        "sha": "58a253f05815a7420f434d210e5148274fe97e94",
+        "started": 39,
+        "failed": 0,
+        "failedIds": [],
+        "testSetHash": "7d4cc54584f19bdc25c5bb21eafaa54767fa227e3d7463aac368c51dd1bf5a60"
+      }
+    ]
+  },
+  {
+    "testSha": "58a253f05815a7420f434d210e5148274fe97e94",
+    "sourceHash": "24bae838f9bbf17fde7c16bef599732162305a0da4610aaed34e62b9eab74749",
+    "runs": [
+      {
+        "sha": "5cf3a0b6aa247ade624a5df0735b3b0f40c5d661",
+        "started": 45,
+        "failed": 6,
+        "failedIds": [
+          "[engine:junit-jupiter]/[class:org.apache.commons.lang3.builder.DiffBuilderTest]/[method:testDiffResultRejectsNullFieldName()]",
+          "[engine:junit-jupiter]/[class:org.apache.commons.lang3.builder.DiffBuilderTest]/[method:testDiffResultRejectsNullFieldNameWhenEmpty()]",
+          "[engine:junit-jupiter]/[class:org.apache.commons.lang3.builder.DiffBuilderTest]/[method:testNullFieldNameWithEqualArrayValues()]",
+          "[engine:junit-jupiter]/[class:org.apache.commons.lang3.builder.DiffBuilderTest]/[method:testNullFieldNameWithEqualObjects()]",
+          "[engine:junit-jupiter]/[class:org.apache.commons.lang3.builder.DiffBuilderTest]/[method:testNullFieldNameWithEqualPrimitiveValues()]",
+          "[engine:junit-jupiter]/[class:org.apache.commons.lang3.builder.DiffBuilderTest]/[method:testNullFieldNameWithObjectValues()]"
+        ],
+        "testSetHash": "7b78b9130fcf57f1e31dba5ba1bccbc2690a7171f02288873b471f12b9d476b8"
+      },
+      {
+        "sha": "58a253f05815a7420f434d210e5148274fe97e94",
+        "started": 45,
+        "failed": 0,
+        "failedIds": [],
+        "testSetHash": "7b78b9130fcf57f1e31dba5ba1bccbc2690a7171f02288873b471f12b9d476b8"
+      }
+    ]
+  }
+]

@@ -1830,7 +1830,7 @@ byId('archive-close').onclick = () => archive.close();
 byId('archive-prev').onclick = () => listPlans(pageOffset - pageSize);
 byId('archive-next').onclick = () => listPlans(pageOffset + pageSize);
 
-function renderReplay({ issue, runs, methods, suite }) {
+function renderReplay({ issue, runs, methods, suite, matrix }) {
   const heading = element('h3', issue + ' · 空字段名校验');
   const source = element('a', '查看上游修复 ↗');
   source.href = 'https://github.com/apache/commons-lang/commit/' + runs[1].sha;
@@ -1857,7 +1857,22 @@ function renderReplay({ issue, runs, methods, suite }) {
   controls.append(group, strategyChoice, filter);
   const legend = element('p', '橙色为入选且失败转通过，青色为入选且两版通过，灰色为未选。');
   const caveat = element('p', '使用修复版测试分别验证两版生产代码。6 个失败方法均为修复时新增。文件映射与双版本策略的选择相同。', 'mismatch');
-  metrics.replaceChildren(heading, note, caveat, controls, chart, legend, details);
+  const table = element('table', null, 'replay-matrix');
+  table.append(element('caption', '完整测试对照 · 失败数 / 执行数'));
+  const head = table.createTHead().insertRow();
+  for (const label of ['测试源码', '修复前代码', '修复后代码']) head.append(element('th', label));
+  const body = table.createTBody();
+  for (const [index, pair] of matrix.entries()) {
+    const row = body.insertRow();
+    const title = element('th', index ? '修复版' : '基线版');
+    title.scope = 'row';
+    row.append(title);
+    for (const run of pair.runs) {
+      row.append(element('td', run.failed + ' / ' + run.started, run.failed ? 'has-failures' : 'all-passed'));
+    }
+  }
+  const conclusion = element('p', '基线版测试在两版代码上均通过，未暴露空字段名问题。下方筛选仅作用于修复版测试的策略分析。');
+  metrics.replaceChildren(heading, note, table, conclusion, caveat, controls, chart, legend, details);
   function draw() {
     const { total, fixes, rows, metrics: scores } = replayView(methods, { cohort: group.value, strategy: strategyChoice.value, filter: filter.value });
     chart.replaceChildren(element('strong', total + ' 个方法 · 修复前失败 ' + fixes + ' · 修复后失败 0'));

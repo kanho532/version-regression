@@ -45,12 +45,12 @@ registerTool('inspect_repair_replay', '读取已核验的 LANG-1852 参考回放
   strategy: z.enum(['full', 'file', 'dual3']).default('dual3'),
   filter: z.enum(['failed', 'selected', 'excluded', 'all']).default('failed')
 }, args => {
-  const { issue, suite, runs, methods } = readReplay();
+  const { issue, suite, runs, methods, matrix } = readReplay();
   const view = replayView(methods, args);
   return {
     issue, suite, source: 'REFERENCE', baseSha: runs[0].sha, targetSha: runs[1].sha,
-    fullTestSetHash: runs[0].testSetHash, ...view,
-    note: '两版均使用修复版测试。old 仅表示基线中存在同名方法。6 个失败方法均为新增，文件映射与双版本入选集合相同。召回率为 null 表示当前分组无失败转通过记录。'
+    fullTestSetHash: runs[0].testSetHash, matrix, ...view,
+    note: 'matrix 按测试源码版本列出四次完整执行，不受筛选影响。策略指标均使用修复版测试。old 仅表示基线中存在同名方法。6 个失败方法均为新增，文件映射与双版本入选集合相同。召回率为 null 表示当前分组无失败转通过记录。'
   };
 });
 registerTool('list_experiments', '按时间倒序列出实验批次。LABELED 为人工标注，JUNIT 为全量执行，DISPATCH 为接口调用实验，LANG 为 Commons Lang 修复实测。', {

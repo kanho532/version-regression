@@ -5,6 +5,9 @@ import { workbench } from './workbench.mjs';
 
 async function checkReplay(page, batch) {
   await batch.selectOption('replay-1852');
+  const matrix = page.locator('.replay-matrix');
+  await matrix.waitFor();
+  assert.deepEqual(await matrix.locator('td').allTextContents(), ['0 / 39', '0 / 39', '6 / 45', '0 / 45']);
   const chart = page.locator('.repair-chart');
   const details = page.locator('.repair-details');
   await chart.getByText('45 个方法 · 修复前失败 6 · 修复后失败 0').waitFor();
@@ -24,6 +27,7 @@ async function checkReplay(page, batch) {
   await page.getByLabel('查看方法范围').selectOption('selected');
   assert.equal(await details.locator('code').count(), 6);
   assert.match(await chart.locator('small').last().textContent(), /精确率 100%.*数量减少 0%/);
+  assert.equal(await matrix.locator('.has-failures').textContent(), '6 / 45');
   await page.setViewportSize({ width: 375, height: 810 });
   assert.ok(await page.locator('#lab').evaluate(d => d.scrollWidth <= d.clientWidth));
   await page.setViewportSize({ width: 1280, height: 800 });
