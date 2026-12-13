@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict';
+import { executeContract } from './contract-runner.mjs';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { chromium } from 'playwright';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { root } from './runtime.mjs';
+import { PlanStore } from './plans.mjs';
+import { pageProfile } from './page-profile.mjs';
+import { pageManifest, runPagePair } from './page-runner.mjs';
+import { fingerprint } from './plan-format.mjs';
+import { freezeContract } from './contract-review.mjs';
+
+const temp = await mkdtemp(join(tmpdir(), 'generated-archive-'));
+process.env.VR_GENERATED_ARCHIVE = temp;
+const { workbench } = await import('./workbench.mjs');
+const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined });
+const client = new Client({ name: 'generated-test', version: '1' });
+const server = workbench();
+try {
+  const versions = [0, 1].map(i => {
+    const html = '<form id="test"><input type="number" name="n" min="1" max="8">' +
+      '<button id="go">Go</button><output id="result"></output></form>' +
+      '<script>document.forms[0].onsubmit = e => {e.preventDefault();' +
+      ' document.querySelector("output").value=Number(e.target.elements.n.value)+' + i + ';}</script>';
+    return { file: 'index.html', sha: String(i).repeat(40), html, hash: fingerprint(html) };
+  });
+  const profile = await pageProfile(browser, versions, { rules: [
+    { id: 'R-1', form: 'test', output: 'result', constant: 0, coefficients: { n: 1 } }
+  ] });
+  const plan = { objective: '验证输入回显', cases: [{
+    id: 'TC-X', title: '变更对照', operation: 0, priority: 'P1', kind: 'boundary', risk: '偏差', input: { n: 8 }
+  }] };
+  const draft = { version: 1, model: 'mock', profile, plan };
+  const store = type => new PlanStore(join(temp, type));
+  const plans = store('page-plans');
+  const snapshot = plans.save({ ...draft, manifest: pageManifest(draft, profile) });
+  const second = plans.save({ ...snapshotWithoutId(snapshot), model: 'another' });
+  const result = await runPagePair(browser, versions, profile, snapshot, join(temp, 'page-evidence'));
+  assert.equal(result.results[0].change, 'NEW_FAILURE');
+  const { planId: runId } = store('page-runs').save({ approvedPlan: snapshot.planId,
+    time: new Date().toISOString(), result });
+  const api = store('contract-plans').save(freezeContract({ version: 1, model: 'mock', plan, profile: {
+    file: 'openapi.json', contractHash: 'a'.repeat(64), sha: 'b'.repeat(40),
+    operations: [{ path: '/lookup', query: profile.operations[0].query,
+      expect: { status: 200, required: ['result'], properties: { result: { type: 'integer' } } } }]
+  } }));
+  const service = createServer((req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ result: false }));
+  });
+  service.listen(0, '127.0.0.1');
+  await once(service, 'listening');
+  let contractRun;
+  try {
+    const response = await executeContract(api, api.profile, service.address().port);
+    contractRun = store('contract-runs').save({ approvedPlan: api.planId, time: new Date().toISOString(), result: response });
+  } finally {
+    service.close();
+  }
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'scripts', 'agent.mjs')],
+    env: { VR_GENERATED_ARCHIVE: temp } }));
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const url = 'http://127.0.0.1:' + server.address().port;
+  const http = (suffix, args) => fetch(url + '/api/generated' + suffix + '?' + new URLSearchParams(args));
+  const mcp = async (name, args) => client.callTool({ name, arguments: args });
+  const list = await mcp('list_generated_plans', {});
+  assert.deepEqual(list.structuredContent, await (await http('', {})).json());
+  assert.equal(list.structuredContent.total, 3);
+  const args = { kind: 'page', planId: snapshot.planId, runId };
+  const inspect = values => mcp('inspect_generated_plan', values);
+  const detail = (await inspect(args)).structuredContent;
+  assert.deepEqual(detail, await (await http('/detail', args)).json());
+  assert.deepEqual(detail.run.warnings, []);
+  const contractArgs = { kind: 'contract', planId: api.planId, runId: contractRun.planId };
+  const inspection = (await inspect(contractArgs)).structuredContent;
+  assert.deepEqual(inspection, await (await http('/detail', contractArgs)).json());
+  assert.equal(inspection.run.rows[0].status, 'FAIL');
+  assert.equal(inspection.run.rows[0].checks.at(-1).observed.type, 'boolean');
+  const mismatch = { ...args, planId: second.planId };
+  assert.equal((await http('/detail', mismatch)).status, 400);
+  assert.equal((await inspect(mismatch)).isError, true);
+  assert.equal((await http('/image', { runId, name: '0'.repeat(64) + '.png' })).status, 400);
+  const page = await browser.newPage({ viewport: { width: 375, height: 800 } });
+  page.setDefaultTimeout(7000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(url);
+  await page.getByRole('button', { name: 'AI 测试档案' }).click();
+  await page.locator('#generated-plan option').first().waitFor({ state: 'attached' });
+  await page.locator('#generated-plan').selectOption(snapshot.planId);
+  await page.getByText(/TC-X.*新增失败/).click();
+  await page.locator('.evidence-strip img').last().scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => [...document.querySelectorAll('.evidence-strip img')].filter(img => img.naturalWidth).length === 3);
+  assert.ok(await page.locator('#generated').evaluate(el => el.scrollWidth <= el.clientWidth));
+  await page.locator('#generated-run').selectOption('');
+  await page.getByText(/TC-X.*未执行/).waitFor();
+  await page.locator('#generated-kind').selectOption('contract');
+  await page.getByText('仅核对契约与本机响应，未验证服务部署版本').waitFor();
+  assert.equal(await page.locator('#generated-plan').inputValue(), api.planId);
+  await page.getByText(/TC-X.*违反契约/).click();
+  await page.locator('#generated-result pre').filter({ hasText: '"boolean"' }).first().waitFor();
+  const name = result.results[0].target.evidence;
+  await writeFile(join(temp, 'page-evidence', name), 'damaged');
+  assert.equal((await http('/image', { runId, name })).status, 400);
+  assert.ok((await inspect(args)).structuredContent.run.warnings.length);
+  await page.locator('#generated-kind').selectOption('page');
+  await page.locator('#generated-plan').selectOption(snapshot.planId);
+  await page.getByText(/TC-X.*证据不全/).waitFor();
+  assert.deepEqual(errors, []);
+  console.log('Verified browser screenshots, drafts, contract scope, MCP parity, mismatched plans and damaged evidence.');
+} finally {
+  await client.close();
+  server.close();
+  await browser.close();
+  await rm(temp, { recursive: true, force: true });
+}
+
+function snapshotWithoutId({ planId, ...draft }) {
+  return draft;
+}

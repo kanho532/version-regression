@@ -192,3 +192,13 @@ header div { flex-wrap:wrap; }
 .checkout-grid .FAIL { color:#a92b19; }
 .checkout-grid .PASS { color:#076d62; }
 .checkout-grid summary { cursor:pointer; }
+#generated { width:min(900px,94vw); }
+#generated label { display:block; margin:12px 0; }
+#generated select { display:block; width:100%; margin-top:6px; }
+#generated details { min-width:0; padding:10px 0; border-top:1px solid #d5dfe4; }
+#generated summary { justify-content:flex-start; }
+#generated pre { background:#f0f5f8; padding:12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+#generated .archive-warning { color:#962d17; }
+.evidence-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr)); gap:12px; }
+.evidence-strip figure { margin:0; }
+.evidence-strip img { display:block; max-width:100%; margin:6px 0 14px; border:1px solid #d5dfe4; }

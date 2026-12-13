@@ -76,7 +76,8 @@
     "test:plan-format": "node scripts/check-plan-format.mjs",
     "test:spring": "node scripts/check-spring.mjs",
     "page": "node scripts/page-cli.mjs",
-    "test:page": "node scripts/check-page.mjs"
+    "test:page": "node scripts/check-page.mjs",
+    "test:ai-archive": "node scripts/check-ai-archive.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

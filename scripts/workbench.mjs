@@ -1,3 +1,4 @@
+import { aiArchive } from './ai-archive.mjs';
 import { browserReplay } from './browser-replay.mjs';
 import { portablePresentation } from './portable.mjs';
 import { integrationBenchmarks } from './integration-benchmarks.mjs';
@@ -118,6 +119,7 @@ const reportRoutes = new Set(['/api/replay/browser.html', '/api/replay/browser',
   '/api/replay/lang-1852.html', '/api/integration-benchmarks.html']);
 
 const assets = new Map([
+  ['/generated.js', ['generated.js', 'text/javascript']],
   ['/experiment-views.js', ['experiment-views.js', 'text/javascript']],
   ['/replay-view.js', ['replay-view.js', 'text/javascript']],
   ['/integration-diff.js', ['integration-diff.js', 'text/javascript']],
@@ -157,7 +159,15 @@ export function workbench({ reportsOnly = false } = {}) {
         response.writeHead(404).end(JSON.stringify({ error: '演示模式仅提供内置实验' }));
         return;
       }
-      if (url.pathname === '/api/plans') {
+      if (url.pathname === '/api/generated') {
+        response.end(JSON.stringify(aiArchive.list(Object.fromEntries(url.searchParams))));
+      } else if (url.pathname === '/api/generated/detail') {
+        response.end(JSON.stringify(aiArchive.detail(Object.fromEntries(url.searchParams))));
+      } else if (url.pathname === '/api/generated/image') {
+        const bytes = aiArchive.image(Object.fromEntries(url.searchParams));
+        response.setHeader('Content-Type', 'image/png');
+        response.end(bytes);
+      } else if (url.pathname === '/api/plans') {
         const filters = z.object({
           search: z.string().max(256).optional(), status: z.enum(['', 'DRAFT', 'CONFIRMED']).optional(),
           offset: z.coerce.number().int().nonnegative().optional(), limit: z.coerce.number().int().min(1).max(100).optional()

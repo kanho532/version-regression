@@ -1,0 +1,143 @@
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import { z } from 'zod';
+import { root } from './runtime.mjs';
+import { PlanStore } from './plans.mjs';
+import { reviewContract, boundaryCoverage } from './contract-review.mjs';
+import { pageManifest } from './page-runner.mjs';
+import { fingerprint } from './plan-format.mjs';
+
+const hash = z.string().regex(/^[a-f0-9]{64}$/);
+const kind = z.enum(['page', 'contract']);
+export const listSchema = {
+  kind: kind.optional(), offset: z.coerce.number().int().nonnegative().default(0),
+  limit: z.coerce.number().int().min(1).max(50).default(20)
+};
+export const detailSchema = { kind, planId: hash, runId: hash.optional() };
+
+function ensure(ok, message = '运行记录和计划不一致') {
+  if (!ok) throw Error(message);
+}
+
+function readImage(folder, name) {
+  ensure(typeof name === 'string' && /^[a-f0-9]{64}\.png$/.test(name), '截图编号无效');
+  const bytes = readFileSync(join(folder, 'page-evidence', name));
+  ensure(fingerprint(bytes) + '.png' === name, '截图内容与摘要不符');
+  return bytes;
+}
+
+function checkPage(folder, row, item) {
+  ensure(row.expected === item.oracle.expected && row.requirement === item.requirement);
+  ensure(Boolean(row.repeat) === (row.target.status === 'FAIL'));
+  const warnings = [];
+  for (const stage of ['base', 'target', 'repeat']) {
+    const sample = row[stage];
+    if (!sample && stage === 'repeat') continue;
+    if (sample.status === 'ERROR') continue;
+    ensure(typeof sample.actual === 'string' && sample.status === (sample.actual === row.expected ? 'PASS' : 'FAIL'));
+    try {
+      readImage(folder, sample.evidence);
+    } catch {
+      warnings.push(stage + ' 截图缺失或校验失败');
+    }
+  }
+  const { base, target, repeat } = row;
+  const expectedChange = [base, target, repeat].some(s => s?.status === 'ERROR') ? 'INCONCLUSIVE'
+    : repeat && target.actual !== repeat.actual ? 'UNSTABLE'
+    : base.status === 'PASS' ? target.status === 'PASS' ? 'STILL_PASSING' : 'NEW_FAILURE'
+      : target.status === 'PASS' ? 'FIXED' : 'STILL_FAILING';
+  ensure(row.change === expectedChange);
+  return warnings;
+}
+
+function checkContract(row, item) {
+  ensure(['PASS', 'FAIL', 'REVIEW', 'ERROR'].includes(row.status));
+  if (!row.step) return ['旧记录缺少请求快照，无法完整核对'];
+  ensure(isDeepStrictEqual(row.step, item.steps[0]) && isDeepStrictEqual(row.requirement, item.requirement)
+    && row.oracleSource === item.oracle.source);
+  if (row.status === 'FAIL') ensure(row.checks.some(c => c.pass === false));
+  if (row.status === 'PASS') {
+    ensure(row.checks.every(c => c.pass === true));
+    ensure(row.checks[0]?.observed === 200 && row.checks[1]?.observed === 'application/json'
+      && row.checks[2]?.observed === 'object');
+    for (const field of item.oracle.required) {
+      ensure(row.checks.slice(3).some(c => c.field === field && isDeepStrictEqual(c.expected, item.oracle.properties[field])));
+    }
+  }
+  return [];
+}
+
+export function createArchive(folder = join(root, '.local')) {
+  const store = (type, entity) => new PlanStore(join(folder, type + '-' + entity));
+  function entries(type, entity, warnings) {
+    const records = store(type, entity);
+    const items = [];
+    for (const file of readdirSync(records.directory)) {
+      if (!/^[a-f0-9]{64}\.json$/.test(file)) continue;
+      const id = file.slice(0, -5);
+      try {
+        const snapshot = records.read(id);
+        items.push({ id, snapshot, savedAt: statSync(join(records.directory, file)).mtime.toISOString() });
+      } catch {
+        warnings.push({ kind: type, entity, id, reason: '摘要校验失败' });
+      }
+    }
+    return items;
+  }
+  function list(input = {}) {
+    const { kind, offset, limit } = z.object(listSchema).strict().parse(input);
+    const warnings = [], plans = [];
+    for (const type of kind ? [kind] : ['page', 'contract']) {
+      const runs = entries(type, 'runs', warnings);
+      for (const { id, snapshot, savedAt } of entries(type, 'plans', warnings)) {
+        const history = runs.filter(r => r.snapshot.approvedPlan === id)
+          .map(r => ({ runId: r.id, time: r.snapshot.time })).sort((a, b) => b.time.localeCompare(a.time));
+        plans.push({ kind: type, planId: id, objective: snapshot.plan.objective,
+          model: snapshot.model ?? snapshot.source, count: snapshot.plan.cases.length,
+          savedAt, runs: history, latest: history[0]?.time ?? savedAt });
+      }
+    }
+    plans.sort((a, b) => b.latest.localeCompare(a.latest) || a.planId.localeCompare(b.planId));
+    return { total: plans.length, offset, plans: plans.slice(offset, offset + limit), warnings };
+  }
+  function detail(input) {
+    const { kind, planId, runId } = z.object(detailSchema).strict().parse(input);
+    const snapshot = store(kind, 'plans').read(planId);
+    const profile = snapshot.profile;
+    const page = kind === 'page';
+    const cases = page ? pageManifest(snapshot, profile) : reviewContract(snapshot, profile).cases;
+    if (page) ensure(isDeepStrictEqual(snapshot.manifest, cases), '浏览器计划清单不一致');
+    const data = { kind, planId, objective: snapshot.plan.objective, model: snapshot.model ?? snapshot.source,
+      usage: snapshot.usage, attempts: snapshot.attempts, parentPlanId: snapshot.parentPlanId,
+      reason: snapshot.reason, versions: page ? profile.versions : [{ sha: profile.sha, file: profile.file }],
+      bounds: boundaryCoverage(profile, cases), skipped: profile.skipped, cases,
+      scope: page ? '仅比较提交中的独立 HTML 快照' : '仅核对契约与本机响应，未验证服务部署版本' };
+    if (!runId) return data;
+    const run = store(kind, 'runs').read(runId);
+    ensure(run.approvedPlan === planId, '所选运行不属于该计划');
+    const { result } = run;
+    ensure(page ? isDeepStrictEqual(result.versions, profile.versions)
+      : result.sha === profile.sha && result.deploymentVerified === false);
+    const rows = page ? result.results : result.rows;
+    ensure(rows.length === cases.length);
+    const warnings = [];
+    rows.forEach((row, i) => {
+      const item = cases[i];
+      ensure(row.id === item.id);
+      const problems = page ? checkPage(folder, row, item) : checkContract(row, item);
+      for (const message of problems) warnings.push({ id: row.id, message });
+    });
+    return { ...data, run: { runId, time: run.time, browser: result.browser, rows, warnings } };
+  }
+  function image(input) {
+    const { runId, name } = z.object({ runId: hash, name: z.string().regex(/^[a-f0-9]{64}\.png$/) }).strict().parse(input);
+    const run = store('page', 'runs').read(runId);
+    ensure(run.result.results.some(row => [row.base, row.target, row.repeat].some(s => s?.evidence === name)),
+      '截图不属于该运行');
+    return readImage(folder, name);
+  }
+  return { list, detail, image };
+}
+
+export const aiArchive = createArchive(process.env.VR_GENERATED_ARCHIVE);

@@ -1,3 +1,4 @@
+import { aiArchive, listSchema, detailSchema } from './ai-archive.mjs';
 import { inspectBrowserReplay } from './browser-replay.mjs';
 import { integrationBenchmarks } from './integration-benchmarks.mjs';
 import { replayView } from '../web/replay-view.js';
@@ -29,6 +30,8 @@ function registerTool(name, description, inputSchema, query, readOnlyHint = true
 
 const revision = z.string().trim().min(1).max(256);
 const requestId = z.string().trim().min(1).max(128);
+registerTool('list_generated_plans', '按最近活动列出页面和接口计划、运行编号及归档警告。未执行的草稿也会列出。', listSchema, aiArchive.list);
+registerTool('inspect_generated_plan', '读取指定类型和摘要的计划。可附运行编号查看逐项实测与证据缺口。仅核对本地归档，不触发模型或执行。', detailSchema, aiArchive.detail);
 registerTool('inspect_browser_replay', '查询人为注入舍入缺陷的订单 Playwright 快照。按相邻阶段判断新增失败、重复失败和修复。deltaCents 为接口实测减预期，单位为分。仅 TC-ROUND 提供调用链。不会启动测试。', {
   caseId: z.enum(['TC-ROUND', 'TC-NORMAL']).optional()
 }, inspectBrowserReplay);

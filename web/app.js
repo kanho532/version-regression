@@ -1,3 +1,4 @@
+import { connectArchive } from './generated.js';
 import { renderReplay, renderBenchmarks, element, strategies, percent } from './experiment-views.js';
 import { compareIntegration } from './integration-diff.js';
 const byId = id => document.getElementById(id);
@@ -1827,3 +1828,5 @@ byId('plans-open').onclick = () => {
 byId('archive-close').onclick = () => archive.close();
 byId('archive-prev').onclick = () => listPlans(pageOffset - pageSize);
 byId('archive-next').onclick = () => listPlans(pageOffset + pageSize);
+
+connectArchive(query);
