@@ -58,7 +58,8 @@
     "integration:proof": "node scripts/integration-proof.mjs",
     "test:integration-proof": "node scripts/check-integration-proof.mjs",
     "test:module-analysis": "node scripts/check-module-analysis.mjs",
-    "test:module-plan": "node scripts/check-module-plan.mjs"
+    "test:module-plan": "node scripts/check-module-plan.mjs",
+    "test:module-inventory": "node scripts/check-module-inventory.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

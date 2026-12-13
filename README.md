@@ -711,3 +711,11 @@ npm run test:module-analysis
 网页导入时会携带扫描返回的 scanId。服务重新读取指定提交，核对项目、模块、目录版本及候选方法。直接调用 POST /api/catalog-import 时需将 GET /api/catalog-tests 返回的 scanId 与原有参数一并提交，选择了模块时还需传回相同的 module。
 
 扫描范围只决定读取哪些源码。用例目录仍由整个登记项目共享，已绑定的同名 JUnit 选择器不能重复导入。若不同模块需要分别绑定相同选择器，请使用不同的项目编号和目录。
+
+### 从提交发现 Java 模块
+
+新建分析时填写目标版本，点击「从目标版本查找模块」。用例管理中填写测试源码提交，点击「从测试提交查找模块」。选择结果会填入目录，选择根目录会清空输入框。切换版本后请重新查询。若模块已在目标版删除，可手动填写基线版的目录。
+
+MCP 工具 list_java_modules 接收 projectId 和 revision，返回解析后的提交 SHA、modules 和 unsupported。模块名为空字符串表示根目录。javaFiles 和 testFiles 分别统计 src/main/java 和 src/test/java 下的普通 Java 文件，pom 表示同级存在普通 pom.xml 文件。登记预览也会列出 HEAD 的模块清单。
+
+清单来自 Git 提交树，忽略未提交文件和符号链接。仅测试目录也会列出。文件数与解析后的类型数分别统计，存在 pom.xml 并不能保证模块可独立构建。运行 npm run test:module-inventory 可复核路径识别规则。

@@ -209,7 +209,9 @@ try {
   assert.equal(await page.locator('#case-title').inputValue(), '保留草稿');
   assert.equal(await page.locator('#catalog-case option[value^="JU-"]').count(), 2);
   const scope = page.locator('#catalog-module');
-  await scope.fill('units/alpha');
+  await click('从测试提交查找模块');
+  await page.getByLabel('从测试提交查找模块结果').selectOption('units/alpha');
+  assert.equal(await scope.inputValue(), 'units/alpha');
   const firstScan = page.waitForResponse(r => r.url().includes('/api/catalog-tests?'));
   await click('扫描测试源码');
   const previous = await (await firstScan).json();
@@ -318,7 +320,13 @@ try {
   await click('新建分析');
   await page.locator('#base').fill(oneWaySha);
   await page.locator('#target').fill(cycleSha);
-  await page.locator('#analysis-module').fill('libs/core');
+  await click('从目标版本查找模块');
+  const modules = page.getByLabel('从目标版本查找模块结果');
+  await modules.selectOption('libs/core');
+  assert.equal(await page.locator('#analysis-module').inputValue(), 'libs/core');
+  await page.locator('#target').fill(oneWaySha);
+  assert.ok(await modules.isHidden());
+  await page.locator('#target').fill(cycleSha);
   await click('生成推荐计划');
   await page.getByText('计划模块 · libs/core').waitFor();
   await page.getByText(/变更类型 1 个.*sample.Model/).waitFor();

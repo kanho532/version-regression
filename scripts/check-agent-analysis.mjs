@@ -96,6 +96,13 @@ try {
   git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Add dependency loop');
   const loop = await call('class_integration_order', { projectId: 'order', sha: git(repo, 'rev-parse', 'HEAD').trim() });
   const scope = { projectId: 'order', module: 'libs/core' };
+  const inventory = await call('list_java_modules', { projectId: 'order', revision: 'HEAD' });
+  assert.equal(inventory.sha, loop.sha);
+  assert.deepEqual(inventory.modules.find(m => m.module === scope.module),
+    { module: scope.module, javaFiles: 1, testFiles: 1, pom: false });
+  assert.ok(inventory.modules.some(m => m.module === '' && m.pom));
+  const original = await call('list_java_modules', { projectId: 'order', revision: 'defect' });
+  assert.deepEqual(original.modules.map(m => m.module), ['']);
   const moduleAudit = await call('catalog_junit', { ...scope, sha: loop.sha });
   assert.equal(moduleAudit.module, scope.module);
   assert.deepEqual(moduleAudit.methods.map(m => m.path), ['libs/core/src/test/java/sample/ModelTest.java']);

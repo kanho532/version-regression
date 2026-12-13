@@ -1,10 +1,11 @@
+import { moduleInventory } from './module-inventory.mjs';
 import { randomUUID } from 'node:crypto';
 import { mkdir, open, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { projects, registryPath } from './analysis-service.mjs';
 import { readCatalog } from './catalog.mjs';
-import { git, root } from './runtime.mjs';
+import { git, root, run } from './runtime.mjs';
 
 async function register() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
@@ -18,8 +19,9 @@ async function register() {
   await realpath(join(repo, '.git'));
   const head = git(repo, 'rev-parse', '--verify', 'HEAD^{commit}').trim();
   const commits = git(repo, 'rev-list', '--first-parent', '--max-count=2', head).trim().split(/\r?\n/);
-  const files = git(repo, 'ls-tree', '-r', '-z', '--name-only', head, '--', 'src/main/java/')
-    .split('\0').filter(name => name.endsWith('.java'));
+  const inventory = moduleInventory(run('git', ['--no-replace-objects', '-C', repo, 'ls-tree', '-rz', head],
+    { maxBuffer: 64 * 1024 * 1024 }));
+  const javaFiles = inventory.modules.find(row => !row.module)?.javaFiles ?? 0;
   const catalog = values.catalog === undefined ? 'fixtures/empty-catalog.json' :
     await realpath(resolve(root, values.catalog));
   const entry = { id, repo, catalog };
@@ -51,11 +53,12 @@ async function register() {
     }
   }
   const warnings = [];
-  if (!files.length) warnings.push('HEAD 的 src/main/java 下未发现 Java 文件，请核对源码布局。');
+  if (!javaFiles) warnings.push(inventory.modules.some(row => row.javaFiles)
+    ? '根目录没有生产源码，分析时请选择子模块。' : 'HEAD 未发现标准目录下的 Java 生产源码。');
   if (!commits[1]) warnings.push('HEAD 缺少可用的上一版提交。');
   if (!data.cases.length) warnings.push('请在工作台的用例管理中添加用例并绑定 Java 类。');
   return { projectId: id, registered: !values.preview, target: head, base: commits[1] ?? null,
-    javaFiles: files.length, catalogVersion: version, cases: data.cases.length, warnings };
+    javaFiles, ...inventory, catalogVersion: version, cases: data.cases.length, warnings };
 }
 
 try {

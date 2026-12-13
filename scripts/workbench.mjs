@@ -10,7 +10,7 @@ import { root } from './runtime.mjs';
 import { history } from './history.mjs';
 import { repeatResults, comparisonEvidence, compareRuns, explainRun, explainSchedule } from './queries.mjs';
 import { z } from 'zod';
-import { classOrder, importTests, catalogTests, junitDiff, discoverTests, analyzeVersions, draftPlan, projects, revisions, sourceDiff, projectCatalog, reviseCase } from './analysis-service.mjs';
+import { listModules, classOrder, importTests, catalogTests, junitDiff, discoverTests, analyzeVersions, draftPlan, projects, revisions, sourceDiff, projectCatalog, reviseCase } from './analysis-service.mjs';
 import { PlanStore } from './plans.mjs';
 import { runPlan, executionOptions } from './execution-service.mjs';
 import { importDocuments, importIsolatedDocuments } from './surefire.mjs';
@@ -171,6 +171,9 @@ export function workbench() {
         response.end(JSON.stringify(id === null ? await experiments() : await comparison(id)));
       } else if (url.pathname === '/api/projects') {
         response.end(JSON.stringify((await projects()).map(project => project.id)));
+      } else if (url.pathname === '/api/modules') {
+        const args = z.object({ projectId: revision, revision }).strict().parse(Object.fromEntries(url.searchParams));
+        response.end(JSON.stringify(await listModules(args)));
       } else if (url.pathname === '/api/revisions') {
         response.end(JSON.stringify(await revisions(url.searchParams.get('projectId'))));
       } else if (url.pathname === '/api/diff') {

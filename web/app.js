@@ -579,6 +579,7 @@ workflow.oncancel = event => { if (pending) event.preventDefault(); };
 byId('compare').oninput = clearReview;
 
 async function loadRevisions() {
+  resetAnalysisPicker();
   byId('commits').replaceChildren();
   const projectId = byId('project').value;
   const commits = await query('/api/revisions?' + new URLSearchParams({ projectId }));
@@ -587,6 +588,62 @@ async function loadRevisions() {
   feedback.textContent = '';
 }
 
+function modulePicker(container, project, ref, field, label) {
+  const button = element('button', label);
+  button.type = 'button';
+  const select = element('select');
+  select.setAttribute('aria-label', label + '结果');
+  const status = element('small');
+  status.setAttribute('role', 'status');
+  container.append(button, select, status);
+  let generation = 0;
+  function reset() {
+    generation++;
+    select.replaceChildren();
+    select.hidden = true;
+    button.disabled = false;
+    status.textContent = '';
+  }
+  reset();
+  project.addEventListener('change', reset);
+  ref.addEventListener('input', reset);
+  field.addEventListener('input', () => { select.selectedIndex = 0; });
+  select.onchange = () => {
+    if (!select.selectedIndex) return;
+    const index = select.selectedIndex;
+    field.value = select.value;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    select.selectedIndex = index;
+  };
+  button.onclick = async () => {
+    reset();
+    const revision = ref.value.trim();
+    if (!revision) { status.textContent = '请先填写版本。'; return; }
+    const current = generation;
+    button.disabled = true;
+    status.textContent = '正在读取提交目录…';
+    try {
+      const data = await query('/api/modules?' + new URLSearchParams({ projectId: project.value, revision }));
+      if (current !== generation) return;
+      select.add(new Option('选择模块填入目录', ''));
+      for (const row of data.modules) {
+        select.add(new Option((row.module || '根目录') + ' · 生产 ' + row.javaFiles + ' · 测试 ' +
+          row.testFiles + (row.pom ? ' · Maven' : ''), row.module));
+      }
+      select.hidden = !data.modules.length;
+      status.textContent = data.sha.slice(0, 10) + ' · ' + data.modules.length + ' 个 Java 目录' +
+        (data.unsupported.length ? ' · 不支持的路径 ' + data.unsupported.join('、') : '');
+    } catch (error) {
+      if (current === generation) status.textContent = error.message;
+    } finally {
+      if (current === generation) button.disabled = false;
+    }
+  };
+  return reset;
+}
+
+const resetAnalysisPicker = modulePicker(byId('analysis-picker'), byId('project'), byId('target'),
+  byId('analysis-module'), '从目标版本查找模块');
 byId('project').onchange = () => {
   byId('base').value = '';
   byId('analysis-module').value = '';
@@ -1026,6 +1083,7 @@ let currentCatalog;
 const scanPanel = byId('catalog-discovery');
 const scanSha = byId('catalog-sha');
 const scanModule = byId('catalog-module');
+const resetCatalogPicker = modulePicker(byId('catalog-picker'), projectChoice, scanSha, scanModule, '从测试提交查找模块');
 const scanStatus = byId('catalog-scan-status');
 const scanChoice = byId('catalog-method');
 const scanFilter = byId('catalog-filter');
@@ -1045,6 +1103,7 @@ function resetScan(clearCommits = false) {
     scanPanel.open = false;
     scanSha.value = '';
     scanModule.value = '';
+    resetCatalogPicker();
     byId('catalog-commits').replaceChildren();
   }
 }

@@ -27,8 +27,9 @@
         <label>项目<select id="project" required></select></label>
         <label>传播深度<input id="depth" type="number" min="0" max="20" value="3" required></label>
         <label>基线版本<input id="base" list="commits" required placeholder="提交 SHA、分支或标签"></label>
-        <label>分析模块<input id="analysis-module" maxlength="256" placeholder="留空使用根目录，例如 libs/core"></label>
         <label>目标版本<input id="target" list="commits" required placeholder="提交 SHA、分支或标签"></label>
+        <label>分析模块<input id="analysis-module" maxlength="256" placeholder="留空使用根目录，例如 libs/core"></label>
+        <div id="analysis-picker"></div>
         <datalist id="commits"></datalist>
         <button class="primary">生成推荐计划</button>
       </fieldset>
@@ -108,6 +109,7 @@
           <summary>从提交选择 JUnit 方法</summary>
           <label>测试模块目录<input id="catalog-module" maxlength="256" placeholder="例如 libs/core，留空使用根目录"></label>
           <label>测试源码提交<input id="catalog-sha" list="catalog-commits" placeholder="选择最近提交或粘贴完整 SHA"></label>
+          <div id="catalog-picker"></div>
           <datalist id="catalog-commits"></datalist>
           <button type="button" id="catalog-scan">扫描测试源码</button>
           <p id="catalog-scan-status" role="status"></p>

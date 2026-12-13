@@ -1,3 +1,4 @@
+import { validModule, moduleInventory } from './module-inventory.mjs';
 import { createHash } from 'node:crypto';
 import { integrationOrder } from './integration-order.mjs';
 import { dependencyEvidence, sourceCheck, testIndex } from './test-source.mjs';
@@ -79,15 +80,24 @@ export function draftPlan({ analysisId }) {
   return { planId, status, analysisId, items };
 }
 
-async function repositoryCommand(projectId, args) {
+async function repositoryCommand(projectId, args, maxBuffer = 4 * 1024 * 1024) {
   const project = (await projects()).find(entry => entry.id === projectId);
   if (!project) throw new Error('未登记该项目');
   const repo = await realpath(resolve(root, project.repo));
   await realpath(join(repo, '.git'));
   const { stdout } = await execute('git', ['--no-replace-objects', '-C', repo, ...args], {
-    windowsHide: true, timeout: 15000, maxBuffer: 4 * 1024 * 1024,
+    windowsHide: true, timeout: 15000, maxBuffer,
   });
   return stdout;
+}
+
+export async function listModules({ projectId, revision }) {
+  const sha = (await repositoryCommand(projectId, [
+    'rev-parse', '--verify', '--end-of-options', revision + '^{commit}'
+  ])).trim();
+  if (!/^[a-f0-9]{40}$/.test(sha)) throw Error('无法确定提交版本');
+  const tree = await repositoryCommand(projectId, ['ls-tree', '-rz', sha], 64 * 1024 * 1024);
+  return { projectId, sha, ...moduleInventory(tree) };
 }
 
 export async function revisions(projectId) {
@@ -126,7 +136,7 @@ async function scanTests(repo, sha, module = '') {
 }
 
 function validateModule(module) {
-  if (module && (module.length > 256 || !module.split('/').every(part => /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(part)))) {
+  if (!validModule(module)) {
     throw Error('模块目录应为仓库内的相对路径，例如 libs/core');
   }
 }

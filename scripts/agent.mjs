@@ -4,7 +4,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { repeatResults, compareRuns, explainRun, explainSchedule, getImpact, listRuns } from './queries.mjs';
-import { classOrder, catalogTests, junitDiff, discoverTests, analyzeVersions, draftPlan, projects } from './analysis-service.mjs';
+import { listModules, classOrder, catalogTests, junitDiff, discoverTests, analyzeVersions, draftPlan, projects } from './analysis-service.mjs';
 import { requestStatus, runPlan, executionOptions } from './execution-service.mjs';
 import { comparison, experiments } from './experiment-reader.mjs';
 import { PlanStore } from './plans.mjs';
@@ -92,6 +92,9 @@ registerTool('run_plan', '运行已确认且已登记的订单样例计划。重
 registerTool('get_status', '按请求编号查看执行状态、运行编号和计数。', {
   requestId,
 }, requestStatus);
+registerTool('list_java_modules', '从登记项目的指定提交列出标准 Java 目录、生产和测试文件数及 pom.xml 状态。空模块名代表根目录。', {
+  projectId: revision, revision
+}, listModules);
 registerTool('list_projects', '列出已登记的本地项目编号。', {}, async () => ({
   projectIds: (await projects()).map(project => project.id),
 }));
