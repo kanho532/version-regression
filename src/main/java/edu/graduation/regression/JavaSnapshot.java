@@ -116,12 +116,12 @@ record JavaSnapshot(Map<String, JavaType> types, List<Edge> edges, List<MethodGr
                 try {
                     // JavaParser may also throw on ambiguous overloads and variadic parameter inference.
                     var resolved = call.resolve();
-                    if (call.getNameAsString().startsWith("getResource")) {
-                        ResourceChange.collect(resources, call, resolved.declaringType().getQualifiedName(),
-                                git.prefix, from, path, line);
-                    }
                     recordCall(edges, calls, types, from, resolved, call.getScope().orElse(null), "CALL", path, line);
                     methodCall(methodCalls, types, from, call, resolved, "CALL", path, line);
+                    if (call.getNameAsString().startsWith("getResource")) {
+                        ResourceChange.collect(resources, diagnostics, call, resolved.declaringType().getQualifiedName(),
+                                git.prefix, from, path, line);
+                    }
                 } catch (RuntimeException e) {
                     diagnostics.add("Unresolved call " + path + ":" + line + " " + call.getNameAsString()
                             + " (" + e.getClass().getSimpleName() + ")");

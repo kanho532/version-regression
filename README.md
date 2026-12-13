@@ -730,10 +730,10 @@ MCP 工具 list_java_modules 接收 projectId、revision 和可选的 base，返
 
 ### 由资源读取位置推荐回归测试
 
-当生产资源发生变更时，分析器检查两版源码中能够解析到 java.lang.Class 或 java.lang.ClassLoader 的 getResource 和 getResourceAsStream 调用。要求参数为字符串字面量。Class 支持以斜杠开头的绝对路径，以及通过类字面量指定的包相对路径。ClassLoader 使用类路径根目录下的资源名。匹配范围限于当前模块的 src/main/resources，META-INF/services 继续使用服务绑定分析。
+当生产资源发生变更时，分析器检查两版源码中能够解析到 java.lang.Class 或 java.lang.ClassLoader 的 getResource 和 getResourceAsStream 调用。支持字符串字面量、括号、字符串加法拼接，以及能解析到源码的 static final 字段和 final 局部变量。Class 支持以斜杠开头的绝对路径，以及通过类字面量指定的包相对路径。ClassLoader 使用类路径根目录下的资源名。匹配范围限于当前模块的 src/main/resources，META-INF/services 继续使用服务绑定分析。
 
-命中的读取类参与两版反向依赖传播。分析结果中的 resourceChanges 列出版本、读取类、资源路径和 Java 源码行，网页在审核计划时展示这些位置。动态拼接路径、框架配置注入和未匹配的资源仍需人工核查。资源内容不会写入读取证据。
+命中的读取类参与两版反向依赖传播。分析结果中的 resourceChanges 列出版本、读取类、资源路径和 Java 源码行，网页在审核计划时展示这些位置。求值仅跟踪上述表达式，每次最多处理 128 个表达式节点，结果上限为 4096 个字符。遇到循环引用、可变变量、运行时方法或超出上限时，分析器记录 Unresolved resource path 及源码行。运行时路径、框架配置注入和未匹配的资源仍需人工核查。资源内容不会写入读取证据。
 
-运行 npm run test:resource-plan 可复现实验，环境要求与 test:module-plan 相同。临时订单仓库仅将 stock.txt 从 12 改为 11。未识别读取关系时没有推荐。加入读取关系后，库存服务和间接调用它的订单服务器分别关联库存、折扣用例。基线两条均通过，目标版库存断言预期 12、实际 11，折扣用例仍通过。这是人为注入的配置缺陷，说明静态推荐的影响范围可能包含行为未改变的用例。
+运行 npm run test:resource-plan 可复现实验，环境要求与 test:module-plan 相同。临时订单仓库用常量拼接出 stock.txt，两个版本仅将该文件中的库存值从 12 改为 11。未识别读取关系时没有推荐。加入读取关系后，库存服务和间接调用它的订单服务器分别关联库存、折扣用例。基线两条均通过，目标版库存断言预期 12、实际 11，折扣用例仍通过。这是人为注入的配置缺陷，说明静态推荐的影响范围可能包含行为未改变的用例。
 
 npm run test:module-analysis 还会检查模块内资源的新增和删除、动态路径以及自定义同名方法。

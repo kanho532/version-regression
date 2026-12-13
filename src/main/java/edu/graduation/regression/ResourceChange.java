@@ -9,11 +9,15 @@ import java.util.Set;
 record ResourceChange(String side, String type, String resource, String path, int line) {
     record Read(String type, String resource, String path, int line) {}
 
-    static void collect(List<Read> reads, MethodCallExpr call, String owner, String prefix,
+    static void collect(List<Read> reads, List<String> diagnostics, MethodCallExpr call, String owner, String prefix,
                         String type, String path, int line) {
         if (!(call.getNameAsString().equals("getResource") || call.getNameAsString().equals("getResourceAsStream"))
-                || call.getArguments().size() != 1 || !call.getArgument(0).isStringLiteralExpr()) return;
-        var name = call.getArgument(0).asStringLiteralExpr().asString();
+                || call.getArguments().size() != 1 || !(owner.equals("java.lang.Class") || owner.equals("java.lang.ClassLoader"))) return;
+        var name = ResourceName.evaluate(call.getArgument(0));
+        if (name == null) {
+            diagnostics.add("Unresolved resource path " + path + ":" + line);
+            return;
+        }
         if (owner.equals("java.lang.Class")) {
             if (name.startsWith("/")) {
                 name = name.substring(1);
@@ -23,8 +27,6 @@ record ResourceChange(String side, String type, String resource, String path, in
             } else {
                 return;
             }
-        } else if (!owner.equals("java.lang.ClassLoader")) {
-            return;
         }
         if (name.isEmpty() || name.startsWith("/") || name.startsWith("META-INF/services/")) return;
         reads.add(new Read(type, prefix + "src/main/resources/" + name, path, line));

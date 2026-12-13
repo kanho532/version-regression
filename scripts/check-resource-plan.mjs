@@ -20,8 +20,9 @@ mkdirSync(join(repo, 'src/main/resources/demo/order'), { recursive: true });
 writeFileSync(join(src, 'InventoryService.java'), [
   'package demo.order;',
   'public class InventoryService { public int stock(){ return new StockReader().read(); } }',
-  'class StockReader { int read(){',
-  '  try(var input = StockReader.class.getResourceAsStream("stock.txt")) {',
+  'class StockReader { static final String STEM = "stock"; int read(){',
+  '  final String file = STEM + ("." + "txt");',
+  '  try(var input = StockReader.class.getResourceAsStream(file)) {',
   '    return Integer.parseInt(new String(input.readAllBytes()).trim());',
   '  } catch(java.io.IOException e){ throw new IllegalStateException(e); }',
   '} }'
@@ -36,7 +37,7 @@ assert.deepEqual(report.recommendations.map(r => r.caseId), ['TC-STOCK', 'TC-ROU
 assert.ok(report.recommendations[1].reasons.some(reason => reason.distance === 2));
 assert.ok(report.recommendations[0].reasons.some(reason => reason.distance === 1));
 assert.deepEqual(report.resourceChanges.map(r => [r.side, r.type, r.resource, r.line]), [
-  ['BASE', 'demo.order.StockReader', resource, 4], ['TARGET', 'demo.order.StockReader', resource, 4]
+  ['BASE', 'demo.order.StockReader', resource, 5], ['TARGET', 'demo.order.StockReader', resource, 5]
 ]);
 assert.deepEqual(report.diagnostics.outsideJavaScope, []);
 process.env.REGRESSION_PROJECTS = join(repo, 'registry.json');

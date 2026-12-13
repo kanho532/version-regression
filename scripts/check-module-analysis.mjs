@@ -77,3 +77,33 @@ assert.ok(added.diagnostics.outsideJavaScope[0].newPath.endsWith('unmatched.txt'
 const deleted = analyze(config, reader);
 assert.deepEqual(deleted.resourceChanges.map(r => [r.side, r.line]), [['BASE', 3], ['BASE', 4]]);
 console.log('Verified module resource additions, deletions, dynamic paths and unrelated namesakes.');
+
+writeFileSync(join(scope, src, 'Paths.java'),
+  'package demo.order; class Paths { static final String NAME = "settings", EXT = ".json"; }');
+writeFileSync(join(scope, src, 'ResourceReader.java'), [
+  'package demo.order;',
+  'class ResourceReader {',
+  '  static final String KEY = Paths.NAME + Paths.EXT;',
+  '  static String mutable = "settings.json";',
+  '  static final String LOOP = ResourceReader.LOOP;',
+  '  void read(ClassLoader loader){',
+  '    final String name = ("sett" + "ings") + Paths.EXT;',
+  '    loader.getResource(name);',
+  '    ResourceReader.class.getResource("/" + KEY);',
+  '    loader.getResource(mutable);',
+  '    loader.getResource(LOOP);',
+  '    loader.getResource(System.getProperty("name"));',
+  '  }',
+  '  void shadow(ClassLoader loader, String KEY){ loader.getResource(KEY); }',
+  '}'
+].join('\n'));
+const constants = commit('Use constants, concatenation and shadowed resource names');
+writeFileSync(join(scope, 'src/main/resources/settings.json'), '{"flag":true}');
+const updated = commit('Change only settings');
+const resolved = analyze(constants, updated);
+assert.deepEqual(resolved.resourceChanges.map(r => r.line), [8, 9, 8, 9]);
+for (const side of ['base', 'target']) {
+  const messages = resolved.diagnostics[side].filter(d => d.startsWith('Unresolved resource path'));
+  assert.deepEqual(messages.map(d => Number(d.split(':').at(-1))), [10, 11, 12, 14]);
+}
+console.log('Verified cross-file constants, shadowing, mutable values, cycles and runtime lookups.');
