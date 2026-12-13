@@ -604,3 +604,10 @@ Agent 只读工具 `class_integration_order` 接受 projectId 和完整的 sha�
 选择「对比两版循环依赖」可查看进入或退出循环的类型、仅一侧拥有的循环组，以及待处理依赖的变化。Agent 工具 `compare_class_integration` 接受 projectId、baseSha 和 targetSha。循环组按全限定名集合比较，组内排序或组号变化不会影响匹配。两个循环组合并时，即使没有类型进入或退出循环，也会显示合并前后的成员集合。
 
 待处理依赖按有向类对比较，新增项定位到目标源码，不再待处理的项定位到基线源码。排序改变也能使已有依赖变为待处理状态。类型重命名、移动包或解析失败都可能表现为一侧未识别，请结合诊断复核。运行 `node scripts/check-integration-diff.mjs` 验证合并、拆分、源码位置变化及项目隔离。
+
+单版结果中的 links 保存全部有向依赖类对，每对保留一处引用。双版结果把图结构变化和排序影响分别列出。addedLinks、removedLinks 分别表示只在目标图、只在基线图中识别的依赖。待处理状态变化的类对附带 cause、before 和 after，序号从 1 开始。
+
+- TARGET_ONLY 或 BASE_ONLY 表示只在一侧图中识别，另一侧位置为 null。
+- ORDER_REVERSED 表示两侧均存在该有向类对，但两类的相对集成次序反转。可核对两端的 fromRank、toRank、文件和行号。
+
+例如原有 A → B，先集成 B 就能满足 A 的依赖。加入 B → A 形成循环后，若顺序改为 A、B，新增的图依赖是 B → A，新增待处理项却是原来的 A → B。单纯移动引用行号不会改变上述分类。

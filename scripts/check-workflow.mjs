@@ -225,6 +225,11 @@ try {
   assert.equal(await selects.first().inputValue(), test);
   assert.match(await commands.first().textContent(), new RegExp('^npm run maven:plan -- [a-f0-9]{64} --execute ' + target + '$'));
   writeFileSync(join(repo, 'src/main/java/demo/order/Cycle.java'),
+    'package demo.order;\nclass First { Second b; } class Second {}');
+  git(repo, 'add', 'src/main/java/demo/order/Cycle.java');
+  git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Add one-way dependency');
+  const oneWaySha = git(repo, 'rev-parse', 'HEAD').trim();
+  writeFileSync(join(repo, 'src/main/java/demo/order/Cycle.java'),
     'package demo.order; class First { Second b; } class Second { First a; }');
   git(repo, 'add', 'src/main/java/demo/order/Cycle.java');
   git(repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Add integration cycle');
@@ -232,7 +237,7 @@ try {
   await page.locator('#workflow').waitFor({ state: 'hidden' });
   const cycleSha = git(repo, 'rev-parse', 'HEAD').trim();
   await click('新建分析');
-  await page.locator('#base').fill(helperSha);
+  await page.locator('#base').fill(oneWaySha);
   await page.locator('#target').fill(cycleSha);
   await click('生成推荐计划');
   const integration = page.locator('#choices .class-order');
@@ -243,16 +248,19 @@ try {
   await integration.getByText(/精确排序.*待处理 1 条/).waitFor();
   await integration.getByText(/First → demo.order.Second.*Cycle.java:1/).waitFor();
   assert.equal(await integration.locator('li').count(), 2);
-  await integration.getByLabel('集成排序版本').selectOption(helperSha);
-  await integration.getByText(helperSha, { exact: true }).waitFor();
+  await integration.getByLabel('集成排序版本').selectOption(oneWaySha);
+  await integration.getByText(oneWaySha, { exact: true }).waitFor();
   await integration.getByLabel('集成组范围').selectOption('cycles');
   await integration.getByText('没有匹配的集成组。').waitFor();
   await integration.getByLabel('集成排序版本').selectOption('compare');
   await integration.getByText(/循环组 0 → 1.*循环内类型 0 → 2/).waitFor();
   await integration.getByText('进入循环（2）').click();
-  await integration.getByText('demo.order.First · 基线未识别此类型').waitFor();
+  await integration.getByText('demo.order.First · 两版均有此类型').waitFor();
   await integration.getByText('新增待处理依赖（1）').click();
   await integration.getByText(/First → demo.order.Second.*Cycle.java:1/).waitFor();
+  await integration.getByText(/相对顺序反转.*Cycle.java:2.*Cycle.java:1/).waitFor();
+  await integration.getByText('仅目标图识别的依赖（1）').click();
+  await integration.getByText(/Second → demo.order.First.*Cycle.java:1/).waitFor();
   assert.deepEqual(errors, []);
   console.log('Web analysis, manual adjustment, confirmation and real browser execution passed:', run.runId);
 } finally {

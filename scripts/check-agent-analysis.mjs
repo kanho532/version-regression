@@ -36,6 +36,9 @@ try {
   assert.equal(delta.base.sha, analysis.baseSha);
   assert.equal(delta.target.cost, order.cost);
   assert.deepEqual(delta.entered, []);
+  assert.equal(order.links.length, order.dependencies);
+  assert.deepEqual(delta.addedLinks, []);
+  assert.deepEqual(delta.removedLinks, []);
   const names = order.groups.flatMap(g => g.order);
   const policy = names.indexOf('demo.order.DiscountPolicy');
   assert.ok(policy >= 0 && names.indexOf('demo.order.CheckoutService') > policy);

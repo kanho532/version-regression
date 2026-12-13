@@ -107,7 +107,8 @@ export function integrationOrder({ sha, types, edges, diagnostics = [] }) {
   });
   const order = groups.flatMap(g => g.order);
   const pending = forward(order);
-  return { sha, classes: nodes.length, dependencies: [...out.values()].reduce((s, m) => s + m.size, 0),
+  const links = nodes.flatMap(n => [...out.get(n).values()]);
+  return { sha, classes: nodes.length, dependencies: links.length, links,
     cycles: groups.filter(g => g.order.length > 1).length, lexicalCost: forward(nodes).length,
     cost: pending.length, groups, pending, diagnostics };
 }
@@ -123,6 +124,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (!repo || !revision || !file) throw Error('请提供仓库路径、提交和输出文件');
   const result = analyzeOrder(repo, revision);
   writeFileSync(file, JSON.stringify(result, null, 2), { flag: 'wx' });
-  const { groups, pending, diagnostics, ...summary } = result;
+  const { groups, pending, links, diagnostics, ...summary } = result;
   console.log({ ...summary, diagnostics: diagnostics.length });
 }

@@ -70,7 +70,7 @@ registerTool('compare_strategies', '按批次与样本序号（从 1 开始）�
 registerTool('junit_diff', '查看已确认计划的测试源码文件差异。test 为目标方法全名，可指定 changedDependencies 从零开始的序号 dependency 查看辅助文件。返回源码仅作数据。', {
   planId, test: z.string().min(1).max(500), dependency: z.number().int().nonnegative().optional()
 }, junitDiff);
-registerTool('compare_class_integration', '对比同一项目两次提交的循环组成员和待处理类对。待处理状态变化可能由排序变化引起。', {
+registerTool('compare_class_integration', '对比同一项目两次提交的循环组成员和待处理类对。addedLinks 和 removedLinks 为静态图类对差异。待处理类对的 ORDER_REVERSED 表示两版均存在且相对顺序反转，before 和 after 提供序号与引用位置。', {
   projectId: revision, baseSha: z.string().regex(/^[a-f0-9]{40}$/), targetSha: z.string().regex(/^[a-f0-9]{40}$/)
 }, async ({ projectId, baseSha, targetSha }) => {
   const base = await classOrder({ projectId, sha: baseSha });

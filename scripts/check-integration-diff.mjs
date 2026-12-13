@@ -23,3 +23,20 @@ assert.deepEqual(removed.exited, ['A', 'B'].map(type => ({ type, presentOnBothSi
 assert.equal(removed.noLongerPending.length, 1);
 assert.throws(() => compareIntegration({ ...base, projectId: 'other' }, merged));
 console.log('Verified cycle merges, splits, membership, source movement and project isolation.');
+
+const oneWay = graph(['AB'], 10);
+const loop = graph(['AB', 'BA'], 20);
+const change = compareIntegration(oneWay, loop);
+assert.deepEqual(change.addedLinks.map(e => e.from + e.to), ['BA']);
+assert.deepEqual(change.removedLinks, []);
+const [pending] = change.newlyPending;
+assert.equal(pending.cause, 'ORDER_REVERSED');
+assert.equal(pending.before.line, 10);
+assert.equal(pending.after.line, 20);
+assert.ok(pending.before.fromRank > pending.before.toRank);
+assert.ok(pending.after.fromRank < pending.after.toRank);
+assert.equal(compareIntegration(loop, oneWay).noLongerPending[0].cause, 'ORDER_REVERSED');
+assert.equal(compareIntegration(graph([]), loop).newlyPending[0].cause, 'TARGET_ONLY');
+assert.equal(compareIntegration(loop, graph([])).noLongerPending[0].cause, 'BASE_ONLY');
+assert.deepEqual(compareIntegration(oneWay, graph(['AB'], 50)).addedLinks, []);
+console.log('Verified structural changes and relative order reversals independently.');

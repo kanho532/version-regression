@@ -1282,7 +1282,7 @@ function showIntegrationChanges(body, diff) {
   body.replaceChildren(element('code', base.sha + ' → ' + target.sha),
     element('p', '循环组 ' + base.cycles + ' → ' + target.cycles + ' · 循环内类型 ' + base.cyclicTypes +
       ' → ' + target.cyclicTypes + ' · 待处理依赖 ' + base.cost + ' → ' + target.cost),
-    element('p', '按全限定名匹配。组内顺序变化不计入成员变化。待处理状态也会受排序影响，不能据此判断源码引用增删。'));
+    element('p', '按全限定名匹配。组内顺序变化不计入成员变化。依赖按有向类对匹配，保留一处引用位置。图中的差异也可能来自类型改名或解析失败。'));
   if (base.diagnostics || target.diagnostics) body.append(element('p', '分析诊断　基线 ' + base.diagnostics +
     ' 条，目标 ' + target.diagnostics + ' 条。请切换版本核对可能遗漏的依赖。', 'mismatch'));
   function section(title, items, format) {
@@ -1300,9 +1300,15 @@ function showIntegrationChanges(body, diff) {
   section('退出循环', diff.exited, describe('目标'));
   section('目标版特有的循环组', diff.currentGroups, g => g.join('、'));
   section('基线版特有的循环组', diff.previousGroups, g => g.join('、'));
-  section('新增待处理依赖', diff.newlyPending, edge);
-  section('不再待处理的依赖', diff.noLongerPending, edge);
-  if (!body.querySelector('details')) body.append(element('p', '循环组成员和待处理类对均未变化。'));
+  const position = side => side.fromRank + ' → ' + side.toRank + ' · ' + side.kind + ' · ' + side.path + ':' + side.line;
+  const explain = e => e.cause === 'ORDER_REVERSED'
+    ? e.from + ' → ' + e.to + ' · 相对顺序反转 · 基线序号 ' + position(e.before) + ' · 目标序号 ' + position(e.after)
+    : edge(e) + (e.cause === 'TARGET_ONLY' ? ' · 仅目标图识别' : ' · 仅基线图识别');
+  section('新增待处理依赖', diff.newlyPending, explain);
+  section('不再待处理的依赖', diff.noLongerPending, explain);
+  section('仅目标图识别的依赖', diff.addedLinks, edge);
+  section('仅基线图识别的依赖', diff.removedLinks, edge);
+  if (!body.querySelector('details')) body.append(element('p', '循环组成员、依赖类对和待处理状态均未变化。'));
 }
 
 function classOrderPanel({ projectId, baseSha, targetSha }) {
