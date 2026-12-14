@@ -10,6 +10,8 @@
 
 [停车场接口与博物馆页面对照](BUSINESS_STUDY.md)用真实模型、合成业务仓库和六个注入故障比较规则、模型与补测。用 `npm run test:business` 核对 285 次观察及截图。
 
+运行 `npm run report:business -- ../AI-regression-study.html` 导出独立 HTML。使用新的文件名，导出不会覆盖旧文件。断网打开后可切换策略、查看漏检输入和截图。工作台“AI 测试档案”和只读演示也有入口。MCP 工具 `inspect_business_study` 可传入 P1 至 P3 或 M1 至 M3 作为 fault，只读取内置实验，不会启动测试或模型。
+
 ### 在工作台发起双版本页面回归
 
 用 `npm run project:add -- 项目编号 本机仓库目录` 登记可信的 Git 仓库后，运行 `npm run present`。打开“AI 测试档案”，选择“新建页面回归”。选定基线、目标和独立 HTML 路径，识别数字表单，填写独立业务规则，核对发送范围，再选择本地 JSON 候选或 DeepSeek 生成计划。审核通过后可以直接执行和查看复测截图。适用范围见[页面回归操作说明](AI_TEST_PLANNING.md#工作台发起页面测试)。

@@ -11,7 +11,8 @@
   <header><div><strong>版本回归工作台</strong></div><div><button id="generated-open">AI 测试档案</button><button id="plans-open">计划历史</button><button id="catalog-open">用例管理</button><button id="experiments">实验对比</button><button id="reload">刷新记录</button><button id="new">新建分析</button></div></header>
   <dialog id="generated" aria-labelledby="generated-title">
     <div class="pair"><h2 id="generated-title">AI 测试档案</h2><button id="generated-close">关闭</button></div>
-    <button id="page-start" class="primary">新建页面回归</button>
+    <div class="pair"><button id="page-start" class="primary">新建页面回归</button>
+      <a href="/api/business-study.html" target="_blank" rel="noopener">查看业务实验回放</a></div>
     <label>测试来源<select id="generated-kind">
       <option value="page">页面双版本</option><option value="contract">接口契约</option>
     </select></label>

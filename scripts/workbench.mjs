@@ -1,3 +1,4 @@
+import { studyReport } from './study-report.mjs';
 import { previewPage, draftPage, supplementPage, executePage, reusePage } from './page-service.mjs';
 import { aiArchive } from './ai-archive.mjs';
 import { browserReplay } from './browser-replay.mjs';
@@ -121,7 +122,7 @@ const reportAssets = new Map([
   ['/style.css', ['style.css', 'text/css']],
   ['/replay-view.js', ['replay-view.js', 'text/javascript']]
 ]);
-const reportRoutes = new Set(['/api/replay/browser.html', '/api/replay/browser', '/api/presentation.html', '/api/replay/lang-1852', '/api/integration-benchmarks',
+const reportRoutes = new Set(['/api/business-study.html', '/api/replay/browser.html', '/api/replay/browser', '/api/presentation.html', '/api/replay/lang-1852', '/api/integration-benchmarks',
   '/api/replay/lang-1852.html', '/api/integration-benchmarks.html']);
 
 const assets = new Map([
@@ -167,7 +168,11 @@ export function workbench({ reportsOnly = false } = {}) {
         response.writeHead(404).end(JSON.stringify({ error: '演示模式仅提供内置实验' }));
         return;
       }
-      if (url.pathname === '/api/generated') {
+      if (url.pathname === '/api/business-study.html') {
+        response.setHeader('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'none'");
+        response.setHeader('Content-Type', 'text/html; charset=utf-8');
+        response.end(studyReport());
+      } else if (url.pathname === '/api/generated') {
         response.end(JSON.stringify(aiArchive.list(Object.fromEntries(url.searchParams))));
       } else if (url.pathname === '/api/generated/detail') {
         response.end(JSON.stringify(aiArchive.detail(Object.fromEntries(url.searchParams))));

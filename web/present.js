@@ -3,6 +3,14 @@ import { renderReplay, renderBenchmarks, renderBrowser } from './experiment-view
 const metrics = document.getElementById('metrics');
 const payload = document.getElementById('embedded-experiments');
 const embedded = payload && JSON.parse(payload.textContent);
+if (!embedded) {
+  const study = document.createElement('a');
+  study.href = '/api/business-study.html';
+  study.target = '_blank';
+  study.rel = 'noopener';
+  study.textContent = '04　AI 测试计划';
+  document.querySelector('nav').append(study);
+}
 const downloads = new Map();
 function attachReport(key) {
   if (!downloads.has(key)) {
