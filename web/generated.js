@@ -16,7 +16,11 @@ function show(data, query) {
   meta.append(element('summary', '版本与计划摘要'), element('p', '计划 ' + data.planId));
   if (run) meta.append(element('p', '运行 ' + run.runId));
   data.versions.forEach(({ sha, file }, i) => meta.append(element('p',
-    (data.kind === 'page' ? (i ? '目标 ' : '基线 ') : '契约 ') + sha + ' ' + (file ?? '源码规则'))));
+    (data.versions.length === 2 ? (i ? '目标 ' : '基线 ') : '契约 ') + sha + ' ' + (file ?? '源码规则'))));
+  if (data.kind === 'contract' && data.versions.length === 2) {
+    meta.append(element('pre', JSON.stringify(data.versions, null, 2)));
+    if (run) meta.append(element('p', run.runtime + '　临时目录已清理'));
+  }
   if (data.reuse) meta.append(element('p', '来源计划 ' + data.reuse.planId), element('p', '来源运行 ' + data.reuse.runId));
   if (data.parentPlanId) meta.append(element('p', '修订自 ' + data.parentPlanId + '，' + data.reason));
   if (data.attempts) meta.append(element('pre', JSON.stringify(data.attempts, null, 2)));
@@ -66,6 +70,14 @@ function show(data, query) {
         strip.append(figure);
       }
       block.append(strip);
+    } else if (row && data.versions.length === 2) {
+      for (const [stage, label] of [['base', '基线'], ['baseRepeat', '基线复测'], ['target', '目标'], ['repeat', '目标复测']]) {
+        const sample = row[stage];
+        const info = element('details');
+        info.append(element('summary', label + '　' + changes[sample.status] + '　' + sample.durationMs + ' 毫秒'),
+          element('pre', JSON.stringify(sample, null, 2)));
+        block.append(info);
+      }
     } else if (row) {
       if (row.reason) block.append(element('p', row.reason));
       block.append(element('pre', JSON.stringify(row.checks, null, 2)));

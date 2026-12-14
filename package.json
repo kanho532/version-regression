@@ -71,6 +71,8 @@
     "export:demo": "node scripts/portable.mjs",
     "ask": "node scripts/ask.mjs",
     "test:ask": "node scripts/check-ask.mjs",
+    "http:pair": "node scripts/http-pair-cli.mjs",
+    "test:http-pair": "node scripts/check-http-pair.mjs",
     "contract": "node scripts/contract-cli.mjs",
     "test:contract": "node scripts/check-contract.mjs",
     "plan:trace": "node scripts/plan-trace.mjs",

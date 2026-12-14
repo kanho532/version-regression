@@ -5,9 +5,12 @@ function scalarType(value) {
   return value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
 }
 
-async function execute(port, item) {
+export async function executeStep(port, item) {
   const [step] = item.steps;
   const url = new URL(step.resource, 'http://127.0.0.1:' + port);
+  if (!Number.isInteger(Number(port)) || Number(port) < 1 || Number(port) > 65535 ||
+      url.origin !== 'http://127.0.0.1:' + Number(port) || step.method !== 'GET' || step.accept !== 'application/json')
+    throw Error('只允许向指定本机端口发送已审核的 GET 请求');
   const row = { id: item.id, status: 'ERROR', checks: [], step, requirement: item.requirement,
     oracleSource: item.oracle.source, cleanup: 'NOT_REQUIRED_BY_PLAN' };
   const check = (field, expected, observed, pass) => row.checks.push({ field, expected, observed, pass });
@@ -60,8 +63,9 @@ async function execute(port, item) {
 
 export async function executeContract(snapshot, profile, port) {
   if (!/^[1-9]\d{0,4}$/.test(String(port)) || Number(port) > 65535) throw Error('本机端口无效');
+  if (profile.source === 'HTTP_PAIR') throw Error('双版本计划不能在未核实的端口上运行');
   const review = reviewContract(snapshot, profile);
   const rows = [];
-  for (const item of review.cases) rows.push(await execute(port, item));
+  for (const item of review.cases) rows.push(await executeStep(port, item));
   return { sha: profile.sha, port: Number(port), deploymentVerified: false, rows };
 }

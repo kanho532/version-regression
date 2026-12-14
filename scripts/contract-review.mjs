@@ -26,6 +26,7 @@ export function boundaryCoverage(profile, cases) {
 export function reviewContract(snapshot, profile) {
   if (snapshot.version !== 1 || !isDeepStrictEqual(snapshot.profile, profile))
     throw Error('项目提交或契约已变化，请重新生成计划');
+  const pair = profile.source === 'HTTP_PAIR';
   const plan = validatePlan(profile, snapshot.plan);
   const cases = plan.cases.map(item => {
     const op = profile.operations[item.operation];
@@ -37,12 +38,14 @@ export function reviewContract(snapshot, profile) {
     const reference = op.evidence?.ruleId ?? '#/paths/' + pointer(op.path) + '/get';
     return {
       ...item,
-      requirement: { ...op.evidence, file: op.evidence?.file ?? profile.file, sha: profile.sha, contractHash: profile.contractHash, reference },
+      requirement: { ...op.evidence, file: op.evidence?.file ?? profile.file, sha: profile.sha, contractHash: profile.contractHash, reference,
+        ...(pair && { versions: profile.versions }) },
       preconditions: ['仅在获准的本机测试实例执行', '已确认请求只读且无需登录', '查询所需数据已准备'],
       steps: [{ method: 'GET', resource, accept: 'application/json' }],
       oracle: { source: op.evidence?.ruleId ?? reference + '/responses/200/content/application~1json/schema',
         ...op.expect, type: 'object', mediaType: 'application/json' },
-      cleanup: { policy: 'READ_ONLY', instruction: '不创建测试数据。若接口可能写入或需清理，拒绝按本计划执行。' }
+      cleanup: pair ? { policy: 'FRESH_PROCESS', instruction: '每次观察后终止子进程，最后删除两端临时文件。仅适用无外部状态的只读服务。' }
+        : { policy: 'READ_ONLY', instruction: '不创建测试数据。若接口可能写入或需清理，拒绝按本计划执行。' }
     };
   });
   if (snapshot.manifest && !isDeepStrictEqual(cases, snapshot.manifest))
@@ -52,7 +55,7 @@ export function reviewContract(snapshot, profile) {
     traceId: snapshot.traceId, attempts: snapshot.attempts, promptHash: snapshot.promptHash,
     objective: plan.objective, model: snapshot.model, usage: snapshot.usage, cases,
     coverage: { inputSampling: inputCoverage(profile, cases), numericBounds: boundaryCoverage(profile, cases), operations: profile.operations.length, cases: cases.length, skipped: profile.skipped ?? [] },
-    limitations: ['仅检查已声明的响应约束', '部署版本尚未核实'] };
+    limitations: ['仅检查已声明的响应约束', pair ? '仅比较两个单文件入口，运行时单独校验文件摘要' : '部署版本尚未核实'] };
 }
 
 export function freezeContract(draft) {

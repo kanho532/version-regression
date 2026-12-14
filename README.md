@@ -4,7 +4,7 @@
 
 ## 陌生项目与 AI 测试计划
 
-没有用例目录时，可从本地 Git 中的 OpenAPI 3 JSON 契约生成新测试。模型 API 负责设计输入与风险场景，系统按契约检查计划并在确认后请求本机测试服务。首版使用命令行，基于单个提交，支持范围及配置见[陌生项目测试设计与操作指南](AI_TEST_PLANNING.md)。
+没有用例目录时，可从本地 Git 中的 OpenAPI 3 JSON 契约生成新测试。模型 API 负责设计输入与风险场景，系统按契约检查计划并在确认后请求本机测试服务。普通端口模式只检查响应。对于有共同契约和独立 Node.js 入口的可信仓库，支持[可核对的 HTTP 双版本回归](AI_TEST_PLANNING.md#从-git-启动可核对的-http-双版本测试)。支持范围及配置见[陌生项目测试设计与操作指南](AI_TEST_PLANNING.md)。
 
 [两个无 OpenAPI 项目的首次评测](HOLDOUT.md)记录真实 DeepSeek V4 Pro 首稿、独立断言、六个注入故障及一次漏检。运行 `npm run test:holdout` 可从归档复算结果。
 

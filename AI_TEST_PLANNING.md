@@ -284,3 +284,33 @@ npm run plan:trace -- $traceId
 - 不保存授权头、模型推理过程和完整请求。原文可能包含业务字段，应只在本机查阅。工作台的原文接口按编号单独读取。普通 MCP 计划查询只返回记录编号、提供方、时间、用量、校验摘要和规范化清单。只读演示服务不开放本机模型记录。
 - `npm run test:plan-format` 用本机模拟服务检查越界、重复字段、修订、拒绝、503、令牌回显和摘要损坏。`npm run test:ai-archive` 核对工作台与 MCP 一致性并确认首稿中的标签按文本展示。
 - 真实 DeepSeek V4 Pro 联调用虚构配送表单生成 3 条用例，用时 26.472 秒，输入 452、输出 2013，共 2465 个 token。浏览器回查原文后，按同一计划复现 8 箱金额 35 与独立预期 34 的偏差，并在下一版验证修复。此联调使用临时目录，测试结束后清理，不作为保留项目的实验记录。
+
+## 从 Git 启动可核对的 HTTP 双版本测试
+
+普通 `npm run contract -- run` 只访问指定端口，不证明部署版本。对满足以下条件的项目可用 `npm run http:pair`，把两端 Git 提交和运行时入口对应起来。
+
+- 需要支持 `--permission` 的 Node.js，联调版本为 22.20.0。仓库在两版中都包含 OpenAPI 3 JSON 和一个独立的 .mjs 文件，契约必须逐字节一致。其他限制同首版 GET 契约。契约发生变化时先复核变更意图，当前拒绝直接比较。
+- 两端入口为可独立运行的 Node HTTP 请求处理函数，使用 `export default function handle(req, res)`，不自行监听端口。它须能在空目录中从全新进程启动，只依赖内置模块，不读取数据库、外部状态、环境凭据或其他项目文件。
+- 必须信任并事先检查两个版本的源码。运行本地项目代码涉及风险。子进程精简环境变量，限制文件读取且默认不授予写文件或创建子进程权限。这些设置不能隔离所有网络访问或替代操作系统沙箱。不要运行未知来源或未经审查的代码。工作台和 MCP 不开放远程启动项目脚本的接口。
+- 每条用例四次请求，顺序为基线、基线复测、目标、目标复测。每次新建独立进程，在 127.0.0.1 随机端口启动，核对入口 SHA-256。仅允许已审核路径的 GET，不跟随重定向。每次请求后回收进程，批次结束清除入口临时文件。模型只能决定候选参数。
+
+在工作台仓库根目录运行，按实际项目替换路径、提交和文件名。inspect 不执行项目脚本，draft 不向模型发送入口源码。仅在批准外发所列摘要后选择 DeepSeek。也可以将 draft 末尾的两个模型选项替换为 `--candidate 候选文件.json`。
+
+```powershell
+$scope = @('--repo','D:\projects\quota','--base','v1','--target','v2','--file','openapi.json','--entry','quota.mjs')
+node scripts/http-pair-cli.mjs inspect @scope
+$draft = node scripts/http-pair-cli.mjs draft @scope --deepseek --allow-remote | ConvertFrom-Json
+node scripts/http-pair-cli.mjs review @scope --plan $draft.planId
+```
+
+需要补充取样时使用 `supplement @scope --plan $draft.planId` 另存新清单，核对新编号。确认代码可信、输入前提、两端提交、契约约束和清理方式后执行。
+
+```powershell
+node scripts/http-pair-cli.mjs run @scope --plan $draft.planId --approve $draft.planId --trust-code
+```
+
+未通过或不可比较时退出码为 2。审批或计划校验失败时不启动服务。两次观察的状态和契约检查项必须一致才能判为持续通过、新增失败、持续失败或已修复。非 200 响应需要复核前提，启动或运行异常为无法判定。判定只覆盖契约声明的约束。未声明的业务值变化和被脱敏的字符串内容差异无法保证检出。记录中的“新增失败”表示稳定违反共同契约，产品缺陷仍需业务核实。
+
+在工作台“AI 测试档案”切换到“接口契约”，展开版本、四次观察和检查项。MCP 的 inspect_generated_plan 使用 kind=contract、planId 和 runId。每次观察包含独立编号、提交、入口摘要、耗时、校验状态和清理结果。系统拒绝同一编号重复充当复测。
+
+`npm run test:http-pair` 运行临时配额项目，固定本地候选输入 2 和 5。两个提交使用相同的非负整数契约。使用量为 5 时，正常版两次返回 0，人工注入故障版两次返回 −1，修复版恢复为 0。另验证启动失败、契约变化、入口文件被修改、审批不符和证据重复。该用例用于开发联调。

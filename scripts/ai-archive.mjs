@@ -6,6 +6,7 @@ import { root } from './runtime.mjs';
 import { PlanStore } from './plans.mjs';
 import { reviewContract, boundaryCoverage } from './contract-review.mjs';
 import { pageManifest } from './page-runner.mjs';
+import { pairChange } from './http-pair.mjs';
 import { checkTrace, readTrace } from './plan-trace.mjs';
 import { inputCoverage } from './input-coverage.mjs';
 import { fingerprint } from './plan-format.mjs';
@@ -73,6 +74,20 @@ function checkContract(row, item) {
   return [];
 }
 
+function checkPair(row, item, versions, seen) {
+  for (const [key, index] of [['base', 0], ['baseRepeat', 0], ['target', 1], ['repeat', 1]]) {
+    const sample = row[key], version = versions[index];
+    ensure(sample?.id === item.id && sample.sha === version.sha && sample.entryHash === version.entryHash);
+    ensure(typeof sample.attemptId === 'string' && !seen.has(sample.attemptId));
+    seen.add(sample.attemptId);
+    ensure(sample.cleanup === 'STOPPED' && Number.isSafeInteger(sample.durationMs) && sample.durationMs >= 0);
+    if (sample.status === 'ERROR') continue;
+    ensure(sample.verified === true && checkContract(sample, item).length === 0);
+  }
+  ensure(row.change === pairChange(row));
+  return [];
+}
+
 export function createArchive(folder = join(root, '.local')) {
   const store = (type, entity) => new PlanStore(join(folder, type + '-' + entity));
   function entries(type, entity, warnings) {
@@ -111,30 +126,33 @@ export function createArchive(folder = join(root, '.local')) {
     const snapshot = store(kind, 'plans').read(planId);
     const profile = snapshot.profile;
     const page = kind === 'page';
+    const pair = !page && profile.source === 'HTTP_PAIR';
     const cases = page ? pageManifest(snapshot, profile) : reviewContract(snapshot, profile).cases;
     if (page) ensure(isDeepStrictEqual(snapshot.manifest, cases), '浏览器计划清单不一致');
     const data = { kind, planId, trace: checkTrace(snapshot, folder), projectId: snapshot.projectId, reuse: snapshot.reuse,
       rules: page ? profile.operations.map(op => op.rule) : undefined, objective: snapshot.plan.objective, model: snapshot.model ?? snapshot.source,
       usage: snapshot.usage, attempts: snapshot.attempts, parentPlanId: snapshot.parentPlanId,
-      reason: snapshot.reason, versions: page ? profile.versions : [{ sha: profile.sha, file: profile.file }],
+      reason: snapshot.reason, versions: page || pair ? profile.versions : [{ sha: profile.sha, file: profile.file }],
       sampling: inputCoverage(profile, cases), bounds: boundaryCoverage(profile, cases), skipped: profile.skipped, cases,
-      scope: page ? '仅比较提交中的独立 HTML 快照' : '仅核对契约与本机响应，未验证服务部署版本' };
+      scope: pair ? '仅比较已核对摘要的单文件 HTTP 服务与共同契约' : page ? '仅比较提交中的独立 HTML 快照' : '仅核对契约与本机响应，未验证服务部署版本' };
     if (!runId) return data;
     const run = store(kind, 'runs').read(runId);
     ensure(run.approvedPlan === planId, '所选运行不属于该计划');
     const { result } = run;
-    ensure(page ? isDeepStrictEqual(result.versions, profile.versions)
+    if (pair) ensure(run.trustedCode === true && result.cleanup === 'REMOVED' && !!snapshot.manifest);
+    ensure(page || pair ? isDeepStrictEqual(result.versions, profile.versions)
       : result.sha === profile.sha && result.deploymentVerified === false);
     const rows = page ? result.results : result.rows;
     ensure(rows.length === cases.length);
-    const warnings = [];
+    const warnings = [], seen = new Set();
     rows.forEach((row, i) => {
       const item = cases[i];
       ensure(row.id === item.id);
-      const problems = page ? checkPage(folder, row, item, snapshot.reuse?.previous[i]) : checkContract(row, item);
+      const problems = page ? checkPage(folder, row, item, snapshot.reuse?.previous[i])
+        : pair ? checkPair(row, item, profile.versions, seen) : checkContract(row, item);
       for (const message of problems) warnings.push({ id: row.id, message });
     });
-    return { ...data, run: { runId, time: run.time, browser: result.browser, rows, warnings } };
+    return { ...data, run: { runId, time: run.time, browser: result.browser, ...(pair && { runtime: result.runtime, cleanup: result.cleanup }), rows, warnings } };
   }
   function image(input) {
     const { runId, name } = z.object({ runId: hash, name: z.string().regex(/^[a-f0-9]{64}\.png$/) }).strict().parse(input);
