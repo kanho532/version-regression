@@ -78,7 +78,9 @@
     "page": "node scripts/page-cli.mjs",
     "test:page": "node scripts/check-page.mjs",
     "test:ai-archive": "node scripts/check-ai-archive.mjs",
-    "test:page-flow": "node scripts/check-page-flow.mjs"
+    "test:page-flow": "node scripts/check-page-flow.mjs",
+    "test:holdout": "node scripts/check-scalar-protocol.mjs && node scripts/check-scalar-study.mjs",
+    "replay:holdout": "node scripts/run-scalar.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

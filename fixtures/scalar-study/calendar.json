@@ -1,0 +1,274 @@
+{
+  "protocol": "scalar-holdout-1",
+  "sha": "87e0c99b68de00239febbceb351be03921a098d1",
+  "model": "deepseek-v4-pro",
+  "promptHash": "40c4e91e767ee60cb3a917e2b636a5c59cf748b91096f558d31838eecbe28362",
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 452,
+        "completion_tokens": 2975,
+        "total_tokens": 3427
+      },
+      "replyHash": "9969f3daa10b7eb2bbffcca1c00c84ca99c6d328cdd7d91e351e3bf0efadd56f",
+      "format": "JSON"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 452,
+    "completion_tokens": 2975,
+    "total_tokens": 3427
+  },
+  "generationMs": 29182,
+  "plan": {
+    "objective": "验证公历闰年判断接口对合法整数输入的处理，覆盖边界值、世纪年规则及典型闰年平年场景。",
+    "cases": [
+      {
+        "id": "TC-01",
+        "title": "年份1583（最小值）",
+        "risk": "最小值边界，验证下限处理。",
+        "priority": "P0",
+        "kind": "boundary",
+        "operation": 0,
+        "input": {
+          "value": 1583
+        }
+      },
+      {
+        "id": "TC-02",
+        "title": "年份1584（最小闰年边界）",
+        "risk": "最小值+1，普通闰年规则起点。",
+        "priority": "P2",
+        "kind": "normal",
+        "operation": 0,
+        "input": {
+          "value": 1584
+        }
+      },
+      {
+        "id": "TC-03",
+        "title": "年份1600（世纪闰年）",
+        "risk": "能被400整除的世纪年，特殊规则。",
+        "priority": "P1",
+        "kind": "normal",
+        "operation": 0,
+        "input": {
+          "value": 1600
+        }
+      },
+      {
+        "id": "TC-04",
+        "title": "年份1700（非世纪闰年）",
+        "risk": "能被100整除但不能被400整除，平年。",
+        "priority": "P1",
+        "kind": "normal",
+        "operation": 0,
+        "input": {
+          "value": 1700
+        }
+      },
+      {
+        "id": "TC-05",
+        "title": "年份2000（世纪闰年）",
+        "risk": "典型世纪闰年，特殊规则。",
+        "priority": "P1",
+        "kind": "normal",
+        "operation": 0,
+        "input": {
+          "value": 2000
+        }
+      },
+      {
+        "id": "TC-06",
+        "title": "年份2004（普通闰年）",
+        "risk": "典型非世纪闰年，常规规则。",
+        "priority": "P2",
+        "kind": "normal",
+        "operation": 0,
+        "input": {
+          "value": 2004
+        }
+      },
+      {
+        "id": "TC-07",
+        "title": "年份2100（非世纪闰年）",
+        "risk": "能被100整除但不能被400整除，平年。",
+        "priority": "P1",
+        "kind": "normal",
+        "operation": 0,
+        "input": {
+          "value": 2100
+        }
+      },
+      {
+        "id": "TC-08",
+        "title": "年份2400（最大值）",
+        "risk": "最大值边界，验证上限处理，同时为世纪闰年。",
+        "priority": "P0",
+        "kind": "boundary",
+        "operation": 0,
+        "input": {
+          "value": 2400
+        }
+      }
+    ]
+  },
+  "manifest": [
+    {
+      "id": "TC-01",
+      "priority": "P0",
+      "risk": "最小值边界，验证下限处理。",
+      "title": "年份1583（最小值）",
+      "requirement": "C-1 按公历判定闰年",
+      "precondition": "固定提交，独立类目录和新 JVM",
+      "step": {
+        "type": "org.threeten.bp.Year",
+        "method": "isLeap",
+        "input": 1583
+      },
+      "expected": "false",
+      "cleanup": "退出 JVM，删除临时编译目录"
+    },
+    {
+      "id": "TC-02",
+      "priority": "P2",
+      "risk": "最小值+1，普通闰年规则起点。",
+      "title": "年份1584（最小闰年边界）",
+      "requirement": "C-1 按公历判定闰年",
+      "precondition": "固定提交，独立类目录和新 JVM",
+      "step": {
+        "type": "org.threeten.bp.Year",
+        "method": "isLeap",
+        "input": 1584
+      },
+      "expected": "true",
+      "cleanup": "退出 JVM，删除临时编译目录"
+    },
+    {
+      "id": "TC-03",
+      "priority": "P1",
+      "risk": "能被400整除的世纪年，特殊规则。",
+      "title": "年份1600（世纪闰年）",
+      "requirement": "C-1 按公历判定闰年",
+      "precondition": "固定提交，独立类目录和新 JVM",
+      "step": {
+        "type": "org.threeten.bp.Year",
+        "method": "isLeap",
+        "input": 1600
+      },
+      "expected": "true",
+      "cleanup": "退出 JVM，删除临时编译目录"
+    },
+    {
+      "id": "TC-04",
+      "priority": "P1",
+      "risk": "能被100整除但不能被400整除，平年。",
+      "title": "年份1700（非世纪闰年）",
+      "requirement": "C-1 按公历判定闰年",
+      "precondition": "固定提交，独立类目录和新 JVM",
+      "step": {
+        "type": "org.threeten.bp.Year",
+        "method": "isLeap",
+        "input": 1700
+      },
+      "expected": "false",
+      "cleanup": "退出 JVM，删除临时编译目录"
+    },
+    {
+      "id": "TC-05",
+      "priority": "P1",
+      "risk": "典型世纪闰年，特殊规则。",
+      "title": "年份2000（世纪闰年）",
+      "requirement": "C-1 按公历判定闰年",
+      "precondition": "固定提交，独立类目录和新 JVM",
+      "step": {
+        "type": "org.threeten.bp.Year",
+        "method": "isLeap",
+        "input": 2000
+      },
+      "expected": "true",
+      "cleanup": "退出 JVM，删除临时编译目录"
+    },
+    {
+      "id": "TC-06",
+      "priority": "P2",
+      "risk": "典型非世纪闰年，常规规则。",
+      "title": "年份2004（普通闰年）",
+      "requirement": "C-1 按公历判定闰年",
+      "precondition": "固定提交，独立类目录和新 JVM",
+      "step": {
+        "type": "org.threeten.bp.Year",
+        "method": "isLeap",
+        "input": 2004
+      },
+      "expected": "true",
+      "cleanup": "退出 JVM，删除临时编译目录"
+    },
+    {
+      "id": "TC-07",
+      "priority": "P1",
+      "risk": "能被100整除但不能被400整除，平年。",
+      "title": "年份2100（非世纪闰年）",
+      "requirement": "C-1 按公历判定闰年",
+      "precondition": "固定提交，独立类目录和新 JVM",
+      "step": {
+        "type": "org.threeten.bp.Year",
+        "method": "isLeap",
+        "input": 2100
+      },
+      "expected": "false",
+      "cleanup": "退出 JVM，删除临时编译目录"
+    },
+    {
+      "id": "TC-08",
+      "priority": "P0",
+      "risk": "最大值边界，验证上限处理，同时为世纪闰年。",
+      "title": "年份2400（最大值）",
+      "requirement": "C-1 按公历判定闰年",
+      "precondition": "固定提交，独立类目录和新 JVM",
+      "step": {
+        "type": "org.threeten.bp.Year",
+        "method": "isLeap",
+        "input": 2400
+      },
+      "expected": "true",
+      "cleanup": "退出 JVM，删除临时编译目录"
+    }
+  ],
+  "inventory": {
+    "path": "src/main/java/org/threeten/bp/Year.java",
+    "line": 286,
+    "sha": "87e0c99b68de00239febbceb351be03921a098d1",
+    "contractFiles": [],
+    "query": [
+      {
+        "operation": 0,
+        "path": "/gregorianLeapYear",
+        "query": [
+          {
+            "name": "value",
+            "type": "integer",
+            "required": true,
+            "minimum": 1583,
+            "maximum": 2400
+          }
+        ],
+        "requiredResponseFields": [
+          "result"
+        ]
+      }
+    ],
+    "uniform": [
+      1583,
+      1700,
+      1816,
+      1933,
+      2050,
+      2167,
+      2283,
+      2400
+    ]
+  }
+}

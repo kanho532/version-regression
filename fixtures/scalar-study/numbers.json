@@ -1,0 +1,274 @@
+{
+  "protocol": "scalar-holdout-1",
+  "sha": "77f715769e4039acb4babd9add80b78a06ca7279",
+  "model": "deepseek-v4-pro",
+  "promptHash": "8654e9826a0f914daa9e6e5807ee468cdb3e1fb5115aac52dd1d63ba7a72dbd2",
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 447,
+        "completion_tokens": 1724,
+        "total_tokens": 2171
+      },
+      "replyHash": "13b75fcddfa5bcac597925546f6ce605f94eb4962dbaab432fe408fb266aa62e",
+      "format": "JSON"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 447,
+    "completion_tokens": 1724,
+    "total_tokens": 2171
+  },
+  "generationMs": 19476,
+  "plan": {
+    "objective": "验证阶乘接口对合法整数参数0-20的边界、典型值与特殊业务规则处理",
+    "cases": [
+      {
+        "id": "TC-01",
+        "title": "最小值边界0验证",
+        "risk": "最小合法值，验证边界下阶乘定义0!=1",
+        "priority": "P0",
+        "kind": "boundary",
+        "operation": 0,
+        "input": {
+          "value": 0
+        }
+      },
+      {
+        "id": "TC-02",
+        "title": "最大值边界20验证",
+        "risk": "最大合法值，可能产生大整数，需验证计算能力与溢出假设",
+        "priority": "P0",
+        "kind": "boundary",
+        "operation": 0,
+        "input": {
+          "value": 20
+        }
+      },
+      {
+        "id": "TC-03",
+        "title": "典型值5验证",
+        "risk": "常规中间值，检验基本计算正确性",
+        "priority": "P1",
+        "kind": "normal",
+        "operation": 0,
+        "input": {
+          "value": 5
+        }
+      },
+      {
+        "id": "TC-04",
+        "title": "典型值10验证",
+        "risk": "常用整十边界，检验较大值计算",
+        "priority": "P1",
+        "kind": "normal",
+        "operation": 0,
+        "input": {
+          "value": 10
+        }
+      },
+      {
+        "id": "TC-05",
+        "title": "特殊值1验证",
+        "risk": "1!结果与0!相同，验证实现一致性",
+        "priority": "P1",
+        "kind": "normal",
+        "operation": 0,
+        "input": {
+          "value": 1
+        }
+      },
+      {
+        "id": "TC-06",
+        "title": "典型值3验证",
+        "risk": "小整数常规计算",
+        "priority": "P2",
+        "kind": "normal",
+        "operation": 0,
+        "input": {
+          "value": 3
+        }
+      },
+      {
+        "id": "TC-07",
+        "title": "特殊值12验证",
+        "risk": "12!接近部分语言整数溢出边界，可验证大数处理",
+        "priority": "P2",
+        "kind": "normal",
+        "operation": 0,
+        "input": {
+          "value": 12
+        }
+      },
+      {
+        "id": "TC-08",
+        "title": "典型值18验证",
+        "risk": "接近最大值的较大数，验证大数结果完整性",
+        "priority": "P2",
+        "kind": "normal",
+        "operation": 0,
+        "input": {
+          "value": 18
+        }
+      }
+    ]
+  },
+  "manifest": [
+    {
+      "id": "TC-01",
+      "priority": "P0",
+      "risk": "最小合法值，验证边界下阶乘定义0!=1",
+      "title": "最小值边界0验证",
+      "requirement": "N-1 非负整数的阶乘，零的阶乘为 1",
+      "precondition": "固定提交，独立类目录和新 JVM",
+      "step": {
+        "type": "org.apache.commons.numbers.combinatorics.Factorial",
+        "method": "value",
+        "input": 0
+      },
+      "expected": "1",
+      "cleanup": "退出 JVM，删除临时编译目录"
+    },
+    {
+      "id": "TC-02",
+      "priority": "P0",
+      "risk": "最大合法值，可能产生大整数，需验证计算能力与溢出假设",
+      "title": "最大值边界20验证",
+      "requirement": "N-1 非负整数的阶乘，零的阶乘为 1",
+      "precondition": "固定提交，独立类目录和新 JVM",
+      "step": {
+        "type": "org.apache.commons.numbers.combinatorics.Factorial",
+        "method": "value",
+        "input": 20
+      },
+      "expected": "2432902008176640000",
+      "cleanup": "退出 JVM，删除临时编译目录"
+    },
+    {
+      "id": "TC-03",
+      "priority": "P1",
+      "risk": "常规中间值，检验基本计算正确性",
+      "title": "典型值5验证",
+      "requirement": "N-1 非负整数的阶乘，零的阶乘为 1",
+      "precondition": "固定提交，独立类目录和新 JVM",
+      "step": {
+        "type": "org.apache.commons.numbers.combinatorics.Factorial",
+        "method": "value",
+        "input": 5
+      },
+      "expected": "120",
+      "cleanup": "退出 JVM，删除临时编译目录"
+    },
+    {
+      "id": "TC-04",
+      "priority": "P1",
+      "risk": "常用整十边界，检验较大值计算",
+      "title": "典型值10验证",
+      "requirement": "N-1 非负整数的阶乘，零的阶乘为 1",
+      "precondition": "固定提交，独立类目录和新 JVM",
+      "step": {
+        "type": "org.apache.commons.numbers.combinatorics.Factorial",
+        "method": "value",
+        "input": 10
+      },
+      "expected": "3628800",
+      "cleanup": "退出 JVM，删除临时编译目录"
+    },
+    {
+      "id": "TC-05",
+      "priority": "P1",
+      "risk": "1!结果与0!相同，验证实现一致性",
+      "title": "特殊值1验证",
+      "requirement": "N-1 非负整数的阶乘，零的阶乘为 1",
+      "precondition": "固定提交，独立类目录和新 JVM",
+      "step": {
+        "type": "org.apache.commons.numbers.combinatorics.Factorial",
+        "method": "value",
+        "input": 1
+      },
+      "expected": "1",
+      "cleanup": "退出 JVM，删除临时编译目录"
+    },
+    {
+      "id": "TC-06",
+      "priority": "P2",
+      "risk": "小整数常规计算",
+      "title": "典型值3验证",
+      "requirement": "N-1 非负整数的阶乘，零的阶乘为 1",
+      "precondition": "固定提交，独立类目录和新 JVM",
+      "step": {
+        "type": "org.apache.commons.numbers.combinatorics.Factorial",
+        "method": "value",
+        "input": 3
+      },
+      "expected": "6",
+      "cleanup": "退出 JVM，删除临时编译目录"
+    },
+    {
+      "id": "TC-07",
+      "priority": "P2",
+      "risk": "12!接近部分语言整数溢出边界，可验证大数处理",
+      "title": "特殊值12验证",
+      "requirement": "N-1 非负整数的阶乘，零的阶乘为 1",
+      "precondition": "固定提交，独立类目录和新 JVM",
+      "step": {
+        "type": "org.apache.commons.numbers.combinatorics.Factorial",
+        "method": "value",
+        "input": 12
+      },
+      "expected": "479001600",
+      "cleanup": "退出 JVM，删除临时编译目录"
+    },
+    {
+      "id": "TC-08",
+      "priority": "P2",
+      "risk": "接近最大值的较大数，验证大数结果完整性",
+      "title": "典型值18验证",
+      "requirement": "N-1 非负整数的阶乘，零的阶乘为 1",
+      "precondition": "固定提交，独立类目录和新 JVM",
+      "step": {
+        "type": "org.apache.commons.numbers.combinatorics.Factorial",
+        "method": "value",
+        "input": 18
+      },
+      "expected": "6402373705728000",
+      "cleanup": "退出 JVM，删除临时编译目录"
+    }
+  ],
+  "inventory": {
+    "path": "commons-numbers-combinatorics/src/main/java/org/apache/commons/numbers/combinatorics/Factorial.java",
+    "line": 225,
+    "sha": "77f715769e4039acb4babd9add80b78a06ca7279",
+    "contractFiles": [],
+    "query": [
+      {
+        "operation": 0,
+        "path": "/factorial",
+        "query": [
+          {
+            "name": "value",
+            "type": "integer",
+            "required": true,
+            "minimum": 0,
+            "maximum": 20
+          }
+        ],
+        "requiredResponseFields": [
+          "result"
+        ]
+      }
+    ],
+    "uniform": [
+      0,
+      3,
+      6,
+      9,
+      11,
+      14,
+      17,
+      20
+    ]
+  }
+}

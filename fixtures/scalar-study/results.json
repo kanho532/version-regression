@@ -1,0 +1,765 @@
+{
+  "junitHash": "329bd10288875a74d04c9ca6b7c9889c265ddf87b21a9ea42a7f7392f391472a",
+  "compiler": "javac 23.0.1",
+  "projects": {
+    "numbers": {
+      "planHash": "2a9c7dd857725c3cfaf3d5fda540a4b52bfc77bf4d6940a38d67afc833e9cc1e",
+      "templateHash": "ac238ea24f9932ea441e9bbd5eff882f44e9064b1ae67a7a6a25896681caef94",
+      "tests": [
+        {
+          "name": "grid0",
+          "arm": "grid",
+          "value": 0,
+          "expected": "1"
+        },
+        {
+          "name": "grid1",
+          "arm": "grid",
+          "value": 3,
+          "expected": "6"
+        },
+        {
+          "name": "grid2",
+          "arm": "grid",
+          "value": 6,
+          "expected": "720"
+        },
+        {
+          "name": "grid3",
+          "arm": "grid",
+          "value": 9,
+          "expected": "362880"
+        },
+        {
+          "name": "grid4",
+          "arm": "grid",
+          "value": 11,
+          "expected": "39916800"
+        },
+        {
+          "name": "grid5",
+          "arm": "grid",
+          "value": 14,
+          "expected": "87178291200"
+        },
+        {
+          "name": "grid6",
+          "arm": "grid",
+          "value": 17,
+          "expected": "355687428096000"
+        },
+        {
+          "name": "grid7",
+          "arm": "grid",
+          "value": 20,
+          "expected": "2432902008176640000"
+        },
+        {
+          "name": "model0",
+          "arm": "model",
+          "value": 0,
+          "expected": "1"
+        },
+        {
+          "name": "model1",
+          "arm": "model",
+          "value": 20,
+          "expected": "2432902008176640000"
+        },
+        {
+          "name": "model2",
+          "arm": "model",
+          "value": 5,
+          "expected": "120"
+        },
+        {
+          "name": "model3",
+          "arm": "model",
+          "value": 10,
+          "expected": "3628800"
+        },
+        {
+          "name": "model4",
+          "arm": "model",
+          "value": 1,
+          "expected": "1"
+        },
+        {
+          "name": "model5",
+          "arm": "model",
+          "value": 3,
+          "expected": "6"
+        },
+        {
+          "name": "model6",
+          "arm": "model",
+          "value": 12,
+          "expected": "479001600"
+        },
+        {
+          "name": "model7",
+          "arm": "model",
+          "value": 18,
+          "expected": "6402373705728000"
+        }
+      ],
+      "versions": {
+        "base": {
+          "sourceHash": "db39f0ce6e3cff6ee0dd7f60f57edb011ca6bff92aebb2a41bddc2150095da4f",
+          "rounds": [
+            {
+              "started": 16,
+              "failed": 0,
+              "failedIds": [],
+              "testSetHash": "3f6672e15490fba833d7c8af0702b2063913da99814b9ecef81b5cd116175263",
+              "actual": {
+                "model0": "1",
+                "model1": "2432902008176640000",
+                "model2": "120",
+                "model3": "3628800",
+                "model4": "1",
+                "model5": "6",
+                "model6": "479001600",
+                "model7": "6402373705728000",
+                "grid0": "1",
+                "grid1": "6",
+                "grid2": "720",
+                "grid3": "362880",
+                "grid4": "39916800",
+                "grid5": "87178291200",
+                "grid6": "355687428096000",
+                "grid7": "2432902008176640000"
+              },
+              "exit": 0,
+              "xmlHash": "ae1db63c98f646cff078efe8415e1c130988c5901ab88090f5f2daaefaccb765",
+              "ms": 1192
+            },
+            {
+              "started": 16,
+              "failed": 0,
+              "failedIds": [],
+              "testSetHash": "3f6672e15490fba833d7c8af0702b2063913da99814b9ecef81b5cd116175263",
+              "actual": {
+                "model0": "1",
+                "model1": "2432902008176640000",
+                "model2": "120",
+                "model3": "3628800",
+                "model4": "1",
+                "model5": "6",
+                "model6": "479001600",
+                "model7": "6402373705728000",
+                "grid0": "1",
+                "grid1": "6",
+                "grid2": "720",
+                "grid3": "362880",
+                "grid4": "39916800",
+                "grid5": "87178291200",
+                "grid6": "355687428096000",
+                "grid7": "2432902008176640000"
+              },
+              "exit": 0,
+              "xmlHash": "26c9e3a0035136c6921e27bdb1cb795d2bc7fb033748dad64f9a33ddb064fe75",
+              "ms": 1077
+            }
+          ]
+        },
+        "N1": {
+          "sourceHash": "adef764199470d52a1c40c66d413e11acd9897f21ea9fa4b90623efcff5f9a59",
+          "rounds": [
+            {
+              "started": 16,
+              "failed": 2,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:grid0()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:model0()]"
+              ],
+              "testSetHash": "3f6672e15490fba833d7c8af0702b2063913da99814b9ecef81b5cd116175263",
+              "actual": {
+                "model0": "THREW_CombinatoricsException",
+                "model1": "2432902008176640000",
+                "model2": "120",
+                "model3": "3628800",
+                "model4": "1",
+                "model5": "6",
+                "model6": "479001600",
+                "model7": "6402373705728000",
+                "grid0": "THREW_CombinatoricsException",
+                "grid1": "6",
+                "grid2": "720",
+                "grid3": "362880",
+                "grid4": "39916800",
+                "grid5": "87178291200",
+                "grid6": "355687428096000",
+                "grid7": "2432902008176640000"
+              },
+              "exit": 1,
+              "xmlHash": "873c96f626680ed35f84efb2a5564387fe94cf5fe93c9d79a5a4725520aaa7b3",
+              "ms": 1143
+            },
+            {
+              "started": 16,
+              "failed": 2,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:grid0()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:model0()]"
+              ],
+              "testSetHash": "3f6672e15490fba833d7c8af0702b2063913da99814b9ecef81b5cd116175263",
+              "actual": {
+                "model0": "THREW_CombinatoricsException",
+                "model1": "2432902008176640000",
+                "model2": "120",
+                "model3": "3628800",
+                "model4": "1",
+                "model5": "6",
+                "model6": "479001600",
+                "model7": "6402373705728000",
+                "grid0": "THREW_CombinatoricsException",
+                "grid1": "6",
+                "grid2": "720",
+                "grid3": "362880",
+                "grid4": "39916800",
+                "grid5": "87178291200",
+                "grid6": "355687428096000",
+                "grid7": "2432902008176640000"
+              },
+              "exit": 1,
+              "xmlHash": "42d7ee0e1e11189548cec62b67f6c05ba65b0a30f8280925c53dc2788d547adf",
+              "ms": 1102
+            }
+          ]
+        },
+        "N2": {
+          "sourceHash": "f21004f384b276cbbb819867f6497bd7523907fc7e7fef35a432a49d6a39cc0e",
+          "rounds": [
+            {
+              "started": 16,
+              "failed": 2,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:grid7()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:model1()]"
+              ],
+              "testSetHash": "3f6672e15490fba833d7c8af0702b2063913da99814b9ecef81b5cd116175263",
+              "actual": {
+                "model0": "1",
+                "model1": "THREW_CombinatoricsException",
+                "model2": "120",
+                "model3": "3628800",
+                "model4": "1",
+                "model5": "6",
+                "model6": "479001600",
+                "model7": "6402373705728000",
+                "grid0": "1",
+                "grid1": "6",
+                "grid2": "720",
+                "grid3": "362880",
+                "grid4": "39916800",
+                "grid5": "87178291200",
+                "grid6": "355687428096000",
+                "grid7": "THREW_CombinatoricsException"
+              },
+              "exit": 1,
+              "xmlHash": "7a63e5a364d484c2365b9e9b81b15aab66994f0647546bd65786b5379fb0cf29",
+              "ms": 1157
+            },
+            {
+              "started": 16,
+              "failed": 2,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:grid7()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:model1()]"
+              ],
+              "testSetHash": "3f6672e15490fba833d7c8af0702b2063913da99814b9ecef81b5cd116175263",
+              "actual": {
+                "model0": "1",
+                "model1": "THREW_CombinatoricsException",
+                "model2": "120",
+                "model3": "3628800",
+                "model4": "1",
+                "model5": "6",
+                "model6": "479001600",
+                "model7": "6402373705728000",
+                "grid0": "1",
+                "grid1": "6",
+                "grid2": "720",
+                "grid3": "362880",
+                "grid4": "39916800",
+                "grid5": "87178291200",
+                "grid6": "355687428096000",
+                "grid7": "THREW_CombinatoricsException"
+              },
+              "exit": 1,
+              "xmlHash": "52caa280bf15698b0e13d3617cc21de8f57885692e49e2991c4603aec817952c",
+              "ms": 1127
+            }
+          ]
+        },
+        "N3": {
+          "sourceHash": "4815e4a367278459c01423bd99f2fda23c2a403e06198c55136def6120aeafdb",
+          "rounds": [
+            {
+              "started": 16,
+              "failed": 5,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:grid5()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:grid6()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:grid7()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:model1()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:model7()]"
+              ],
+              "testSetHash": "3f6672e15490fba833d7c8af0702b2063913da99814b9ecef81b5cd116175263",
+              "actual": {
+                "model0": "1",
+                "model1": "-2102132736",
+                "model2": "120",
+                "model3": "3628800",
+                "model4": "1",
+                "model5": "6",
+                "model6": "479001600",
+                "model7": "-898433024",
+                "grid0": "1",
+                "grid1": "6",
+                "grid2": "720",
+                "grid3": "362880",
+                "grid4": "39916800",
+                "grid5": "1278945280",
+                "grid6": "-288522240",
+                "grid7": "-2102132736"
+              },
+              "exit": 1,
+              "xmlHash": "dac04098b1e6aa51cf4d96533800b09a0865c2330d9f5dfa7267e023aa862607",
+              "ms": 1178
+            },
+            {
+              "started": 16,
+              "failed": 5,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:grid5()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:grid6()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:grid7()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:model1()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:model7()]"
+              ],
+              "testSetHash": "3f6672e15490fba833d7c8af0702b2063913da99814b9ecef81b5cd116175263",
+              "actual": {
+                "model0": "1",
+                "model1": "-2102132736",
+                "model2": "120",
+                "model3": "3628800",
+                "model4": "1",
+                "model5": "6",
+                "model6": "479001600",
+                "model7": "-898433024",
+                "grid0": "1",
+                "grid1": "6",
+                "grid2": "720",
+                "grid3": "362880",
+                "grid4": "39916800",
+                "grid5": "1278945280",
+                "grid6": "-288522240",
+                "grid7": "-2102132736"
+              },
+              "exit": 1,
+              "xmlHash": "3261c1c6459607e96727c989bac8c09202badc2003ff9be90a3f238a11703708",
+              "ms": 1149
+            }
+          ]
+        }
+      }
+    },
+    "calendar": {
+      "planHash": "afc23e1b2d8730785c4a3a59d09b135f7e66b91f474cf43dcab920372280e983",
+      "templateHash": "8ebd2a98f7b0591d582baf23c21cc9d5263d940f8c367348264ee13f5918d327",
+      "tests": [
+        {
+          "name": "grid0",
+          "arm": "grid",
+          "value": 1583,
+          "expected": "false"
+        },
+        {
+          "name": "grid1",
+          "arm": "grid",
+          "value": 1700,
+          "expected": "false"
+        },
+        {
+          "name": "grid2",
+          "arm": "grid",
+          "value": 1816,
+          "expected": "true"
+        },
+        {
+          "name": "grid3",
+          "arm": "grid",
+          "value": 1933,
+          "expected": "false"
+        },
+        {
+          "name": "grid4",
+          "arm": "grid",
+          "value": 2050,
+          "expected": "false"
+        },
+        {
+          "name": "grid5",
+          "arm": "grid",
+          "value": 2167,
+          "expected": "false"
+        },
+        {
+          "name": "grid6",
+          "arm": "grid",
+          "value": 2283,
+          "expected": "false"
+        },
+        {
+          "name": "grid7",
+          "arm": "grid",
+          "value": 2400,
+          "expected": "true"
+        },
+        {
+          "name": "model0",
+          "arm": "model",
+          "value": 1583,
+          "expected": "false"
+        },
+        {
+          "name": "model1",
+          "arm": "model",
+          "value": 1584,
+          "expected": "true"
+        },
+        {
+          "name": "model2",
+          "arm": "model",
+          "value": 1600,
+          "expected": "true"
+        },
+        {
+          "name": "model3",
+          "arm": "model",
+          "value": 1700,
+          "expected": "false"
+        },
+        {
+          "name": "model4",
+          "arm": "model",
+          "value": 2000,
+          "expected": "true"
+        },
+        {
+          "name": "model5",
+          "arm": "model",
+          "value": 2004,
+          "expected": "true"
+        },
+        {
+          "name": "model6",
+          "arm": "model",
+          "value": 2100,
+          "expected": "false"
+        },
+        {
+          "name": "model7",
+          "arm": "model",
+          "value": 2400,
+          "expected": "true"
+        }
+      ],
+      "versions": {
+        "base": {
+          "sourceHash": "690bbf12a65ec70a7f0272198adc495757d44e00fab6a9848650275e080cfa2a",
+          "rounds": [
+            {
+              "started": 16,
+              "failed": 0,
+              "failedIds": [],
+              "testSetHash": "3f6672e15490fba833d7c8af0702b2063913da99814b9ecef81b5cd116175263",
+              "actual": {
+                "model0": "false",
+                "model1": "true",
+                "model2": "true",
+                "model3": "false",
+                "model4": "true",
+                "model5": "true",
+                "model6": "false",
+                "model7": "true",
+                "grid0": "false",
+                "grid1": "false",
+                "grid2": "true",
+                "grid3": "false",
+                "grid4": "false",
+                "grid5": "false",
+                "grid6": "false",
+                "grid7": "true"
+              },
+              "exit": 0,
+              "xmlHash": "900773c760f1855a13254cf49ed676590a53ea57fce7e7af77fb28bf5834dcfa",
+              "ms": 1698
+            },
+            {
+              "started": 16,
+              "failed": 0,
+              "failedIds": [],
+              "testSetHash": "3f6672e15490fba833d7c8af0702b2063913da99814b9ecef81b5cd116175263",
+              "actual": {
+                "model0": "false",
+                "model1": "true",
+                "model2": "true",
+                "model3": "false",
+                "model4": "true",
+                "model5": "true",
+                "model6": "false",
+                "model7": "true",
+                "grid0": "false",
+                "grid1": "false",
+                "grid2": "true",
+                "grid3": "false",
+                "grid4": "false",
+                "grid5": "false",
+                "grid6": "false",
+                "grid7": "true"
+              },
+              "exit": 0,
+              "xmlHash": "f02105353a79f9428cf73a02f9acf54ceeaae93330a19ee32e52be3839859d77",
+              "ms": 1157
+            }
+          ]
+        },
+        "C1": {
+          "sourceHash": "5a0dd161ff5eb42df10c2d574aa7a2614a11789b1cb10396a9af3823920874b2",
+          "rounds": [
+            {
+              "started": 16,
+              "failed": 3,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:grid1()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:model3()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:model6()]"
+              ],
+              "testSetHash": "3f6672e15490fba833d7c8af0702b2063913da99814b9ecef81b5cd116175263",
+              "actual": {
+                "model0": "false",
+                "model1": "true",
+                "model2": "true",
+                "model3": "true",
+                "model4": "true",
+                "model5": "true",
+                "model6": "true",
+                "model7": "true",
+                "grid0": "false",
+                "grid1": "true",
+                "grid2": "true",
+                "grid3": "false",
+                "grid4": "false",
+                "grid5": "false",
+                "grid6": "false",
+                "grid7": "true"
+              },
+              "exit": 1,
+              "xmlHash": "5e6b4074c8bbb222dc78c113c34d452b75eec26f86b4753451b94bb639afd445",
+              "ms": 1393
+            },
+            {
+              "started": 16,
+              "failed": 3,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:grid1()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:model3()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:model6()]"
+              ],
+              "testSetHash": "3f6672e15490fba833d7c8af0702b2063913da99814b9ecef81b5cd116175263",
+              "actual": {
+                "model0": "false",
+                "model1": "true",
+                "model2": "true",
+                "model3": "true",
+                "model4": "true",
+                "model5": "true",
+                "model6": "true",
+                "model7": "true",
+                "grid0": "false",
+                "grid1": "true",
+                "grid2": "true",
+                "grid3": "false",
+                "grid4": "false",
+                "grid5": "false",
+                "grid6": "false",
+                "grid7": "true"
+              },
+              "exit": 1,
+              "xmlHash": "62bb509445305f9161ab180bd27d50544de5fd2848d4696b2e6cf269785d9927",
+              "ms": 1194
+            }
+          ]
+        },
+        "C2": {
+          "sourceHash": "e1c6007848f80687a6a1d1739139720b93bb0f52c8874985a4ec7c3032a07a0b",
+          "rounds": [
+            {
+              "started": 16,
+              "failed": 4,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:grid7()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:model2()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:model4()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:model7()]"
+              ],
+              "testSetHash": "3f6672e15490fba833d7c8af0702b2063913da99814b9ecef81b5cd116175263",
+              "actual": {
+                "model0": "false",
+                "model1": "true",
+                "model2": "false",
+                "model3": "false",
+                "model4": "false",
+                "model5": "true",
+                "model6": "false",
+                "model7": "false",
+                "grid0": "false",
+                "grid1": "false",
+                "grid2": "true",
+                "grid3": "false",
+                "grid4": "false",
+                "grid5": "false",
+                "grid6": "false",
+                "grid7": "false"
+              },
+              "exit": 1,
+              "xmlHash": "73193ebe2107b2d625a4d005765fe4f13e89ba4523c0a539fcfe5f74af2f3237",
+              "ms": 1440
+            },
+            {
+              "started": 16,
+              "failed": 4,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:grid7()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:model2()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:model4()]",
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:model7()]"
+              ],
+              "testSetHash": "3f6672e15490fba833d7c8af0702b2063913da99814b9ecef81b5cd116175263",
+              "actual": {
+                "model0": "false",
+                "model1": "true",
+                "model2": "false",
+                "model3": "false",
+                "model4": "false",
+                "model5": "true",
+                "model6": "false",
+                "model7": "false",
+                "grid0": "false",
+                "grid1": "false",
+                "grid2": "true",
+                "grid3": "false",
+                "grid4": "false",
+                "grid5": "false",
+                "grid6": "false",
+                "grid7": "false"
+              },
+              "exit": 1,
+              "xmlHash": "e7eda90aad62d29d2d210c6991f993a6368024d618fe8d453958508e09653432",
+              "ms": 1242
+            }
+          ]
+        },
+        "C3": {
+          "sourceHash": "ddcc9c41fefadefb75d3ae5ad41a054c993ea4fec087128ad7a5803366c80471",
+          "rounds": [
+            {
+              "started": 16,
+              "failed": 1,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:grid4()]"
+              ],
+              "testSetHash": "3f6672e15490fba833d7c8af0702b2063913da99814b9ecef81b5cd116175263",
+              "actual": {
+                "model0": "false",
+                "model1": "true",
+                "model2": "true",
+                "model3": "false",
+                "model4": "true",
+                "model5": "true",
+                "model6": "false",
+                "model7": "true",
+                "grid0": "false",
+                "grid1": "false",
+                "grid2": "true",
+                "grid3": "false",
+                "grid4": "true",
+                "grid5": "false",
+                "grid6": "false",
+                "grid7": "true"
+              },
+              "exit": 1,
+              "xmlHash": "55dbb38f1544740b77b0be14df2d75fd1a1637a1c3b19e92249413ea997cc569",
+              "ms": 1423
+            },
+            {
+              "started": 16,
+              "failed": 1,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:ScalarSuite]/[method:grid4()]"
+              ],
+              "testSetHash": "3f6672e15490fba833d7c8af0702b2063913da99814b9ecef81b5cd116175263",
+              "actual": {
+                "model0": "false",
+                "model1": "true",
+                "model2": "true",
+                "model3": "false",
+                "model4": "true",
+                "model5": "true",
+                "model6": "false",
+                "model7": "true",
+                "grid0": "false",
+                "grid1": "false",
+                "grid2": "true",
+                "grid3": "false",
+                "grid4": "true",
+                "grid5": "false",
+                "grid6": "false",
+                "grid7": "true"
+              },
+              "exit": 1,
+              "xmlHash": "0628798e7a18d85da5b418d22ec1a4080459b7126f2da1c346cdd685f9186b52",
+              "ms": 1189
+            }
+          ]
+        }
+      }
+    }
+  },
+  "summary": {
+    "existingCatalog": "UNEXECUTED",
+    "tokens": 5598,
+    "generationMs": 48658,
+    "executions": 256,
+    "grid": {
+      "detected": [
+        "N1",
+        "N2",
+        "N3",
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "missed": [],
+      "healthy": 16,
+      "review": []
+    },
+    "model": {
+      "detected": [
+        "N1",
+        "N2",
+        "N3",
+        "C1",
+        "C2"
+      ],
+      "missed": [
+        "C3"
+      ],
+      "healthy": 16,
+      "review": []
+    }
+  }
+}
