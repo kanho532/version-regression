@@ -6,28 +6,57 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-SCRIPT_HASH'; base-uri 'none'; form-action 'none'">
 <title>测试计划与回归证据 · 版本演化实验</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#172f3e;font:15px/1.65 "Microsoft YaHei",system-ui,sans-serif}main,header>div{max-width:1110px;margin:auto;padding:0 28px}
-header{background:#102f40;color:white;padding:31px 0 34px}header p{color:#c8dbe0;margin:8px 0 0}header small{color:#80dfcd;letter-spacing:1px}
-h1{font-size:clamp(26px,4vw,35px);letter-spacing:.5px;margin:12px 0 0}h2{font-size:20px;margin:0 0 15px}h3{font-size:17px;margin:0}p{margin:6px 0}section{background:white;border:1px solid #d8e3e6;border-radius:12px;padding:24px 26px;margin:20px 0}
-.inset,footer,figcaption{font-size:14px;color:#506675}footer{padding-bottom:30px}button,select{font:inherit;border:1px solid #b4c6cc;background:white;color:inherit;border-radius:6px;padding:8px 12px;cursor:pointer}
-button:hover,select:hover{border-color:#14756d}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #dc9129;outline-offset:2px}button[aria-pressed=true]{border-color:#116d68;color:white;background:#116d68}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#19233b;font:15px/1.65 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}main,header>div{max-width:1110px;margin:auto;padding:0 28px}
+header{background:radial-gradient(ellipse at 85% 30%,#464388,transparent 63%),#22284c;color:white;padding:36px 0 52px}
+header>div{position:relative}
+header p{max-width:690px}
+header svg{position:absolute;right:28px;top:10px;width:26%}
+main{margin-top:-42px}
+@media(max-width:1010px){header svg{display:none}}header p{color:#d1d6f8;margin:8px 0 0}header small{color:#b8b7ff;letter-spacing:1px}
+h1{font-size:clamp(26px,4vw,35px);letter-spacing:.5px;margin:12px 0 0}h2{font-size:20px;margin:0 0 15px}h3{font-size:17px;margin:0}p{margin:6px 0}section{background:white;border:1px solid #e1e6f0;border-radius:16px;padding:24px 28px;margin:20px 0;box-shadow:0 3px 10px #26345b06}
+.inset,footer,figcaption{font-size:14px;color:#5f6d83}footer{padding-bottom:30px}button,select{font:inherit;border:1px solid #d6ddea;background:white;color:inherit;border-radius:6px;padding:8px 12px;cursor:pointer}
+button:hover,select:hover{border-color:#5653dd}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #dc9129;outline-offset:2px}button[aria-pressed=true]{border-color:#5653dd;color:white;background:#5653dd}
 .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}.wrap h2{margin:0}
-.strategy{display:grid;align-items:center;grid-template-columns:155px 1fr 82px 150px;gap:16px;padding:11px 0;border-bottom:1px solid #e6ecee}
-.track{height:13px;background:#e3e9ed;border-radius:4px;overflow:hidden}.bar{height:100%;background:#116d68}.strategy:nth-child(2) .bar{background:#4573a6}.strategy strong{font-size:18px;font-variant-numeric:tabular-nums}
+.strategy{display:grid;align-items:center;grid-template-columns:155px 1fr 82px 150px;gap:16px;padding:11px 0;border-bottom:1px solid #e7ebf3}
+.track{height:11px;background:#ecf0f7;border-radius:8px;overflow:hidden}.bar{height:100%;background:#5653dd;border-radius:8px}.strategy:first-child .bar{background:#8596b4}.strategy:nth-child(2) .bar{background:#8791ed}.strategy strong{font-size:18px;font-variant-numeric:tabular-nums}
 #faults{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0}#faults button{text-align:left;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:11px}
-small{font-size:13px}.yes,.no{flex-shrink:0;font-weight:600}.yes{color:#09695d}.no{color:#9c4208}button[aria-pressed=true] small{color:#fff}
-#explain{padding:13px 17px;background:#eff6f7;border-left:4px solid #116d68;margin-bottom:14px}.record{border-top:1px solid #dce5e8}summary{cursor:pointer;padding:13px 0;font-weight:600}.record summary{display:grid;grid-template-columns:1.2fr 1fr 100px;gap:10px}.record summary span:first-child:before{content:'＋ ';color:#116d68}.record[open] summary span:first-child:before{content:'− '}
+small{font-size:13px}.yes,.no{flex-shrink:0;font-weight:600}
+#faults button{border-radius:10px;font-size:14px}
+#faults small{padding:2px 6px;border-radius:6px;font-size:12px}
+#faults .yes{background:#e2f8ef}#faults .no{background:#ffebee}
+#faults [aria-pressed=true] small{background:#ffffff29;color:white}
+#explain{border-radius:0 10px 10px 0}#explain h3{color:#4743c7}
+#totals span{border:1px solid #ffffff21;border-radius:7px;background:#ffffff09;padding:4px 10px;font-size:13px}
+.inset{line-height:1.8;margin-top:14px}
+input{accent-color:#5653dd}
+pre{border-radius:10px}.yes{color:#077657}.no{color:#b2384d}button[aria-pressed=true] small{color:#fff}
+#explain{padding:13px 17px;background:#f2f2ff;border-left:4px solid #5653dd;margin-bottom:14px}.record{border-top:1px solid #e2e7f0}summary{cursor:pointer;padding:13px 0;font-weight:600}.record summary{display:grid;grid-template-columns:1.2fr 1fr 100px;gap:10px}.record summary span:first-child:before{content:'＋ ';color:#5653dd}.record[open] summary span:first-child:before{content:'− '}
 .shots,.columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}figure{min-width:0;margin:6px 0 15px}img{width:100%;border:1px solid #dae4e7;object-fit:cover;object-position:left top;height:70px;background:white}figcaption{margin:4px 0}.columns>div{min-width:0}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 Consolas,monospace;background:#f4f7f9;padding:14px;border-radius:6px}
-#records{margin-top:12px}#totals{display:flex;flex-wrap:wrap;gap:8px 28px;color:#a9eee1;margin-top:18px}#records p{font-size:14px}#sources{margin:12px 0}#count{color:#536777;font-size:14px}
+#records{margin-top:12px}#totals{display:flex;flex-wrap:wrap;gap:8px 10px;color:#d9dbff;margin-top:18px}#records p{font-size:14px}#sources{margin:12px 0}#count{color:#5f6d83;font-size:14px}
 @media(max-width:750px){main,header>div{padding:0 14px}section{padding:17px 14px}.strategy{grid-template-columns:1fr 1fr;gap:4px 14px}.strategy .track{grid-row:2;grid-column:1/-1}.strategy strong{text-align:right}.strategy small{grid-column:1/-1}#faults,.columns,.shots{grid-template-columns:1fr}#faults button{padding:8px 10px}.record summary{grid-template-columns:1fr auto}.record summary span:nth-child(2){grid-row:2;grid-column:1/-1}.record summary span:last-child{text-align:right}img{object-fit:contain}select{max-width:100%}}
 </style>
 </head>
 <body>
 <header><div>
 <small>版本演化实验　 /　 历史回放</small>
+<svg viewBox="0 0 285 144" fill="none" aria-hidden="true">
+  <g stroke-width="3" stroke-linecap="round">
+    <path d="M10 76h266" stroke="#adaefe"/>
+    <path d="M44 76C82 76 63 20 107 20h57c48 0 31 56 80 56" stroke="#7fd6ca"/>
+    <path d="M96 76c30 0 18 50 57 50h68" stroke="#aeabff"/>
+  </g>
+  <g fill="#383966" stroke-width="3">
+    <g stroke="#c1c4ff"><circle cx="44" cy="76" r="7"/><circle cx="96" cy="76" r="7"/><circle cx="178" cy="76" r="7"/><circle cx="160" cy="126" r="7"/></g>
+    <circle cx="115" cy="20" r="7" stroke="#7fd6ca"/>
+    <circle cx="244" cy="76" r="16" fill="#177e72" stroke="#81f0d3"/>
+    <circle cx="221" cy="126" r="13" fill="#8a455e" stroke="#ffabb8"/>
+    <path d="m237 76 5 5 9-10" stroke="#fff" stroke-linejoin="round"/>
+    <path d="m216 121 10 10m0-10-10 10" stroke="#ffdaea"/>
+  </g>
+</svg>
 <h1>AI 测试计划能发现哪些回归？</h1>
-<p>两个合成业务项目，六个独立注入故障。DeepSeek V4 Pro 设计输入，程序根据接口契约或票价规则核对结果。</p>
+<p>两个合成项目，六个注入故障。DeepSeek V4 Pro 设计输入，程序按契约或票价规则核对结果。</p>
 <div id="totals"></div>
 </div></header>
 <main>

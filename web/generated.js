@@ -47,7 +47,12 @@ function show(data, query) {
     const block = element('details');
     const incomplete = warnings.some(problem => problem.id === item.id);
     const status = !row ? '未执行' : incomplete ? '证据不全' : changes[row.change ?? row.status];
-    block.append(element('summary', item.id + '　' + item.title + '　' + status),
+    const heading = element('summary', null, 'case-heading');
+    const state = row?.change ?? row?.status;
+    const tone = !row ? '' : incomplete ? 'INCOMPLETE' : ['STILL_PASSING', 'FIXED', 'PASS'].includes(state) ? 'PASS'
+      : ['NEW_FAILURE', 'STILL_FAILING', 'FAIL'].includes(state) ? 'FAIL' : 'ERROR';
+    heading.append(element('code', item.id), element('span', item.title), element('span', status, 'badge ' + tone));
+    block.append(heading,
       element('p', item.priority + '　' + item.risk),
       element('p', '输入 ' + JSON.stringify(item.input)));
     if (row && data.kind === 'page') {

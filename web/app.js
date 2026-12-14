@@ -1,3 +1,4 @@
+import { icon, decorate, timestamp, overview, caseToolbar } from './workspace.js';
 import { connectArchive } from './generated.js';
 import { renderReplay, renderBenchmarks, element, strategies, percent } from './experiment-views.js';
 import { compareIntegration } from './integration-diff.js';
@@ -5,6 +6,7 @@ const byId = id => document.getElementById(id);
 const names = { PASS: '通过', FAIL: '断言失败', ERROR: '执行错误', INCOMPLETE: '不完整',
   LEGACY: '早期归档', MISSING: '无结果', SKIPPED: '跳过', NOT_SELECTED: '未入选',
   BASE: '基线版本', TARGET: '目标版本', COMPARISON: '对照版本', UNKNOWN: '未标记版本' };
+decorate();
 let runs = [];
 let selectedId;
 let revision = 0;
@@ -67,10 +69,12 @@ function methodPanel(changes, open = false) {
 }
 
 function caseView(item, runId, changes) {
-  const panel = element('details');
+  const panel = element('details', null, 'test-case');
   panel.open = ['FAIL', 'ERROR'].includes(item.status);
   const title = element('summary');
-  title.append(element('span', item.title + ' · ' + item.caseId), badge(item.status));
+  const label = element('span', item.title);
+  label.append(element('code', item.caseId));
+  title.append(label, badge(item.status));
   panel.append(title);
   if (item.test) panel.append(element('p', '测试方法　' + item.test));
   if (item.coverage) panel.append(coveragePanel(item.coverage, true));
@@ -412,7 +416,23 @@ async function show(run) {
   }
   const detail = byId('detail');
   if (!run) {
-    detail.textContent = '没有匹配的运行记录';
+    const empty = element('section', null, 'empty');
+    empty.append(icon(runs.length ? 'search' : 'branch'),
+      element('h2', runs.length ? '没有匹配的运行记录' : '暂无运行记录'),
+      element('p', runs.length ? '更换关键词或清除筛选，查看其他运行。' : '对比两个 Git 版本，或从 AI 测试档案开始设计用例。'));
+    const action = element('button', runs.length ? '清除筛选' : '开始版本分析', 'primary');
+    action.onclick = () => {
+      if (!runs.length) return byId('new').click();
+      byId('search').value = byId('status').value = '';
+      filter();
+    };
+    empty.append(action);
+    if (!runs.length) {
+      const ai = element('button', '打开 AI 测试档案');
+      ai.onclick = () => byId('generated-open').click();
+      empty.append(ai);
+    }
+    detail.replaceChildren(empty);
     return;
   }
   if (run.status === 'LEGACY') {
@@ -423,16 +443,7 @@ async function show(run) {
   try {
     const report = await query('/api/detail?' + new URLSearchParams({ runId: run.runId }));
     if (current !== revision) return;
-    const section = element('section');
-    const heading = element('div', null, 'pair');
-    heading.append(element('h2', names[report.role] + ' · ' + report.sha.slice(0, 9)), badge(report.status));
-    section.append(heading, element('p', '运行编号　' + report.runId),
-      element('p', '实际提交　' + report.sha), element('p', '测试计划　' + report.planId),
-      element('p', Object.entries(report.counts).map(([key, count]) => names[key] + ' ' + count).join('　')));
-    const download = element('a', '下载离线回归报告（HTML）');
-    download.href = '/api/report?' + new URLSearchParams({ runId: report.runId });
-    download.download = '';
-    section.append(download);
+    const section = overview(report, run, names, badge);
     if (report.schedule) section.append(schedulePanel(report.schedule, report.planId, report.cases, report.scheduleReplay));
     if (report.dataset === 'surefire') {
       section.append(element('p', 'Surefire 导入　' + report.source.executionId +
@@ -442,8 +453,13 @@ async function show(run) {
     }
     if (report.error) section.append(element('p', report.error, 'mismatch'));
     if (report.unmatched.length) section.append(element('p', '未匹配结果 ' + report.unmatched.length + ' 条', 'mismatch'));
-    detail.replaceChildren(section, comparisonPanel(report), repeatPanel(report), element('h3', '用例与证据'),
-      ...report.cases.map(item => caseView(item, report.runId, report.methodChanges ?? [])));
+    const tools = element('div', null, 'comparison-tools');
+    const comparison = comparisonPanel(report), repeats = repeatPanel(report);
+    comparison.firstChild.prepend(icon('compare'));
+    repeats.firstChild.prepend(icon('repeat'));
+    tools.append(comparison, repeats);
+    const panels = report.cases.map(item => caseView(item, report.runId, report.methodChanges ?? []));
+    detail.replaceChildren(section, tools, caseToolbar(report.cases, panels, names), ...panels);
   } catch (error) {
     if (current === revision) detail.textContent = error.message;
   }
@@ -460,8 +476,10 @@ function filter() {
     button.dataset.id = run.runId;
     button.title = run.runId;
     const line = element('div', null, 'pair');
-    line.append(element('code', run.sha?.slice(0, 9) || '未知提交'), badge(run.status));
-    button.append(line, element('time', names[run.role] + '　' + new Date(run.recordedAt).toLocaleString('zh-CN')));
+    line.append(icon('commit'), element('code', run.sha?.slice(0, 9) || '未知提交'), badge(run.status));
+    const meta = element('div', null, 'history-meta');
+    meta.append(element('span', names[run.role]), timestamp(run.recordedAt));
+    button.append(line, meta);
     button.addEventListener('click', () => show(run));
     return button;
   }));

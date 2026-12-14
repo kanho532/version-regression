@@ -20,6 +20,22 @@ try {
   await page.locator('details[open] .mismatch').getByText('0.10', { exact: true }).or(
     page.locator('td.mismatch').filter({ hasText: '0.10' })).first().waitFor();
   assert.ok((await page.locator('article').innerText()).includes('DiscountPolicy'));
+  const selected = await page.locator('.test-case > summary .badge:not(.NOT_SELECTED)').count();
+  assert.equal(await page.locator('.donut strong').textContent(), String(selected));
+  const selector = page.getByLabel('筛选用例状态');
+  await selector.selectOption('FAIL');
+  assert.equal(await page.locator('.test-case:visible').count(), 1);
+  assert.ok(await page.locator('.test-case:visible td.mismatch').first().isVisible());
+  await selector.selectOption('');
+  await page.locator('.references summary').click();
+  await page.getByRole('button', { name: '复制测试计划' }).waitFor();
+  for (const width of [320, 390, 820, 960, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
+      [...document.querySelectorAll('.mast nav,.statistics,.references')].every(el => el.scrollWidth <= el.clientWidth)),
+      'Unexpected overflow at ' + width);
+  }
+  await page.locator('.references summary').click();
   const image = page.getByAltText('TC-ROUND 失败截图');
   await image.scrollIntoViewIfNeeded();
   await image.evaluate(img => img.decode());
@@ -103,6 +119,10 @@ try {
     await page.getByText('单用例变更行覆盖率 · 100%（2/2）').first().click();
     await page.getByText(/第 9 行 · 已覆盖/).first().waitFor();
   }
+  await page.getByLabel('查找运行').fill('no-such-record-0000000000000000000000');
+  await page.getByRole('button', { name: '清除筛选' }).click();
+  assert.equal(await page.getByLabel('查找运行').inputValue(), '');
+  assert.equal(await page.getByLabel('按结果筛选').inputValue(), '');
   assert.deepEqual(errors, []);
   console.log('Archive filters, failed assertions, dependency evidence and mobile layout passed.');
 } finally {

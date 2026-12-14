@@ -137,6 +137,8 @@ const reportRoutes = new Set(['/api/business-study.html', '/api/replay/browser.h
   '/api/replay/lang-1852.html', '/api/integration-benchmarks.html']);
 
 const assets = new Map([
+  ['/workspace.css', ['workspace.css', 'text/css']],
+  ['/workspace.js', ['workspace.js', 'text/javascript']],
   ['/http-flow.js', ['http-flow.js', 'text/javascript']],
   ['/evidence.js', ['evidence.js', 'text/javascript']],
   ['/page-reuse.js', ['page-reuse.js', 'text/javascript']],
