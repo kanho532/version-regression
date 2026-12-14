@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { once } from 'node:events';
+import { writeFileSync, readFileSync } from 'node:fs';
+import { chromium } from 'playwright';
+import { root } from './runtime.mjs';
+import { assemble } from './business-protocol.mjs';
+
+const { repo, versions, close } = assemble('museum');
+process.env.REGRESSION_PROJECTS = join(repo, 'registry.json');
+process.env.VR_GENERATED_ARCHIVE = join(repo, 'archive');
+writeFileSync(process.env.REGRESSION_PROJECTS, JSON.stringify([{ id: 'museum', repo, catalog: 'fixtures/empty-catalog.json' }]));
+const { workbench } = await import('./workbench.mjs');
+const server = workbench();
+const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined });
+try {
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const url = 'http://127.0.0.1:' + server.address().port;
+  const page = await browser.newPage({ viewport: { width: 390, height: 850 } });
+  page.setDefaultTimeout(15000);
+  const el = name => page.locator('#page-' + name);
+  await page.goto(url);
+  await page.locator('#generated-open').click();
+  await el('start').click();
+  await el('base').selectOption(versions.base);
+  await el('target').selectOption(versions.M2);
+  await el('file').fill('tickets.html');
+  await el('discover').click();
+  await page.getByLabel('规则编号', { exact: true }).fill('MUSEUM-PRICE-1');
+  await page.getByLabel('固定值', { exact: true }).fill('0');
+  await page.getByLabel(/adult 的系数/).fill('50');
+  await page.getByLabel(/child 的系数/).fill('20');
+  await el('preview').click();
+  const { result } = JSON.parse(readFileSync(join(root, 'fixtures/business-study/museum.json'), 'utf8'));
+  await el('candidate').fill(JSON.stringify(result.plan));
+  await el('draft').click();
+  await page.getByRole('button', { name: /本地补充 6 条/ }).click();
+  const pairButton = page.getByRole('button', { name: /补充 7 个参数组合/ });
+  await pairButton.waitFor();
+  await el('approve').check();
+  const response = page.waitForResponse(r => r.url() === url + '/api/page/supplement');
+  await pairButton.click();
+  const draft = await (await response).json();
+  assert.equal(draft.manifest.length, 24);
+  await el('manifest').getByText(/TC-PAIR-.*预期 150/).first().waitFor();
+  assert.ok(!await el('approve').isChecked());
+  assert.ok(await el('flow').evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
+  await el('execute').click();
+  await el('status').getByText(/确认执行/).waitFor();
+  console.log('Verified workbench pair supplementation, constraints, new approval and narrow viewport.');
+} finally {
+  server.close();
+  await browser.close();
+  close();
+}

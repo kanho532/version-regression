@@ -62,6 +62,14 @@ function checkContract(row, item) {
   if (!row.step) return ['旧记录缺少请求快照，无法完整核对'];
   ensure(isDeepStrictEqual(row.step, item.steps[0]) && isDeepStrictEqual(row.requirement, item.requirement)
     && row.oracleSource === item.oracle.source);
+  if (['PASS', 'FAIL'].includes(row.status) && row.checks[2]?.observed === 'object') {
+    for (const { id, field, expected } of item.oracle.exact ?? []) {
+      const actual = row.checks.slice(3).find(c => c.field === field)?.observed?.value;
+      const exact = row.checks.slice(3).filter(c => c.field === 'exact:' + id);
+      ensure(exact.length === 1 && exact[0].expected === expected && exact[0].pass === (actual === expected) &&
+        exact[0].observed === (Number.isSafeInteger(actual) ? actual : 'not-integer'));
+    }
+  }
   if (row.status === 'FAIL') ensure(row.checks.some(c => c.pass === false));
   if (row.status === 'PASS') {
     ensure(row.checks.every(c => c.pass === true));

@@ -84,6 +84,7 @@
     "test:page-flow": "node scripts/check-page-flow.mjs",
     "test:input-coverage": "node scripts/check-input-coverage.mjs",
     "report:business": "node scripts/study-report.mjs",
+    "test:business-followup": "node scripts/check-business-followup.mjs && node scripts/check-combination-flow.mjs",
     "test:business-report": "node scripts/check-study-report.mjs",
     "test:business": "node scripts/check-business.mjs",
     "replay:business": "node scripts/business-run.mjs --frozen",

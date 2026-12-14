@@ -1,3 +1,5 @@
+import { combinePlan, supplement } from './input-coverage.mjs';
+import { checkTrace } from './plan-trace.mjs';
 import { parseArgs } from 'node:util';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,14 +15,14 @@ import { pageManifest, runPagePair } from './page-runner.mjs';
 const text = { type: 'string' };
 const flag = { type: 'boolean' };
 const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-  repo: text, base: text, target: text, file: text, rules: text, candidate: text,
+  plan: text, repo: text, base: text, target: text, file: text, rules: text, candidate: text,
   approve: text, deepseek: flag, 'allow-remote': flag, 'no-repair': flag
 } });
 async function main() {
   const [action] = positionals;
   const { repo, base, target, file, rules, candidate, approve } = values;
-  if (!repo || !base || !target || !file || positionals.length !== 1 || !['inspect', 'draft', 'run'].includes(action))
-    throw Error('需要 inspect、draft 或 run 以及 --repo --base --target --file');
+  if (!repo || !base || !target || !file || positionals.length !== 1 || !['inspect', 'draft', 'supplement', 'combine', 'run'].includes(action))
+    throw Error('需要 inspect、draft、supplement、combine 或 run 以及 --repo --base --target --file');
   if (action === 'run' && (!approve || candidate)) throw Error('执行必须用 --approve 指定计划，不能替换候选内容');
   const versions = [base, target].map(rev => pageRevision(repo, rev, file));
   const spec = rules ? readProposal(readFileSync(rules, 'utf8')).draft : undefined;
@@ -38,6 +40,14 @@ async function main() {
           env: values.deepseek ? deepseekConfig({ approved: allowRemote }) : process.env });
       return plans.save({ ...draft, manifest: pageManifest(draft, profile) });
     }
+    if (action === 'supplement' || action === 'combine') {
+      const original = plans.read(values.plan);
+      checkTrace(original);
+      pageManifest(original, profile);
+      const next = action === 'combine' ? combinePlan(original) : supplement(original);
+      return plans.save({ ...next, manifest: pageManifest(next, profile) });
+    }
+    if (values.plan && values.plan !== approve) throw Error('审批摘要不一致');
     const snapshot = plans.read(approve);
     const result = await runPagePair(browser, versions, profile, snapshot, join(root, '.local', 'page-evidence'));
     const runs = new PlanStore(join(root, '.local', 'page-runs'));

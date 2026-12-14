@@ -7,19 +7,19 @@ import { PlanStore } from './plans.mjs';
 import { generate, modelInput, recognizePlan } from './contract-planner.mjs';
 import { deepseekConfig } from './deepseek-plan.mjs';
 import { freezeContract, reviewContract } from './contract-review.mjs';
-import { supplement } from './input-coverage.mjs';
+import { combinePlan, supplement } from './input-coverage.mjs';
 import { checkTrace } from './plan-trace.mjs';
 
 const text = { type: 'string' }, flag = { type: 'boolean' };
 const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-  repo: text, base: text, target: text, file: text, entry: text, candidate: text,
+  repo: text, base: text, target: text, file: text, entry: text, candidate: text, exact: text,
   deepseek: flag, 'allow-remote': flag, 'no-repair': flag, 'trust-code': flag, plan: text, approve: text
 } });
 
 async function main() {
   const [action] = positionals;
-  if (positionals.length !== 1 || !['inspect', 'draft', 'review', 'supplement', 'run'].includes(action))
-    throw Error('选择 inspect、draft、review、supplement 或 run');
+  if (positionals.length !== 1 || !['inspect', 'draft', 'review', 'supplement', 'combine', 'run'].includes(action))
+    throw Error('选择 inspect、draft、review、supplement、combine 或 run');
   const pair = httpPair(values);
   const { profile } = pair;
   if (action === 'inspect') return { profile, modelPayload: modelInput(profile) };
@@ -38,6 +38,7 @@ async function main() {
   checkTrace(snapshot);
   const review = reviewContract(snapshot, profile);
   if (action === 'review') return review;
+  if (action === 'combine') return plans.save(freezeContract(combinePlan(snapshot)));
   if (action === 'supplement') return plans.save(freezeContract(supplement(snapshot)));
   if (values.candidate || values.approve !== values.plan || !values['trust-code'])
     throw Error('请核对源码并传入 --trust-code 和匹配的 --approve 摘要');

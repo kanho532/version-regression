@@ -1,4 +1,5 @@
-import { inputCoverage, supplement } from './input-coverage.mjs';
+import { checkTrace } from './plan-trace.mjs';
+import { combinePlan, combinations, inputCoverage, supplement } from './input-coverage.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { aiArchive } from './ai-archive.mjs';
 import { join, resolve } from 'node:path';
@@ -70,17 +71,20 @@ export async function draftPage(input) {
 }
 
 function proposal(saved) {
-  return { traceId: saved.traceId, attempts: saved.attempts, sampling: inputCoverage(saved.profile, saved.plan.cases), planId: saved.planId, model: saved.model ?? saved.source,
+  return { combinations: combinations(saved.profile, saved.plan.cases), traceId: saved.traceId, attempts: saved.attempts, sampling: inputCoverage(saved.profile, saved.plan.cases), planId: saved.planId, model: saved.model ?? saved.source,
     usage: saved.usage, objective: saved.plan.objective, manifest: saved.manifest };
 }
 
 export function supplementPage(input) {
-  const { planId, previewId } = z.object({ planId: digest, previewId: digest }).strict().parse(input);
+  const { planId, previewId, pair } = z.object({
+    planId: digest, previewId: digest, pair: z.boolean().optional()
+  }).strict().parse(input);
   const plans = new PlanStore(folder('plans'));
   const original = plans.read(planId);
+  checkTrace(original);
   if (!original.projectId || original.previewId !== previewId) throw Error('计划与页面预览不一致');
   if (!isDeepStrictEqual(original.manifest, pageManifest(original, original.profile))) throw Error('原计划清单不一致');
-  const draft = { ...supplement(original), projectId: original.projectId, previewId };
+  const draft = { ...(pair ? combinePlan(original) : supplement(original)), projectId: original.projectId, previewId };
   return proposal(plans.save({ ...draft, manifest: pageManifest(draft, draft.profile) }));
 }
 

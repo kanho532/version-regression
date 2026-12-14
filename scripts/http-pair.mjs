@@ -10,11 +10,11 @@ import { reviewContract } from './contract-review.mjs';
 import { executeStep } from './contract-runner.mjs';
 import { checkTrace } from './plan-trace.mjs';
 
-export function httpPair({ repo, base, target, file, entry }) {
+export function httpPair({ repo, base, target, file, entry, exact }) {
   if (file !== undefined && !file) throw Error('请指定契约文件');
   if (!repo || !base || !target || !/^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.mjs$/.test(entry ?? ''))
     throw Error('需要仓库、两个提交和仓库内单文件 .mjs 入口');
-  const profiles = [base, target].map(ref => inspectContract(repo, ref, file ?? 'openapi.json'));
+  const profiles = [base, target].map(ref => inspectContract(repo, ref, file ?? 'openapi.json', { exact }));
   const [left, right] = profiles;
   if (left.sha === right.sha) throw Error('请选择两个不同的提交');
   if (left.contractHash !== right.contractHash || !isDeepStrictEqual(left.operations, right.operations))

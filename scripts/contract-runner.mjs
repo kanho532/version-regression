@@ -53,6 +53,10 @@ export async function executeStep(port, item) {
           check(name, rule, observed, matches(rule, value));
         }
       }
+      for (const { id, field, expected } of item.oracle.exact ?? []) {
+        const value = body[field];
+        check('exact:' + id, expected, Number.isSafeInteger(value) ? value : 'not-integer', value === expected);
+      }
     }
     row.status = row.checks.every(c => c.pass) ? 'PASS' : 'FAIL';
   } catch {

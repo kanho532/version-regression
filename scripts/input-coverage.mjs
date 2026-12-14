@@ -76,3 +76,57 @@ export function supplement(snapshot) {
   return { version: 1, source: 'SUPPLEMENT', parentPlanId: planId,
     reason: '本地规则补充 ' + added.length + ' 个输入，保留原计划全部用例', profile, plan: next };
 }
+
+// Pair each sampled value with the lower and upper endpoints of another integer input.
+// Other parameters retain the first approved candidate's values for the operation.
+export function combinations(profile, cases) {
+  const queues = profile.operations.map((op, operation) => {
+    const local = cases.filter(c => c.operation === operation);
+    const signature = input => JSON.stringify(op.query.map(q => input[q.name]));
+    const known = new Set(local.map(c => signature(c.input)));
+    const numbers = op.query.filter(q => q.type === 'integer' && q.required && q.minimum != null && q.maximum != null);
+    const options = [];
+    for (const anchor of numbers) {
+      for (const sample of numbers) {
+        if (sample === anchor) continue;
+        for (const endpoint of new Set([anchor.minimum, anchor.maximum])) {
+          if (!matches(anchor, endpoint)) continue;
+          for (const value of targets(sample).keys()) {
+            const input = { ...local[0].input, [anchor.name]: endpoint, [sample.name]: value };
+            const key = signature(input);
+            if (known.has(key)) continue;
+            known.add(key);
+            options.push({ operation, input, anchor: anchor.name, sample: sample.name });
+          }
+        }
+      }
+    }
+    return options;
+  });
+  const additions = [];
+  for (let i = 0; additions.length < 24 - cases.length && queues.some(q => i < q.length); i++) {
+    for (const q of queues) if (q[i] && additions.length < 24 - cases.length) additions.push(q[i]);
+  }
+  return { missing: queues.reduce((n, q) => n + q.length, 0), additions };
+}
+
+export function combinePlan(snapshot) {
+  const { planId, profile } = snapshot;
+  if (!planId || snapshot.reuse || profile.source === 'JAVA_SCALAR') throw Error('该计划不支持组合补测');
+  const plan = validatePlan(profile, snapshot.plan);
+  const { additions } = combinations(profile, plan.cases);
+  if (!additions.length) throw Error('没有可补充的组合或计划已满');
+  const used = new Set(plan.cases.map(c => c.id));
+  let n = 0;
+  const added = additions.map(({ operation, input, anchor, sample }) => {
+    let id;
+    do { id = 'TC-PAIR-' + ++n; } while (used.has(id));
+    used.add(id);
+    return { id, operation, input, priority: 'P1', kind: 'boundary',
+      title: '组合 ' + anchor + '=' + input[anchor] + ' 与 ' + sample + '=' + input[sample],
+      risk: '单字段取样可能遗漏参数间的交互，请核对组合是否合法' };
+  });
+  return { version: 1, source: 'SUPPLEMENT', parentPlanId: planId, profile,
+    reason: '本地补充 ' + added.length + ' 个双参数边界组合',
+    plan: validatePlan(profile, { ...plan, cases: [...plan.cases, ...added] }) };
+}

@@ -314,3 +314,31 @@ node scripts/http-pair-cli.mjs run @scope --plan $draft.planId --approve $draft.
 在工作台“AI 测试档案”切换到“接口契约”，展开版本、四次观察和检查项。MCP 的 inspect_generated_plan 使用 kind=contract、planId 和 runId。每次观察包含独立编号、提交、入口摘要、耗时、校验状态和清理结果。系统拒绝同一编号重复充当复测。
 
 `npm run test:http-pair` 运行临时配额项目，固定本地候选输入 2 和 5。两个提交使用相同的非负整数契约。使用量为 5 时，正常版两次返回 0，人工注入故障版两次返回 −1，修复版恢复为 0。另验证启动失败、契约变化、入口文件被修改、审批不符和证据重复。该用例用于开发联调。
+
+## 增加精确预期与双参数组合
+
+对响应值有独立数值依据时，可在 `contract` 或 `http:pair` 的 inspect、draft、review、supplement、combine 和 run 命令中沿用同一份 `--exact 文件.json`。Spring 源码模式还需保留 `--rules` 提供的响应结构。以下示例来自停车场预约表，规定每小时空位为 110 减去小时数的两倍。
+
+```json
+{
+  "rules": [{
+    "id": "RESERVATIONS-1",
+    "path": "/parking/availability",
+    "field": "freeSpaces",
+    "constant": 110,
+    "coefficients": { "hour": -2 }
+  }]
+}
+```
+
+规则须来自独立需求。只支持有上下限的必填整数输入和无枚举的必填整数响应字段。规则可以是常数，也可以是常数加各输入乘相应系数。程序用大整数核算整个范围，拒绝超出安全整数或契约上下限的规则。规则及文件摘要写入本地计划，不发送给模型。规则有变化必须重做审核。执行器保留原契约检查，并增加单独的 exact 检查。未声明的其他字段仍按契约处理。
+
+当表单或 GET 有多个有界必填整数参数时，可在普通取样后选用组合补测。工作台在页面审核清单显示剩余组合数量，点击“补充参数组合并重新审核”。命令行支持以下操作，沿用原提交、路径、模块、独立规则等范围参数。
+
+```powershell
+npm run contract -- combine --repo $repo --plan $planId
+node scripts/http-pair-cli.mjs combine @scope --plan $planId
+node scripts/page-cli.mjs combine @pageScope --plan $planId
+```
+
+程序把一个参数固定在下限或上限，另一个遍历合法取样值，其余字段沿用对应操作首条输入。去重后按操作轮流追加，最多共 24 条。该方法不能覆盖完整笛卡尔积。核对是否存在不能同时使用的参数，再审批新摘要。单参数计划仍可用 supplement。已复用的历史计划不能直接扩充。

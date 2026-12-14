@@ -202,6 +202,19 @@ export function connectPageFlow(query, submit, onResult) {
       });
       area.append(button);
     }
+    if (draft.combinations.missing) {
+      const { missing, additions } = draft.combinations;
+      area.append(element('p', '另有 ' + missing + ' 个双参数边界组合未取样。请先检查参数是否可以共同使用。'));
+      if (additions.length) {
+        const pair = element('button', '补充 ' + additions.length + ' 个参数组合并重新审核');
+        pair.type = 'button';
+        pair.onclick = () => perform('正在生成组合清单…', async () => {
+          node('approve').checked = false;
+          renderDraft(await submit('page/supplement', { planId, previewId, pair: true }));
+        });
+        area.append(pair);
+      }
+    }
     for (const item of draft.manifest) {
       const info = element('details');
       info.append(element('summary', item.id + '　' + item.title + '　预期 ' + item.oracle.expected),

@@ -1,3 +1,4 @@
+import { addExactRules } from './exact-rule.mjs';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { join } from 'node:path';
@@ -62,7 +63,11 @@ function normalize(path, entry, security) {
     expect: { status: 200, required, properties } };
 }
 
-export function inspectContract(repo, revision = 'HEAD', file, { spring, rules, module } = {}) {
+export function inspectContract(repo, revision = 'HEAD', file, options = {}) {
+  return addExactRules(inspectProfile(repo, revision, file, options), options.exact);
+}
+
+function inspectProfile(repo, revision, file, { spring, rules, module }) {
   const cmd = (...args) => git(repo, '--no-replace-objects', ...args);
   const sha = cmd('rev-parse', '--verify', '--end-of-options', revision + '^{commit}').trim();
   const names = cmd('ls-tree', '-r', '--name-only', '-z', sha).split('\0');
