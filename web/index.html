@@ -11,7 +11,7 @@
   <header><div><strong>版本回归工作台</strong></div><div><button id="generated-open">AI 测试档案</button><button id="plans-open">计划历史</button><button id="catalog-open">用例管理</button><button id="experiments">实验对比</button><button id="reload">刷新记录</button><button id="new">新建分析</button></div></header>
   <dialog id="generated" aria-labelledby="generated-title">
     <div class="pair"><h2 id="generated-title">AI 测试档案</h2><button id="generated-close">关闭</button></div>
-    <div class="pair"><button id="page-start" class="primary">新建页面回归</button>
+    <div class="pair"><button id="inspect-open" class="primary">检查项目入口</button><button id="page-start" class="primary">新建页面回归</button>
       <a href="/api/business-study.html" target="_blank" rel="noopener">查看业务实验回放</a></div>
     <label>测试来源<select id="generated-kind">
       <option value="page">页面双版本</option><option value="contract">接口契约</option>
@@ -21,6 +21,19 @@
     <label>查看记录<select id="generated-run"></select></label>
     <p role="status" id="generated-status"></p>
     <div id="generated-result"></div>
+  </dialog>
+  <dialog id="inspect-dialog" aria-labelledby="inspect-title">
+    <div class="pair"><h2 id="inspect-title">检查项目入口</h2><button id="inspect-close">关闭</button></div>
+    <p>从 Git 提交检查契约、页面路径和 Java 源码。不会执行项目代码、加载页面或请求模型。</p>
+    <fieldset id="inspect-scope">
+      <legend>项目与版本</legend>
+      <label>已登记项目<select id="inspect-project"></select></label>
+      <label>基线提交<select id="inspect-base"></select></label>
+      <label>目标提交<select id="inspect-target"></select></label>
+      <button id="inspect-scan" class="primary">扫描两端入口</button>
+    </fieldset>
+    <p role="status" id="inspect-status"></p>
+    <div id="inspect-result"></div>
   </dialog>
   <dialog id="page-flow" aria-labelledby="page-title">
     <div class="pair"><h2 id="page-title">新建页面回归</h2><button id="page-close">关闭</button></div>

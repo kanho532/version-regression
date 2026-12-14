@@ -56,7 +56,7 @@ async function register() {
   if (!javaFiles) warnings.push(inventory.modules.some(row => row.javaFiles)
     ? '根目录没有生产源码，分析时请选择子模块。' : 'HEAD 未发现标准目录下的 Java 生产源码。');
   if (!commits[1]) warnings.push('HEAD 缺少可用的上一版提交。');
-  if (!data.cases.length) warnings.push('请在工作台的用例管理中添加用例并绑定 Java 类。');
+  if (!data.cases.length) warnings.push('目录为空。可从“AI 测试档案”检查项目入口，或在用例管理中绑定已有测试。');
   return { projectId: id, registered: !values.preview, target: head, base: commits[1] ?? null,
     javaFiles, ...inventory, catalogVersion: version, cases: data.cases.length, warnings };
 }

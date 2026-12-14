@@ -78,6 +78,10 @@ function inspectProfile(repo, revision, file, { spring, rules, module }) {
   file ??= candidates[0];
   if (!names.includes(file) || !file.endsWith('.json')) throw Error('提交中不存在指定的 JSON 文件');
   const raw = cmd('cat-file', 'blob', sha + ':' + file);
+  return inspectOpenApi(raw, sha, file);
+}
+
+export function inspectOpenApi(raw, sha, file) {
   const doc = JSON.parse(raw.replace(/^\uFEFF/, ''));
   if (!/^3\.[01]\./.test(doc.openapi) || !doc.paths) throw Error('需要 OpenAPI 3.0 或 3.1 JSON');
   const operations = [], skipped = [];
@@ -101,7 +105,7 @@ const rulesSchema = z.object({
   }).strict()).nonempty()
 }).strict();
 
-function inspectSpring(repo, sha, rulesFile, module = '') {
+export function inspectSpring(repo, sha, rulesFile, module = '') {
   const result = JSON.parse(run(java, ['-jar', join(root, 'target', 'version-regression.jar'),
     '--spring', repo, sha, ...(module ? [module] : [])], { maxBuffer: 8 * 1024 * 1024 }));
   if (result.sha !== sha) throw Error('源码提交不匹配');

@@ -80,7 +80,7 @@ export function draftPlan({ analysisId }) {
   return { planId, status, analysisId, items };
 }
 
-async function repositoryCommand(projectId, args, maxBuffer = 4 * 1024 * 1024) {
+export async function repositoryCommand(projectId, args, maxBuffer = 4 * 1024 * 1024) {
   const project = (await projects()).find(entry => entry.id === projectId);
   if (!project) throw new Error('未登记该项目');
   const repo = await realpath(resolve(root, project.repo));
@@ -91,7 +91,7 @@ async function repositoryCommand(projectId, args, maxBuffer = 4 * 1024 * 1024) {
   return stdout;
 }
 
-async function resolveModuleCommit(projectId, revision) {
+export async function resolveModuleCommit(projectId, revision) {
   const sha = (await repositoryCommand(projectId, [
     'rev-parse', '--verify', '--end-of-options', revision + '^{commit}'
   ])).trim();

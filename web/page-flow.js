@@ -136,16 +136,24 @@ export function connectPageFlow(query, submit, onResult) {
   }
   dialog.oncancel = event => { if (busy) event.preventDefault(); };
   node('close').onclick = () => dialog.close();
-  node('start').onclick = () => {
+  function open(scope) {
     invalidate(1);
     node('candidate').value = '';
     dialog.showModal();
     perform('读取登记项目…', async () => {
       const ids = await query('/api/projects');
       node('project').replaceChildren(...ids.map(id => new Option(id, id)));
+      if (scope) node('project').value = scope.projectId;
       await revisions();
+      if (scope) {
+        node('base').value = scope.base;
+        node('target').value = scope.target;
+        node('file').value = scope.file;
+        if (!node('base').value || !node('target').value) throw Error('所选版本不在当前列表，请重新检查。');
+      }
     });
-  };
+  }
+  node('start').onclick = () => open();
   node('project').onchange = () => perform('读取提交…', revisions);
   node('controls').oninput = () => invalidate(1);
   node('rules').oninput = () => invalidate(2);
@@ -231,4 +239,5 @@ export function connectPageFlow(query, submit, onResult) {
     dialog.close();
     await onResult(result.planId, result.runId);
   });
+  return open;
 }

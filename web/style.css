@@ -215,3 +215,13 @@ header div { flex-wrap:wrap; }
 .page-reuse { margin-top:18px; border-top:2px solid #d5dfe4; padding:12px 0; }
 .page-reuse pre { max-height:250px; overflow:auto; }
 .page-reuse select { max-width:100%; }
+
+#inspect-dialog { width:min(830px,94vw); }
+#inspect-dialog fieldset { min-width:0; border:1px solid #ccd9dd; border-radius:10px; }
+#inspect-dialog :is(label,select) { display:block; margin:8px 0; width:100%; min-width:0; }
+#inspect-dialog section { padding:10px 0; border-top:1px solid #ccd9dd; }
+#inspect-dialog summary { justify-content:flex-start; padding:6px 0; }
+#inspect-dialog pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:290px; overflow:auto; background:#f0f5f8; padding:12px; }
+#inspect-dialog .gap { color:#91451f; }
+#inspect-status { color:#195b50; background:#edf5f4; padding:10px; }
+#generated .pair { flex-wrap:wrap; gap:8px; }

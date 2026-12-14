@@ -1,3 +1,4 @@
+import { projectEvidence } from './project-evidence.mjs';
 import { studyReport } from './study-report.mjs';
 import { previewPage, draftPage, supplementPage, executePage, reusePage } from './page-service.mjs';
 import { aiArchive } from './ai-archive.mjs';
@@ -37,6 +38,7 @@ async function post(path, request) {
     if (body.length > (['/api/surefire', '/api/schedule', '/api/isolated'].includes(path) ? 12000000 : 100000)) throw new Error('请求过大');
   }
   const input = JSON.parse(body);
+  if (path === '/api/evidence') return projectEvidence(input);
   if (path === '/api/page/preview') return previewPage(input);
   if (path === '/api/page/draft') return draftPage(input);
   if (path === '/api/page/supplement') return supplementPage(input);
@@ -126,6 +128,7 @@ const reportRoutes = new Set(['/api/business-study.html', '/api/replay/browser.h
   '/api/replay/lang-1852.html', '/api/integration-benchmarks.html']);
 
 const assets = new Map([
+  ['/evidence.js', ['evidence.js', 'text/javascript']],
   ['/page-reuse.js', ['page-reuse.js', 'text/javascript']],
   ['/page-flow.js', ['page-flow.js', 'text/javascript']],
   ['/generated.js', ['generated.js', 'text/javascript']],

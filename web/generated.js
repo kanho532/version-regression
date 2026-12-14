@@ -1,3 +1,4 @@
+import { connectEvidence } from './evidence.js';
 import { reuseControls } from './page-reuse.js';
 import { connectPageFlow, samplingInfo, traceControl } from './page-flow.js';
 import { element } from './experiment-views.js';
@@ -153,7 +154,8 @@ export function connectArchive(query, submit) {
       await detail();
     }
   }
-  connectPageFlow(query, submit, openResult);
+  const openPage = connectPageFlow(query, submit, openResult);
+  connectEvidence(query, submit, openPage);
   byId('open').onclick = () => { dialog.showModal(); load(); };
   byId('close').onclick = () => dialog.close();
   byId('prev').onclick = () => load(offset - limit);
