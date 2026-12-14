@@ -1,3 +1,7 @@
+import { readTrace, checkTrace } from './plan-trace.mjs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { boundaryCoverage } from './contract-review.mjs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -31,6 +35,8 @@ assert.equal(boundaryCoverage(single, [item]).total, 1);
 const restricted = structuredClone(profile);
 restricted.operations[0].query[0].enum = [2, 20];
 assert.equal(boundaryCoverage(restricted, [item]).ratio, 1);
+const temp = mkdtempSync(join(tmpdir(), 'trace-test-'));
+process.env.VR_GENERATED_ARCHIVE = temp;
 const calls = [], queue = [];
 const api = createServer(async (req, res) => {
   let body = '';
@@ -55,9 +61,22 @@ try {
   assert.deepEqual(result.attempts.map(a => a.accepted), [false, true]);
   assert.equal(result.attempts[1].format, 'FENCED_JSON');
   assert.equal(result.usage.total_tokens, 30);
+  const trace = readTrace(result.traceId);
+  assert.deepEqual(trace.replies, [invalid, fenced]);
+  assert.equal(trace.provider, 'LOOPBACK');
+  assert.equal(trace.outcome, 'ACCEPTED');
+  assert.equal(trace.attempts[0].requestHash, trace.promptHash);
+  assert.notEqual(trace.attempts[1].requestHash, trace.promptHash);
+  assert.equal(checkTrace(result).traceId, result.traceId);
+  assert.throws(() => checkTrace({ ...result, plan: {} }), /不一致/);
+  assert.throws(() => readTrace('../other'), /无效/);
+  writeFileSync(join(temp, 'model-traces', result.traceId + '.json'), '{}');
+  assert.throws(() => readTrace(result.traceId), /摘要/);
   assert.equal(result.plan.cases[0].input.limit, 20);
   queue.push(proposal([{ ...item, command: 'unexpected' }]), proposal([item, item]));
   await assert.rejects(generate(profile, { env }), e => {
+    assert.equal(readTrace(e.traceId).outcome, 'REJECTED');
+    assert.equal(readTrace(e.traceId).replies.length, 2);
     assert.match(e.attempts[0].issues[0], /cases\[0\].*command/);
     assert.match(e.attempts[1].issues[0], /cases\[1\]\.id/);
     return true;
@@ -68,7 +87,24 @@ try {
   assert.equal(calls.length, 5);
   await assert.rejects(generate(profile, { env }), /503/);
   assert.equal(calls.length, 6);
+  queue.push(invalid);
+  await assert.rejects(generate(profile, { env }), error => {
+    const failed = readTrace(error.traceId);
+    assert.equal(failed.outcome, 'PROVIDER_ERROR');
+    assert.deepEqual(failed.replies, [invalid, null]);
+    assert.equal(failed.attempts[1].httpStatus, 503);
+    return true;
+  });
+  queue.push('do not store dummy-token');
+  await assert.rejects(generate(profile, { env: { ...env, VR_PLAN_KEY: 'dummy-token' } }), error => {
+    const redacted = readTrace(error.traceId);
+    assert.deepEqual(redacted.replies, [null]);
+    assert.doesNotMatch(JSON.stringify(redacted), /dummy-token/);
+    assert.equal(redacted.attempts.length, 1);
+    return true;
+  });
   console.log('Verified strict JSON recognition, field diagnostics, single repair budget and rejection.');
 } finally {
   api.close();
+  rmSync(temp, { recursive: true, force: true });
 }

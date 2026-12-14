@@ -70,7 +70,7 @@ export async function draftPage(input) {
 }
 
 function proposal(saved) {
-  return { sampling: inputCoverage(saved.profile, saved.plan.cases), planId: saved.planId, model: saved.model ?? saved.source,
+  return { traceId: saved.traceId, attempts: saved.attempts, sampling: inputCoverage(saved.profile, saved.plan.cases), planId: saved.planId, model: saved.model ?? saved.source,
     usage: saved.usage, objective: saved.plan.objective, manifest: saved.manifest };
 }
 

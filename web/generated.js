@@ -1,5 +1,5 @@
 import { reuseControls } from './page-reuse.js';
-import { connectPageFlow, samplingInfo } from './page-flow.js';
+import { connectPageFlow, samplingInfo, traceControl } from './page-flow.js';
 import { element } from './experiment-views.js';
 
 const byId = key => document.getElementById('generated-' + key);
@@ -8,7 +8,7 @@ const changes = {
   UNSTABLE: '复测不一致', INCONCLUSIVE: '无法判定', PASS: '符合契约', FAIL: '违反契约',
   REVIEW: '待复核', ERROR: '执行错误'
 };
-function show(data) {
+function show(data, query) {
   const container = byId('result');
   const { run, bounds } = data;
   const warnings = run?.warnings ?? [];
@@ -24,6 +24,7 @@ function show(data) {
     element('p', (data.reuse ? '复用历史用例' : data.model === 'SUPPLEMENT' ? '本地补测计划' : data.model === 'CANDIDATE' ? '导入候选' : data.model) +
       (data.usage?.total_tokens ? '，共 ' + data.usage.total_tokens + ' tokens' : '') +
       '，数值边界覆盖 ' + (bounds.total ? bounds.covered + '/' + bounds.total : '不适用')), samplingInfo(data.sampling), meta);
+  if (data.trace) container.append(traceControl(query, data.trace.traceId));
   if (data.skipped?.length) {
     const omitted = element('details');
     omitted.append(element('summary', '未纳入的入口（' + data.skipped.length + '）'),
@@ -90,7 +91,7 @@ export function connectArchive(query, submit) {
       if (run.value) args.set('runId', run.value);
       const data = await query('/api/generated/detail?' + args);
       if (token !== epoch) return;
-      show(data);
+      show(data, query);
       if (data.kind === 'page' && data.projectId && data.run)
         byId('result').append(reuseControls(data, query, submit, openResult));
       status.textContent = !data.run ? '仅查看计划，未选择执行记录' :

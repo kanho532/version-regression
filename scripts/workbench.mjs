@@ -171,6 +171,8 @@ export function workbench({ reportsOnly = false } = {}) {
         response.end(JSON.stringify(aiArchive.list(Object.fromEntries(url.searchParams))));
       } else if (url.pathname === '/api/generated/detail') {
         response.end(JSON.stringify(aiArchive.detail(Object.fromEntries(url.searchParams))));
+      } else if (url.pathname === '/api/generated/trace') {
+        response.end(JSON.stringify(aiArchive.trace(Object.fromEntries(url.searchParams))));
       } else if (url.pathname === '/api/generated/image') {
         const bytes = aiArchive.image(Object.fromEntries(url.searchParams));
         response.setHeader('Content-Type', 'image/png');

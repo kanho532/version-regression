@@ -88,7 +88,17 @@ try {
   const response = await generated;
   assert.equal(response.status(), 200, (await response.text()).slice(0, 140));
   let draft = await response.json();
-  if (!live) {
+  if (live) {
+    assert.match(draft.traceId, /^[a-f0-9]{64}$/);
+    await el('manifest').getByRole('button', { name: '查看模型原稿与校验记录' }).click();
+    await el('manifest').getByText(/首稿/).first().click();
+    await el('manifest').locator('pre').filter({ hasText: 'objective' }).first().waitFor();
+    const trace = await (await fetch(url + '/api/generated/trace?traceId=' + draft.traceId)).json();
+    assert.equal(trace.provider, 'DEEPSEEK');
+    assert.equal(trace.outcome, 'ACCEPTED');
+    assert.deepEqual(trace.usage, draft.usage);
+    console.log('Verified original content and model archive for live request.', trace.durationMs);
+  } else {
     const original = draft;
     assert.equal(draft.sampling.gaps.length, 7);
     assert.ok(!original.manifest.some(c => c.input.boxes === 8));

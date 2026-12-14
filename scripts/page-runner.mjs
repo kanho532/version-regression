@@ -1,3 +1,4 @@
+import { checkTrace } from './plan-trace.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -53,6 +54,7 @@ async function attempt(browser, revision, item, definition, directory) {
 }
 
 export async function runPagePair(browser, versions, profile, snapshot, directory) {
+  checkTrace(snapshot);
   const manifest = pageManifest(snapshot, profile);
   if (!isDeepStrictEqual(manifest, snapshot.manifest)) throw Error('执行清单与已审核计划不一致');
   const identities = versions.map(({ sha, file, html }) => ({ sha, file, hash: fingerprint(html) }));

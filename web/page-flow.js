@@ -48,6 +48,32 @@ function collectForms({ candidates, skipped }) {
   return () => readers.flatMap(read => read());
 }
 
+export function traceControl(query, traceId) {
+  const box = element('section');
+  const control = element('button', '查看模型原稿与校验记录');
+  control.type = 'button';
+  box.append(control);
+  control.onclick = async () => {
+    control.disabled = true;
+    try {
+      const trace = await query('/api/generated/trace?' + new URLSearchParams({ traceId }));
+      box.replaceChildren(element('p', trace.model + '　' + trace.provider + '　' + trace.durationMs + ' 毫秒'),
+        element('p', '模型记录 ' + traceId));
+      for (const [i, attempt] of trace.attempts.entries()) {
+        const part = element('details');
+        part.append(element('summary', (i ? '修订稿' : '首稿') + (attempt.accepted ? '　校验通过' : '　未通过')),
+          element('p', attempt.issues?.join(' / ') || attempt.format),
+          element('pre', trace.replies[i] ?? '原文未保存'));
+        box.append(part);
+      }
+    } catch {
+      control.textContent = '模型记录无法核对，点击重试';
+      control.disabled = false;
+    }
+  };
+  return box;
+}
+
 export function samplingInfo(sampling) {
   const view = element('details');
   const { covered, total, gaps, unmeasured } = sampling;
@@ -166,6 +192,7 @@ export function connectPageFlow(query, submit, onResult) {
       element('p', '目标 ' + value('target')), element('p', '计划 ' + planId),
       element('p', (draft.model === 'SUPPLEMENT' ? '本地补测计划' : draft.model) +
         '　' + draft.manifest.length + ' 条用例'), samplingInfo(draft.sampling));
+    if (draft.traceId) area.append(traceControl(query, draft.traceId));
     if (draft.sampling.available) {
       const button = element('button', '本地补充 ' + draft.sampling.available + ' 条并重新审核');
       button.type = 'button';

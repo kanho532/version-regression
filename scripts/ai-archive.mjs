@@ -6,6 +6,7 @@ import { root } from './runtime.mjs';
 import { PlanStore } from './plans.mjs';
 import { reviewContract, boundaryCoverage } from './contract-review.mjs';
 import { pageManifest } from './page-runner.mjs';
+import { checkTrace, readTrace } from './plan-trace.mjs';
 import { inputCoverage } from './input-coverage.mjs';
 import { fingerprint } from './plan-format.mjs';
 
@@ -112,7 +113,7 @@ export function createArchive(folder = join(root, '.local')) {
     const page = kind === 'page';
     const cases = page ? pageManifest(snapshot, profile) : reviewContract(snapshot, profile).cases;
     if (page) ensure(isDeepStrictEqual(snapshot.manifest, cases), '浏览器计划清单不一致');
-    const data = { kind, planId, projectId: snapshot.projectId, reuse: snapshot.reuse,
+    const data = { kind, planId, trace: checkTrace(snapshot, folder), projectId: snapshot.projectId, reuse: snapshot.reuse,
       rules: page ? profile.operations.map(op => op.rule) : undefined, objective: snapshot.plan.objective, model: snapshot.model ?? snapshot.source,
       usage: snapshot.usage, attempts: snapshot.attempts, parentPlanId: snapshot.parentPlanId,
       reason: snapshot.reason, versions: page ? profile.versions : [{ sha: profile.sha, file: profile.file }],
@@ -142,7 +143,11 @@ export function createArchive(folder = join(root, '.local')) {
       '截图不属于该运行');
     return readImage(folder, name);
   }
-  return { list, detail, image };
+  function trace(input) {
+    const { traceId } = z.object({ traceId: hash }).strict().parse(input);
+    return readTrace(traceId, folder);
+  }
+  return { list, detail, image, trace };
 }
 
 export const aiArchive = createArchive(process.env.VR_GENERATED_ARCHIVE);

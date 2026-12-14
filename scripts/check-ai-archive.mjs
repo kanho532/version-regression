@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { generate } from './contract-planner.mjs';
 import { executeContract } from './contract-runner.mjs';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
@@ -44,19 +45,29 @@ try {
   assert.equal(result.results[0].change, 'NEW_FAILURE');
   const { planId: runId } = store('page-runs').save({ approvedPlan: snapshot.planId,
     time: new Date().toISOString(), result });
-  const api = store('contract-plans').save(freezeContract({ version: 1, model: 'mock', plan, profile: {
+  const contractProfile = {
     file: 'openapi.json', contractHash: 'a'.repeat(64), sha: 'b'.repeat(40),
     operations: [{ path: '/lookup', query: profile.operations[0].query,
       expect: { status: 200, required: ['result'], properties: { result: { type: 'integer' } } } }]
-  } }));
+  };
   const service = createServer((req, res) => {
     res.setHeader('Content-Type', 'application/json');
+    if (req.method === 'POST') {
+      const content = service.repaired ? JSON.stringify(plan) : '<b>invalid first model response</b>';
+      service.repaired = true;
+      res.end(JSON.stringify({ choices: [{ message: { content } }] }));
+      return;
+    }
     res.end(JSON.stringify({ result: false }));
   });
   service.listen(0, '127.0.0.1');
   await once(service, 'listening');
-  let contractRun;
+  let contractRun, api;
   try {
+    const modelDraft = await generate(contractProfile, { env: {
+      VR_PLAN_MODEL: 'mock', VR_PLAN_URL: 'http://127.0.0.1:' + service.address().port
+    } });
+    api = store('contract-plans').save(freezeContract(modelDraft));
     const response = await executeContract(api, api.profile, service.address().port);
     contractRun = store('contract-runs').save({ approvedPlan: api.planId, time: new Date().toISOString(), result: response });
   } finally {
@@ -80,6 +91,12 @@ try {
   const contractArgs = { kind: 'contract', planId: api.planId, runId: contractRun.planId };
   const inspection = (await inspect(contractArgs)).structuredContent;
   assert.deepEqual(inspection, await (await http('/detail', contractArgs)).json());
+  assert.equal(inspection.trace.provider, 'LOOPBACK');
+  assert.equal(inspection.trace.traceId, api.traceId);
+  assert.doesNotMatch(JSON.stringify(inspection), /invalid first model response/);
+  assert.equal((await http('/trace', { traceId: '../forbidden' })).status, 400);
+  const trace = await (await http('/trace', { traceId: api.traceId })).json();
+  assert.deepEqual(trace.replies, ['<b>invalid first model response</b>', JSON.stringify(plan)]);
   assert.equal(inspection.run.rows[0].status, 'FAIL');
   assert.equal(inspection.run.rows[0].checks.at(-1).observed.type, 'boolean');
   const mismatch = { ...args, planId: second.planId };
@@ -103,6 +120,11 @@ try {
   await page.locator('#generated-kind').selectOption('contract');
   await page.getByText('仅核对契约与本机响应，未验证服务部署版本').waitFor();
   assert.equal(await page.locator('#generated-plan').inputValue(), api.planId);
+  await page.getByRole('button', { name: '查看模型原稿与校验记录' }).click();
+  await page.getByText('首稿　未通过').click();
+  await page.getByText('<b>invalid first model response</b>', { exact: true }).waitFor();
+  assert.equal(await page.locator('#generated-result b').count(), 0);
+  await page.getByText('修订稿　校验通过').click();
   await page.getByText(/TC-X.*违反契约/).click();
   await page.locator('#generated-result pre').filter({ hasText: '"boolean"' }).first().waitFor();
   // A changed observation for the same SHA must not be presented as a confirmed repair.

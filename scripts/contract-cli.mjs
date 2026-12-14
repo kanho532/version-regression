@@ -1,3 +1,4 @@
+import { checkTrace } from './plan-trace.mjs';
 import { supplement } from './input-coverage.mjs';
 import { describeIssues, readProposal } from './plan-format.mjs';
 import { readFileSync } from 'node:fs';
@@ -58,6 +59,7 @@ async function main() {
   if (values.changes || (values.plan && values.plan !== values.approve)) throw Error('计划与审批摘要不匹配');
   if (action !== 'run' || !values.approve) throw Error('执行需要 run 和 --approve 计划摘要');
   const snapshot = plans.read(values.approve);
+  checkTrace(snapshot);
   const result = await executeContract(snapshot, profile, values.port);
   const runs = new PlanStore(join(root, '.local', 'contract-runs'));
   const { planId: runId } = runs.save({ approvedPlan: values.approve, time: new Date().toISOString(), result });
