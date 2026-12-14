@@ -1,3 +1,4 @@
+import { connectHttp } from './http-flow.js';
 import { connectEvidence } from './evidence.js';
 import { reuseControls } from './page-reuse.js';
 import { connectPageFlow, samplingInfo, traceControl } from './page-flow.js';
@@ -23,6 +24,8 @@ function show(data, query) {
     if (run) meta.append(element('p', run.runtime + '　临时目录已清理'));
   }
   if (data.reuse) meta.append(element('p', '来源计划 ' + data.reuse.planId), element('p', '来源运行 ' + data.reuse.runId));
+  if (data.origin) meta.append(element('p', '计划来源 ' + data.origin));
+  if (run?.approval) meta.append(element('p', '执行入口 ' + run.approval.channel + '　审批记录 ' + run.approval.approvalId));
   if (data.parentPlanId) meta.append(element('p', '修订自 ' + data.parentPlanId + '，' + data.reason));
   if (data.attempts) meta.append(element('pre', JSON.stringify(data.attempts, null, 2)));
   container.replaceChildren(element('h3', data.objective), element('p', data.scope),
@@ -105,6 +108,11 @@ export function connectArchive(query, submit) {
       const data = await query('/api/generated/detail?' + args);
       if (token !== epoch) return;
       show(data, query);
+      if (data.httpReview) {
+        const button = element('button', '审核接口计划');
+        button.onclick = () => http.review(data.planId);
+        byId('result').prepend(button);
+      }
       if (data.kind === 'page' && data.projectId && data.run)
         byId('result').append(reuseControls(data, query, submit, openResult));
       status.textContent = !data.run ? '仅查看计划，未选择执行记录' :
@@ -143,8 +151,8 @@ export function connectArchive(query, submit) {
       if (token === epoch) status.textContent = '无法读取计划列表。';
     }
   }
-  async function openResult(planId, runId) {
-    kind.value = 'page';
+  async function openResult(planId, runId, type = 'page') {
+    kind.value = type;
     await load();
     if (!plans.some(item => item.planId === planId)) return;
     plan.value = planId;
@@ -155,7 +163,8 @@ export function connectArchive(query, submit) {
     }
   }
   const openPage = connectPageFlow(query, submit, openResult);
-  connectEvidence(query, submit, openPage);
+  const http = connectHttp(query, submit, openResult);
+  connectEvidence(query, submit, openPage, http.start);
   byId('open').onclick = () => { dialog.showModal(); load(); };
   byId('close').onclick = () => dialog.close();
   byId('prev').onclick = () => load(offset - limit);

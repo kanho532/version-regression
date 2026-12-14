@@ -22,6 +22,42 @@
     <p role="status" id="generated-status"></p>
     <div id="generated-result"></div>
   </dialog>
+  <dialog id="http-flow" aria-labelledby="http-title">
+    <div class="pair"><h2 id="http-title">接口双版本回归</h2><button id="http-close">关闭</button></div>
+    <p>适用于独立、只读的 Node.js HTTP 处理函数。每次在新进程中加载提交里的源码。请先核对来源，进程仍可访问网络。</p>
+    <fieldset id="http-scope">
+      <legend>1　确认入口</legend>
+      <p id="http-file"></p>
+      <label>两端 HTTP 入口文件<select id="http-entry"></select></label>
+      <label>独立整数规则 JSON（可选，仅在本机计算）<textarea id="http-exact" rows="3" maxlength="16000"></textarea></label>
+      <button id="http-preview">预览版本与模型输入</button>
+    </fieldset>
+    <fieldset id="http-compose" hidden>
+      <legend>2　生成测试输入</legend>
+      <details><summary>核对两端源码摘要和接口范围</summary><pre id="http-profile"></pre></details>
+      <p>模型只会收到下列字段和固定的规划指令。</p>
+      <pre id="http-payload"></pre>
+      <label>方案来源<select id="http-mode"><option value="candidate">本地候选 JSON</option><option value="deepseek">DeepSeek V4 Pro</option></select></label>
+      <label id="http-local">候选计划<textarea id="http-candidate" rows="6" maxlength="64000"></textarea></label>
+      <label id="http-remote" hidden><input id="http-consent" type="checkbox">允许向 DeepSeek 发送以上字段，最多两次收费调用</label>
+      <button class="primary" id="http-draft">生成待审清单</button>
+    </fieldset>
+    <fieldset id="http-review" hidden>
+      <legend>3　审核清单与独立断言</legend>
+      <div id="http-manifest"></div>
+      <details><summary>调整场景与参数</summary>
+        <label>修改后重新校验并另存计划<textarea id="http-edit" rows="10" maxlength="64000"></textarea></label>
+        <button id="http-revise">保存修订版</button>
+      </details>
+      <button id="http-read">查看两端入口源码</button>
+      <div id="http-sources"></div>
+      <label><input id="http-trust" type="checkbox">我已审查两个提交的入口源码，确认可信、只读，无外部状态</label>
+      <label><input id="http-approve" type="checkbox">我已核对版本、输入、预期与清理要求，批准本次执行</label>
+      <div class="pair"><button class="primary" id="http-run">执行并查看复测</button><button id="http-grant">仅签发一次 MCP 执行授权</button></div>
+      <pre hidden id="http-ticket"></pre>
+    </fieldset>
+    <p role="status" id="http-status"></p>
+  </dialog>
   <dialog id="inspect-dialog" aria-labelledby="inspect-title">
     <div class="pair"><h2 id="inspect-title">检查项目入口</h2><button id="inspect-close">关闭</button></div>
     <p>从 Git 提交检查契约、页面路径和 Java 源码。不会执行项目代码、加载页面或请求模型。</p>

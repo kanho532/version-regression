@@ -1,3 +1,4 @@
+import { httpScope, previewHttp, localDraft, draftHttp, agentRun, executeHttp } from './http-service.mjs';
 import { evidenceScope, projectEvidence } from './project-evidence.mjs';
 import { studyData } from './study-report.mjs';
 import { previewPage, pageScope } from './page-service.mjs';
@@ -37,6 +38,9 @@ registerTool('inspect_business_study', '核对并回放合成业务仓库的六�
   fault: z.enum(['P1', 'P2', 'P3', 'M1', 'M2', 'M3']).optional()
 }, args => studyData(args));
 registerTool('inspect_project_pair', '从已登记项目的两次提交检查契约、页面路径、Spring 候选、JUnit 绑定和缺口。默认扫描首个 Java 模块。只读，不启动项目或模型。', evidenceScope.shape, projectEvidence);
+registerTool('preview_http_pair', '核对已登记项目的两端提交、共同契约、服务文件摘要和可选独立规则。只预览，不执行源码或调用模型。', httpScope.shape, previewHttp);
+registerTool('draft_http_pair', '检查本地候选 JSON 并保存待审的双版本 HTTP 清单。需要预览摘要，不向外发数据，不会获得执行权限。', localDraft.shape, args => draftHttp(args, 'MCP'), false);
+registerTool('run_approved_http_pair', '仅凭用户在工作台给 MCP 签发的一次性审批执行指定的双版本计划。仅运行用户已核对的本机入口。', agentRun.shape, args => executeHttp(args, 'MCP'), false);
 registerTool('preview_page_pair', '仅对已获准的可信登记项目，使用两端完整 SHA 和文件路径在离线浏览器加载独立 HTML。返回表单差异及可选规则匹配结果，不外发或生成计划。', pageScope.shape, previewPage);
 registerTool('list_generated_plans', '按最近活动列出页面和接口计划、运行编号及归档警告。未执行的草稿也会列出。', listSchema, aiArchive.list);
 registerTool('inspect_generated_plan', '读取指定类型和摘要的计划。可附运行编号查看逐项实测与证据缺口。仅核对本地归档，不触发模型或执行。', detailSchema, aiArchive.detail);

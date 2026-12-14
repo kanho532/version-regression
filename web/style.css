@@ -225,3 +225,14 @@ header div { flex-wrap:wrap; }
 #inspect-dialog .gap { color:#91451f; }
 #inspect-status { color:#195b50; background:#edf5f4; padding:10px; }
 #generated .pair { flex-wrap:wrap; gap:8px; }
+
+#http-flow { width:min(810px,94vw); }
+#http-flow fieldset { min-width:0; margin:13px 0; border:1px solid #d5dfe4; border-radius:10px; }
+#http-flow legend { font-weight:600; padding:0 7px; }
+#http-flow label:not([hidden]) { display:block; margin:10px 0; }
+#http-flow :is(select,textarea) { display:block; width:100%; min-width:0; margin-top:6px; }
+#http-flow pre { max-height:285px; white-space:pre-wrap; overflow-wrap:anywhere; overflow:auto; padding:10px; background:#f0f5f8; }
+#http-flow summary { justify-content:flex-start; margin:10px 0; }
+#http-flow .pair { flex-wrap:wrap; gap:8px; }
+#http-flow button { max-width:100%; white-space:normal; }
+#http-status { position:sticky; bottom:0; padding:10px; color:#184b48; background:#edf5f4; }

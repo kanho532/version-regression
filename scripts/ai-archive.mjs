@@ -137,7 +137,7 @@ export function createArchive(folder = join(root, '.local')) {
     const pair = !page && profile.source === 'HTTP_PAIR';
     const cases = page ? pageManifest(snapshot, profile) : reviewContract(snapshot, profile).cases;
     if (page) ensure(isDeepStrictEqual(snapshot.manifest, cases), '浏览器计划清单不一致');
-    const data = { kind, planId, trace: checkTrace(snapshot, folder), projectId: snapshot.projectId, reuse: snapshot.reuse,
+    const data = { kind, planId, ...(pair && snapshot.scope && { httpReview: true, origin: snapshot.origin }), trace: checkTrace(snapshot, folder), projectId: snapshot.projectId, reuse: snapshot.reuse,
       rules: page ? profile.operations.map(op => op.rule) : undefined, objective: snapshot.plan.objective, model: snapshot.model ?? snapshot.source,
       usage: snapshot.usage, attempts: snapshot.attempts, parentPlanId: snapshot.parentPlanId,
       reason: snapshot.reason, versions: page || pair ? profile.versions : [{ sha: profile.sha, file: profile.file }],
@@ -150,6 +150,15 @@ export function createArchive(folder = join(root, '.local')) {
     if (pair) ensure(run.trustedCode === true && result.cleanup === 'REMOVED' && !!snapshot.manifest);
     ensure(page || pair ? isDeepStrictEqual(result.versions, profile.versions)
       : result.sha === profile.sha && result.deploymentVerified === false);
+    let approval;
+    if (pair && snapshot.scope) {
+      const grant = store('contract', 'approvals').read(run.approvalId);
+      const start = Date.parse(run.time);
+      ensure(grant.previewId === snapshot.previewId && grant.approvedPlan === planId && grant.trustedCode === true
+        && grant.channel === run.origin && start >= grant.issuedAt && start < grant.expiresAt);
+      ensure(readFileSync(join(folder, 'contract-approvals', run.approvalId + '.claimed'), 'utf8') === run.time);
+      approval = { approvalId: run.approvalId, channel: grant.channel, issuedAt: grant.issuedAt };
+    }
     const rows = page ? result.results : result.rows;
     ensure(rows.length === cases.length);
     const warnings = [], seen = new Set();
@@ -160,7 +169,7 @@ export function createArchive(folder = join(root, '.local')) {
         : pair ? checkPair(row, item, profile.versions, seen) : checkContract(row, item);
       for (const message of problems) warnings.push({ id: row.id, message });
     });
-    return { ...data, run: { runId, time: run.time, browser: result.browser, ...(pair && { runtime: result.runtime, cleanup: result.cleanup }), rows, warnings } };
+    return { ...data, run: { runId, time: run.time, browser: result.browser, approval, ...(pair && { runtime: result.runtime, cleanup: result.cleanup }), rows, warnings } };
   }
   function image(input) {
     const { runId, name } = z.object({ runId: hash, name: z.string().regex(/^[a-f0-9]{64}\.png$/) }).strict().parse(input);

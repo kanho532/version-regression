@@ -12,7 +12,10 @@ const schema = z.object({ rules: z.array(z.object({
 // Explicit local requirements may strengthen a response contract, never replace it.
 export function addExactRules(profile, file) {
   if (file === undefined) return profile;
-  const raw = readFileSync(file, 'utf8');
+  return applyExactRules(profile, readFileSync(file, 'utf8'));
+}
+
+export function applyExactRules(profile, raw) {
   const { rules } = schema.parse(readProposal(raw).draft);
   if (new Set(rules.map(r => r.id)).size !== rules.length ||
       new Set(rules.map(r => r.path + '#' + r.field)).size !== rules.length)

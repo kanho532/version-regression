@@ -10,7 +10,7 @@ function details(title, data) {
   return block;
 }
 
-export function connectEvidence(query, submit, openPage) {
+export function connectEvidence(query, submit, openPage, openHttp) {
   const dialog = node('dialog'), result = node('result'), status = node('status');
   let busy = false;
   function clear() {
@@ -67,8 +67,18 @@ export function connectEvidence(query, submit, openPage) {
         };
         box.append(button);
       }
-      if (entry.action === 'REVIEW_CONTRACT')
+      if (entry.action === 'REVIEW_CONTRACT') {
+        const files = entries.filter(e => e.kind === 'module' && e.candidate).map(e => e.file);
         box.append(element('p', '两端契约一致。需核对只读前提、独立预期和服务入口。'));
+        if (files.length) {
+          const button = element('button', '带入接口回归');
+          button.onclick = () => {
+            dialog.close();
+            openHttp({ projectId, base, target, file: entry.file }, files);
+          };
+          box.append(button);
+        } else box.append(element('p', '没有可供独立启动的 .mjs 文件，仍可使用 contract 命令测试已部署服务。', 'gap'));
+      }
       for (const op of entry.routes ?? []) box.append(element('p', 'GET ' + op.path + '　' + changes[op.status]));
       for (const [key, label] of [['base', '基线'], ['target', '目标']]) {
         for (const skip of entry[key]?.skipped ?? [])

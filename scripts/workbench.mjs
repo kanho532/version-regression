@@ -1,3 +1,4 @@
+import { previewHttp, draftHttp, reviewHttp, readHttpSources, reviseHttp, authorizeHttp, executeHttp } from './http-service.mjs';
 import { projectEvidence } from './project-evidence.mjs';
 import { studyReport } from './study-report.mjs';
 import { previewPage, draftPage, supplementPage, executePage, reusePage } from './page-service.mjs';
@@ -38,6 +39,13 @@ async function post(path, request) {
     if (body.length > (['/api/surefire', '/api/schedule', '/api/isolated'].includes(path) ? 12000000 : 100000)) throw new Error('请求过大');
   }
   const input = JSON.parse(body);
+  if (path === '/api/http/preview') return previewHttp(input);
+  if (path === '/api/http/draft') return draftHttp(input);
+  if (path === '/api/http/review') return reviewHttp(input);
+  if (path === '/api/http/sources') return readHttpSources(input);
+  if (path === '/api/http/revise') return reviseHttp(input);
+  if (path === '/api/http/authorize') return authorizeHttp(input);
+  if (path === '/api/http/execute') return executeHttp(input);
   if (path === '/api/evidence') return projectEvidence(input);
   if (path === '/api/page/preview') return previewPage(input);
   if (path === '/api/page/draft') return draftPage(input);
@@ -128,6 +136,7 @@ const reportRoutes = new Set(['/api/business-study.html', '/api/replay/browser.h
   '/api/replay/lang-1852.html', '/api/integration-benchmarks.html']);
 
 const assets = new Map([
+  ['/http-flow.js', ['http-flow.js', 'text/javascript']],
   ['/evidence.js', ['evidence.js', 'text/javascript']],
   ['/page-reuse.js', ['page-reuse.js', 'text/javascript']],
   ['/page-flow.js', ['page-flow.js', 'text/javascript']],

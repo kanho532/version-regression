@@ -56,7 +56,10 @@ async function describeFiles(projectId, base, target, before, after) {
       const usable = /^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(html|mjs)$/i.test(file);
       if (!usable || (kind === 'module' && !file.endsWith('.mjs'))) row.reason = '当前执行器不支持此扩展名或路径';
       else if (kind === 'page') row.action = 'PREVIEW_FORMS';
-      else row.reason = '仅识别到模块文件，需确认是否为独立、可信的 HTTP 入口';
+      else {
+        row.candidate = true;
+        row.reason = '仅识别到模块文件，需确认是否为独立、可信的 HTTP 入口';
+      }
       continue;
     }
     if (!file.endsWith('.json')) {

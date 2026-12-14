@@ -6,7 +6,7 @@
 
 运行 `npm run project:add -- 项目编号 本机仓库目录` 登记项目，再用 `npm run present` 打开工作台。在“AI 测试档案”选择“检查项目入口”，指定两个提交，查看契约、页面、源码和现有测试的变化及缺口。对应 MCP 工具为 `inspect_project_pair`。详见[首次接入](AI_TEST_PLANNING.md#首次接入检查项目入口)。
 
-没有用例目录时，可从本地 Git 中的 OpenAPI 3 JSON 契约生成新测试。模型 API 负责设计输入与风险场景，系统按契约检查计划并在确认后请求本机测试服务。普通端口模式只检查响应。对于有共同契约和独立 Node.js 入口的可信仓库，支持[可核对的 HTTP 双版本回归](AI_TEST_PLANNING.md#从-git-启动可核对的-http-双版本测试)。支持范围及配置见[陌生项目测试设计与操作指南](AI_TEST_PLANNING.md)。
+没有用例目录时，可从本地 Git 中的 OpenAPI 3 JSON 契约生成新测试。模型 API 负责设计输入与风险场景，系统按契约检查计划并在确认后请求本机测试服务。扫描后，若两端契约一致且存在候选 .mjs 服务，在契约卡片点击“带入接口回归”可预览模型输入、提交候选、修订清单并执行。MCP 客户端可提交本地草稿，使用工作台单次授权运行。详见[接口工作台与 MCP](AI_TEST_PLANNING.md#从工作台与-mcp-发起接口回归)。普通端口模式只检查响应。对于有共同契约和独立 Node.js 入口的可信仓库，支持[可核对的 HTTP 双版本回归](AI_TEST_PLANNING.md#从-git-启动可核对的-http-双版本测试)。支持范围及配置见[陌生项目测试设计与操作指南](AI_TEST_PLANNING.md)。
 
 [两个无 OpenAPI 项目的首次评测](HOLDOUT.md)记录真实 DeepSeek V4 Pro 首稿、独立断言、六个注入故障及一次漏检。运行 `npm run test:holdout` 可从归档复算结果。
 
