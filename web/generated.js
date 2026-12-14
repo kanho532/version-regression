@@ -1,5 +1,5 @@
 import { reuseControls } from './page-reuse.js';
-import { connectPageFlow } from './page-flow.js';
+import { connectPageFlow, samplingInfo } from './page-flow.js';
 import { element } from './experiment-views.js';
 
 const byId = key => document.getElementById('generated-' + key);
@@ -21,9 +21,9 @@ function show(data) {
   if (data.parentPlanId) meta.append(element('p', '修订自 ' + data.parentPlanId + '，' + data.reason));
   if (data.attempts) meta.append(element('pre', JSON.stringify(data.attempts, null, 2)));
   container.replaceChildren(element('h3', data.objective), element('p', data.scope),
-    element('p', (data.reuse ? '复用历史用例' : data.model === 'CANDIDATE' ? '导入候选' : data.model) +
+    element('p', (data.reuse ? '复用历史用例' : data.model === 'SUPPLEMENT' ? '本地补测计划' : data.model === 'CANDIDATE' ? '导入候选' : data.model) +
       (data.usage?.total_tokens ? '，共 ' + data.usage.total_tokens + ' tokens' : '') +
-      '，数值边界覆盖 ' + (bounds.total ? bounds.covered + '/' + bounds.total : '不适用')), meta);
+      '，数值边界覆盖 ' + (bounds.total ? bounds.covered + '/' + bounds.total : '不适用')), samplingInfo(data.sampling), meta);
   if (data.skipped?.length) {
     const omitted = element('details');
     omitted.append(element('summary', '未纳入的入口（' + data.skipped.length + '）'),

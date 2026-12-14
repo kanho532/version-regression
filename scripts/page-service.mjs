@@ -1,3 +1,4 @@
+import { inputCoverage, supplement } from './input-coverage.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { aiArchive } from './ai-archive.mjs';
 import { join, resolve } from 'node:path';
@@ -65,8 +66,22 @@ export async function draftPage(input) {
   const saved = new PlanStore(folder('plans')).save({
     ...draft, projectId, previewId, manifest: pageManifest(draft, profile)
   });
-  return { planId: saved.planId, model: saved.model ?? saved.source,
+  return proposal(saved);
+}
+
+function proposal(saved) {
+  return { sampling: inputCoverage(saved.profile, saved.plan.cases), planId: saved.planId, model: saved.model ?? saved.source,
     usage: saved.usage, objective: saved.plan.objective, manifest: saved.manifest };
+}
+
+export function supplementPage(input) {
+  const { planId, previewId } = z.object({ planId: digest, previewId: digest }).strict().parse(input);
+  const plans = new PlanStore(folder('plans'));
+  const original = plans.read(planId);
+  if (!original.projectId || original.previewId !== previewId) throw Error('计划与页面预览不一致');
+  if (!isDeepStrictEqual(original.manifest, pageManifest(original, original.profile))) throw Error('原计划清单不一致');
+  const draft = { ...supplement(original), projectId: original.projectId, previewId };
+  return proposal(plans.save({ ...draft, manifest: pageManifest(draft, draft.profile) }));
 }
 
 function verifySource(planId, runId) {

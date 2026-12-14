@@ -132,6 +132,16 @@ try {
     const manifest = await cli('review', '--plan', snapshot.planId);
     assert.equal(manifest.manifestFrozen, true);
     assert.deepEqual(manifest.cases, snapshot.manifest);
+    const before = manifest.coverage.inputSampling;
+    assert.ok(before.gaps.some(g => g.value === 1));
+    const supplemented = await cli('supplement', '--plan', snapshot.planId);
+    assert.equal(supplemented.parentPlanId, snapshot.planId);
+    assert.deepEqual(supplemented.manifest.slice(0, 2), snapshot.manifest);
+    const reviewed = await cli('review', '--plan', supplemented.planId);
+    assert.equal(reviewed.coverage.inputSampling.gaps.length, 0);
+    assert.equal(reviewed.source, 'SUPPLEMENT');
+    assert.ok(reviewed.cases.some(c => c.input[name] === 1));
+    assert.equal(requests.length, 0);
     const boundary = manifest.cases[1];
     assert.equal(boundary.requirement.sha, profile.sha);
     assert.equal(boundary.requirement.reference, '#/paths/~1' + path.slice(1) + '/get');

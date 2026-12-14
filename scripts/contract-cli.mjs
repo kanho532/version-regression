@@ -1,3 +1,4 @@
+import { supplement } from './input-coverage.mjs';
 import { describeIssues, readProposal } from './plan-format.mjs';
 import { readFileSync } from 'node:fs';
 import { freezeContract, reviewContract, reviseContract } from './contract-review.mjs';
@@ -19,7 +20,7 @@ const { values, positionals } = parseArgs({ allowPositionals: true, options: {
 } });
 async function main() {
   const [action] = positionals;
-  if (!values.repo || positionals.length !== 1) throw Error('请提供 inspect、check、draft、review、revise 或 run 和 --repo 项目目录');
+  if (!values.repo || positionals.length !== 1) throw Error('请提供 inspect、check、draft、review、revise、supplement 或 run 和 --repo 项目目录');
   const profile = inspectContract(values.repo, values.revision, values.file, values);
   if (action === 'inspect') return { profile, modelPayload: modelInput(profile) };
   if (action === 'check') {
@@ -42,6 +43,12 @@ async function main() {
   if (action === 'review') {
     if (!values.plan) throw Error('查看计划需要 --plan 摘要');
     return reviewContract(plans.read(values.plan), profile);
+  }
+  if (action === 'supplement') {
+    if (!values.plan) throw Error('补测需要 --plan 摘要');
+    const original = plans.read(values.plan);
+    reviewContract(original, profile);
+    return plans.save(freezeContract(supplement(original)));
   }
   if (action === 'revise') {
     if (!values.plan || !values.changes) throw Error('修订需要 --plan 摘要和 --changes 文件');

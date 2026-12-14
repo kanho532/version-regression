@@ -6,6 +6,7 @@ import { root } from './runtime.mjs';
 import { PlanStore } from './plans.mjs';
 import { reviewContract, boundaryCoverage } from './contract-review.mjs';
 import { pageManifest } from './page-runner.mjs';
+import { inputCoverage } from './input-coverage.mjs';
 import { fingerprint } from './plan-format.mjs';
 
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
@@ -115,7 +116,7 @@ export function createArchive(folder = join(root, '.local')) {
       rules: page ? profile.operations.map(op => op.rule) : undefined, objective: snapshot.plan.objective, model: snapshot.model ?? snapshot.source,
       usage: snapshot.usage, attempts: snapshot.attempts, parentPlanId: snapshot.parentPlanId,
       reason: snapshot.reason, versions: page ? profile.versions : [{ sha: profile.sha, file: profile.file }],
-      bounds: boundaryCoverage(profile, cases), skipped: profile.skipped, cases,
+      sampling: inputCoverage(profile, cases), bounds: boundaryCoverage(profile, cases), skipped: profile.skipped, cases,
       scope: page ? '仅比较提交中的独立 HTML 快照' : '仅核对契约与本机响应，未验证服务部署版本' };
     if (!runId) return data;
     const run = store(kind, 'runs').read(runId);

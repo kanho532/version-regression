@@ -80,14 +80,34 @@ try {
   } else {
     await el('mode').selectOption('candidate');
     await el('candidate').fill(JSON.stringify({ objective: '检查配送费', cases: [
-      { id: 'TC-MAX', title: '配送上限', kind: 'boundary', priority: 'P1', risk: '上限金额', operation: 0, input: { boxes: 8 } }
+      { id: 'TC-TYPICAL', title: '三箱配送', kind: 'normal', priority: 'P1', risk: '常规金额', operation: 0, input: { boxes: 3 } }
     ] }));
   }
   const generated = page.waitForResponse(r => r.url() === url + '/api/page/draft', { timeout: 200000 });
   await el('draft').click();
   const response = await generated;
   assert.equal(response.status(), 200, (await response.text()).slice(0, 140));
-  const draft = await response.json();
+  let draft = await response.json();
+  if (!live) {
+    const original = draft;
+    assert.equal(draft.sampling.gaps.length, 7);
+    assert.ok(!original.manifest.some(c => c.input.boxes === 8));
+    assert.equal((await post('supplement', { planId: draft.planId, previewId: 'b'.repeat(64) })).status, 400);
+    await el('approve').check();
+    const supplement = page.waitForResponse(r => r.url() === url + '/api/page/supplement');
+    await page.getByRole('button', { name: /本地补充 7 条/ }).click();
+    draft = await (await supplement).json();
+    await el('manifest').getByText(/计划取样 8\/8/).waitFor();
+    assert.ok(!await el('approve').isChecked());
+    assert.notEqual(draft.planId, original.planId);
+    assert.equal(draft.model, 'SUPPLEMENT');
+    assert.equal(draft.sampling.gaps.length, 0);
+    assert.deepEqual(draft.manifest[0], original.manifest[0]);
+    const details = await (await fetch(url + '/api/generated/detail?kind=page&planId=' + draft.planId)).json();
+    assert.equal(details.parentPlanId, original.planId);
+    assert.deepEqual(details.sampling, draft.sampling);
+    assert.equal(details.run, undefined);
+  }
   assert.ok(draft.manifest.some(c => c.oracle.expected === '34'));
   await el('execute').click();
   await el('status').getByText(/确认执行/).waitFor();
@@ -135,6 +155,7 @@ try {
   assert.equal(report.reuse.planId, draft.planId);
   assert.equal(report.usage, undefined);
   const repair = report.run.rows.find(r => r.change === 'FIXED');
+  if (!live) assert.match(repair.id, /^TC-AUTO-/);
   assert.deepEqual([repair.previousActual, repair.base.actual, repair.target.actual], ['35', '35', '34']);
   assert.ok(report.run.rows.every(r => ['FIXED', 'STILL_PASSING'].includes(r.change)));
   assert.ok(await page.locator('#generated').evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));

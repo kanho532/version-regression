@@ -1,3 +1,4 @@
+import { inputCoverage } from './input-coverage.mjs';
 import { matches } from './contract-profile.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
@@ -47,10 +48,10 @@ export function reviewContract(snapshot, profile) {
   if (snapshot.manifest && !isDeepStrictEqual(cases, snapshot.manifest))
     throw Error('审核清单已变化，请重新生成计划');
   return { version: 1, manifestFrozen: !!snapshot.manifest, planId: snapshot.planId, parentPlanId: snapshot.parentPlanId,
-    source: snapshot.parentPlanId ? 'REVISION' : snapshot.model ? 'MODEL' : 'CANDIDATE', reason: snapshot.reason,
+    source: snapshot.source === 'SUPPLEMENT' ? 'SUPPLEMENT' : snapshot.parentPlanId ? 'REVISION' : snapshot.model ? 'MODEL' : 'CANDIDATE', reason: snapshot.reason,
     attempts: snapshot.attempts, promptHash: snapshot.promptHash,
     objective: plan.objective, model: snapshot.model, usage: snapshot.usage, cases,
-    coverage: { numericBounds: boundaryCoverage(profile, cases), operations: profile.operations.length, cases: cases.length, skipped: profile.skipped ?? [] },
+    coverage: { inputSampling: inputCoverage(profile, cases), numericBounds: boundaryCoverage(profile, cases), operations: profile.operations.length, cases: cases.length, skipped: profile.skipped ?? [] },
     limitations: ['仅检查已声明的响应约束', '部署版本尚未核实'] };
 }
 

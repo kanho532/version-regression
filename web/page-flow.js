@@ -48,6 +48,17 @@ function collectForms({ candidates, skipped }) {
   return () => readers.flatMap(read => read());
 }
 
+export function samplingInfo(sampling) {
+  const view = element('details');
+  const { covered, total, gaps, unmeasured } = sampling;
+  view.append(element('summary', total ? '计划取样 ' + covered + '/' + total + '，缺少 ' + gaps.length + ' 个点' : '无适用取样点'),
+    element('p', '按单个参数检查边界、等距整数、枚举、布尔及可选参数缺省。未核实业务组合，也未统计执行结果。'));
+  for (const g of gaps) view.append(element('p', '操作 ' + g.operation + '　' + g.parameter +
+    '　' + g.why + (g.omit ? '' : '　' + JSON.stringify(g.value))));
+  for (const g of unmeasured) view.append(element('p', '操作 ' + g.operation + '　' + g.parameter + ' 无可自动取样的值'));
+  return view;
+}
+
 export function connectPageFlow(query, submit, onResult) {
   const dialog = node('flow');
   const status = node('status');
@@ -145,11 +156,25 @@ export function connectPageFlow(query, submit, onResult) {
     node('authorize').checked = false;
     status.textContent = '生成和校验中，请稍候…';
     const draft = await submit('page/draft', { ...scope(), rules: readRules(), previewId, mode, ...options });
+    renderDraft(draft);
+  });
+  function renderDraft(draft) {
+    node('approve').checked = false;
     planId = draft.planId;
     const area = node('manifest');
     area.replaceChildren(element('h3', draft.objective), element('p', '基线 ' + value('base')),
       element('p', '目标 ' + value('target')), element('p', '计划 ' + planId),
-      element('p', draft.model + '　' + draft.manifest.length + ' 条用例'));
+      element('p', (draft.model === 'SUPPLEMENT' ? '本地补测计划' : draft.model) +
+        '　' + draft.manifest.length + ' 条用例'), samplingInfo(draft.sampling));
+    if (draft.sampling.available) {
+      const button = element('button', '本地补充 ' + draft.sampling.available + ' 条并重新审核');
+      button.type = 'button';
+      button.onclick = () => perform('按参数约束补充用例…', async () => {
+        node('approve').checked = false;
+        renderDraft(await submit('page/supplement', { planId, previewId }));
+      });
+      area.append(button);
+    }
     for (const item of draft.manifest) {
       const info = element('details');
       info.append(element('summary', item.id + '　' + item.title + '　预期 ' + item.oracle.expected),
@@ -158,7 +183,7 @@ export function connectPageFlow(query, submit, onResult) {
     }
     node('review').hidden = false;
     status.textContent = '计划已保存，尚未执行。';
-  });
+  }
   node('execute').onclick = () => perform('正在执行两端计划并保存证据…', async () => {
     if (!node('approve').checked || !planId) throw Error('请核对清单并确认执行。');
     node('approve').checked = false;
