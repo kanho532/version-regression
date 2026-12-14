@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { z } from 'zod';
+import { aiArchive } from './ai-archive.mjs';
 import { projects } from './analysis-service.mjs';
 import { root } from './runtime.mjs';
 import { PlanStore } from './plans.mjs';
@@ -54,7 +55,7 @@ export async function previewHttp(input) {
 function describe(snapshot) {
   const review = reviewContract(snapshot, snapshot.profile);
   return { ...review, previewId: snapshot.previewId, projectId: snapshot.projectId,
-    origin: snapshot.origin, versions: snapshot.profile.versions,
+    origin: snapshot.origin, reuse: snapshot.reuse, versions: snapshot.profile.versions,
     combinations: combinations(snapshot.profile, snapshot.plan.cases) };
 }
 
@@ -74,6 +75,23 @@ export async function draftHttp(input, origin = 'WORKBENCH') {
   return describe(saved);
 }
 
+export const reuseRequest = z.object({
+  planId: digest, runId: digest, target: sha, confirmRules: z.literal(true)
+}).strict();
+
+export async function reuseHttp(input, origin = 'WORKBENCH') {
+  const { planId, runId, target } = reuseRequest.parse(input);
+  const previous = aiArchive.httpSource(planId, runId);
+  const original = store('plans').read(planId);
+  const { projectId, plan } = original;
+  const scope = httpScope.parse({ ...original.scope, base: original.scope.target, target });
+  const { profile, previewId } = await previewHttp(scope);
+  const draft = freezeContract({ version: 1, source: 'REUSED', projectId, plan, scope, profile, previewId, origin,
+    reuse: { planId, runId, previous, rulesConfirmed: true } });
+  aiArchive.checkReuse(draft);
+  return describe(store('plans').save(draft));
+}
+
 async function checked(planId, previewId) {
   const snapshot = store('plans').read(planId);
   const scope = httpScope.parse(snapshot.scope);
@@ -81,6 +99,7 @@ async function checked(planId, previewId) {
   const { pair, preview } = await loadPair(scope);
   if (preview.previewId !== previewId) throw Error('范围已变化，请重新生成计划');
   checkTrace(snapshot);
+  if (snapshot.source === 'REUSED' || snapshot.reuse) aiArchive.checkReuse(snapshot);
   if (!reviewContract(snapshot, pair.profile).manifestFrozen) throw Error('计划没有冻结清单');
   return { snapshot, pair };
 }

@@ -61,6 +61,8 @@ export function connectHttp(query, submit, onResult) {
       element('p', '计划 ' + planId), element('p', draft.cases.length + ' 条用例，分别在两个版本独立执行两轮'),
       element('p', draft.limitations.join('。')), samplingInfo(draft.coverage.inputSampling));
     if (draft.traceId) area.append(traceControl(query, draft.traceId));
+    if (draft.reuse) area.append(element('p', '复用来源 ' + draft.reuse.planId),
+      element('p', '来源运行 ' + draft.reuse.runId), element('p', '新基线与历史目标观察不符时，单独标记为基线结果变化。'));
     if (draft.parentPlanId) area.append(element('p', '来源 ' + draft.parentPlanId + '　' + draft.reason));
     for (const skip of draft.coverage.skipped)
       area.append(element('p', '未纳入 ' + skip.path + '　' + skip.reason));

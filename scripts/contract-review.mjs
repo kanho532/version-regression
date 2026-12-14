@@ -52,7 +52,7 @@ export function reviewContract(snapshot, profile) {
   if (snapshot.manifest && !isDeepStrictEqual(cases, snapshot.manifest))
     throw Error('审核清单已变化，请重新生成计划');
   return { version: 1, manifestFrozen: !!snapshot.manifest, planId: snapshot.planId, parentPlanId: snapshot.parentPlanId,
-    source: snapshot.source === 'SUPPLEMENT' ? 'SUPPLEMENT' : snapshot.parentPlanId ? 'REVISION' : snapshot.model ? 'MODEL' : 'CANDIDATE', reason: snapshot.reason,
+    source: snapshot.source === 'REUSED' ? 'REUSED' : snapshot.source === 'SUPPLEMENT' ? 'SUPPLEMENT' : snapshot.parentPlanId ? 'REVISION' : snapshot.model ? 'MODEL' : 'CANDIDATE', reason: snapshot.reason,
     traceId: snapshot.traceId, attempts: snapshot.attempts, promptHash: snapshot.promptHash,
     objective: plan.objective, model: snapshot.model, usage: snapshot.usage, cases,
     coverage: { inputSampling: inputCoverage(profile, cases), numericBounds: boundaryCoverage(profile, cases), operations: profile.operations.length, cases: cases.length, skipped: profile.skipped ?? [] },

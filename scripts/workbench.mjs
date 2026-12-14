@@ -1,4 +1,4 @@
-import { previewHttp, draftHttp, reviewHttp, readHttpSources, reviseHttp, authorizeHttp, executeHttp } from './http-service.mjs';
+import { reuseHttp, previewHttp, draftHttp, reviewHttp, readHttpSources, reviseHttp, authorizeHttp, executeHttp } from './http-service.mjs';
 import { projectEvidence } from './project-evidence.mjs';
 import { studyReport } from './study-report.mjs';
 import { previewPage, draftPage, supplementPage, executePage, reusePage } from './page-service.mjs';
@@ -41,6 +41,7 @@ async function post(path, request) {
   const input = JSON.parse(body);
   if (path === '/api/http/preview') return previewHttp(input);
   if (path === '/api/http/draft') return draftHttp(input);
+  if (path === '/api/http/reuse') return reuseHttp(input);
   if (path === '/api/http/review') return reviewHttp(input);
   if (path === '/api/http/sources') return readHttpSources(input);
   if (path === '/api/http/revise') return reviseHttp(input);

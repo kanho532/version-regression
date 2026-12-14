@@ -48,10 +48,16 @@ export function reuseControls(data, query, submit, onResult) {
           return;
         }
         lock(true);
-        status.textContent = '核对两端表单和来源证据…';
+        status.textContent = '核对两个版本和来源证据…';
         try {
-          const next = await submit('page/reuse', { planId: data.planId, runId: data.run.runId,
-            target: select.value, confirmRules: true });
+          const request = { planId: data.planId, runId: data.run.runId, target: select.value, confirmRules: true };
+          if (data.httpReview) {
+            const next = await submit('http/reuse', request);
+            status.textContent = '清单已生成，执行前请核对入口并重新批准。';
+            if (section.isConnected) onResult(next.planId);
+            return;
+          }
+          const next = await submit('page/reuse', request);
           const approve = element('input');
           approve.type = 'checkbox';
           const approveLabel = element('label');

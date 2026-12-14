@@ -33,12 +33,13 @@ export function httpPair({ repo, base, target, file, entry, exact }) {
   return { profile: { ...right, source: 'HTTP_PAIR', versions }, files };
 }
 
-export function pairChange({ base, baseRepeat, target, repeat }) {
+export function pairChange({ base, baseRepeat, target, repeat }, previous) {
   const attempts = [base, baseRepeat, target, repeat];
   if (attempts.some(a => !['PASS', 'FAIL'].includes(a.status) || a.cleanup !== 'STOPPED' || !a.verified))
     return 'INCONCLUSIVE';
   const stable = (a, b) => a.status === b.status && isDeepStrictEqual(a.checks, b.checks);
   if (!stable(base, baseRepeat) || !stable(target, repeat)) return 'UNSTABLE';
+  if (previous && !stable(previous, base)) return 'BASE_DRIFT';
   return base.status === 'PASS' ? target.status === 'PASS' ? 'STILL_PASSING' : 'NEW_FAILURE'
     : target.status === 'PASS' ? 'FIXED' : 'STILL_FAILING';
 }
@@ -102,7 +103,7 @@ export async function runPair(snapshot, pair, { approve, trustCode } = {}) {
       const attempt = index => observe(dirs[index], profile.versions[index], item);
       const row = { id: item.id, base: await attempt(0), baseRepeat: await attempt(0),
         target: await attempt(1), repeat: await attempt(1) };
-      rows.push({ ...row, change: pairChange(row) });
+      rows.push({ ...row, change: pairChange(row, snapshot.reuse?.previous[rows.length]) });
     }
   } finally {
     rmSync(tmp, { recursive: true, force: true, maxRetries: 3 });

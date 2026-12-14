@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { join } from 'node:path';
-import { writeFileSync } from 'node:fs';
+import { renameSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { root } from './runtime.mjs';
+import { root, run } from './runtime.mjs';
 import { assemble } from './business-protocol.mjs';
 import { PlanStore } from './plans.mjs';
 
@@ -135,6 +135,47 @@ try {
   if (live) console.log('P3 ' + (hit ? 'detected' : 'missed'));
   await el('generated-result').getByText(hit ? /新增失败/ : /持续通过/).first().waitFor();
   assert.ok(await el('generated').evaluate(d => d.scrollWidth <= d.clientWidth));
+  if (!live) {
+    const git = (...args) => run('git', ['-C', repo, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', ...args]).trim();
+    const fixed = git('commit-tree', versions.base + '^{tree}', '-p', versions.P3, '--no-gpg-sign', '-m', 'Restore formula');
+    git('update-ref', 'refs/heads/fixed', fixed);
+    const reuse = { planId: final.planId, runId: final.runId, target: fixed, confirmRules: true };
+    for (const extra of [{ confirmRules: false }, { target: versions.P3 }, { runId: record.runId }, { candidate: candidate(0) }])
+      assert.equal((await post('reuse', { ...reuse, ...extra })).status, 400);
+    const restored = (await mcp('reuse_http_pair', reuse)).structuredContent;
+    assert.equal(restored.source, 'REUSED');
+    assert.equal(restored.origin, 'MCP');
+    assert.equal(restored.versions[0].sha, versions.P3);
+    assert.deepEqual(restored.cases[0].oracle, draft.cases[0].oracle);
+    assert.equal(restored.reuse.previous[0].checks.at(-1).observed, 65);
+    assert.ok((await mcp('run_approved_http_pair', { ...grant, planId: restored.planId })).isError);
+    await page.getByRole('button', { name: '选择新目标' }).click();
+    await page.getByLabel('复用目标提交').selectOption(fixed);
+    const reuseButton = page.getByRole('button', { name: '生成复用清单' });
+    await reuseButton.click();
+    await page.getByText('请选择新目标并核对业务规则。').waitFor();
+    await page.getByLabel('已核实原业务规则在新目标仍然适用').check();
+    await reuseButton.click();
+    await el('http-manifest').getByText('复用来源 ' + final.planId).waitFor();
+    assert.ok(!await el('http-trust').isChecked());
+    await agree();
+    const fixedRun = page.waitForResponse(r => r.url() === url + '/api/http/execute');
+    await el('http-run').click();
+    const rerun = await (await fixedRun).json();
+    assert.deepEqual(rerun.changes, [{ id: 'TC-HOUR', change: 'FIXED' }]);
+    await el('generated-result').getByText(/TC-HOUR.*已修复/).click();
+    await el('generated-result').getByText(/历史目标观察.*违反契约/).click();
+    const audit = { kind: 'contract', planId: rerun.planId, runId: rerun.runId };
+    const history = (await mcp('inspect_generated_plan', audit)).structuredContent;
+    assert.deepEqual(history.reuse, restored.reuse);
+    assert.equal(history.run.rows[0].target.checks.at(-1).observed, 64);
+    assert.equal(history.run.approval.channel, 'WORKBENCH');
+    const original = join(process.env.VR_GENERATED_ARCHIVE, 'contract-runs', final.runId + '.json');
+    renameSync(original, original + '.broken');
+    assert.ok((await mcp('inspect_generated_plan', audit)).isError);
+    assert.equal((await post('review', { planId: rerun.planId })).status, 400);
+    console.log('Verified HTTP reuse across a repair, approval renewal and rejection of missing source evidence.');
+  }
   assert.deepEqual(errors, []);
   console.log('Verified HTTP planning, separate approvals, live Git snapshots, MCP parity, single-use grants and browser evidence.');
 } finally {

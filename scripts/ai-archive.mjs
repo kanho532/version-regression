@@ -82,7 +82,7 @@ function checkContract(row, item) {
   return [];
 }
 
-function checkPair(row, item, versions, seen) {
+function checkPair(row, item, versions, seen, previous) {
   for (const [key, index] of [['base', 0], ['baseRepeat', 0], ['target', 1], ['repeat', 1]]) {
     const sample = row[key], version = versions[index];
     ensure(sample?.id === item.id && sample.sha === version.sha && sample.entryHash === version.entryHash);
@@ -92,7 +92,7 @@ function checkPair(row, item, versions, seen) {
     if (sample.status === 'ERROR') continue;
     ensure(sample.verified === true && checkContract(sample, item).length === 0);
   }
-  ensure(row.change === pairChange(row));
+  ensure(row.change === pairChange(row, previous));
   return [];
 }
 
@@ -129,16 +129,38 @@ export function createArchive(folder = join(root, '.local')) {
     plans.sort((a, b) => b.latest.localeCompare(a.latest) || a.planId.localeCompare(b.planId));
     return { total: plans.length, offset, plans: plans.slice(offset, offset + limit), warnings };
   }
+  function httpSource(planId, runId) {
+    ensure(hash.safeParse(runId).success, '需要指定来源运行');
+    const source = detail({ kind: 'contract', planId, runId });
+    ensure(source.httpReview && source.run.approval && !source.run.warnings.length &&
+      source.run.rows.every(row => ['STILL_PASSING', 'STILL_FAILING', 'NEW_FAILURE', 'FIXED'].includes(row.change)),
+      '缺少审批、观察不完整或结果不稳定，不能复用');
+    return source.run.rows.map(({ id, target }) => ({ id, status: target.status, checks: target.checks }));
+  }
+  function checkReuse(snapshot) {
+    const { planId, runId, previous, rulesConfirmed } = snapshot.reuse;
+    const prior = store('contract', 'plans').read(planId);
+    const { base, target, ...scope } = snapshot.scope;
+    const { base: oldBase, target: oldTarget, ...priorScope } = prior.scope;
+    ensure(snapshot.source === 'REUSED' && rulesConfirmed === true && base === oldTarget && base !== target
+      && snapshot.projectId === prior.projectId && isDeepStrictEqual(scope, priorScope)
+      && isDeepStrictEqual(snapshot.profile.versions[0], prior.profile.versions[1])
+      && isDeepStrictEqual(snapshot.profile.operations, prior.profile.operations)
+      && isDeepStrictEqual(snapshot.plan, prior.plan)
+      && isDeepStrictEqual(previous, httpSource(planId, runId)), '复用清单与来源不一致');
+  }
   function detail(input) {
     const { kind, planId, runId } = z.object(detailSchema).strict().parse(input);
     const snapshot = store(kind, 'plans').read(planId);
     const profile = snapshot.profile;
     const page = kind === 'page';
     const pair = !page && profile.source === 'HTTP_PAIR';
+    if (pair && (snapshot.reuse || snapshot.source === 'REUSED')) checkReuse(snapshot);
     const cases = page ? pageManifest(snapshot, profile) : reviewContract(snapshot, profile).cases;
     if (page) ensure(isDeepStrictEqual(snapshot.manifest, cases), '浏览器计划清单不一致');
     const data = { kind, planId, ...(pair && snapshot.scope && { httpReview: true, origin: snapshot.origin }), trace: checkTrace(snapshot, folder), projectId: snapshot.projectId, reuse: snapshot.reuse,
-      rules: page ? profile.operations.map(op => op.rule) : undefined, objective: snapshot.plan.objective, model: snapshot.model ?? snapshot.source,
+      rules: page ? profile.operations.map(op => op.rule) : pair && snapshot.scope ?
+        profile.operations.map(op => ({ path: op.path, expect: op.expect, exact: op.exact })) : undefined, objective: snapshot.plan.objective, model: snapshot.model ?? snapshot.source,
       usage: snapshot.usage, attempts: snapshot.attempts, parentPlanId: snapshot.parentPlanId,
       reason: snapshot.reason, versions: page || pair ? profile.versions : [{ sha: profile.sha, file: profile.file }],
       sampling: inputCoverage(profile, cases), bounds: boundaryCoverage(profile, cases), skipped: profile.skipped, cases,
@@ -166,7 +188,7 @@ export function createArchive(folder = join(root, '.local')) {
       const item = cases[i];
       ensure(row.id === item.id);
       const problems = page ? checkPage(folder, row, item, snapshot.reuse?.previous[i])
-        : pair ? checkPair(row, item, profile.versions, seen) : checkContract(row, item);
+        : pair ? checkPair(row, item, profile.versions, seen, snapshot.reuse?.previous[i]) : checkContract(row, item);
       for (const message of problems) warnings.push({ id: row.id, message });
     });
     return { ...data, run: { runId, time: run.time, browser: result.browser, approval, ...(pair && { runtime: result.runtime, cleanup: result.cleanup }), rows, warnings } };
@@ -182,7 +204,7 @@ export function createArchive(folder = join(root, '.local')) {
     const { traceId } = z.object({ traceId: hash }).strict().parse(input);
     return readTrace(traceId, folder);
   }
-  return { list, detail, image, trace };
+  return { list, detail, image, trace, httpSource, checkReuse };
 }
 
 export const aiArchive = createArchive(process.env.VR_GENERATED_ARCHIVE);

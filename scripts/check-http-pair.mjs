@@ -92,6 +92,9 @@ try {
   assert.equal(row.target.checks.at(-1).observed.value, -1);
   assert.deepEqual(row.target.checks, row.repeat.checks);
   assert.equal(pairChange({ ...row, repeat: row.base }), 'UNSTABLE');
+  assert.equal(pairChange(row, row.base), 'NEW_FAILURE');
+  assert.equal(pairChange(row, { ...row.base, checks: [] }), 'BASE_DRIFT');
+  assert.equal(pairChange({ ...row, repeat: row.base }, row.target), 'UNSTABLE');
   const retry = draft(target, fixed);
   const repair = start(target, fixed, retry.planId);
   assert.deepEqual(repair.rows.map(r => r.change), ['STILL_PASSING', 'FIXED']);

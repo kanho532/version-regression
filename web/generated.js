@@ -75,6 +75,13 @@ function show(data, query) {
       }
       block.append(strip);
     } else if (row && data.versions.length === 2) {
+      if (data.reuse) {
+        const previous = data.reuse.previous.find(p => p.id === row.id);
+        const history = element('details');
+        history.append(element('summary', '历史目标观察　' + changes[previous.status]),
+          element('pre', JSON.stringify(previous.checks, null, 2)));
+        block.append(history);
+      }
       for (const [stage, label] of [['base', '基线'], ['baseRepeat', '基线复测'], ['target', '目标'], ['repeat', '目标复测']]) {
         const sample = row[stage];
         const info = element('details');
@@ -113,8 +120,8 @@ export function connectArchive(query, submit) {
         button.onclick = () => http.review(data.planId);
         byId('result').prepend(button);
       }
-      if (data.kind === 'page' && data.projectId && data.run)
-        byId('result').append(reuseControls(data, query, submit, openResult));
+      if ((data.kind === 'page' || data.httpReview) && data.projectId && data.run)
+        byId('result').append(reuseControls(data, query, submit, data.httpReview ? http.review : openResult));
       status.textContent = !data.run ? '仅查看计划，未选择执行记录' :
         data.run.warnings.length ? '证据不完整，请查看下方提示' : '已核对归档摘要和用例关联';
     } catch {
