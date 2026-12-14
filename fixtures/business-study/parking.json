@@ -1,0 +1,183 @@
+{
+  "experiment": "business-pair-v1",
+  "key": "parking",
+  "versions": {
+    "base": "4d0fb8d9cdbb89015a291d6856475d5e8309c386",
+    "P1": "e77aef3269f33d24866afc99af405f8a3a56dc54",
+    "P2": "c21e60f40c6983f1fba6325ed4e30e572cddb61c",
+    "P3": "1510d61f1a2af8f9dc9709e457d9ea06f19aa9f8"
+  },
+  "result": {
+    "version": 1,
+    "model": "deepseek-v4-pro",
+    "promptHash": "46fd81526c758f8004f8f113f61216aef03c3adf11810b0ce5c59d1903d9871f",
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 409,
+          "completion_tokens": 2057,
+          "total_tokens": 2466
+        },
+        "requestHash": "46fd81526c758f8004f8f113f61216aef03c3adf11810b0ce5c59d1903d9871f",
+        "httpStatus": 200,
+        "durationMs": 23965,
+        "replyHash": "20043000c4e07ed6a4c4b140b82537ae04028d08d730cf4ce7214083b11552dc",
+        "format": "JSON"
+      }
+    ],
+    "traceId": "51d046be6eb4c7c1f293ee904c3e6b5a92dab5be83edf3c7807730d23db77826",
+    "usage": {
+      "prompt_tokens": 409,
+      "completion_tokens": 2057,
+      "total_tokens": 2466
+    },
+    "profile": {
+      "sha": "e77aef3269f33d24866afc99af405f8a3a56dc54",
+      "file": "openapi.json",
+      "contractHash": "4b618af9fbbe9dbbb4a726e24fa3fd2306c2a36929d193983ca4b55e004f7fef",
+      "operations": [
+        {
+          "path": "/parking/availability",
+          "query": [
+            {
+              "name": "hour",
+              "required": true,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 23
+            }
+          ],
+          "expect": {
+            "status": 200,
+            "required": [
+              "freeSpaces"
+            ],
+            "properties": {
+              "freeSpaces": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 120
+              }
+            }
+          }
+        }
+      ],
+      "skipped": [],
+      "source": "HTTP_PAIR",
+      "versions": [
+        {
+          "sha": "4d0fb8d9cdbb89015a291d6856475d5e8309c386",
+          "file": "openapi.json",
+          "contractHash": "4b618af9fbbe9dbbb4a726e24fa3fd2306c2a36929d193983ca4b55e004f7fef",
+          "entry": "parking.mjs",
+          "entryHash": "fef793b93011d05270778b2239c6202437622998fad27e5b9f3a1037370d9b11"
+        },
+        {
+          "sha": "e77aef3269f33d24866afc99af405f8a3a56dc54",
+          "file": "openapi.json",
+          "contractHash": "4b618af9fbbe9dbbb4a726e24fa3fd2306c2a36929d193983ca4b55e004f7fef",
+          "entry": "parking.mjs",
+          "entryHash": "20bee94489afc2ca85974cb312b1874275862f937ce9b25e2fc3f99491a1969b"
+        }
+      ]
+    },
+    "plan": {
+      "objective": "验证停车可用性接口在不同小时参数下的响应正确性，覆盖合法边界和典型值。",
+      "cases": [
+        {
+          "id": "TC-01",
+          "title": "小时参数为最小值0",
+          "risk": "边界值，可能触发特殊处理逻辑，需验证响应是否包含 freeSpaces 字段。",
+          "priority": "P0",
+          "kind": "boundary",
+          "operation": 0,
+          "input": {
+            "hour": 0
+          }
+        },
+        {
+          "id": "TC-02",
+          "title": "小时参数为最大值23",
+          "risk": "边界值，可能触发特殊处理逻辑，需验证响应是否包含 freeSpaces 字段。",
+          "priority": "P0",
+          "kind": "boundary",
+          "operation": 0,
+          "input": {
+            "hour": 23
+          }
+        },
+        {
+          "id": "TC-03",
+          "title": "小时参数为典型中间值12",
+          "risk": "常规值，验证接口在典型时间点的正常行为。",
+          "priority": "P1",
+          "kind": "normal",
+          "operation": 0,
+          "input": {
+            "hour": 12
+          }
+        },
+        {
+          "id": "TC-04",
+          "title": "小时参数为接近最小值的1",
+          "risk": "正常范围内的低值，验证非边界但靠近边界的输入。",
+          "priority": "P2",
+          "kind": "normal",
+          "operation": 0,
+          "input": {
+            "hour": 1
+          }
+        },
+        {
+          "id": "TC-05",
+          "title": "小时参数为接近最大值的22",
+          "risk": "正常范围内的高值，验证非边界但靠近边界的输入。",
+          "priority": "P2",
+          "kind": "normal",
+          "operation": 0,
+          "input": {
+            "hour": 22
+          }
+        }
+      ]
+    }
+  },
+  "trace": {
+    "version": 1,
+    "requestId": "d8d23d3f-66f8-447d-81e2-3aaebd93849c",
+    "time": "2026-12-14T03:41:58.655Z",
+    "durationMs": 23970,
+    "provider": "DEEPSEEK",
+    "model": "deepseek-v4-pro",
+    "promptHash": "46fd81526c758f8004f8f113f61216aef03c3adf11810b0ce5c59d1903d9871f",
+    "profileHash": "e9f83702beec06f7f5583cfa5dfecfa2ea8a427309ef2275248bdc189005cb07",
+    "outcome": "ACCEPTED",
+    "usage": {
+      "prompt_tokens": 409,
+      "completion_tokens": 2057,
+      "total_tokens": 2466
+    },
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 409,
+          "completion_tokens": 2057,
+          "total_tokens": 2466
+        },
+        "requestHash": "46fd81526c758f8004f8f113f61216aef03c3adf11810b0ce5c59d1903d9871f",
+        "httpStatus": 200,
+        "durationMs": 23965,
+        "replyHash": "20043000c4e07ed6a4c4b140b82537ae04028d08d730cf4ce7214083b11552dc",
+        "format": "JSON"
+      }
+    ],
+    "replies": [
+      "{\n  \"objective\": \"验证停车可用性接口在不同小时参数下的响应正确性，覆盖合法边界和典型值。\",\n  \"cases\": [\n    {\n      \"id\": \"TC-01\",\n      \"title\": \"小时参数为最小值0\",\n      \"risk\": \"边界值，可能触发特殊处理逻辑，需验证响应是否包含 freeSpaces 字段。\",\n      \"priority\": \"P0\",\n      \"kind\": \"boundary\",\n      \"operation\": 0,\n      \"input\": {\n        \"hour\": 0\n      }\n    },\n    {\n      \"id\": \"TC-02\",\n      \"title\": \"小时参数为最大值23\",\n      \"risk\": \"边界值，可能触发特殊处理逻辑，需验证响应是否包含 freeSpaces 字段。\",\n      \"priority\": \"P0\",\n      \"kind\": \"boundary\",\n      \"operation\": 0,\n      \"input\": {\n        \"hour\": 23\n      }\n    },\n    {\n      \"id\": \"TC-03\",\n      \"title\": \"小时参数为典型中间值12\",\n      \"risk\": \"常规值，验证接口在典型时间点的正常行为。\",\n      \"priority\": \"P1\",\n      \"kind\": \"normal\",\n      \"operation\": 0,\n      \"input\": {\n        \"hour\": 12\n      }\n    },\n    {\n      \"id\": \"TC-04\",\n      \"title\": \"小时参数为接近最小值的1\",\n      \"risk\": \"正常范围内的低值，验证非边界但靠近边界的输入。\",\n      \"priority\": \"P2\",\n      \"kind\": \"normal\",\n      \"operation\": 0,\n      \"input\": {\n        \"hour\": 1\n      }\n    },\n    {\n      \"id\": \"TC-05\",\n      \"title\": \"小时参数为接近最大值的22\",\n      \"risk\": \"正常范围内的高值，验证非边界但靠近边界的输入。\",\n      \"priority\": \"P2\",\n      \"kind\": \"normal\",\n      \"operation\": 0,\n      \"input\": {\n        \"hour\": 22\n      }\n    }\n  ]\n}"
+    ],
+    "planHash": "483339db95c2dae123ae5e6f20beab649ce912c3581d6de7b31f6ae97effc0df"
+  }
+}

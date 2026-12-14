@@ -1,0 +1,54 @@
+{
+  "experiment": "business-pair-v1",
+  "batch": "1a959c0683d4dbd8b70a5842568dd1b990fd7d294ed431918e64cd9b49403b0e",
+  "saved": [
+    {
+      "key": "parking",
+      "fault": "P1",
+      "kind": "contract",
+      "planId": "c060cc8fdbff7e11ca9c756fc65e9599eeaa71cca3b28dd346cc42cbdce71c34",
+      "runId": "949ed8236c544856d237fe196a0534b40acad49150949dae323f7d1e59869e27",
+      "elapsed": 12646
+    },
+    {
+      "key": "parking",
+      "fault": "P2",
+      "kind": "contract",
+      "planId": "0e333cbb8058031ecea44439e88b59c968dfd833e0c2998a5f6ec2f1bca6a320",
+      "runId": "00fde107e57c4f7b1c8c1c3221f0e2a1a0c927a929b0b77224926c22448aed6b",
+      "elapsed": 10393
+    },
+    {
+      "key": "parking",
+      "fault": "P3",
+      "kind": "contract",
+      "planId": "896ba775b1edbe78c2e38cc579491bbb333019f5d42527208ff19f61f7a07c3d",
+      "runId": "8572756aee328cee1e0360de5a92073836c5431a66349af35ca4d56d4b556e76",
+      "elapsed": 9701
+    },
+    {
+      "key": "museum",
+      "fault": "M1",
+      "kind": "page",
+      "planId": "f7730b5323c6e8620464827d90984ab672d3617a0234f54e13876e6e05be2f79",
+      "runId": "fce477ef305b040dfb276cf5fa88f6328b2cf31b650c6de66e6196f231c014f6",
+      "elapsed": 17306
+    },
+    {
+      "key": "museum",
+      "fault": "M2",
+      "kind": "page",
+      "planId": "47ad362f3662448300f8ab6ec25ca408e44e8d63b6c8b032f5e170c77895cc3d",
+      "runId": "a01ddeb45f0a5c84a277e6b91eccd022ca2c14d1239bbbe34ad8033e314fb605",
+      "elapsed": 15450
+    },
+    {
+      "key": "museum",
+      "fault": "M3",
+      "kind": "page",
+      "planId": "f7f6b39b0d03065b8cb363a072ae41c20de999cce8a6379a1969e0a2077568a1",
+      "runId": "8a949713e0f4c19e2c63d73eae6c1b270a934aca48fe0665cbc0e4b55afc1f3c",
+      "elapsed": 19609
+    }
+  ]
+}

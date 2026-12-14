@@ -1,0 +1,345 @@
+{
+  "experiment": "business-pair-v1",
+  "key": "museum",
+  "versions": {
+    "base": "6f1af31c28d5aa8f2f2c976785e338f7b0ae2808",
+    "M1": "a9371f80ef3c287cfcd6b7b04159d26e6e7b6f22",
+    "M2": "23638d8741dcd562f3d1fabe252d25e32289e1d2",
+    "M3": "151b707f68c25b3d3c5fc3d1f733f6faeb24f553"
+  },
+  "result": {
+    "version": 1,
+    "model": "deepseek-v4-pro",
+    "promptHash": "24a3ca94c335d762cabf0d6764c31ef939fd61e4f3b9093f14d3e9b1c4097be9",
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 481,
+          "completion_tokens": 4048,
+          "total_tokens": 4529
+        },
+        "requestHash": "24a3ca94c335d762cabf0d6764c31ef939fd61e4f3b9093f14d3e9b1c4097be9",
+        "httpStatus": 200,
+        "durationMs": 39229,
+        "replyHash": "95f2d3427f14eb852aed2515bac07c69c850ceddc0aa060bb7886005da5846cf",
+        "format": "JSON"
+      }
+    ],
+    "traceId": "f09ceb50b4e321de3e34ccfdabf80783038031cc2e214a414dd516cbc4bea9f9",
+    "usage": {
+      "prompt_tokens": 481,
+      "completion_tokens": 4048,
+      "total_tokens": 4529
+    },
+    "profile": {
+      "source": "PAGE",
+      "versions": [
+        {
+          "sha": "6f1af31c28d5aa8f2f2c976785e338f7b0ae2808",
+          "file": "tickets.html",
+          "hash": "7f7d096af0327a8b5d17d855d174a02bd54b5a7833806fae6f1ae0b89b9f7487"
+        },
+        {
+          "sha": "a9371f80ef3c287cfcd6b7b04159d26e6e7b6f22",
+          "file": "tickets.html",
+          "hash": "9df176e0035e51402fe09166874ad68d31ddfcd1fd64c28e876252889bc8bb83"
+        }
+      ],
+      "candidates": {
+        "base": [
+          {
+            "form": "ticketPrice",
+            "submit": "estimate",
+            "outputs": [
+              "total"
+            ],
+            "query": [
+              {
+                "name": "adult",
+                "type": "integer",
+                "required": true,
+                "minimum": 0,
+                "maximum": 10,
+                "label": "成人票"
+              },
+              {
+                "name": "child",
+                "type": "integer",
+                "required": true,
+                "minimum": 0,
+                "maximum": 6,
+                "label": "儿童票"
+              }
+            ]
+          }
+        ],
+        "target": [
+          {
+            "form": "ticketPrice",
+            "submit": "estimate",
+            "outputs": [
+              "total"
+            ],
+            "query": [
+              {
+                "name": "adult",
+                "type": "integer",
+                "required": true,
+                "minimum": 0,
+                "maximum": 10,
+                "label": "成人票"
+              },
+              {
+                "name": "child",
+                "type": "integer",
+                "required": true,
+                "minimum": 0,
+                "maximum": 6,
+                "label": "儿童票"
+              }
+            ]
+          }
+        ]
+      },
+      "skipped": [],
+      "operations": [
+        {
+          "path": "#ticketPrice",
+          "query": [
+            {
+              "name": "adult",
+              "type": "integer",
+              "required": true,
+              "minimum": 0,
+              "maximum": 10,
+              "label": "成人票"
+            },
+            {
+              "name": "child",
+              "type": "integer",
+              "required": true,
+              "minimum": 0,
+              "maximum": 6,
+              "label": "儿童票"
+            }
+          ],
+          "expect": {
+            "required": [
+              "total"
+            ]
+          },
+          "form": {
+            "form": "ticketPrice",
+            "submit": "estimate",
+            "outputs": [
+              "total"
+            ],
+            "query": [
+              {
+                "name": "adult",
+                "type": "integer",
+                "required": true,
+                "minimum": 0,
+                "maximum": 10,
+                "label": "成人票"
+              },
+              {
+                "name": "child",
+                "type": "integer",
+                "required": true,
+                "minimum": 0,
+                "maximum": 6,
+                "label": "儿童票"
+              }
+            ]
+          },
+          "rule": {
+            "id": "MUSEUM-PRICE-1",
+            "form": "ticketPrice",
+            "output": "total",
+            "constant": 0,
+            "coefficients": {
+              "adult": 50,
+              "child": 20
+            }
+          }
+        }
+      ]
+    },
+    "plan": {
+      "objective": "验证票务价格表单在成人票和儿童票数值边界及常规输入下的输出总额计算。",
+      "cases": [
+        {
+          "id": "TC-01",
+          "title": "成人票0，儿童票0",
+          "risk": "验证全零输入，可能产生零总额或除零等问题。",
+          "priority": "P0",
+          "kind": "boundary",
+          "operation": 0,
+          "input": {
+            "adult": 0,
+            "child": 0
+          }
+        },
+        {
+          "id": "TC-02",
+          "title": "成人票10，儿童票6",
+          "risk": "验证最大票数，可能达到上限，检查是否溢出或错误计算。",
+          "priority": "P0",
+          "kind": "boundary",
+          "operation": 0,
+          "input": {
+            "adult": 10,
+            "child": 6
+          }
+        },
+        {
+          "id": "TC-03",
+          "title": "成人票0，儿童票6",
+          "risk": "验证一参数为0另一参数为最大，检查边界组合计算。",
+          "priority": "P1",
+          "kind": "boundary",
+          "operation": 0,
+          "input": {
+            "adult": 0,
+            "child": 6
+          }
+        },
+        {
+          "id": "TC-04",
+          "title": "成人票10，儿童票0",
+          "risk": "验证成人最大儿童零，检查非对称边界。",
+          "priority": "P1",
+          "kind": "boundary",
+          "operation": 0,
+          "input": {
+            "adult": 10,
+            "child": 0
+          }
+        },
+        {
+          "id": "TC-05",
+          "title": "成人票5，儿童票3",
+          "risk": "典型中间值，验证常规计算正确。",
+          "priority": "P1",
+          "kind": "normal",
+          "operation": 0,
+          "input": {
+            "adult": 5,
+            "child": 3
+          }
+        },
+        {
+          "id": "TC-06",
+          "title": "成人票3，儿童票4",
+          "risk": "另一组中间值，覆盖不同组合。",
+          "priority": "P2",
+          "kind": "normal",
+          "operation": 0,
+          "input": {
+            "adult": 3,
+            "child": 4
+          }
+        },
+        {
+          "id": "TC-07",
+          "title": "成人票7，儿童票2",
+          "risk": "补充中间值覆盖。",
+          "priority": "P2",
+          "kind": "normal",
+          "operation": 0,
+          "input": {
+            "adult": 7,
+            "child": 2
+          }
+        },
+        {
+          "id": "TC-08",
+          "title": "成人票0，儿童票3",
+          "risk": "成人零儿童中间，检查零值处理。",
+          "priority": "P1",
+          "kind": "boundary",
+          "operation": 0,
+          "input": {
+            "adult": 0,
+            "child": 3
+          }
+        },
+        {
+          "id": "TC-09",
+          "title": "成人票10，儿童票3",
+          "risk": "成人最大儿童中间，检查上限处理。",
+          "priority": "P1",
+          "kind": "boundary",
+          "operation": 0,
+          "input": {
+            "adult": 10,
+            "child": 3
+          }
+        },
+        {
+          "id": "TC-10",
+          "title": "成人票5，儿童票0",
+          "risk": "儿童零成人中间，检查零值处理。",
+          "priority": "P1",
+          "kind": "boundary",
+          "operation": 0,
+          "input": {
+            "adult": 5,
+            "child": 0
+          }
+        },
+        {
+          "id": "TC-11",
+          "title": "成人票5，儿童票6",
+          "risk": "儿童最大成人中间，检查上限处理。",
+          "priority": "P1",
+          "kind": "boundary",
+          "operation": 0,
+          "input": {
+            "adult": 5,
+            "child": 6
+          }
+        }
+      ]
+    }
+  },
+  "trace": {
+    "version": 1,
+    "requestId": "402c6891-0fd4-4b42-a3b9-cb0400d52b07",
+    "time": "2026-12-14T03:42:26.911Z",
+    "durationMs": 39232,
+    "provider": "DEEPSEEK",
+    "model": "deepseek-v4-pro",
+    "promptHash": "24a3ca94c335d762cabf0d6764c31ef939fd61e4f3b9093f14d3e9b1c4097be9",
+    "profileHash": "8bc6c6f9d7fe6034418369b3461a25b8873720a81e9425b6028ce0ec2212bf99",
+    "outcome": "ACCEPTED",
+    "usage": {
+      "prompt_tokens": 481,
+      "completion_tokens": 4048,
+      "total_tokens": 4529
+    },
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 481,
+          "completion_tokens": 4048,
+          "total_tokens": 4529
+        },
+        "requestHash": "24a3ca94c335d762cabf0d6764c31ef939fd61e4f3b9093f14d3e9b1c4097be9",
+        "httpStatus": 200,
+        "durationMs": 39229,
+        "replyHash": "95f2d3427f14eb852aed2515bac07c69c850ceddc0aa060bb7886005da5846cf",
+        "format": "JSON"
+      }
+    ],
+    "replies": [
+      "{\n  \"objective\": \"验证票务价格表单在成人票和儿童票数值边界及常规输入下的输出总额计算。\",\n  \"cases\": [\n    {\n      \"id\": \"TC-01\",\n      \"title\": \"成人票0，儿童票0\",\n      \"risk\": \"验证全零输入，可能产生零总额或除零等问题。\",\n      \"priority\": \"P0\",\n      \"kind\": \"boundary\",\n      \"operation\": 0,\n      \"input\": {\n        \"adult\": 0,\n        \"child\": 0\n      }\n    },\n    {\n      \"id\": \"TC-02\",\n      \"title\": \"成人票10，儿童票6\",\n      \"risk\": \"验证最大票数，可能达到上限，检查是否溢出或错误计算。\",\n      \"priority\": \"P0\",\n      \"kind\": \"boundary\",\n      \"operation\": 0,\n      \"input\": {\n        \"adult\": 10,\n        \"child\": 6\n      }\n    },\n    {\n      \"id\": \"TC-03\",\n      \"title\": \"成人票0，儿童票6\",\n      \"risk\": \"验证一参数为0另一参数为最大，检查边界组合计算。\",\n      \"priority\": \"P1\",\n      \"kind\": \"boundary\",\n      \"operation\": 0,\n      \"input\": {\n        \"adult\": 0,\n        \"child\": 6\n      }\n    },\n    {\n      \"id\": \"TC-04\",\n      \"title\": \"成人票10，儿童票0\",\n      \"risk\": \"验证成人最大儿童零，检查非对称边界。\",\n      \"priority\": \"P1\",\n      \"kind\": \"boundary\",\n      \"operation\": 0,\n      \"input\": {\n        \"adult\": 10,\n        \"child\": 0\n      }\n    },\n    {\n      \"id\": \"TC-05\",\n      \"title\": \"成人票5，儿童票3\",\n      \"risk\": \"典型中间值，验证常规计算正确。\",\n      \"priority\": \"P1\",\n      \"kind\": \"normal\",\n      \"operation\": 0,\n      \"input\": {\n        \"adult\": 5,\n        \"child\": 3\n      }\n    },\n    {\n      \"id\": \"TC-06\",\n      \"title\": \"成人票3，儿童票4\",\n      \"risk\": \"另一组中间值，覆盖不同组合。\",\n      \"priority\": \"P2\",\n      \"kind\": \"normal\",\n      \"operation\": 0,\n      \"input\": {\n        \"adult\": 3,\n        \"child\": 4\n      }\n    },\n    {\n      \"id\": \"TC-07\",\n      \"title\": \"成人票7，儿童票2\",\n      \"risk\": \"补充中间值覆盖。\",\n      \"priority\": \"P2\",\n      \"kind\": \"normal\",\n      \"operation\": 0,\n      \"input\": {\n        \"adult\": 7,\n        \"child\": 2\n      }\n    },\n    {\n      \"id\": \"TC-08\",\n      \"title\": \"成人票0，儿童票3\",\n      \"risk\": \"成人零儿童中间，检查零值处理。\",\n      \"priority\": \"P1\",\n      \"kind\": \"boundary\",\n      \"operation\": 0,\n      \"input\": {\n        \"adult\": 0,\n        \"child\": 3\n      }\n    },\n    {\n      \"id\": \"TC-09\",\n      \"title\": \"成人票10，儿童票3\",\n      \"risk\": \"成人最大儿童中间，检查上限处理。\",\n      \"priority\": \"P1\",\n      \"kind\": \"boundary\",\n      \"operation\": 0,\n      \"input\": {\n        \"adult\": 10,\n        \"child\": 3\n      }\n    },\n    {\n      \"id\": \"TC-10\",\n      \"title\": \"成人票5，儿童票0\",\n      \"risk\": \"儿童零成人中间，检查零值处理。\",\n      \"priority\": \"P1\",\n      \"kind\": \"boundary\",\n      \"operation\": 0,\n      \"input\": {\n        \"adult\": 5,\n        \"child\": 0\n      }\n    },\n    {\n      \"id\": \"TC-11\",\n      \"title\": \"成人票5，儿童票6\",\n      \"risk\": \"儿童最大成人中间，检查上限处理。\",\n      \"priority\": \"P1\",\n      \"kind\": \"boundary\",\n      \"operation\": 0,\n      \"input\": {\n        \"adult\": 5,\n        \"child\": 6\n      }\n    }\n  ]\n}"
+    ],
+    "planHash": "80e69233546cc7ddb21f2f950043d642729df3327ec79830a1ceaa5e4f95150c"
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "batch": "1a959c0683d4dbd8b70a5842568dd1b990fd7d294ed431918e64cd9b49403b0e",
+  "existingCatalog": "UNEXECUTED",
+  "models": {
+    "parking": {
+      "model": "deepseek-v4-pro",
+      "firstAccepted": true,
+      "rounds": 1,
+      "usage": {
+        "prompt_tokens": 409,
+        "completion_tokens": 2057,
+        "total_tokens": 2466
+      },
+      "durationMs": 23970
+    },
+    "museum": {
+      "model": "deepseek-v4-pro",
+      "firstAccepted": true,
+      "rounds": 1,
+      "usage": {
+        "prompt_tokens": 481,
+        "completion_tokens": 4048,
+        "total_tokens": 4529
+      },
+      "durationMs": 39232
+    }
+  },
+  "executionMs": 85105,
+  "observations": 285,
+  "comparisons": 102,
+  "outcomes": {
+    "NEW_FAILURE": 17,
+    "STILL_PASSING": 85
+  },
+  "projects": {
+    "parking": {
+      "grid": {
+        "inputs": 8,
+        "detected": [
+          "P1",
+          "P2"
+        ],
+        "missed": [
+          "P3"
+        ],
+        "noTrigger": [],
+        "weakOracle": [
+          "P3"
+        ],
+        "healthy": 8,
+        "falseAlarms": 0,
+        "uncertain": 0
+      },
+      "model": {
+        "inputs": 5,
+        "detected": [
+          "P1"
+        ],
+        "missed": [
+          "P2",
+          "P3"
+        ],
+        "noTrigger": [
+          "P2"
+        ],
+        "weakOracle": [
+          "P3"
+        ],
+        "healthy": 5,
+        "falseAlarms": 0,
+        "uncertain": 0
+      },
+      "combined": {
+        "inputs": 11,
+        "detected": [
+          "P1",
+          "P2"
+        ],
+        "missed": [
+          "P3"
+        ],
+        "noTrigger": [],
+        "weakOracle": [
+          "P3"
+        ],
+        "healthy": 11,
+        "falseAlarms": 0,
+        "uncertain": 0
+      }
+    },
+    "museum": {
+      "grid": {
+        "inputs": 8,
+        "detected": [
+          "M1",
+          "M3"
+        ],
+        "missed": [
+          "M2"
+        ],
+        "noTrigger": [
+          "M2"
+        ],
+        "weakOracle": [],
+        "healthy": 8,
+        "falseAlarms": 0,
+        "uncertain": 0
+      },
+      "model": {
+        "inputs": 11,
+        "detected": [
+          "M1",
+          "M3"
+        ],
+        "missed": [
+          "M2"
+        ],
+        "noTrigger": [
+          "M2"
+        ],
+        "weakOracle": [],
+        "healthy": 11,
+        "falseAlarms": 0,
+        "uncertain": 0
+      },
+      "combined": {
+        "inputs": 17,
+        "detected": [
+          "M1",
+          "M3"
+        ],
+        "missed": [
+          "M2"
+        ],
+        "noTrigger": [
+          "M2"
+        ],
+        "weakOracle": [],
+        "healthy": 17,
+        "falseAlarms": 0,
+        "uncertain": 0
+      }
+    }
+  },
+  "grid": {
+    "inputs": 16,
+    "detected": [
+      "P1",
+      "P2",
+      "M1",
+      "M3"
+    ],
+    "missed": [
+      "P3",
+      "M2"
+    ],
+    "noTrigger": [
+      "M2"
+    ],
+    "weakOracle": [
+      "P3"
+    ],
+    "healthy": 16,
+    "falseAlarms": 0,
+    "uncertain": 0
+  },
+  "model": {
+    "inputs": 16,
+    "detected": [
+      "P1",
+      "M1",
+      "M3"
+    ],
+    "missed": [
+      "P2",
+      "P3",
+      "M2"
+    ],
+    "noTrigger": [
+      "P2",
+      "M2"
+    ],
+    "weakOracle": [
+      "P3"
+    ],
+    "healthy": 16,
+    "falseAlarms": 0,
+    "uncertain": 0
+  },
+  "combined": {
+    "inputs": 28,
+    "detected": [
+      "P1",
+      "P2",
+      "M1",
+      "M3"
+    ],
+    "missed": [
+      "P3",
+      "M2"
+    ],
+    "noTrigger": [
+      "M2"
+    ],
+    "weakOracle": [
+      "P3"
+    ],
+    "healthy": 28,
+    "falseAlarms": 0,
+    "uncertain": 0
+  },
+  "observationDigest": "d5237f3b8a8eb3914ae9510c4de12882403d329b8cf2ff5215e910aebb93b3b2"
+}

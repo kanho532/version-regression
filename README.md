@@ -8,6 +8,8 @@
 
 [两个无 OpenAPI 项目的首次评测](HOLDOUT.md)记录真实 DeepSeek V4 Pro 首稿、独立断言、六个注入故障及一次漏检。运行 `npm run test:holdout` 可从归档复算结果。
 
+[停车场接口与博物馆页面对照](BUSINESS_STUDY.md)用真实模型、合成业务仓库和六个注入故障比较规则、模型与补测。用 `npm run test:business` 核对 285 次观察及截图。
+
 ### 在工作台发起双版本页面回归
 
 用 `npm run project:add -- 项目编号 本机仓库目录` 登记可信的 Git 仓库后，运行 `npm run present`。打开“AI 测试档案”，选择“新建页面回归”。选定基线、目标和独立 HTML 路径，识别数字表单，填写独立业务规则，核对发送范围，再选择本地 JSON 候选或 DeepSeek 生成计划。审核通过后可以直接执行和查看复测截图。适用范围见[页面回归操作说明](AI_TEST_PLANNING.md#工作台发起页面测试)。
