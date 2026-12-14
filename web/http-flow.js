@@ -103,6 +103,7 @@ export function connectHttp(query, submit, onResult) {
     invalidate(1);
     const preview = await submit('http/preview', selection());
     previewId = preview.previewId;
+    node('schema').textContent = JSON.stringify(preview.candidateSchema, null, 2);
     node('payload').textContent = json(preview.modelPayload);
     node('profile').textContent = json(preview.profile);
     node('compose').hidden = false;

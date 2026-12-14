@@ -8,6 +8,8 @@
 
 没有用例目录时，可从本地 Git 中的 OpenAPI 3 JSON 契约生成新测试。模型 API 负责设计输入与风险场景，系统按契约检查计划并在确认后请求本机测试服务。扫描后，若两端契约一致且存在候选 .mjs 服务，在契约卡片点击“带入接口回归”可预览模型输入、提交候选、修订清单并执行。MCP 客户端可提交本地草稿，使用工作台单次授权运行。已有稳定记录可[复用至下一版本](AI_TEST_PLANNING.md#接口用例复用与修复确认)，复核旧目标与新基线的观察是否一致。详见[接口工作台与 MCP](AI_TEST_PLANNING.md#从工作台与-mcp-发起接口回归)。普通端口模式只检查响应。对于有共同契约和独立 Node.js 入口的可信仓库，支持[可核对的 HTTP 双版本回归](AI_TEST_PLANNING.md#从-git-启动可核对的-http-双版本测试)。支持范围及配置见[陌生项目测试设计与操作指南](AI_TEST_PLANNING.md)。
 
+工作台、CLI 与 MCP 可导出当前项目的[候选计划 JSON Schema](AI_TEST_PLANNING.md#给外部-agent-的候选规范)。用 `check` 进行本地预检，可在调用模型和启动测试前识别错误字段、越界输入、重复请求及未覆盖的操作。
+
 [两个无 OpenAPI 项目的首次评测](HOLDOUT.md)记录真实 DeepSeek V4 Pro 首稿、独立断言、六个注入故障及一次漏检。运行 `npm run test:holdout` 可从归档复算结果。
 
 [停车场接口与博物馆页面对照](BUSINESS_STUDY.md)用真实模型、合成业务仓库和六个注入故障比较规则、模型与补测。用 `npm run test:business` 核对 285 次观察及截图。

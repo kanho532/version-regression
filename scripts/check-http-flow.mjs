@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import Ajv from 'ajv';
 import { once } from 'node:events';
 import { join } from 'node:path';
 import { renameSync, writeFileSync } from 'node:fs';
@@ -92,6 +93,12 @@ try {
   await el('http-preview').click();
   await el('http-compose').waitFor();
   assert.deepEqual(JSON.parse(await el('http-payload').textContent()), data.modelPayload);
+  const schema = JSON.parse(await el('http-schema').textContent());
+  assert.deepEqual(schema, data.candidateSchema);
+  assert.doesNotMatch(JSON.stringify(schema), /BOOKING|coefficients|reserved|parking.mjs/);
+  const accepts = new Ajv().compile(schema);
+  assert.equal(accepts(JSON.parse(candidate(23))), true);
+  assert.equal(accepts(JSON.parse(candidate(24))), false);
   await el('http-mode').selectOption('deepseek');
   await el('http-draft').click();
   await el('http-status').getByText(/请先确认外发范围/).waitFor();
@@ -106,6 +113,7 @@ try {
   assert.equal(response.status(), 200, (await response.text()).slice(0, 120));
   const first = await response.json();
   await el('http-review').waitFor();
+  assert.ok(accepts(JSON.parse(await el('http-edit').inputValue())), JSON.stringify(accepts.errors));
   if (live) {
     assert.equal(first.model, 'deepseek-v4-pro');
     console.log(JSON.stringify({ model: first.model, attempts: first.attempts.length, usage: first.usage, count: first.cases.length }));

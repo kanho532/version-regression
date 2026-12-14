@@ -1,6 +1,7 @@
+import { checkCandidate } from './check-candidate.mjs';
 import { checkTrace } from './plan-trace.mjs';
 import { combinePlan, supplement } from './input-coverage.mjs';
-import { describeIssues, readProposal } from './plan-format.mjs';
+import { readProposal } from './plan-format.mjs';
 import { readFileSync } from 'node:fs';
 import { freezeContract, reviewContract, reviseContract } from './contract-review.mjs';
 import { deepseekConfig } from './deepseek-plan.mjs';
@@ -9,7 +10,8 @@ import { join } from 'node:path';
 import { root } from './runtime.mjs';
 import { PlanStore } from './plans.mjs';
 import { inspectContract } from './contract-profile.mjs';
-import { generate, modelInput, recognizePlan } from './contract-planner.mjs';
+import { candidateSchema } from './proposal.mjs';
+import { generate, modelInput } from './contract-planner.mjs';
 import { executeContract } from './contract-runner.mjs';
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: {
@@ -23,18 +25,8 @@ async function main() {
   const [action] = positionals;
   if (!values.repo || positionals.length !== 1) throw Error('请提供 inspect、check、draft、review、revise、supplement、combine 或 run 和 --repo 项目目录');
   const profile = inspectContract(values.repo, values.revision, values.file, values);
-  if (action === 'inspect') return { profile, modelPayload: modelInput(profile) };
-  if (action === 'check') {
-    if (!values.candidate) throw Error('检查需要 --candidate 计划文件');
-    const raw = readFileSync(values.candidate, 'utf8');
-    try {
-      const { format, plan } = recognizePlan(profile, raw);
-      return { valid: true, format, review: reviewContract({ version: 1, profile, plan }, profile) };
-    } catch (error) {
-      process.exitCode = 2;
-      return { valid: false, issues: describeIssues(error) };
-    }
-  }
+  if (action === 'inspect') return { profile, modelPayload: modelInput(profile), candidateSchema: candidateSchema(profile) };
+  if (action === 'check') return checkCandidate(profile, values.candidate, reviewContract);
   const plans = new PlanStore(join(root, '.local', 'contract-plans'));
   if (action === 'draft') {
     const allowRemote = values['allow-remote'];

@@ -177,6 +177,7 @@ export function connectPageFlow(query, submit, onResult) {
     const preview = await submit('page/preview', { ...scope(), rules });
     if (preview.modelPayload.length !== rules.length) throw Error('表单与规则不一致，请重新识别。');
     previewId = preview.previewId;
+    node('schema').textContent = JSON.stringify(preview.candidateSchema, null, 2);
     node('payload').textContent = JSON.stringify(preview.modelPayload, null, 2);
     node('create').hidden = false;
     status.textContent = '尚未调用模型，请核对字段和标签文字。';

@@ -29,6 +29,32 @@ npm run contract -- inspect --repo $repo --revision HEAD
 
 首版支持 OpenAPI 3.0 或 3.1 JSON 的一个子集。目标服务需从根路径直接提供无需认证的固定 GET 路径。每个接口最多 8 个标量查询参数，成功响应必须为唯一的 200 JSON 对象并声明必填字段。支持基本类型、枚举及整数形式的数值上下限。暂不解析引用、路径变量、复杂对象、数组、鉴权、请求体及自定义服务前缀。只处理已声明的简单约束。跳过的接口不计为通过，也不计入已覆盖范围。
 
+### 给外部 Agent 的候选规范
+
+工作台的接口、页面预览都可展开“查看当前项目的候选格式”。CLI 的 `inspect` 与 MCP 的 `preview_http_pair`、`preview_page_pair` 以 `candidateSchema` 返回同一套 JSON Schema Draft 7。值为 false 表示当前没有可规划的入口或超出 24 项上限。页面需要先绑定独立规则。规范含路径和参数，默认只在本地展示。内置 DeepSeek 使用 JSON 对象模式、固定格式指令及 `modelPayload`，不另行上传规范或本地预期。
+
+例如，以下命令从当前项目导出规范。只把第一行的项目位置改为本机仓库，导出时请使用新文件名。
+
+```powershell
+$repo = 'D:\projects\sample-service'
+$preview = node scripts/contract-cli.mjs inspect --repo $repo | ConvertFrom-Json
+$preview.candidateSchema | ConvertTo-Json -Depth 64 | Set-Content -Encoding utf8 ./candidate.schema.json
+```
+
+规范从程序使用的 Zod 结构导出。每项 operation 都有独立的输入属性、必填项、类型、范围和枚举。声明 boundary 时至少一个参数必须等于合法数值端点。每个入口至少覆盖一次。候选只含目标和场景，系统根据本地证据补入版本、需求、前置条件、步骤、断言及清理要求。模型不能覆盖预期、发送命令或决定是否通过。
+
+外部 Agent 输出候选文件后，按场景选用下列一条命令。两个版本的参数使用本机仓库真实提交。页面检查会用离线浏览器加载可信快照以核对控件。三种检查都不调用模型、不发起测试请求、不提交表单、不保存计划、不签发审批。
+
+```powershell
+npm run contract -- check --repo $repo --candidate ./candidate.json
+npm run http:pair -- check --repo $repo --base $base --target $target --entry server.mjs --candidate ./candidate.json
+npm run page -- check --repo $repo --base $base --target $target --file index.html --rules ./rules.json --candidate ./candidate.json
+```
+
+退出码 0 表示通过预检，2 表示候选无效，1 表示输入文件、仓库或运行环境异常。预检另查重复键、保留键、纯空白文本、整数精度、重复编号和实际请求等约束。比如两条场景各自合法但请求相同，JSON Schema 可能接受，程序仍会标记重复。程序对同一校验阶段一次报告至多 8 条问题，包含类似 `$.cases[1].input` 的位置。使用模型时可以据此请求一次完整修订。仍不合格则停止。
+
+运行 `npm run test:plan-format` 会用独立的 Ajv 解析器验证四份已归档的 DeepSeek 计划，并向每份计划加入一个未经允许的断言，核对 Schema 和本地程序都能拒绝。另一次工作台实测中，DeepSeek V4 Pro 首轮给出 3 条用例，输入 409、输出 2,065，共 2,474 tokens。清单同时通过本地校验和 Schema 预检，经独立断言检出 P3。此项与早先的接口联调均不参与首轮实验统计。
+
 ### 2. 调用模型生成新的用例
 
 ```powershell

@@ -1,5 +1,8 @@
+import { subjects, profile as scalarProfile } from './scalar-protocol.mjs';
+import Ajv from 'ajv';
+import { candidateSchema } from './proposal.mjs';
 import { readTrace, checkTrace } from './plan-trace.mjs';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { boundaryCoverage } from './contract-review.mjs';
@@ -26,6 +29,44 @@ for (const value of [raw + raw, '说明 ' + raw, fenced + fenced, '[{}]', '',
   proposal([{ ...item, expect: 200 }]), proposal([{ ...item, input: { limit: '20' } }])
 ]) assert.throws(() => recognizePlan(profile, value));
 
+const ajv = new Ajv();
+for (const id of ['business-study/parking', 'business-study/museum', 'scalar-study/numbers', 'scalar-study/calendar']) {
+  const record = JSON.parse(readFileSync(new URL('../fixtures/' + id + '.json', import.meta.url), 'utf8'));
+  const { plan, profile, model } = record.result ?? { ...record, profile: scalarProfile(subjects[id.split('/')[1]]) };
+  const check = ajv.compile(candidateSchema(profile));
+  assert.equal(model, 'deepseek-v4-pro');
+  assert.ok(check(plan), id + ' ' + JSON.stringify(check.errors));
+  assert.deepEqual(recognizePlan(profile, JSON.stringify(plan)).plan, plan);
+  const changed = structuredClone(plan);
+  changed.cases[0].oracle = 'approved';
+  assert.ok(!check(changed));
+  assert.throws(() => recognizePlan(profile, JSON.stringify(changed)));
+}
+console.log('Verified project schemas against four archived DeepSeek plans and rejected model-authored oracles.');
+const accepts = ajv.compile(candidateSchema(profile));
+assert.equal(accepts(JSON.parse(raw)), true);
+for (const change of [{ input: {} }, { input: { limit: 2 } }, { input: { limit: 21 } },
+  { input: { limit: 20, other: 2 } }, { operation: 1 }, { command: 'no' }, { priority: 'P3' }]) {
+  const candidate = proposal([{ ...item, ...change }]);
+  assert.equal(accepts(JSON.parse(candidate)), false);
+  assert.throws(() => recognizePlan(profile, candidate));
+}
+const several = { operations: [...profile.operations, { path: '/shelves',
+  query: [{ name: 'order', type: 'string', enum: ['asc','desc','asc'] }] }] };
+const acceptsBoth = ajv.compile(candidateSchema(several));
+const shelf = { ...item, id: 'TC-B', kind: 'normal', operation: 1, input: {} };
+assert.ok(acceptsBoth(JSON.parse(proposal([item, shelf]))));
+assert.ok(!acceptsBoth(JSON.parse(proposal([item, { ...shelf, input: { order: 'other' } }]))));
+assert.ok(!acceptsBoth(JSON.parse(proposal([item, item]))));
+assert.ok(!acceptsBoth(JSON.parse(proposal([item, { ...shelf, kind: 'boundary' }]))));
+assert.ok(accepts(JSON.parse(proposal([item, item]))));
+assert.throws(() => recognizePlan(several, proposal([item, item, { ...item, operation: 9 }])), error => {
+  assert.equal(error.issues.length, 5);
+  assert.match(error.message, /编号重复.*请求重复.*未知接口.*未覆盖接口/);
+  return true;
+});
+assert.equal(candidateSchema({ operations: [] }), false);
+assert.equal(candidateSchema({ operations: Array(25).fill(profile.operations[0]) }), false);
 const bounds = boundaryCoverage(profile, [item]);
 assert.equal(bounds.ratio, 0.5);
 assert.deepEqual(bounds.boundaries.map(b => [b.value, b.caseIds]), [[1, []], [20, ['TC-A']]]);

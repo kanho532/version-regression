@@ -1,3 +1,4 @@
+import { candidateSchema } from './proposal.mjs';
 import { checkTrace } from './plan-trace.mjs';
 import { combinePlan, combinations, inputCoverage, supplement } from './input-coverage.mjs';
 import { isDeepStrictEqual } from 'node:util';
@@ -51,7 +52,7 @@ export async function previewPage(input) {
   const profile = await withProfile(scope, ({ profile }) => profile);
   const modelPayload = modelInput(profile);
   const previewId = fingerprint(JSON.stringify({ projectId: scope.projectId, profile, modelPayload }));
-  return { previewId, profile, modelPayload };
+  return { previewId, profile, modelPayload, candidateSchema: candidateSchema(profile) };
 }
 
 export async function draftPage(input) {

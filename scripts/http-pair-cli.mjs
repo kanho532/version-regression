@@ -1,9 +1,11 @@
+import { checkCandidate } from './check-candidate.mjs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { readFileSync } from 'node:fs';
 import { root } from './runtime.mjs';
 import { httpPair, runPair } from './http-pair.mjs';
 import { PlanStore } from './plans.mjs';
+import { candidateSchema } from './proposal.mjs';
 import { generate, modelInput, recognizePlan } from './contract-planner.mjs';
 import { deepseekConfig } from './deepseek-plan.mjs';
 import { freezeContract, reviewContract } from './contract-review.mjs';
@@ -18,11 +20,12 @@ const { values, positionals } = parseArgs({ allowPositionals: true, options: {
 
 async function main() {
   const [action] = positionals;
-  if (positionals.length !== 1 || !['inspect', 'draft', 'review', 'supplement', 'combine', 'run'].includes(action))
-    throw Error('选择 inspect、draft、review、supplement、combine 或 run');
+  if (positionals.length !== 1 || !['inspect', 'check', 'draft', 'review', 'supplement', 'combine', 'run'].includes(action))
+    throw Error('选择 inspect、check、draft、review、supplement、combine 或 run');
   const pair = httpPair(values);
   const { profile } = pair;
-  if (action === 'inspect') return { profile, modelPayload: modelInput(profile) };
+  if (action === 'inspect') return { profile, modelPayload: modelInput(profile), candidateSchema: candidateSchema(profile) };
+  if (action === 'check') return checkCandidate(profile, values.candidate, reviewContract);
   const dir = process.env.VR_GENERATED_ARCHIVE || join(root, '.local');
   const plans = new PlanStore(join(dir, 'contract-plans'));
   if (action === 'draft') {
@@ -38,6 +41,7 @@ async function main() {
   checkTrace(snapshot);
   const review = reviewContract(snapshot, profile);
   if (action === 'review') return review;
+  if (snapshot.scope) throw Error('该计划由工作台或 MCP 管理，请从工作台审核执行');
   if (action === 'combine') return plans.save(freezeContract(combinePlan(snapshot)));
   if (action === 'supplement') return plans.save(freezeContract(supplement(snapshot)));
   if (values.candidate || values.approve !== values.plan || !values['trust-code'])

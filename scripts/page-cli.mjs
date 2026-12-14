@@ -1,3 +1,4 @@
+import { checkCandidate } from './check-candidate.mjs';
 import { combinePlan, supplement } from './input-coverage.mjs';
 import { checkTrace } from './plan-trace.mjs';
 import { parseArgs } from 'node:util';
@@ -7,6 +8,7 @@ import { chromium } from 'playwright';
 import { root } from './runtime.mjs';
 import { PlanStore } from './plans.mjs';
 import { readProposal } from './plan-format.mjs';
+import { candidateSchema } from './proposal.mjs';
 import { generate, modelInput, recognizePlan } from './contract-planner.mjs';
 import { deepseekConfig } from './deepseek-plan.mjs';
 import { pageProfile, pageRevision } from './page-profile.mjs';
@@ -21,15 +23,16 @@ const { values, positionals } = parseArgs({ allowPositionals: true, options: {
 async function main() {
   const [action] = positionals;
   const { repo, base, target, file, rules, candidate, approve } = values;
-  if (!repo || !base || !target || !file || positionals.length !== 1 || !['inspect', 'draft', 'supplement', 'combine', 'run'].includes(action))
-    throw Error('需要 inspect、draft、supplement、combine 或 run 以及 --repo --base --target --file');
+  if (!repo || !base || !target || !file || positionals.length !== 1 || !['inspect', 'check', 'draft', 'supplement', 'combine', 'run'].includes(action))
+    throw Error('需要 inspect、check、draft、supplement、combine 或 run 以及 --repo --base --target --file');
   if (action === 'run' && (!approve || candidate)) throw Error('执行必须用 --approve 指定计划，不能替换候选内容');
   const versions = [base, target].map(rev => pageRevision(repo, rev, file));
   const spec = rules ? readProposal(readFileSync(rules, 'utf8')).draft : undefined;
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined });
   try {
     const profile = await pageProfile(browser, versions, spec);
-    if (action === 'inspect') return { profile, modelPayload: modelInput(profile) };
+    if (action === 'inspect') return { profile, modelPayload: modelInput(profile), candidateSchema: candidateSchema(profile) };
+    if (action === 'check') return checkCandidate(profile, values.candidate, pageManifest);
     const plans = new PlanStore(join(root, '.local', 'page-plans'));
     if (action === 'draft') {
       if (!profile.operations.length) throw Error('没有可测表单，请先 inspect 并补充独立规则');

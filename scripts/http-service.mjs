@@ -8,6 +8,7 @@ import { root } from './runtime.mjs';
 import { PlanStore } from './plans.mjs';
 import { httpPair, runPair } from './http-pair.mjs';
 import { applyExactRules } from './exact-rule.mjs';
+import { candidateSchema } from './proposal.mjs';
 import { checkTrace } from './plan-trace.mjs';
 import { generate, modelInput, recognizePlan } from './contract-planner.mjs';
 import { fingerprint } from './plan-format.mjs';
@@ -45,7 +46,7 @@ async function loadPair(scope) {
   if (profile.operations.length > 24) throw Error('请将范围缩小到 24 个 GET 操作以内');
   const modelPayload = modelInput(profile);
   const previewId = fingerprint(JSON.stringify({ scope, profile, modelPayload }));
-  return { pair, preview: { previewId, profile, modelPayload } };
+  return { pair, preview: { previewId, profile, modelPayload, candidateSchema: candidateSchema(profile) } };
 }
 
 export async function previewHttp(input) {

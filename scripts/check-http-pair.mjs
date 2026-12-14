@@ -72,6 +72,13 @@ try {
   const inspect = cli(base, target, 'inspect');
   assert.doesNotMatch(JSON.stringify(inspect.modelPayload), /quota.mjs|remaining:|entryHash/);
   assert.equal(inspect.profile.versions[0].sha, base);
+  assert.equal(inspect.candidateSchema.properties.cases.items.oneOf[0].title, '/quota');
+  const checked = cli(base, target, 'check', '--candidate', candidate);
+  assert.equal(checked.valid, true);
+  assert.equal(checked.review.manifestFrozen, false);
+  const invalid = join(temp, 'invalid.json');
+  writeFileSync(invalid, '{"cases": [], "objective": "invalid"}');
+  assert.equal(cli(base, target, 'check', '--candidate', invalid).exit, 2);
   const draft = (a, b) => cli(a, b, 'draft', '--candidate', candidate);
   const start = (a, b, id) => cli(a, b, 'run', '--plan', id, '--approve', id, '--trust-code');
   const snapshot = draft(base, target);

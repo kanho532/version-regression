@@ -61,7 +61,13 @@ try {
   assert.equal(none.profile.operations.length, 0);
   const changed = await cli('inspect', rules, 'base', 'changed');
   assert.equal(changed.profile.operations.length, 0);
+  assert.equal(none.candidateSchema, false);
+  assert.equal((await cli('check', ['--candidate', candidate])).exit, 2);
   const preview = await cli('inspect', rules);
+  assert.equal(preview.candidateSchema.properties.cases.items.oneOf[0].properties.input.properties.boxes.maximum, 8);
+  const checked = await cli('check', local);
+  assert.equal(checked.valid, true);
+  assert.equal(checked.manifest.length, cases.length);
   assert.equal(preview.modelPayload[0].query[0].maximum, 8);
   assert.doesNotMatch(JSON.stringify(preview.modelPayload), /PRIVATE|DELIVERY|constant|coefficients|\.html/);
   const draft = await cli('draft', live ? [...rules, '--deepseek', '--allow-remote'] : local);
