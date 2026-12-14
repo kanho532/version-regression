@@ -85,6 +85,8 @@
     "test:ai-archive": "node scripts/check-ai-archive.mjs",
     "test:page-flow": "node scripts/check-page-flow.mjs",
     "test:input-coverage": "node scripts/check-input-coverage.mjs",
+    "report:plan": "node scripts/plan-report.mjs",
+    "test:plan-report": "node scripts/check-plan-report.mjs",
     "report:business": "node scripts/study-report.mjs",
     "test:business-followup": "node scripts/check-business-followup.mjs && node scripts/check-combination-flow.mjs",
     "test:business-report": "node scripts/check-study-report.mjs",

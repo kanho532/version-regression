@@ -10,6 +10,8 @@
 
 工作台、CLI 与 MCP 可导出当前项目的[候选计划 JSON Schema](AI_TEST_PLANNING.md#给外部-agent-的候选规范)。用 `check` 进行本地预检，可在调用模型和启动测试前识别错误字段、越界输入、重复请求及未覆盖的操作。
 
+运行 `npm run report:plan -- ../AI-plan-example.html` 导出单条测试的离线讲解，包含模型原稿、项目的 JSON Schema、程序补全的清单、前后两种断言和双版本观察。可直接下载三个 JSON 文件做演示。使用新的文件名以保留旧报告。导出和 `npm run test:plan-report` 均不调用模型。
+
 [两个无 OpenAPI 项目的首次评测](HOLDOUT.md)记录真实 DeepSeek V4 Pro 首稿、独立断言、六个注入故障及一次漏检。运行 `npm run test:holdout` 可从归档复算结果。
 
 [停车场接口与博物馆页面对照](BUSINESS_STUDY.md)用真实模型、合成业务仓库和六个注入故障比较规则、模型与补测。用 `npm run test:business` 核对 285 次观察及截图。
