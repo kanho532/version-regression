@@ -79,6 +79,10 @@ export async function generate(profile, { env = process.env, allowRemote = false
       fail(issue, 'PROVIDER_ERROR');
     }
     attempt.durationMs = Date.now() - start;
+    if (deepseek && typeof data.model === 'string' && /^deepseek-[a-z0-9.-]{1,80}$/i.test(data.model)
+        && !(env.VR_PLAN_KEY && data.model.includes(env.VR_PLAN_KEY))) {
+      attempt.returnedModel = data.model;
+    }
     const reply = data.choices?.[0]?.message?.content;
     if (typeof reply === 'string') {
       attempt.replyHash = fingerprint(reply);

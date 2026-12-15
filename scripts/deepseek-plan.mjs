@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { root } from './runtime.mjs';
 
+export const deepseekModel = 'deepseek-flash';
+
 export function deepseekConfig({ approved, env = process.env, directory = root }) {
   if (!approved) throw Error('使用 DeepSeek 需要 --allow-remote 授权');
   let token = env.DEEPSEEK_API_KEY?.trim();
@@ -16,6 +18,6 @@ export function deepseekConfig({ approved, env = process.env, directory = root }
     }
   }
   if (!/^sk-[a-zA-Z0-9_-]+$/.test(token ?? '')) throw Error('未找到有效的 DeepSeek 配置');
-  return { VR_PLAN_MODEL: 'deepseek-v4-pro', VR_PLAN_URL: 'https://api.deepseek.com/chat/completions',
+  return { VR_PLAN_MODEL: deepseekModel, VR_PLAN_URL: 'https://api.deepseek.com/chat/completions',
     VR_PLAN_KEY: token };
 }

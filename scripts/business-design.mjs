@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
+import { deepseekModel } from './deepseek-plan.mjs';
 import { experiment, keys, pinned, strategies } from './business-protocol.mjs';
 import { fingerprint } from './plan-format.mjs';
 import { recognizePlan } from './contract-planner.mjs';
@@ -13,7 +14,9 @@ export function design(record) {
   assert.deepEqual(versions, pinned[key]);
   assert.equal(digest(trace), result.traceId);
   assert.equal(trace.provider, 'DEEPSEEK');
-  assert.equal(trace.model, 'deepseek-v4-pro');
+  // The frozen first study used V4 Pro. New drafts use the current Flash alias.
+  assert.ok(['deepseek-v4-pro', deepseekModel].includes(trace.model));
+  if (result.plan) assert.equal(result.model, trace.model);
   assert.equal(trace.profileHash, digest(result.profile));
   assert.ok(trace.attempts.length >= 1 && trace.attempts.length <= 2);
   const { profile, plan } = result;

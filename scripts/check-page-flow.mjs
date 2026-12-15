@@ -72,6 +72,7 @@ try {
   await el('payload').waitFor();
   assert.doesNotMatch(await el('payload').textContent(), /DELIVERY|constant|coefficients|script/);
   assert.ok(await el('flow').evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
+  assert.equal(await el('mode').locator('[value="deepseek"]').textContent(), 'DeepSeek V4.1 Flash');
   await el('mode').selectOption('deepseek');
   await el('draft').click();
   await el('status').getByText(/确认外发/).waitFor();
@@ -95,6 +96,8 @@ try {
     await el('manifest').locator('pre').filter({ hasText: 'objective' }).first().waitFor();
     const trace = await (await fetch(url + '/api/generated/trace?traceId=' + draft.traceId)).json();
     assert.equal(trace.provider, 'DEEPSEEK');
+    assert.equal(trace.model, 'deepseek-flash');
+    assert.equal(draft.model, trace.model);
     assert.equal(trace.outcome, 'ACCEPTED');
     assert.deepEqual(trace.usage, draft.usage);
     console.log('Verified original content and model archive for live request.', trace.durationMs);

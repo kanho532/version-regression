@@ -99,6 +99,7 @@ try {
   const accepts = new Ajv().compile(schema);
   assert.equal(accepts(JSON.parse(candidate(23))), true);
   assert.equal(accepts(JSON.parse(candidate(24))), false);
+  assert.equal(await el('http-mode').locator('[value="deepseek"]').textContent(), 'DeepSeek V4.1 Flash');
   await el('http-mode').selectOption('deepseek');
   await el('http-draft').click();
   await el('http-status').getByText(/请先确认外发范围/).waitFor();
@@ -115,8 +116,8 @@ try {
   await el('http-review').waitFor();
   assert.ok(accepts(JSON.parse(await el('http-edit').inputValue())), JSON.stringify(accepts.errors));
   if (live) {
-    assert.equal(first.model, 'deepseek-v4-pro');
-    console.log(JSON.stringify({ model: first.model, attempts: first.attempts.length, usage: first.usage, count: first.cases.length }));
+    assert.equal(first.model, 'deepseek-flash');
+    console.log(JSON.stringify({ model: first.model, returnedModel: first.attempts.at(-1).returnedModel, attempts: first.attempts.length, usage: first.usage, count: first.cases.length }));
   } else {
     await agree();
     await page.getByText('调整场景与参数').click();

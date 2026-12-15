@@ -42,7 +42,7 @@ node scripts/check-scalar-protocol.mjs
 node scripts/prepare-scalar.mjs
 ```
 
-最后一个命令只打印提交信息和外发摘要。确认后添加 `--allow-remote` 请求 DeepSeek V4 Pro。每个项目独立落盘到 .local/scalar-study，已存在的首轮结果不会被覆盖。
+最后一个命令只打印提交信息和外发摘要。确认后添加 `--allow-remote` 请求当前内置的 DeepSeek V4.1 Flash。首次实验使用 V4 Pro，重新生成的计划应单独统计。每个项目独立落盘到 .local/scalar-study，已存在的首轮结果不会被覆盖。
 
 ## 首次运行结果
 

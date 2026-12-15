@@ -61,7 +61,7 @@ try {
   for (const value of [dummy, 'DEEPSEEK_API_KEY="' + dummy + '"']) {
     await writeFile(join(temp, '.env'), value);
     const provider = deepseekConfig(config);
-    assert.equal(provider.VR_PLAN_MODEL, 'deepseek-v4-pro');
+    assert.equal(provider.VR_PLAN_MODEL, 'deepseek-flash');
     assert.equal(provider.VR_PLAN_URL, 'https://api.deepseek.com/chat/completions');
     assert.equal(provider.VR_PLAN_KEY, dummy);
   }

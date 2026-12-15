@@ -73,15 +73,19 @@ npm run contract -- draft --repo $repo --revision HEAD
 
 模型仅收到路径、参数约束、响应必填字段名和固定的规划指令。源码、提交历史、用例库、接口描述和运行响应不会随请求发送。默认首次生成不合格时最多再调用一次模型修订，使用 `--no-repair` 限制为单次，最多纳入 24 个接口和 24 条用例，摘要长于 24000 个字符时停止。无可执行接口时不会调用模型。
 
-### DeepSeek V4 Pro 入口
+### DeepSeek V4.1 Flash 入口
 
-按 [DeepSeek 官方接口说明](https://api-docs.deepseek.com/zh-cn/) 使用模型标识 `deepseek-v4-pro`。先用 inspect 检查摘要，确认允许发送后再运行以下命令。
+工作台的接口和页面规划、命令行 `--deepseek` 共用官方模型标识 `deepseek-flash`。按 [DeepSeek 更新日志](https://api-docs.deepseek.com/zh-cn/updates/)，截至 2026 年 12 月 15 日，此别名对应 DeepSeek V4.1 Flash 1214。别名会随官方升级。计划记录请求时的模型标识。若官方响应提供模型名，校验记录的 `returnedModel` 保存该字段，服务端只返回别名时无法从响应确认具体构建。
+
+本页此前的 V4 Pro 联调和两组首次实验保留原模型标识及用量。新调用请先用 inspect 检查摘要，确认允许发送后再运行以下命令。
 
 ```powershell
 npm run contract -- draft --repo $repo --deepseek --allow-remote
 ```
 
 专用入口固定使用官方 HTTPS 地址。优先读取 DEEPSEEK_API_KEY 环境变量，再检查仓库目录和父目录的 .env，支持同名变量和仅一行密钥。配置仅在显式选择该入口时读取。密钥不得包含在仓库、计划或实验数据中。此入口用于生成契约计划，实验问答仍独立配置。
+
+2026 年 12 月 15 日通过工作台联调 `deepseek-flash`。停车场接口首轮生成 24 条用例，消耗 2,465 tokens，独立规则检出 23 时多报一个车位。配送费页面生成 3 条用例，消耗 675 tokens，Playwright 复现 8 箱应收 34、实收 35，复用同一清单确认修复。两项均为合成项目的注入故障，临时目录在测试结束后清理，不计入首次实验。
 
 ### 3. 审核计划并执行
 
@@ -245,7 +249,7 @@ npm run page -- run @pair --approve $id
 
 测试结果中 NEW_FAILURE 表示基线通过且目标两次出现相同的错误输出，FIXED 表示基线失败、目标通过。目标失败后复测不一致标记 UNSTABLE，定位、加载或读取失败标记 INCONCLUSIVE。发生未通过或不可判定项时命令退出码为 2。计划、运行和截图分别存于 .local/page-plans、.local/page-runs 和 .local/page-evidence。截图使用 SHA-256 命名，含原始画面，仅留在本机。
 
-`npm run test:page` 新建临时配送费仓库并使用本地候选输入验证。追加 `-- --allow-remote` 后首次缺陷比较使用 DeepSeek V4 Pro 生成输入，修复对照使用固定输入。人工植入的偏差与真实上游错误分开统计。
+`npm run test:page` 新建临时配送费仓库并使用本地候选输入验证。追加 `-- --allow-remote` 后首次缺陷比较使用 DeepSeek V4.1 Flash 生成输入，修复对照使用固定输入。人工植入的偏差与真实上游错误分开统计。
 
 首次真实模型实验收到 8 条有效输入，覆盖 1 至 8 箱。前 7 条两版均通过，8 箱的独立预期与基线均为 34，目标和复测均为 35。固定的 3 箱、8 箱用例用于另一个提交对的修复对照，8 箱恢复为 34。模型一次生成，接口返回输入 452、输出 2475，共 2927 个 token。该样例用于开发验证，不计入保留项目。
 

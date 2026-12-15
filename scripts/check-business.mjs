@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { root } from './runtime.mjs';
 import { auditStudy } from './business-score.mjs';
-import { design } from './business-design.mjs';
+import { design, digest } from './business-design.mjs';
 
 const folder = join(root, 'fixtures/business-study');
 const load = name => JSON.parse(readFileSync(join(folder, name + '.json'), 'utf8'));
@@ -22,6 +22,16 @@ for (const arm of ['grid', 'model', 'combined']) {
   assert.equal(score[arm].inputs, score[arm].healthy);
   assert.equal(score[arm].falseAlarms + score[arm].uncertain, 0);
 }
+// Exercise the model allowlist in memory without changing any frozen evidence.
+const sample = load('parking');
+sample.trace.model = 'deepseek-flash';
+sample.result.traceId = digest(sample.trace);
+assert.throws(() => design(sample));
+sample.result.model = sample.trace.model;
+assert.doesNotThrow(() => design(sample));
+sample.result.model = sample.trace.model = 'unsupported';
+sample.result.traceId = digest(sample.trace);
+assert.throws(() => design(sample));
 const altered = load('parking');
 altered.result.plan.cases[0].input.hour = 8;
 assert.throws(() => design(altered));

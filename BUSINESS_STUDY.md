@@ -31,6 +31,8 @@
 
 ## 准备
 
+首轮协议和归档使用 V4 Pro。当前版本新建计划调用 `deepseek-flash`，不能用新生成的结果替换原始实验数据。已有首轮记录时准备脚本会跳过该项目。
+
 环境同 HTTP 双版本和页面双版本。运行 `node scripts/business-prepare.mjs` 仅生成并预览摘要。确认后追加 `--allow-remote` 发出模型请求。结果在 .local/business-pair-v1，每个项目的记录只写一次。
 
 ## 首轮结果
