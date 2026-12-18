@@ -1,6 +1,7 @@
 import { delimiter, dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { changeCoverage, changeVerdict } from './change-coverage.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { SaxesParser } from 'saxes';
 import { java, javac, run } from './runtime.mjs';
@@ -45,12 +46,13 @@ function sources(repo, version, folder, profile) {
   return files.length;
 }
 
-function coverage(xml, method) {
+function coverage(xml, type, method) {
   const parser = new SaxesParser();
   const methods = [];
-  let current;
+  let current,owner;
   parser.on('opentag', ({ name, attributes: a }) => {
-    if (name === 'method' && a.name === method) {
+    if(name==='class')owner=a.name;
+    if (name === 'method' && owner===type.replaceAll('.','/') && a.name === method) {
       current = { descriptor: a.desc, covered: 0, missed: 0, instructions: 0 };
       methods.push(current);
     }
@@ -101,6 +103,13 @@ function measure(repo, snapshot, version, lib, compileOnly = false) {
     const compileMs = Date.now() - start;
     const classFile = 'classes/' + type.replaceAll('.', '/') + '.class';
     const classHash = fingerprint(readFileSync(join(folder, classFile)));
+    const focus=snapshot.focus?.versions[profile.versions.indexOf(version)];
+    const measuredClasses=new Map([[type,classFile]]);
+    for(const g of focus?.goals??[]) {
+      if(!/^[\w$]+(?:\.[\w$]+)*$/.test(g.type))continue;
+      const path='classes/'+g.type.replaceAll('.','/')+'.class';
+      if(existsSync(join(folder,path)))measuredClasses.set(g.type,path);
+    }
     const rounds = [1, 2].map(i => {
       const reports = 'report' + i;
       let exit = 0;
@@ -108,7 +117,7 @@ function measure(repo, snapshot, version, lib, compileOnly = false) {
         run(java, ['-Duser.language=en', '-Dfile.encoding=UTF-8',
           ...(profile.spec.mocks?.length ? ['-javaagent:' + lib.dependency.find(p => p.includes('mockito-core-'))] : []),
           ...(i === 1 ?
-          ['-javaagent:' + lib.agent + '=destfile=hits.exec,includes=' + type] : []),
+          ['-javaagent:' + lib.agent + '=destfile=hits.exec,includes=' + [...measuredClasses.keys()].join(':')] : []),
         '-cp', ['classes', cp].join(delimiter), 'org.junit.platform.console.ConsoleLauncher', 'execute',
         '--disable-ansi-colors', '--details=summary', '--fail-if-no-tests', '--reports-dir', reports,
         '-c', suite, '-e', 'junit-jupiter'], options);
@@ -125,10 +134,11 @@ function measure(repo, snapshot, version, lib, compileOnly = false) {
         throw Error('执行身份、退出码或用例数与计划不一致');
       return { ...proof, xmlHash: fingerprint(xml), rows };
     });
-    run(java, ['-jar', lib.cli, 'report', 'hits.exec', '--classfiles', classFile, '--xml', 'hits.xml'], options);
+    run(java, ['-jar', lib.cli, 'report', 'hits.exec', ...[...measuredClasses.values()].flatMap(path=>['--classfiles',path]), '--xml', 'hits.xml'], options);
     const xml = readFileSync(join(folder, 'hits.xml'), 'utf8');
     return { sha: version.sha, sourceCount, attempts, classHash, compileMs, durationMs: Date.now() - start,
-      coverage: coverage(xml, method), coverageHash: fingerprint(xml), rounds,
+      coverage: coverage(xml, type, method), coverageHash: fingerprint(xml), rounds,
+      ...(focus&&{changes:changeCoverage(xml,focus,measuredClasses)}),
       stable: isDeepStrictEqual(rounds[0].rows, rounds[1].rows) && rounds[0].testSetHash === rounds[1].testSetHash };
   } finally {
     rmSync(folder, { recursive: true, force: true });
@@ -154,5 +164,7 @@ export function executeBusiness(repo, snapshot, approval) {
       : before.status === 'PASS' ? 'REGRESSION' : 'RECOVERED';
     return { name, source, before: before.status, after: after.status, status, detail: after.error ?? before.error };
   });
-  return { codeHash: snapshot.codeHash, libraryHash, base, target, outcomes };
+  const result={ codeHash: snapshot.codeHash, libraryHash, base, target, outcomes };
+  if(snapshot.focus)result.changeVerdict=changeVerdict(snapshot,result);
+  return result;
 }

@@ -113,6 +113,19 @@ try {
   assert.match(await el('status').textContent(),/只有 3 种输入组合/);
   await field('生成条数（1–12）').fill('3');
   await screenshot('editor');
+  await choose('context','4096');
+  await click('preview');
+  const enriched=JSON.parse(await el('payload').textContent());
+  assert.ok(enriched.context.excerpts.length>=2);
+  assert.ok(Buffer.byteLength(JSON.stringify(enriched))<=4096);
+  await el('consent').check();
+  assert.ok(await el('draft').isDisabled());
+  await el('code-consent').check();
+  assert.ok(await el('draft').isEnabled());
+  await screenshot('context');
+  await choose('context','');
+  assert.ok(await el('compose').isHidden());
+  assert.ok(!await el('code-consent').isChecked());
   await click('preview');
   assert.ok(await el('draft').isDisabled());
   const payload=JSON.parse(await el('payload').textContent());
@@ -143,6 +156,7 @@ try {
   await click('execute',180000);
   assert.equal(calls.filter(s=>s==='execute').length,1);
   assert.match(await el('results').textContent(),/REGRESSION/);
+  assert.match(await el('results').textContent(),/已命中至少一行/);
   assert.match(await el('results').textContent(),/expected:.*true.*false/);
   assert.match(await el('results').textContent(),/个百分点/);
   assert.match(await el('results').textContent(),/2\/2 · 100.0%.*3\/4 · 75.0%.*-25.0 个百分点/s);

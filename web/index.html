@@ -93,8 +93,18 @@
           <label>业务规格 JSON<textarea id="bj-spec" spellcheck="false" rows="9" maxlength="28000"></textarea></label>
           <div class="bj-actions"><button id="bj-import">载入表单</button><button id="bj-example">填入 Spring 示例</button></div>
         </details>
+        <div id="bj-graph-options" class="bj-unit" hidden>
+          <label>AI 输入范围<select id="bj-context">
+            <option value="">仅主题、字段域、返回类型和条数</option>
+            <option value="4096">变更源码与依赖 · 4 KiB</option>
+            <option value="8192">变更源码与依赖 · 8 KiB</option>
+            <option value="16384">变更源码与依赖 · 16 KiB</option>
+          </select></label>
+          <small>上限按业务数据 JSON 的 UTF-8 字节数计算，不含系统提示词。先在本机预览。基础模式也会在本机核验变更行。</small>
+        </div>
         <div class="bj-actions"><button id="bj-preview" class="primary">检查规则与分支缺口</button></div>
         <div id="bj-compose" hidden>
+          <div id="bj-graph"></div>
           <div id="bj-branch-summary"></div>
           <details><summary id="bj-stats"></summary><pre id="bj-branches"></pre></details>
           <div class="bj-grid">
@@ -105,7 +115,8 @@
           <div id="bj-remote">
             <div id="bj-disclosure"></div>
             <details><summary>查看发给模型的全部业务数据</summary><pre id="bj-payload"></pre></details>
-            <label><input type="checkbox" id="bj-consent">允许发送以上业务概念与字段域给 DeepSeek，最多两次收费调用</label>
+            <label id="bj-code-label" hidden><input type="checkbox" id="bj-code-consent">已检查完整载荷，允许发送所示生产源码、类型、调用路径和依赖信息。请先排除敏感信息。</label>
+            <label><input type="checkbox" id="bj-consent"><span id="bj-billing">允许发送以上业务概念与字段域给 DeepSeek，最多两次收费调用</span></label>
           </div>
           <button id="bj-draft" class="primary">生成缺失测试</button>
         </div>
@@ -115,6 +126,7 @@
           <h3><span>05</span>审阅测试与预期依据</h3>
           <p id="bj-origin"></p>
           <div id="bj-rule"></div>
+          <div id="bj-review-graph"></div>
           <div id="bj-scenarios"></div>
           <button id="bj-add">加入分支补测</button>
           <details><summary>版本、依赖与完整测试清单</summary><pre id="bj-cases"></pre></details>

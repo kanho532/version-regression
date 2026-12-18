@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "requestId": "113b1119-005f-49c7-a596-517b513e8f36",
+  "time": "2026-12-18T08:29:36.398Z",
+  "durationMs": 4449,
+  "provider": "DEEPSEEK",
+  "model": "deepseek-flash",
+  "promptHash": "8a171967fc66b63f29076bc2fc88ee04a4fd455e872beb165fb5a9aeb66da982",
+  "profileHash": "21749eb27be88a4a39020504044c4aa667392c5d0cdef8e01955c309d2851301",
+  "outcome": "ACCEPTED",
+  "usage": {
+    "prompt_tokens": 1736,
+    "completion_tokens": 1150,
+    "total_tokens": 2886
+  },
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 1736,
+        "completion_tokens": 1150,
+        "total_tokens": 2886
+      },
+      "requestHash": "8a171967fc66b63f29076bc2fc88ee04a4fd455e872beb165fb5a9aeb66da982",
+      "httpStatus": 200,
+      "durationMs": 4447,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "0692d001ad64884976117e0b9743aea63fa97900ed4556573660af749cbdc66f",
+      "format": "junit-verify"
+    }
+  ],
+  "replies": [
+    "{\"objective\":\"验证语义化版本严格/宽松校验在 parseValidSemVer 构造 VersionParser 时是否遵循 strictly 参数，并覆盖完整版本、不完整版本、预发布版本、前缀版本及畸形输入路径。\",\"methods\":[{\"risk\":\"沿 isValid→tryParse→parse→parseValidSemVer 到达变更行；严格完整版本两侧都应可解析，用于确认 TARGET 忽略 strictly 后不会破坏基本合法输入。依赖真实 VersionParser，无 mock 阻断。\",\"code\":\"@Test void testStrictFullVersion() { verifyCase(\\\"1.2.3\\\", true); }\"},{\"risk\":\"沿同一解析链到达变更行；不完整版本在严格模式下更可能被拒，而 TARGET 忽略 strictly 改用非严格解析器，可能使两侧结果不同。真实 VersionParser 未 mock。\",\"code\":\"@Test void testStrictPartialMinor() { verifyCase(\\\"1.2\\\", true); }\"},{\"risk\":\"非严格模式下的不完整版本路径：BASE 与 TARGET 实际都走非严格解析，用于确认设置改变对宽松校验输入的影响边界。依赖真实 VersionParser。\",\"code\":\"@Test void testLenientPartialMinor() { verifyCase(\\\"1.2\\\", false); }\"},{\"risk\":\"带预发布标识的严格合法版本，经过 isValid 与 parseValidSemVer 变更方法；用于确认 TARGET 强制非严格方向后仍能处理合法预发布段。真实依赖执行。\",\"code\":\"@Test void testStrictPrerelease() { verifyCase(\\\"1.2.3-beta\\\", true); }\"},{\"risk\":\"带 v 前缀的版本在严格模式下通常被拒，TARGET 忽略 strictly 后可能转为被非严格解析器接受，是变更行的关键两侧差异输入。真实 VersionParser 参与。\",\"code\":\"@Test void testStrictLeadingV() { verifyCase(\\\"v2.0.0\\\", true); }\"},{\"risk\":\"连续点号的畸形版本会进入解析异常分支，再经 isValid 转为布尔结果；用于确认 TARGET 忽略 strictly 后畸形输入仍不能绕过校验。依赖真实解析器。\",\"code\":\"@Test void testStrictMalformedDoubleDot() { verifyCase(\\\"1..2\\\", true); }\"}]}"
+  ],
+  "planHash": "ae0c51245ec0e767900efc0da7a191948e229bda43155f7a07f4fac16a562d55"
+}

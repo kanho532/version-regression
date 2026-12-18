@@ -4,6 +4,8 @@
 
 ## 陌生项目与 AI 测试计划
 
+**变更驱动的 JUnit** 已将双版本类依赖、方法调用路径与集成排序接到工作台。从「JUnit 回归」分析版本，选择入口，在第 4 步「AI 输入范围」可选择 4、8、16 KiB 的源码上下文。默认仅发送基础字段。第 7 步单独展示 JaCoCo 实测变更行。详见[操作、边界与两项独立验收](JUNIT_GRAPH.md)。
+
 点击顶部 **JUnit 回归**，选择项目和两个版本，分析变更并匹配已有测试。用表单配置嵌套对象、Spring 依赖、Mock 行为和预期规则，无需手写 JSON。可授权 AI 生成或在本地生成。审阅源码和风险后，一键编译、修复并执行，核对 JaCoCo 覆盖变化和失败原因，审核入库后可在下一版本沿用。
 
 首次使用请运行 `npm run junit:setup` 校验依赖，参见[八步操作指南](JUNIT_LIFECYCLE.md)、[独立浏览器验收](JUNIT_WORKBENCH.md)、[高级规格](BUSINESS_JUNIT.md)和[历史冻结验收](JUNIT_LIFECYCLE_RESULTS.md)。

@@ -15,7 +15,11 @@ final class MethodGraph {
     private final Map<Id, List<Call>> incoming = new HashMap<>();
 
     MethodGraph(JavaSnapshot snapshot) {
-        for (var call : snapshot.methodCalls()) {
+        this(snapshot.methodCalls());
+    }
+
+    MethodGraph(List<Call> calls) {
+        for (var call : calls) {
             incoming.computeIfAbsent(call.to(), key -> new ArrayList<>()).add(call);
         }
     }

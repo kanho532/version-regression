@@ -61,7 +61,7 @@ function controls() {
   const mode=el('mode').value;
   el('local').hidden=mode!=='local';
   el('remote').hidden=mode!=='remote';
-  el('draft').disabled=!preview||mode==='remote'&&!el('consent').checked;
+  el('draft').disabled=!preview||mode==='remote'&&(!el('consent').checked||preview.budget&&!el('code-consent').checked);
   el('draft').textContent=mode==='remote'?'用 AI 生成缺失测试':mode==='auto'?'本地生成缺失测试':'校验候选并生成测试';
   el('preview').disabled=!el('project').value||(!advanced&&el('form').hidden);
   el('download').disabled=!plan||!el('approved').checked;
@@ -87,6 +87,7 @@ function invalidate(reviewOnly=false) {
   el('repair').replaceChildren();
   el('ticket').textContent='';
   el('approved').checked=el('trust').checked=false;
+  el('code-consent').checked=false;
   if(!reviewOnly){
     preview=undefined;
     el('compose').hidden=true;
@@ -97,6 +98,8 @@ function invalidate(reviewOnly=false) {
   step(4,false);
 }
 function clearForm() {
+  el('context').value='';
+  el('graph-options').hidden=true;
   advanced=false;
   el('spec').value=el('candidate').value='';
   el('form').hidden=true;
@@ -125,6 +128,7 @@ function getSpec() {
 }
 function form(spec) {
   editor.load(spec);
+  el('graph-options').hidden=!impact?.graphId;
   el('spec').value=pretty(spec);
   el('guide').hidden=true;
   el('advanced').open=false;
@@ -200,13 +204,14 @@ window.addEventListener('junit-analysis',({detail})=>task('检查影响范围与
 el('close').onclick=()=>dialog.close();
 dialog.oncancel=e=>{if(busy)e.preventDefault();};
 dialog.onclose=()=>{
-  el('trust').checked=el('approved').checked=el('consent').checked=false;
+  el('trust').checked=el('approved').checked=el('consent').checked=el('code-consent').checked=false;
   el('ticket').textContent='';
 };
 action('project','读取提交…',()=>revisions(),'change');
 for(const id of ['base','target']) action(id,'读取模块…',async()=>{resetRange();await modules();},'change');
 el('module').onchange=resetRange;
-for(const id of ['consent','approved','trust','confirm','next']) el(id).onchange=controls;
+for(const id of ['consent','code-consent','approved','trust','confirm','next']) el(id).onchange=controls;
+el('context').onchange=()=>invalidate();
 action('scan','正在分析双版本变更与现有测试…',async()=>{
   const {analysis}=await request('analyze',{...scope(),module:el('module').value,depth:3});
   await inspect(analysis.analysisId);
@@ -248,7 +253,8 @@ el('candidate').oninput=()=>invalidate(true);
 action('preview','正在检查独立规则和双版本分支…',async()=>{
   invalidate();
   const spec=getSpec();
-  const input={...scope(),analysisId:impact?.analysisId,spec};
+  const input={...scope(),analysisId:impact?.analysisId,graphId:impact?.graphId,
+    budget:Number(el('context').value)||undefined,spec};
   const data=await request('preview',input);
   preview={...data,input};
   showPreview(data);
@@ -284,7 +290,7 @@ async function restore(p) {
 }
 action('draft','正在生成测试方法…',async()=>{
   const mode=el('mode').value;
-  const args=mode==='remote'?{allowRemote:el('consent').checked}:
+  const args=mode==='remote'?{allowRemote:el('consent').checked,allowCode:preview.budget?el('code-consent').checked:undefined}:
     {candidate:mode==='auto'?localCandidate(preview):el('candidate').value};
   el('consent').checked=false;
   invalidate(true);
@@ -297,7 +303,7 @@ action('add','正在补充静态条件和边界…',async()=>{
 });
 action('resume','核对复用来源…',async()=>{
   const {planId,runId}=impact.generated.find(g=>g.caseId===el('recommended').value);
-  await restore(await request('reuse',{planId,runId,target:impact.target,confirmRules:true}));
+  await restore(await request('reuse',{planId,runId,target:impact.target,analysisId:impact.analysisId,graphId:impact.graphId,confirmRules:true}));
   await history();
 });
 action('restore','核对本地归档…',async()=>{

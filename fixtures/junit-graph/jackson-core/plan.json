@@ -1,0 +1,474 @@
+{
+  "version": 3,
+  "model": "deepseek-flash",
+  "promptHash": "05162a87cee1b671f2df99fa48f6fb4264a460958d30df5a0f160f485ad3a5c0",
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 1196,
+        "completion_tokens": 3798,
+        "total_tokens": 4994
+      },
+      "requestHash": "05162a87cee1b671f2df99fa48f6fb4264a460958d30df5a0f160f485ad3a5c0",
+      "httpStatus": 200,
+      "durationMs": 23675,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "4704495475ab6e1386006599918e0d4e6ab2c3e0595516e85982aafa2ec8b5b3",
+      "format": "junit-verify"
+    }
+  ],
+  "traceId": "5232183fcb1fd546ca77445335b733d0b4e076837772060bf7d5f1dc160de76c",
+  "usage": {
+    "prompt_tokens": 1196,
+    "completion_tokens": 3798,
+    "total_tokens": 4994
+  },
+  "profile": {
+    "source": "JUNIT_BUSINESS",
+    "spec": {
+      "type": "tools.jackson.core.io.CharTypes",
+      "method": "charToHex",
+      "mode": "STATIC",
+      "fields": [
+        {
+          "name": "ch",
+          "type": "int",
+          "min": 40,
+          "max": 110
+        }
+      ],
+      "args": [
+        "ch"
+      ],
+      "beans": [],
+      "returns": "int",
+      "requirement": "ASCII 数字 0–9 及大小写 A–F 转换为 0–15，其他字符返回负一",
+      "expected": "ch >= 48 && ch <= 57 ? ch-48 : ch >= 65 && ch <= 70 ? ch-55 : ch >= 97 && ch <= 102 ? ch-87 : -1",
+      "concept": "ASCII 字符转换为十六进制数字",
+      "count": 6
+    },
+    "path": "src/main/java/tools/jackson/core/io/CharTypes.java",
+    "versions": [
+      {
+        "sha": "507b5ade63f8ee33c12c711e54cc4dab7e2cdb9d",
+        "hash": "14a9f949e5bb3eca8617517b14e499c5c0486aaf54b8c61c06c979c747cf59e3",
+        "tree": "5a3e7a74d44852bcfe8df4c101187a0494b6dea6",
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": []
+        }
+      },
+      {
+        "sha": "a323c7521d48e285524f11c672fab21c9592b82e",
+        "hash": "19afa0cfc09c6c1917eba6d984629407082a1b5412b9be7484495db1c7ef9d14",
+        "tree": "d04fa5898a1bc257b03f363c79ddd7f00e152997",
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": []
+        }
+      }
+    ],
+    "sourceRoot": "src/main/java/",
+    "binding": {
+      "parameters": [
+        "int"
+      ],
+      "bindings": {
+        "0": "slot0"
+      },
+      "slots": [
+        "slot0"
+      ]
+    }
+  },
+  "plan": {
+    "objective": "验证 CharTypes.charToHex 在不同字符边界和合法十六进制字母上的行为，尤其是目标代码将范围掩码从 0xFF 收紧为 0x3F 后的分支差异。",
+    "methods": [
+      {
+        "risk": "ASCII 字符 '0'（十进制 48）位于两种范围检查均允许的区间内，是合法十六进制数字的基础输入，用于验证未受掩码收紧影响的正常路径。",
+        "code": "@Test void testCharToHexDigitZero() { assertEquals(EXPECTED, Subject.call(48)); }",
+        "name": "testCharToHexDigitZero",
+        "args": [
+          48
+        ]
+      },
+      {
+        "risk": "ASCII 字符 '@'（十进制 64）恰在目标检查 0x3F 之外、仍在基线 0xFF 检查之内，用于触达范围守卫两侧及边界转换。",
+        "code": "@Test void testCharToHexAtSignBoundary() { assertEquals(EXPECTED, Subject.call(64)); }",
+        "name": "testCharToHexAtSignBoundary",
+        "args": [
+          64
+        ]
+      },
+      {
+        "risk": "ASCII 字符 'A'（十进制 65）是首个合法大写十六进制字母，目标守卫会排除而基线守卫可进入表查询，用于验证大小写枚举起始边界。",
+        "code": "@Test void testCharToHexUpperA() { assertEquals(EXPECTED, Subject.call(65)); }",
+        "name": "testCharToHexUpperA",
+        "args": [
+          65
+        ]
+      },
+      {
+        "risk": "ASCII 字符 'F'（十进制 70）是最后一个合法大写十六进制字母，用于验证大写有效枚举上边界及目标范围检查造成的分支差异。",
+        "code": "@Test void testCharToHexUpperF() { assertEquals(EXPECTED, Subject.call(70)); }",
+        "name": "testCharToHexUpperF",
+        "args": [
+          70
+        ]
+      },
+      {
+        "risk": "ASCII 字符 'a'（十进制 97）是首个合法小写十六进制字母，位于目标 0x3F 检查外、基线 0xFF 检查内，用于验证小写枚举起始边界。",
+        "code": "@Test void testCharToHexLowerA() { assertEquals(EXPECTED, Subject.call(97)); }",
+        "name": "testCharToHexLowerA",
+        "args": [
+          97
+        ]
+      },
+      {
+        "risk": "ASCII 字符 'f'（十进制 102）是最后一个合法小写十六进制字母，用于验证小写有效枚举上边界以及范围掩码变化下的行为差异。",
+        "code": "@Test void testCharToHexLowerF() { assertEquals(EXPECTED, Subject.call(102)); }",
+        "name": "testCharToHexLowerF",
+        "args": [
+          102
+        ]
+      }
+    ]
+  },
+  "projectId": "jackson-core",
+  "analysisId": "4bf5684e9a9bb1417459fda7421d12e6d648c6764c02d57deb6e91f988bf772f",
+  "focus": {
+    "graphId": "688909cddb856551198e6461ffa10a69d06eadc2dd87cb7b05cefab659aeb5df",
+    "versions": [
+      {
+        "side": "BASE",
+        "entry": "tools.jackson.core.io.CharTypes#charToHex(int)",
+        "entryRange": [
+          310,
+          317
+        ],
+        "paths": [],
+        "classPaths": [],
+        "position": 54,
+        "classes": 171,
+        "cycles": 7,
+        "pending": 48,
+        "dependencies": [
+          {
+            "from": "tools.jackson.core.io.CharTypes",
+            "to": "tools.jackson.core.io.CharTypes.AltQuoteEscapes",
+            "kind": "CALL",
+            "position": 55,
+            "pending": true,
+            "action": "MOCK_CANDIDATE"
+          },
+          {
+            "from": "tools.jackson.core.io.CharTypes",
+            "to": "tools.jackson.core.io.CharacterEscapes",
+            "kind": "TYPE",
+            "position": 56,
+            "pending": true,
+            "action": "MOCK_CANDIDATE"
+          },
+          {
+            "from": "tools.jackson.core.io.CharTypes",
+            "to": "tools.jackson.core.io.CharTypes.RequiredEscapes",
+            "kind": "TYPE",
+            "position": 40,
+            "pending": false,
+            "action": "INTEGRATE"
+          }
+        ],
+        "conflicts": [],
+        "unresolved": 71,
+        "goals": [
+          {
+            "type": "tools.jackson.core.io.CharTypes",
+            "signature": "charToHex(int)",
+            "path": "src/main/java/tools/jackson/core/io/CharTypes.java",
+            "startLine": 310,
+            "endLine": 317,
+            "ranges": [
+              [
+                316,
+                317
+              ]
+            ]
+          }
+        ],
+        "omittedGoals": 0,
+        "omittedRoutes": 0,
+        "omittedLinks": 0
+      },
+      {
+        "side": "TARGET",
+        "entry": "tools.jackson.core.io.CharTypes#charToHex(int)",
+        "entryRange": [
+          310,
+          317
+        ],
+        "paths": [],
+        "classPaths": [],
+        "position": 54,
+        "classes": 171,
+        "cycles": 7,
+        "pending": 48,
+        "dependencies": [
+          {
+            "from": "tools.jackson.core.io.CharTypes",
+            "to": "tools.jackson.core.io.CharTypes.AltQuoteEscapes",
+            "kind": "CALL",
+            "position": 55,
+            "pending": true,
+            "action": "MOCK_CANDIDATE"
+          },
+          {
+            "from": "tools.jackson.core.io.CharTypes",
+            "to": "tools.jackson.core.io.CharacterEscapes",
+            "kind": "TYPE",
+            "position": 56,
+            "pending": true,
+            "action": "MOCK_CANDIDATE"
+          },
+          {
+            "from": "tools.jackson.core.io.CharTypes",
+            "to": "tools.jackson.core.io.CharTypes.RequiredEscapes",
+            "kind": "TYPE",
+            "position": 40,
+            "pending": false,
+            "action": "INTEGRATE"
+          }
+        ],
+        "conflicts": [],
+        "unresolved": 71,
+        "goals": [
+          {
+            "type": "tools.jackson.core.io.CharTypes",
+            "signature": "charToHex(int)",
+            "path": "src/main/java/tools/jackson/core/io/CharTypes.java",
+            "startLine": 310,
+            "endLine": 317,
+            "ranges": [
+              [
+                316,
+                317
+              ]
+            ]
+          }
+        ],
+        "omittedGoals": 0,
+        "omittedRoutes": 0,
+        "omittedLinks": 0
+      }
+    ]
+  },
+  "budget": 8192,
+  "contextHash": "0976daf105feb9b49623528b59e5c6686441b7d76956f01dcba28b411a751ca4",
+  "previewId": "b930230a409fbb76f013b82d3de5870981b2d3c446716c911110622be3e343b7",
+  "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+  "branches": {
+    "decisions": [
+      {
+        "side": "TARGET",
+        "changed": true,
+        "line": 6,
+        "condition": "((slot0 & ~0x3F) == 0)",
+        "guards": [],
+        "outcomes": [
+          false,
+          true
+        ],
+        "kind": "PREDICATE"
+      },
+      {
+        "side": "TARGET",
+        "changed": true,
+        "line": 6,
+        "condition": "(slot0 & ~0x3F) == 0",
+        "guards": [],
+        "outcomes": [
+          false,
+          true
+        ],
+        "kind": "PREDICATE"
+      },
+      {
+        "side": "TARGET",
+        "changed": true,
+        "line": 6,
+        "condition": "((slot0 & ~0x3F)) == -1",
+        "guards": [],
+        "outcomes": [
+          false
+        ],
+        "kind": "BOUNDARY"
+      },
+      {
+        "side": "TARGET",
+        "changed": true,
+        "line": 6,
+        "condition": "((slot0 & ~0x3F)) == 0",
+        "guards": [],
+        "outcomes": [
+          false,
+          true
+        ],
+        "kind": "BOUNDARY"
+      },
+      {
+        "side": "TARGET",
+        "changed": true,
+        "line": 6,
+        "condition": "((slot0 & ~0x3F)) == 1",
+        "guards": [],
+        "outcomes": [
+          false
+        ],
+        "kind": "BOUNDARY"
+      },
+      {
+        "side": "BASE",
+        "changed": true,
+        "line": 6,
+        "condition": "((slot0 & ~0xFF) == 0)",
+        "guards": [],
+        "outcomes": [
+          true
+        ],
+        "kind": "PREDICATE"
+      },
+      {
+        "side": "BASE",
+        "changed": true,
+        "line": 6,
+        "condition": "(slot0 & ~0xFF) == 0",
+        "guards": [],
+        "outcomes": [
+          true
+        ],
+        "kind": "PREDICATE"
+      },
+      {
+        "side": "BASE",
+        "changed": true,
+        "line": 6,
+        "condition": "((slot0 & ~0xFF)) == -1",
+        "guards": [],
+        "outcomes": [
+          false
+        ],
+        "kind": "BOUNDARY"
+      },
+      {
+        "side": "BASE",
+        "changed": true,
+        "line": 6,
+        "condition": "((slot0 & ~0xFF)) == 0",
+        "guards": [],
+        "outcomes": [
+          true
+        ],
+        "kind": "BOUNDARY"
+      },
+      {
+        "side": "BASE",
+        "changed": true,
+        "line": 6,
+        "condition": "((slot0 & ~0xFF)) == 1",
+        "guards": [],
+        "outcomes": [
+          false
+        ],
+        "kind": "BOUNDARY"
+      }
+    ],
+    "pairs": [
+      {
+        "base": 5,
+        "target": 0
+      },
+      {
+        "base": 6,
+        "target": 1
+      },
+      {
+        "base": 7,
+        "target": 2
+      },
+      {
+        "base": 8,
+        "target": 3
+      },
+      {
+        "base": 9,
+        "target": 4
+      }
+    ],
+    "skipped": [],
+    "searched": 8,
+    "prior": 16,
+    "projected": 16,
+    "additions": []
+  },
+  "cases": [
+    {
+      "name": "testCharToHexDigitZero",
+      "risk": "ASCII 字符 '0'（十进制 48）位于两种范围检查均允许的区间内，是合法十六进制数字的基础输入，用于验证未受掩码收紧影响的正常路径。",
+      "args": [
+        48
+      ],
+      "source": "MODEL",
+      "expected": 0
+    },
+    {
+      "name": "testCharToHexAtSignBoundary",
+      "risk": "ASCII 字符 '@'（十进制 64）恰在目标检查 0x3F 之外、仍在基线 0xFF 检查之内，用于触达范围守卫两侧及边界转换。",
+      "args": [
+        64
+      ],
+      "source": "MODEL",
+      "expected": -1
+    },
+    {
+      "name": "testCharToHexUpperA",
+      "risk": "ASCII 字符 'A'（十进制 65）是首个合法大写十六进制字母，目标守卫会排除而基线守卫可进入表查询，用于验证大小写枚举起始边界。",
+      "args": [
+        65
+      ],
+      "source": "MODEL",
+      "expected": 10
+    },
+    {
+      "name": "testCharToHexUpperF",
+      "risk": "ASCII 字符 'F'（十进制 70）是最后一个合法大写十六进制字母，用于验证大写有效枚举上边界及目标范围检查造成的分支差异。",
+      "args": [
+        70
+      ],
+      "source": "MODEL",
+      "expected": 15
+    },
+    {
+      "name": "testCharToHexLowerA",
+      "risk": "ASCII 字符 'a'（十进制 97）是首个合法小写十六进制字母，位于目标 0x3F 检查外、基线 0xFF 检查内，用于验证小写枚举起始边界。",
+      "args": [
+        97
+      ],
+      "source": "MODEL",
+      "expected": 10
+    },
+    {
+      "name": "testCharToHexLowerF",
+      "risk": "ASCII 字符 'f'（十进制 102）是最后一个合法小写十六进制字母，用于验证小写有效枚举上边界以及范围掩码变化下的行为差异。",
+      "args": [
+        102
+      ],
+      "source": "MODEL",
+      "expected": 15
+    }
+  ],
+  "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void testCharToHexDigitZero() throws Exception {\n        assertEquals(0, tools.jackson.core.io.CharTypes.charToHex(48));\n    }\n\n    @Test\n    void testCharToHexAtSignBoundary() throws Exception {\n        assertEquals(-1, tools.jackson.core.io.CharTypes.charToHex(64));\n    }\n\n    @Test\n    void testCharToHexUpperA() throws Exception {\n        assertEquals(10, tools.jackson.core.io.CharTypes.charToHex(65));\n    }\n\n    @Test\n    void testCharToHexUpperF() throws Exception {\n        assertEquals(15, tools.jackson.core.io.CharTypes.charToHex(70));\n    }\n\n    @Test\n    void testCharToHexLowerA() throws Exception {\n        assertEquals(10, tools.jackson.core.io.CharTypes.charToHex(97));\n    }\n\n    @Test\n    void testCharToHexLowerF() throws Exception {\n        assertEquals(15, tools.jackson.core.io.CharTypes.charToHex(102));\n    }\n}\n",
+  "codeHash": "eb39a61e2c5da02ade3d595bfcc53e66024c6c30bab10fc6815af7e4cfb561d1"
+}

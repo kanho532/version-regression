@@ -22,7 +22,9 @@ public final class BusinessInventory {
         return type.substring(type.lastIndexOf('.') + 1);
     }
 
-    private static BranchInventory.Inventory inspect(String source, Request req) {
+    record Inspection(String signature, int startLine, int endLine, BranchInventory.Inventory inventory) {}
+
+    private static Inspection inspect(String source, Request req) {
         var parser = new JavaParser(new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_21));
         var result = parser.parse(source);
         if (!result.isSuccessful()) throw new IllegalArgumentException("无法解析业务源码");
@@ -79,7 +81,10 @@ public final class BusinessInventory {
         var normalized = "package analysis; public class Bound { public static int probe() " + body + " }";
         var inventory = BranchInventory.read(new BranchInventory.Request("analysis.Bound", "probe",
                 List.of(), "int", List.of(normalized))).getFirst();
-        return new BranchInventory.Inventory(req.slots(), withBoundaries(parser, inventory.decisions()));
+        var signature = req.method() + method.getParameters().stream().map(p -> p.getType().asString())
+                .collect(java.util.stream.Collectors.joining(", ", "(", ")"));
+        return new Inspection(signature, method.getBegin().orElseThrow().line, method.getEnd().orElseThrow().line,
+                new BranchInventory.Inventory(req.slots(), withBoundaries(parser, inventory.decisions())));
     }
 
     // A pair of widely separated inputs may cover both outcomes but miss an

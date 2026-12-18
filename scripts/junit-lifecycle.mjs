@@ -6,6 +6,8 @@ import { appendCases, readCatalog } from './catalog.mjs';
 import { fingerprint } from './plan-format.mjs';
 import { root, generatedArchive, java, run } from './runtime.mjs';
 import { libraryHash } from './junit-libraries.mjs';
+import { buildGraph, pathsFor, methodPath } from './change-context.mjs';
+import { changeVerdict } from './change-coverage.mjs';
 
 const digest = obj => fingerprint(JSON.stringify(obj));
 export const businessStore = kind => new PlanStore(join(generatedArchive(), 'business-junit-' + kind));
@@ -18,7 +20,7 @@ export function productionEntries(repo, sha, module, types) {
   return JSON.parse(run(java, ['-cp', join(root, 'target/version-regression.jar'), 'edu.graduation.regression.RegressionEntries'],
     { input: JSON.stringify({ repo, sha, module, types }), maxBuffer: 16777216, stdio: 'pipe' }));
 }
-function template(entry, module, shapes) {
+function template(entry, module, shapes, graph) {
   const missing = [], fields = [], beans = [], mocks = [];
   const types = new Set();
   function value(param, depth = 0) {
@@ -56,9 +58,19 @@ function template(entry, module, shapes) {
     missing.push('确认返回值属性与类型' + (choices.length ? '（可选 ' + choices.map(c=>c.name).join('、') + '）':''));
   }
   for (const type of entry.dependencies) {
-    if (shapes.get(type)?.contract) mocks.push({type,stubs:[]});
+    const candidates=graph.versions.map(v=>[...new Set(v.dispatch.filter(([from,receiver])=>
+      from===entry.type&&receiver===type).map(x=>x[2]))]);
+    const impl=candidates[1][0];
+    const onPath=graph.versions.some(v=>pathsFor(v,entry.type,entry.signature).some(p=>
+      p.calls.some(c=>c.kind==='INTERFACE_DISPATCH'&&c.to.type===impl)));
+    if(onPath&&impl&&candidates.every(list=>list.length===1&&list[0]===impl)&&shapes.has(impl)) {
+      beans.push(impl);
+      missing.push(type+' 位于变更路径，已选两侧唯一候选实现 '+impl+'，请核对实际装配');
+    } else if (shapes.get(type)?.contract) mocks.push({type,stubs:[]});
     else beans.push(type);
   }
+  const rank=graph.versions[1].rank;
+  beans.sort((a,b)=>rank.indexOf(a)-rank.indexOf(b));
   if (beans.length) spec.beans=beans;
   if (mocks.length) spec.mocks=mocks;
   if (entry.dependencies.length) missing.push('确认注入的实现类或替身');
@@ -88,6 +100,11 @@ function evidence(plan, runId) {
       r.libraryHash !== libraryHash || fingerprint(plan.code) !== plan.codeHash || r.outcomes.length !== plan.cases.length)
     throw Error('执行计划或依赖摘要不匹配');
   const sides = [r.base, r.target];
+  if(plan.focus) {
+    const verdict=changeVerdict(plan,r);
+    if(!verdict.verified||!isDeepStrictEqual(verdict,r.changeVerdict))
+      throw Error('未证实变更行命中，不能将本次结果作为变更回归证据入库');
+  }
   for (const [index, side] of sides.entries()) {
     if (!side.stable || side.sha !== plan.profile.versions[index].sha || side.rounds.length !== 2 ||
         !isDeepStrictEqual(side.rounds[0].rows, side.rounds[1].rows) ||
@@ -204,13 +221,20 @@ export async function suggestions(projects, analysisId) {
   const project = projects.find(p => p.id === analysis.projectId);
   if (!project) throw Error('原项目已取消登记');
   const module = analysis.module || '';
-  const affected = [...new Set([...analysis.changes.map(c => c.type), ...analysis.impacts.map(i => i.affectedType)])];
   const repo = resolve(root, project.repo);
+  const graph=buildGraph(repo,analysis,analysisId);
+  const affected = [...new Set([...analysis.changes.map(c => c.type),
+    ...graph.versions[1].methods.map(r=>r.caller.type),...graph.versions[0].methods.map(r=>r.caller.type),
+    ...analysis.impacts.map(i => i.affectedType)])];
   const [before, after] = [analysis.baseSha, analysis.targetSha].map(sha => productionEntries(repo, sha, module, affected.slice(0,120)));
   const changes = analysis.changes;
   const shapes=shapeHints(repo,analysis.targetSha,module,after);
   const methods = [];
   const warnings = [...before.warnings, ...after.warnings];
+  for(const v of graph.versions) {
+    if(v.omitted) warnings.push(v.side+' 方法路径截断 '+v.omitted+' 条');
+    if(v.unresolved) warnings.push(v.side+' 有 '+v.unresolved+' 条解析诊断，静态路径可能不完整');
+  }
   if (affected.length > 120) warnings.push('仅列出前 120 个影响类型');
   for (const entry of after.entries) {
     const match = before.entries.find(m => m.type === entry.type && m.signature === entry.signature &&
@@ -218,10 +242,12 @@ export async function suggestions(projects, analysisId) {
     if (!match) { warnings.push(entry.type + '#' + entry.signature + ' 在两侧没有共同签名'); continue; }
     const changed = changes.find(c => c.type === entry.type)?.methods ?? [];
     const direct = changed.some(m => m.signature.replaceAll(' ','') === entry.signature.replaceAll(' ',''));
-    const callsChanged = changed.some(m => entry.calls.includes(m.signature.split('(')[0]));
+    const routes=graph.versions.flatMap(v=>pathsFor(v,entry.type,entry.signature).slice(0,3)
+      .map(r=>({side:v.side,methods:methodPath(r),lines:r.calls.map(c=>c.line)})));
+    const callsChanged = routes.length>0;
     const reasons = analysis.impacts.filter(i => i.affectedType === entry.type);
     const related = analysis.recommendations.filter(r => r.reasons.some(i => i.affectedType === entry.type)).map(r => r.caseId);
-    methods.push({ ...entry, direct, callsChanged, reasons, related, ...template(entry,module,shapes) });
+    methods.push({ ...entry, direct, callsChanged, routes, reasons, related, ...template(entry,module,shapes,graph) });
   }
   methods.sort((a,b) => Number(b.direct) - Number(a.direct) || Number(b.callsChanged) - Number(a.callsChanged) || a.related.length - b.related.length);
   if (methods.length > 200) warnings.push('仅展示前 200 个候选方法');
@@ -237,7 +263,7 @@ export async function suggestions(projects, analysisId) {
   if (sourceTests.length>500) warnings.push('仅列出前 500 条相关源码测试');
   const matches=analysis.recommendations.map(r=>({id:r.caseId,title:r.title,
     types:[...new Set(r.reasons.map(i=>i.affectedType))]}));
-  return { analysisId, projectId: project.id, base: analysis.baseSha, target: analysis.targetSha, module, methods, warnings,
+  return { analysisId, graphId:graph.planId, projectId: project.id, base: analysis.baseSha, target: analysis.targetSha, module, methods, warnings,
     changes, matches, sourceTests:sourceTests.slice(0,500), affected:[...types],
     generated: stale ? [] : recommendations(project, analysis, catalog), existing: analysis.recommendations.map(r => r.caseId) };
 }

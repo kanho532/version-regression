@@ -1,0 +1,282 @@
+{
+  "freezeId": "1db222d871906faf3ef873661c690fc656ca20e99f15ffec3c05af9730b72644",
+  "setup": {
+    "projectId": "jsemver",
+    "url": "https://github.com/zafarkhaja/jsemver",
+    "origin": "75b5abe97ca55c4569ea84e09330db22a0df2db7",
+    "file": "com/github/zafarkhaja/semver/VersionParser.java",
+    "prior": "new VersionParser(version, strictModeOn)",
+    "modified": "new VersionParser(version, false)",
+    "spec": {
+      "type": "com.github.zafarkhaja.semver.Version",
+      "method": "isValid",
+      "mode": "STATIC",
+      "concept": "语义化版本的严格和宽松校验",
+      "fields": [
+        {
+          "name": "version",
+          "type": "String",
+          "values": [
+            "1",
+            "1.2",
+            "1.2.3",
+            "0.0.0",
+            "1.2.3-beta",
+            "0",
+            "v2.0.0",
+            "01.2.3",
+            "1..2"
+          ]
+        },
+        {
+          "name": "strictly",
+          "type": "boolean"
+        }
+      ],
+      "returns": "boolean",
+      "requirement": "完整合法版本两种模式均接受，单段或双段纯数字仅宽松时接受，首零、前缀 v 和空段拒绝",
+      "expected": "version.equals(\"1.2.3\") || version.equals(\"0.0.0\") || version.equals(\"1.2.3-beta\") || (!strictly && (version.equals(\"1\") || version.equals(\"1.2\") || version.equals(\"0\")))",
+      "count": 6
+    },
+    "base": "92c65905ade7c6dd99fff814865e9893fde0a397",
+    "target": "ed203be043d55c60f22bd693b8ed3632f1d24094",
+    "budget": 8192
+  },
+  "lock": "30ec5c5f28db6308b79e32de2ea9d7e0177302b567cf0cdd224a55f312c2456a",
+  "draft": {
+    "planId": "14c5c9984aa51312d245f17b5a79372b81bcc8ee9fc36caa71deb00f584e19ca",
+    "usage": {
+      "prompt_tokens": 1736,
+      "completion_tokens": 1150,
+      "total_tokens": 2886
+    },
+    "model": "deepseek-flash",
+    "trace": {
+      "traceId": "8ddc739fd20dc30ce1d308aab36c7f5a2a3e0e5f0bad5283f72426f54eddc477",
+      "provider": "DEEPSEEK",
+      "durationMs": 4449,
+      "time": "2026-12-18T08:29:36.398Z"
+    },
+    "promptHash": "8a171967fc66b63f29076bc2fc88ee04a4fd455e872beb165fb5a9aeb66da982"
+  },
+  "runId": "277043082c74fe6869e2410fd1c6f65d2acb555c3ddb964fe99ae4d1801300c4",
+  "bytes": 4617,
+  "payloadHash": "2106f95e48c4a0a2ceb38716fba27501400b000c0a1098dc627f96fa283e1d7a",
+  "repaired": false,
+  "plan": {
+    "planId": "14c5c9984aa51312d245f17b5a79372b81bcc8ee9fc36caa71deb00f584e19ca",
+    "codeHash": "1c6bdb573068f00388e4652a3d03a60c894d5beee92df0380fea0d7d56e24990",
+    "cases": [
+      {
+        "name": "testStrictFullVersion",
+        "risk": "沿 isValid→tryParse→parse→parseValidSemVer 到达变更行；严格完整版本两侧都应可解析，用于确认 TARGET 忽略 strictly 后不会破坏基本合法输入。依赖真实 VersionParser，无 mock 阻断。",
+        "args": [
+          "1.2.3",
+          true
+        ],
+        "source": "MODEL",
+        "expected": true
+      },
+      {
+        "name": "testStrictPartialMinor",
+        "risk": "沿同一解析链到达变更行；不完整版本在严格模式下更可能被拒，而 TARGET 忽略 strictly 改用非严格解析器，可能使两侧结果不同。真实 VersionParser 未 mock。",
+        "args": [
+          "1.2",
+          true
+        ],
+        "source": "MODEL",
+        "expected": false
+      },
+      {
+        "name": "testLenientPartialMinor",
+        "risk": "非严格模式下的不完整版本路径：BASE 与 TARGET 实际都走非严格解析，用于确认设置改变对宽松校验输入的影响边界。依赖真实 VersionParser。",
+        "args": [
+          "1.2",
+          false
+        ],
+        "source": "MODEL",
+        "expected": true
+      },
+      {
+        "name": "testStrictPrerelease",
+        "risk": "带预发布标识的严格合法版本，经过 isValid 与 parseValidSemVer 变更方法；用于确认 TARGET 强制非严格方向后仍能处理合法预发布段。真实依赖执行。",
+        "args": [
+          "1.2.3-beta",
+          true
+        ],
+        "source": "MODEL",
+        "expected": true
+      },
+      {
+        "name": "testStrictLeadingV",
+        "risk": "带 v 前缀的版本在严格模式下通常被拒，TARGET 忽略 strictly 后可能转为被非严格解析器接受，是变更行的关键两侧差异输入。真实 VersionParser 参与。",
+        "args": [
+          "v2.0.0",
+          true
+        ],
+        "source": "MODEL",
+        "expected": false
+      },
+      {
+        "name": "testStrictMalformedDoubleDot",
+        "risk": "连续点号的畸形版本会进入解析异常分支，再经 isValid 转为布尔结果；用于确认 TARGET 忽略 strictly 后畸形输入仍不能绕过校验。依赖真实解析器。",
+        "args": [
+          "1..2",
+          true
+        ],
+        "source": "MODEL",
+        "expected": false
+      }
+    ]
+  },
+  "base": {
+    "sha": "92c65905ade7c6dd99fff814865e9893fde0a397",
+    "stable": true,
+    "coverageHash": "95ebd736c47ea0db57f3056adc35f4745b3efcbf4fa6f4d0933ea5c6787c131f",
+    "coverage": [
+      {
+        "descriptor": "(Ljava/lang/String;)Z",
+        "covered": 0,
+        "missed": 0,
+        "instructions": 0
+      },
+      {
+        "descriptor": "(Ljava/lang/String;Z)Z",
+        "covered": 0,
+        "missed": 0,
+        "instructions": 5
+      }
+    ],
+    "changes": {
+      "rows": [
+        {
+          "type": "com.github.zafarkhaja.semver.VersionParser",
+          "signature": "parseValidSemVer(String, boolean)",
+          "path": "src/main/java/com/github/zafarkhaja/semver/VersionParser.java",
+          "available": true,
+          "hit": 1,
+          "total": 1,
+          "ambiguous": 0,
+          "lines": [
+            {
+              "line": 225,
+              "covered": 6,
+              "missed": 0,
+              "branchesCovered": 0,
+              "branchesMissed": 0
+            }
+          ],
+          "status": "HIT"
+        }
+      ],
+      "hit": 1,
+      "total": 1,
+      "omitted": 0,
+      "status": "HIT"
+    },
+    "tests": [
+      "a93f298b26be205a7f4b14cc835643bc121d2a71863c61ba26fee6b064513978",
+      "a93f298b26be205a7f4b14cc835643bc121d2a71863c61ba26fee6b064513978"
+    ]
+  },
+  "target": {
+    "sha": "ed203be043d55c60f22bd693b8ed3632f1d24094",
+    "stable": true,
+    "coverageHash": "cd7ccaaa93d481d26ff2ac86322d056f4dc63568371f1ffbb2b7e4bcd74e2f5f",
+    "coverage": [
+      {
+        "descriptor": "(Ljava/lang/String;)Z",
+        "covered": 0,
+        "missed": 0,
+        "instructions": 0
+      },
+      {
+        "descriptor": "(Ljava/lang/String;Z)Z",
+        "covered": 0,
+        "missed": 0,
+        "instructions": 5
+      }
+    ],
+    "changes": {
+      "rows": [
+        {
+          "type": "com.github.zafarkhaja.semver.VersionParser",
+          "signature": "parseValidSemVer(String, boolean)",
+          "path": "src/main/java/com/github/zafarkhaja/semver/VersionParser.java",
+          "available": true,
+          "hit": 1,
+          "total": 1,
+          "ambiguous": 0,
+          "lines": [
+            {
+              "line": 225,
+              "covered": 6,
+              "missed": 0,
+              "branchesCovered": 0,
+              "branchesMissed": 0
+            }
+          ],
+          "status": "HIT"
+        }
+      ],
+      "hit": 1,
+      "total": 1,
+      "omitted": 0,
+      "status": "HIT"
+    },
+    "tests": [
+      "a93f298b26be205a7f4b14cc835643bc121d2a71863c61ba26fee6b064513978",
+      "a93f298b26be205a7f4b14cc835643bc121d2a71863c61ba26fee6b064513978"
+    ]
+  },
+  "changeVerdict": {
+    "side": "target",
+    "verified": true,
+    "status": "HIT"
+  },
+  "outcomes": [
+    {
+      "name": "testStrictFullVersion",
+      "source": "MODEL",
+      "before": "PASS",
+      "after": "PASS",
+      "status": "PASS"
+    },
+    {
+      "name": "testStrictPartialMinor",
+      "source": "MODEL",
+      "before": "PASS",
+      "after": "FAIL",
+      "status": "REGRESSION",
+      "detail": "expected: <false> but was: <true>"
+    },
+    {
+      "name": "testLenientPartialMinor",
+      "source": "MODEL",
+      "before": "PASS",
+      "after": "PASS",
+      "status": "PASS"
+    },
+    {
+      "name": "testStrictPrerelease",
+      "source": "MODEL",
+      "before": "PASS",
+      "after": "PASS",
+      "status": "PASS"
+    },
+    {
+      "name": "testStrictLeadingV",
+      "source": "MODEL",
+      "before": "PASS",
+      "after": "PASS",
+      "status": "PASS"
+    },
+    {
+      "name": "testStrictMalformedDoubleDot",
+      "source": "MODEL",
+      "before": "PASS",
+      "after": "PASS",
+      "status": "PASS"
+    }
+  ]
+}

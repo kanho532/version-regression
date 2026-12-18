@@ -29,7 +29,8 @@ try {
   const reviewed=await check('review',{planId});
   const result=await check('result',{runId});
   assert.equal(result.result.codeHash,reviewed.codeHash);
-  const next=await check('reuse',{planId,runId,target,confirmRules:true});
+  const next=await check('reuse',{planId,runId,target,analysisId,graphId:info.graphId,confirmRules:true});
+  assert.equal(next.focus.graphId,info.graphId);
   assert.equal(next.code,reviewed.code);
   console.log('MCP verified',next.planId);
   server.listen(0,'127.0.0.1');

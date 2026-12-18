@@ -35,8 +35,8 @@ function registerTool(name, description, inputSchema, query, readOnlyHint = true
 
 const revision = z.string().trim().min(1).max(256);
 for (const [action, description] of Object.entries({
-  suggestions: '从 Git 分析摘要读取受影响入口、测试缺口、已入库的 JUnit 与可复用证据',
-  preview: '预览业务分支、构造绑定和模型输入，不调用外部模型',
+  suggestions: '从分析读取双版本调用路径、入口、图编号 graphId 和可复用证据。后续预览、生成、复用请同时传入 analysisId 和 graphId',
+  preview: '本机预览分支、类集成排序、变更行与模型输入。传入图编号并指定 budget 时包含生产源码，单位 UTF-8 字节，不调用外部模型',
   draft: '仅保存本地候选 JSON，生成待审的 JUnit 源码',
   review: '复核业务测试、来源、依赖与独立断言',
   supplement: '生成分支补测草稿，需重新审核',

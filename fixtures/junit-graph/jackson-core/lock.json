@@ -1,0 +1,186 @@
+{
+  "freezeId": "1db222d871906faf3ef873661c690fc656ca20e99f15ffec3c05af9730b72644",
+  "setup": {
+    "projectId": "jackson-core",
+    "url": "https://github.com/FasterXML/jackson-core",
+    "origin": "b7929af19cd065c6b5af355926e6d0b264a6878c",
+    "file": "tools/jackson/core/io/CharTypes.java",
+    "prior": "ch & ~0xFF",
+    "modified": "ch & ~0x3F",
+    "spec": {
+      "type": "tools.jackson.core.io.CharTypes",
+      "method": "charToHex",
+      "mode": "STATIC",
+      "concept": "ASCII 字符转换为十六进制数字",
+      "fields": [
+        {
+          "name": "ch",
+          "type": "int",
+          "min": 40,
+          "max": 110
+        }
+      ],
+      "returns": "int",
+      "requirement": "ASCII 数字 0–9 及大小写 A–F 转换为 0–15，其他字符返回负一",
+      "expected": "ch >= 48 && ch <= 57 ? ch-48 : ch >= 65 && ch <= 70 ? ch-55 : ch >= 97 && ch <= 102 ? ch-87 : -1",
+      "count": 6
+    },
+    "base": "507b5ade63f8ee33c12c711e54cc4dab7e2cdb9d",
+    "target": "a323c7521d48e285524f11c672fab21c9592b82e",
+    "budget": 8192
+  },
+  "input": {
+    "projectId": "jackson-core",
+    "base": "507b5ade63f8ee33c12c711e54cc4dab7e2cdb9d",
+    "target": "a323c7521d48e285524f11c672fab21c9592b82e",
+    "analysisId": "4bf5684e9a9bb1417459fda7421d12e6d648c6764c02d57deb6e91f988bf772f",
+    "graphId": "688909cddb856551198e6461ffa10a69d06eadc2dd87cb7b05cefab659aeb5df",
+    "budget": 8192,
+    "spec": {
+      "type": "tools.jackson.core.io.CharTypes",
+      "method": "charToHex",
+      "mode": "STATIC",
+      "concept": "ASCII 字符转换为十六进制数字",
+      "fields": [
+        {
+          "name": "ch",
+          "type": "int",
+          "min": 40,
+          "max": 110
+        }
+      ],
+      "returns": "int",
+      "requirement": "ASCII 数字 0–9 及大小写 A–F 转换为 0–15，其他字符返回负一",
+      "expected": "ch >= 48 && ch <= 57 ? ch-48 : ch >= 65 && ch <= 70 ? ch-55 : ch >= 97 && ch <= 102 ? ch-87 : -1",
+      "count": 6
+    }
+  },
+  "previewId": "b930230a409fbb76f013b82d3de5870981b2d3c446716c911110622be3e343b7",
+  "focus": {
+    "graphId": "688909cddb856551198e6461ffa10a69d06eadc2dd87cb7b05cefab659aeb5df",
+    "versions": [
+      {
+        "side": "BASE",
+        "entry": "tools.jackson.core.io.CharTypes#charToHex(int)",
+        "entryRange": [
+          310,
+          317
+        ],
+        "paths": [],
+        "classPaths": [],
+        "position": 54,
+        "classes": 171,
+        "cycles": 7,
+        "pending": 48,
+        "dependencies": [
+          {
+            "from": "tools.jackson.core.io.CharTypes",
+            "to": "tools.jackson.core.io.CharTypes.AltQuoteEscapes",
+            "kind": "CALL",
+            "position": 55,
+            "pending": true,
+            "action": "MOCK_CANDIDATE"
+          },
+          {
+            "from": "tools.jackson.core.io.CharTypes",
+            "to": "tools.jackson.core.io.CharacterEscapes",
+            "kind": "TYPE",
+            "position": 56,
+            "pending": true,
+            "action": "MOCK_CANDIDATE"
+          },
+          {
+            "from": "tools.jackson.core.io.CharTypes",
+            "to": "tools.jackson.core.io.CharTypes.RequiredEscapes",
+            "kind": "TYPE",
+            "position": 40,
+            "pending": false,
+            "action": "INTEGRATE"
+          }
+        ],
+        "conflicts": [],
+        "unresolved": 71,
+        "goals": [
+          {
+            "type": "tools.jackson.core.io.CharTypes",
+            "signature": "charToHex(int)",
+            "path": "src/main/java/tools/jackson/core/io/CharTypes.java",
+            "startLine": 310,
+            "endLine": 317,
+            "ranges": [
+              [
+                316,
+                317
+              ]
+            ]
+          }
+        ],
+        "omittedGoals": 0,
+        "omittedRoutes": 0,
+        "omittedLinks": 0
+      },
+      {
+        "side": "TARGET",
+        "entry": "tools.jackson.core.io.CharTypes#charToHex(int)",
+        "entryRange": [
+          310,
+          317
+        ],
+        "paths": [],
+        "classPaths": [],
+        "position": 54,
+        "classes": 171,
+        "cycles": 7,
+        "pending": 48,
+        "dependencies": [
+          {
+            "from": "tools.jackson.core.io.CharTypes",
+            "to": "tools.jackson.core.io.CharTypes.AltQuoteEscapes",
+            "kind": "CALL",
+            "position": 55,
+            "pending": true,
+            "action": "MOCK_CANDIDATE"
+          },
+          {
+            "from": "tools.jackson.core.io.CharTypes",
+            "to": "tools.jackson.core.io.CharacterEscapes",
+            "kind": "TYPE",
+            "position": 56,
+            "pending": true,
+            "action": "MOCK_CANDIDATE"
+          },
+          {
+            "from": "tools.jackson.core.io.CharTypes",
+            "to": "tools.jackson.core.io.CharTypes.RequiredEscapes",
+            "kind": "TYPE",
+            "position": 40,
+            "pending": false,
+            "action": "INTEGRATE"
+          }
+        ],
+        "conflicts": [],
+        "unresolved": 71,
+        "goals": [
+          {
+            "type": "tools.jackson.core.io.CharTypes",
+            "signature": "charToHex(int)",
+            "path": "src/main/java/tools/jackson/core/io/CharTypes.java",
+            "startLine": 310,
+            "endLine": 317,
+            "ranges": [
+              [
+                316,
+                317
+              ]
+            ]
+          }
+        ],
+        "omittedGoals": 0,
+        "omittedRoutes": 0,
+        "omittedLinks": 0
+      }
+    ]
+  },
+  "bytes": 2855,
+  "payloadHash": "0976daf105feb9b49623528b59e5c6686441b7d76956f01dcba28b411a751ca4"
+}

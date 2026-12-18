@@ -1,0 +1,38 @@
+{
+  "originalPlan": "14c5c9984aa51312d245f17b5a79372b81bcc8ee9fc36caa71deb00f584e19ca",
+  "initial": [
+    {
+      "sha": "92c65905ade7c6dd99fff814865e9893fde0a397",
+      "compiled": true,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": true
+        }
+      ],
+      "build": {
+        "modules": [],
+        "jars": [],
+        "warnings": []
+      }
+    },
+    {
+      "sha": "ed203be043d55c60f22bd693b8ed3632f1d24094",
+      "compiled": true,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": true
+        }
+      ],
+      "build": {
+        "modules": [],
+        "jars": [],
+        "warnings": []
+      }
+    }
+  ],
+  "compiled": true,
+  "repaired": false,
+  "compilationId": "5c4576cd861da33df5ebd183a503b100c7deb66c5ac7dab5c534788927fcb1c3"
+}

@@ -34,6 +34,8 @@ export function showMatches(data) {
   const paths=new Set((entry?.reasons??[]).map(i=>[...i.path.map(e=>e.from),i.seed].join(' → ')));
   el('path').replaceChildren(node('p',entry?entry.path+' · 第 '+entry.line+' 行 · '+entry.mode:'未找到两侧共有的公开入口，请检查模块和签名。'),
     ...[...paths].slice(0,6).map(p=>node('p',p,'path')));
+  for(const route of entry?.routes??[])el('path').append(node('p',(route.side==='BASE'?'基线':'目标')+
+    '静态调用 · '+route.methods.join(' → ')+' · 调用行 '+route.lines.join('、'),'path'));
   const related=data.matches.filter(m=>m.types.includes(entry?.type));
   const tests=data.sourceTests.filter(m=>m.targets.includes(entry?.type));
   const generated=data.generated.filter(g=>g.type===entry?.type&&g.method===entry?.method);
@@ -54,8 +56,38 @@ export function showMatches(data) {
   el('missing').textContent=entry?['待确认',...entry.missing,'字段域与独立预期'].join(' · '):'';
 }
 
+function graphView(box,focus) {
+  box.replaceChildren();
+  if(!focus)return;
+  const [a,b]=focus.versions;
+  const describe={KEEP_REAL:'保留真实调用',CHECK_DISPATCH:'核对实际实现',MOCK_CANDIDATE:'循环依赖，可考虑 Mock',INTEGRATE:'按集成顺序准备'};
+  const details=node('details');
+  details.append(node('summary','查看双版本类集成顺序、路径与依赖建议'));
+  box.append(node('h4','变更路径与依赖选择'),
+    node('p','集成位次 '+a.position+'/'+a.classes+' → '+b.position+'/'+b.classes+' · 循环依赖组 '+a.cycles+' → '+b.cycles+
+    ' · 待集成依赖 '+a.pending+' → '+b.pending));
+  for(const [index,v] of focus.versions.entries()) {
+    const title=index?'目标':'基线';
+    details.append(node('strong',title+' · '+v.entry));
+    for(const path of v.paths)details.append(node('p','方法 · '+path.join(' → ')));
+    for(const path of v.classPaths)details.append(node('p','类型 · '+path.join(' → ')));
+    for(const d of v.dependencies)details.append(node('p',d.from+' → '+d.to+' · 第 '+d.position+' 位 · '+describe[d.action]+(d.pending?' · 依赖尚待集成':'')));
+    if(v.omittedGoals||v.omittedRoutes||v.omittedLinks||v.unresolved)details.append(node('small',
+      '省略目标 '+v.omittedGoals+'、路径 '+v.omittedRoutes+'、依赖 '+v.omittedLinks+' · 静态解析诊断 '+v.unresolved));
+    if(v.conflicts.length)box.append(node('p',title+'路径上的 Mock 可能绕开变更，请核对 '+v.conflicts.join('、'),'bj-warn'));
+  }
+  const goals=b.goals.length?b.goals:a.goals;
+  if(!goals.length)box.append(node('p','只有类型关联或无可定位的变更行。可以运行，但缺少命中证据时不能入库。','bj-warn'));
+  else box.append(node('p',(b.goals.length?'目标':'仅基线')+'待验证 · '+goals.map(g=>g.type+'#'+g.signature+
+    ' 第 '+g.ranges.map(([x,y])=>x===y-1?x:x+'–'+(y-1)).join('、')+' 行').join('，')));
+  box.append(details);
+}
 export function showPreview(data) {
   const {spec}=data.profile,b=data.branches;
+  graphView(el('graph'),data.focus);
+  el('code-label').hidden=!data.budget;
+  el('billing').textContent=data.budget?'允许向 DeepSeek 发送本次数据，一次收费调用':
+    '允许发送以上业务概念与字段域给 DeepSeek，最多两次收费调用';
   el('stats').textContent='分支详情 · 搜索 '+b.searched+' 组输入，跳过 '+b.skipped.length+' 项';
   el('branches').textContent=JSON.stringify({binding:data.profile.binding,branches:b},null,2);
   const info=el('branch-summary');
@@ -68,13 +100,17 @@ export function showPreview(data) {
   for(const f of spec.fields) el('disclosure').append(node('p',f.name+' · '+f.type+' · '+
     (f.values?f.values.map(literal).join('，'):f.type==='boolean'?'true / false':f.min+' 至 '+f.max)));
   el('payload').textContent=JSON.stringify(data.modelPayload,null,2);
+  if(data.budget)el('disclosure').append(node('p','含变更源码与依赖 · '+data.payloadBytes+' / '+data.budget+
+    ' 字节'+(data.modelPayload.context.truncated?' · 已裁剪，请检查完整发送内容':''),'bj-warn'));
 }
 export function showReview(p) {
+  graphView(el('review-graph'),p.focus);
+  if(p.contextHash)el('origin').textContent+=' · 已发送变更上下文 · '+p.budget+' 字节上限';
   const {spec,versions}=p.profile;
   el('rule').replaceChildren(node('strong',spec.type+'#'+spec.method),node('p',versions.map(v=>v.sha.slice(0,10)).join(' → ')),
     node('p','预期依据 · '+spec.requirement),node('code',spec.expected),node('p','测试目标 · '+p.plan.objective));
   if(p.cases.some(c=>c.source==='MODEL')) el('rule').append(node('p',
-    'AI 仅根据测试主题与输入范围推测风险，可能误解业务边界。每条预期均按上方独立规则计算。','bj-warn'));
+    'AI 可能误解业务边界。每条预期均按上方独立规则计算，静态分析不保证运行时命中。','bj-warn'));
   for(const v of versions) {
     const b=v.build;
     if(b?.warnings.length) el('rule').append(node('p',v.sha.slice(0,8)+' · '+b.warnings.join('，'),'bj-warn'));
@@ -116,7 +152,23 @@ export function showResults(result,p) {
   const box=el('results'),summary=group('bj-metrics');
   const count=status=>outcomes.filter(o=>o.status===status).length;
   metrics(summary,[['测试总数',outcomes.length],['新增失败',count('REGRESSION')],['已恢复',count('RECOVERED')],['双版本复测',base.stable&&target.stable?'稳定':'有波动']]);
-  box.replaceChildren(summary,node('h4','JaCoCo 分支覆盖变化'));
+  box.replaceChildren(summary);
+  const verdict=result.changeVerdict;
+  if(verdict) {
+    box.append(node('h4','本组测试实际触达的变更行'),
+      node('p','以'+(verdict.side==='target'?'目标':'基线')+'侧为准 · '+(verdict.verified?'已命中至少一行':'尚未证实命中，不能入库'),
+        verdict.verified?'':'bj-warn'));
+    const status={HIT:'已命中',PARTIAL:'部分命中',MISS:'未命中',UNKNOWN:'无可判定行',NOT_COMPILED:'未采集到类',NO_PATH:'无可定位变更'};
+    for(const [i,side] of [base,target].entries()) {
+      const c=side.changes;
+      box.append(node('p',(i?'目标':'基线')+' · '+status[c.status]+' · '+c.hit+'/'+c.total+' 个可判定的变更行'));
+      for(const row of c.rows)box.append(scenario(row.type+'#'+row.signature,status[row.status]+' · '+row.path,
+        row.lines.map(l=>'L'+l.line+(l.covered?' 命中':' 未命中')+(l.covered&&l.missed?'部分指令':'')).join('，')+
+        (row.ambiguous?' · 同行多方法等歧义 '+row.ambiguous+' 行':'')+(row.total>row.lines.length?' · 明细仅列前 80 行':''),row.hit?'':'bj-fail'));
+    }
+    box.append(node('small','按整组首次运行的行指令计数。命中一行不能证明所有条件、各条用例或整条调用链都已执行。'));
+  }
+  box.append(node('h4','JaCoCo 分支覆盖变化'));
   for(const descriptor of new Set([...base.coverage,...target.coverage].map(c=>c.descriptor))) {
     const [a,b]=[base,target].map(s=>s.coverage.find(c=>c.descriptor===descriptor));
     const diff=pct(a)==null||pct(b)==null?null:pct(b)-pct(a);
@@ -136,6 +188,10 @@ export function showResults(result,p) {
   }
   const eligible=base.stable&&target.stable&&outcomes.length===p.cases.length&&outcomes.every(o=>['PASS','REGRESSION','RECOVERED'].includes(o.status));
   el('verdict').textContent=eligible?'':'存在波动、异常或双侧失败，不能入库。请先核对规则及依赖。';
+  if(verdict&&!verdict.verified) {
+    el('verdict').textContent='未验证变更代码，建议调整输入或恢复关键依赖的真实调用后重新执行。';
+    return false;
+  }
   return eligible;
 }
 

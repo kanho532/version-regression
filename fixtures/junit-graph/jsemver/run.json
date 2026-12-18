@@ -1,0 +1,312 @@
+{
+  "approvedPlan": "14c5c9984aa51312d245f17b5a79372b81bcc8ee9fc36caa71deb00f584e19ca",
+  "time": "2026-12-18T14:16:20.267Z",
+  "result": {
+    "codeHash": "1c6bdb573068f00388e4652a3d03a60c894d5beee92df0380fea0d7d56e24990",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "base": {
+      "sha": "92c65905ade7c6dd99fff814865e9893fde0a397",
+      "sourceCount": 25,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": true
+        }
+      ],
+      "classHash": "ccfeb395479b6b9f9744a54cabdcc53bf38f86d4b1c28cc006d2ec47ea6850ae",
+      "compileMs": 1952,
+      "durationMs": 4241,
+      "coverage": [
+        {
+          "descriptor": "(Ljava/lang/String;)Z",
+          "covered": 0,
+          "missed": 0,
+          "instructions": 0
+        },
+        {
+          "descriptor": "(Ljava/lang/String;Z)Z",
+          "covered": 0,
+          "missed": 0,
+          "instructions": 5
+        }
+      ],
+      "coverageHash": "95ebd736c47ea0db57f3056adc35f4745b3efcbf4fa6f4d0933ea5c6787c131f",
+      "rounds": [
+        {
+          "started": 6,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "a93f298b26be205a7f4b14cc835643bc121d2a71863c61ba26fee6b064513978",
+          "xmlHash": "f6e9b540d73799537ea3bedd61f32f85fdced2b45841f48ba197034b4f8e250a",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testLenientPartialMinor()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictFullVersion()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictLeadingV()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictMalformedDoubleDot()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictPartialMinor()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictPrerelease()",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "started": 6,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "a93f298b26be205a7f4b14cc835643bc121d2a71863c61ba26fee6b064513978",
+          "xmlHash": "dd40dffc682a8b0a4467fb6b7bca01f404aa8f6a74b2fd4b7c3c4b35dd140742",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testLenientPartialMinor()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictFullVersion()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictLeadingV()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictMalformedDoubleDot()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictPartialMinor()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictPrerelease()",
+              "status": "PASS"
+            }
+          ]
+        }
+      ],
+      "changes": {
+        "rows": [
+          {
+            "type": "com.github.zafarkhaja.semver.VersionParser",
+            "signature": "parseValidSemVer(String, boolean)",
+            "path": "src/main/java/com/github/zafarkhaja/semver/VersionParser.java",
+            "available": true,
+            "hit": 1,
+            "total": 1,
+            "ambiguous": 0,
+            "lines": [
+              {
+                "line": 225,
+                "covered": 6,
+                "missed": 0,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              }
+            ],
+            "status": "HIT"
+          }
+        ],
+        "hit": 1,
+        "total": 1,
+        "omitted": 0,
+        "status": "HIT"
+      },
+      "stable": true
+    },
+    "target": {
+      "sha": "ed203be043d55c60f22bd693b8ed3632f1d24094",
+      "sourceCount": 25,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": true
+        }
+      ],
+      "classHash": "ccfeb395479b6b9f9744a54cabdcc53bf38f86d4b1c28cc006d2ec47ea6850ae",
+      "compileMs": 1890,
+      "durationMs": 4103,
+      "coverage": [
+        {
+          "descriptor": "(Ljava/lang/String;)Z",
+          "covered": 0,
+          "missed": 0,
+          "instructions": 0
+        },
+        {
+          "descriptor": "(Ljava/lang/String;Z)Z",
+          "covered": 0,
+          "missed": 0,
+          "instructions": 5
+        }
+      ],
+      "coverageHash": "cd7ccaaa93d481d26ff2ac86322d056f4dc63568371f1ffbb2b7e4bcd74e2f5f",
+      "rounds": [
+        {
+          "started": 6,
+          "failed": 1,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testStrictPartialMinor()]"
+          ],
+          "testSetHash": "a93f298b26be205a7f4b14cc835643bc121d2a71863c61ba26fee6b064513978",
+          "xmlHash": "3e874b0fa6189d91cd74d188507404bd84cd2e91a9693f655ad2d8176c56c2f8",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testLenientPartialMinor()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictFullVersion()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictLeadingV()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictMalformedDoubleDot()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictPartialMinor()",
+              "status": "FAIL",
+              "error": "expected: <false> but was: <true>"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictPrerelease()",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "started": 6,
+          "failed": 1,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testStrictPartialMinor()]"
+          ],
+          "testSetHash": "a93f298b26be205a7f4b14cc835643bc121d2a71863c61ba26fee6b064513978",
+          "xmlHash": "962a36062168c9b78767d91238e18e6867c6f45f25d936567362630e2a6448cb",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testLenientPartialMinor()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictFullVersion()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictLeadingV()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictMalformedDoubleDot()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictPartialMinor()",
+              "status": "FAIL",
+              "error": "expected: <false> but was: <true>"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStrictPrerelease()",
+              "status": "PASS"
+            }
+          ]
+        }
+      ],
+      "changes": {
+        "rows": [
+          {
+            "type": "com.github.zafarkhaja.semver.VersionParser",
+            "signature": "parseValidSemVer(String, boolean)",
+            "path": "src/main/java/com/github/zafarkhaja/semver/VersionParser.java",
+            "available": true,
+            "hit": 1,
+            "total": 1,
+            "ambiguous": 0,
+            "lines": [
+              {
+                "line": 225,
+                "covered": 6,
+                "missed": 0,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              }
+            ],
+            "status": "HIT"
+          }
+        ],
+        "hit": 1,
+        "total": 1,
+        "omitted": 0,
+        "status": "HIT"
+      },
+      "stable": true
+    },
+    "outcomes": [
+      {
+        "name": "testStrictFullVersion",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testStrictPartialMinor",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "FAIL",
+        "status": "REGRESSION",
+        "detail": "expected: <false> but was: <true>"
+      },
+      {
+        "name": "testLenientPartialMinor",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testStrictPrerelease",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testStrictLeadingV",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testStrictMalformedDoubleDot",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      }
+    ],
+    "changeVerdict": {
+      "side": "target",
+      "verified": true,
+      "status": "HIT"
+    }
+  }
+}

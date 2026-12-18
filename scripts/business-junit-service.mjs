@@ -5,7 +5,8 @@ import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { execFile } from 'node:child_process';
 import { z } from 'zod';
-import { projects, projectCatalog } from './analysis-service.mjs';
+import { projects, projectCatalog, analyzeVersions } from './analysis-service.mjs';
+import { readGraph, buildGraph, focusGraph } from './change-context.mjs';
 import { suggestions, publishSuite } from './junit-lifecycle.mjs';
 import { preflight } from './junit-repair.mjs';
 import { classpath } from './junit-build.mjs';
@@ -21,7 +22,8 @@ import { executeBusiness } from './business-junit-run.mjs';
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
 const sha = z.string().regex(/^[a-f0-9]{40}$/);
-const scope = z.object({ projectId: z.string().regex(/^[\w-]+$/), base: sha, target: sha, analysisId: digest.optional(), spec: z.object({}).passthrough() }).strict();
+const scope = z.object({ projectId: z.string().regex(/^[\w-]+$/), base: sha, target: sha, analysisId: digest.optional(),
+  graphId:digest.optional(), budget:z.number().int().min(2048).max(16384).optional(), spec: z.object({}).passthrough() }).strict();
 const selected = z.object({ planId: digest }).strict();
 export const businessSchemas = {
   suggestions: z.object({ analysisId: digest }).strict(),
@@ -33,17 +35,18 @@ export const businessSchemas = {
   authorized: selected.extend({ ticket: digest }),
   preview: scope,
   draft: z.union([scope.extend({ previewId: digest, candidate: z.string().min(1).max(64000) }),
-    scope.extend({ previewId: digest, allowRemote: z.literal(true) })]),
+    scope.extend({ previewId: digest, allowRemote: z.literal(true), allowCode:z.literal(true).optional() })]),
   review: selected, supplement: selected,
   export: selected.extend({ approvedPlan: digest }),
   execute: selected.extend({ approvedPlan: digest, trustCode: z.literal(true) }),
-  reuse: selected.extend({ runId: digest, target: sha, confirmRules: z.literal(true) }),
+  reuse: selected.extend({ runId: digest, target: sha, confirmRules: z.literal(true), analysisId:digest.optional(), graphId:digest.optional() }),
   history: z.object({}).strict(), result: z.object({ runId: digest }).strict()
 };
 const schemas = businessSchemas;
 const store = kind => new PlanStore(join(generatedArchive(), 'business-junit-' + kind));
 const hash = value => fingerprint(JSON.stringify(value));
-async function load({ projectId, base, target, spec, analysisId }) {
+async function load({ projectId, base, target, spec, analysisId, graphId, budget, build=false }) {
+  if((graphId&&!analysisId)||(budget&&!graphId))throw Error('源码上下文需要匹配的版本分析和调用图');
   const project = (await projects()).find(p => p.id === projectId);
   if (!project) throw Error('需要已登记的 Git 项目');
   const repo = resolve(root, project.repo);
@@ -54,9 +57,16 @@ async function load({ projectId, base, target, spec, analysisId }) {
     if (analysis.projectId !== projectId || analysis.baseSha !== base || analysis.targetSha !== target ||
         (analysis.module || '') !== (spec.module || '') || !analysis.impacts.some(i => i.affectedType === spec.type))
       throw Error('测试范围与版本分析不一致');
+    if(graphId||build) {
+      pair.focus=focusGraph(pair,analysis,graphId?readGraph(graphId,analysisId):buildGraph(repo,analysis,analysisId));
+      pair.budget=budget;
+    }
   }
-  const previewId = hash({ projectId, analysisId, profile: pair.profile, libraryHash });
-  return { ...pair, repo, previewId };
+  pair.repo=repo;
+  const preview=budget?previewBusiness(pair):undefined;
+  const previewId = hash({ projectId, analysisId, profile: pair.profile, libraryHash, focus:pair.focus,
+    budget, payload:preview?.modelPayload });
+  return { ...pair, preview, previewId };
 }
 
 function history(plans, runs) {
@@ -104,20 +114,25 @@ export async function handleBusiness(action, input) {
   if (action === 'history') return history(plans, runs);
   if (action === 'result') return runs.read(data.runId);
   if (action === 'preview' || action === 'draft') {
-    const pair = await load(data);
+    const pair = await load({...data,build:!!data.analysisId});
     const { profile, inventories, previewId } = pair;
-    if (action === 'preview') return { ...previewBusiness(pair), previewId, libraryHash };
+    if (action === 'preview') return { ...(pair.preview??previewBusiness(pair)), previewId, libraryHash };
     if (data.previewId !== previewId) throw Error('项目或规则变化，请重新预览');
+    if(data.allowRemote&&data.budget&&!data.allowCode) throw Error('发送源码片段和依赖信息需要单独授权');
+    const payload=pair.preview?.modelPayload;
     const draft = data.allowRemote
-      ? await generateBusiness(profile, { allowRemote: true, env: deepseekConfig({ approved: true }) })
+      ? await generateBusiness(profile, { allowRemote: true, env: deepseekConfig({ approved: true }) },payload)
       : { profile, ...recognizeBusiness(profile, data.candidate) };
-    return plans.save(freezeBusiness({ ...draft, version: 3, projectId: data.projectId, analysisId: data.analysisId, previewId, libraryHash }, inventories));
+    return plans.save(freezeBusiness({ ...draft, version: 3, projectId: data.projectId, analysisId: data.analysisId,
+      focus:pair.focus,budget:pair.budget,contextHash:payload&&data.allowRemote?hash(payload):undefined,previewId, libraryHash }, inventories));
   }
   const snapshot = plans.read(data.planId);
   const { profile, projectId, plan, model } = snapshot;
   const [base, target] = profile.versions.map(v => v.sha);
   origin(snapshot, plans, runs);
-  const pair = await load({ projectId, base, target, spec: profile.spec, analysisId: snapshot.analysisId });
+  const pair = await load({ projectId, base, target, spec: profile.spec, analysisId: snapshot.analysisId,
+    graphId:snapshot.focus?.graphId,budget:snapshot.budget });
+  if(!isDeepStrictEqual(pair.focus,snapshot.focus))throw Error('变更范围与已审核记录不匹配');
   if (pair.previewId !== snapshot.previewId || !isDeepStrictEqual(pair.profile, profile) || snapshot.libraryHash !== libraryHash)
     throw Error('归档与当前源码或依赖不一致');
   const parsed = recognizeJUnit(profile, JSON.stringify({ objective: plan.objective,
@@ -137,7 +152,9 @@ export async function handleBusiness(action, input) {
     return { catalogToken: token, version, outcomes: record.result.outcomes };
   }
   if (action === 'reuse') {
-    const next = await load({ projectId, base: target, target: data.target, spec: profile.spec });
+    const range={projectId,base:target,target:data.target};
+    const analysisId=data.analysisId??(snapshot.focus?(await analyzeVersions({...range,module:profile.spec.module})).analysisId:undefined);
+    const next = await load({ ...range, spec: profile.spec, analysisId,graphId:data.graphId,build:!!snapshot.focus });
     for (const jar of snapshot.recoveredJars ?? []) {
       const prefix=jar.gav.slice(0,jar.gav.lastIndexOf(':')+1);
       if (next.profile.versions.some(v=>v.build.jars.some(j=>j.gav.startsWith(prefix) && j.sha256!==jar.sha256)))
@@ -145,7 +162,7 @@ export async function handleBusiness(action, input) {
     }
     const reused = freezeBusiness({ version: 3, projectId, model, plan, adapters: snapshot.adapters, profile: next.profile, libraryHash,
       recoveredJars: snapshot.recoveredJars,
-      previewId: next.previewId, reuse: { planId: data.planId, runId: data.runId } },
+      analysisId,focus:next.focus,previewId: next.previewId, reuse: { planId: data.planId, runId: data.runId } },
     next.inventories, false, snapshot.cases.slice(plan.methods.length));
     origin(reused, plans, runs);
     return plans.save(reused);

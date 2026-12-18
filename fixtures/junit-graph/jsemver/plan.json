@@ -1,0 +1,584 @@
+{
+  "version": 3,
+  "model": "deepseek-flash",
+  "promptHash": "8a171967fc66b63f29076bc2fc88ee04a4fd455e872beb165fb5a9aeb66da982",
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 1736,
+        "completion_tokens": 1150,
+        "total_tokens": 2886
+      },
+      "requestHash": "8a171967fc66b63f29076bc2fc88ee04a4fd455e872beb165fb5a9aeb66da982",
+      "httpStatus": 200,
+      "durationMs": 4447,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "0692d001ad64884976117e0b9743aea63fa97900ed4556573660af749cbdc66f",
+      "format": "junit-verify"
+    }
+  ],
+  "traceId": "8ddc739fd20dc30ce1d308aab36c7f5a2a3e0e5f0bad5283f72426f54eddc477",
+  "usage": {
+    "prompt_tokens": 1736,
+    "completion_tokens": 1150,
+    "total_tokens": 2886
+  },
+  "profile": {
+    "source": "JUNIT_BUSINESS",
+    "spec": {
+      "type": "com.github.zafarkhaja.semver.Version",
+      "method": "isValid",
+      "mode": "STATIC",
+      "fields": [
+        {
+          "name": "version",
+          "type": "String",
+          "values": [
+            "1",
+            "1.2",
+            "1.2.3",
+            "0.0.0",
+            "1.2.3-beta",
+            "0",
+            "v2.0.0",
+            "01.2.3",
+            "1..2"
+          ]
+        },
+        {
+          "name": "strictly",
+          "type": "boolean"
+        }
+      ],
+      "args": [
+        "version",
+        "strictly"
+      ],
+      "beans": [],
+      "returns": "boolean",
+      "requirement": "完整合法版本两种模式均接受，单段或双段纯数字仅宽松时接受，首零、前缀 v 和空段拒绝",
+      "expected": "version.equals(\"1.2.3\") || version.equals(\"0.0.0\") || version.equals(\"1.2.3-beta\") || (!strictly && (version.equals(\"1\") || version.equals(\"1.2\") || version.equals(\"0\")))",
+      "concept": "语义化版本的严格和宽松校验",
+      "count": 6
+    },
+    "path": "src/main/java/com/github/zafarkhaja/semver/Version.java",
+    "versions": [
+      {
+        "sha": "92c65905ade7c6dd99fff814865e9893fde0a397",
+        "hash": "d0f0e39af017991d84ebb130fc68971bf69275c24855a0232d12f2a1698a2804",
+        "tree": "be8021ed5cf40464313bf27223a78d8d120eb860",
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": []
+        }
+      },
+      {
+        "sha": "ed203be043d55c60f22bd693b8ed3632f1d24094",
+        "hash": "d0f0e39af017991d84ebb130fc68971bf69275c24855a0232d12f2a1698a2804",
+        "tree": "3477eada96d2b913e752d3d8802110cc7a09519c",
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": []
+        }
+      }
+    ],
+    "sourceRoot": "src/main/java/",
+    "binding": {
+      "parameters": [
+        "String",
+        "boolean"
+      ],
+      "bindings": {
+        "0": "slot0",
+        "1": "slot1"
+      },
+      "slots": [
+        "slot0",
+        "slot1"
+      ]
+    }
+  },
+  "plan": {
+    "objective": "验证语义化版本严格/宽松校验在 parseValidSemVer 构造 VersionParser 时是否遵循 strictly 参数，并覆盖完整版本、不完整版本、预发布版本、前缀版本及畸形输入路径。",
+    "methods": [
+      {
+        "risk": "沿 isValid→tryParse→parse→parseValidSemVer 到达变更行；严格完整版本两侧都应可解析，用于确认 TARGET 忽略 strictly 后不会破坏基本合法输入。依赖真实 VersionParser，无 mock 阻断。",
+        "code": "@Test void testStrictFullVersion() { assertEquals(EXPECTED, Subject.call(\"1.2.3\", true)); }",
+        "name": "testStrictFullVersion",
+        "args": [
+          "1.2.3",
+          true
+        ]
+      },
+      {
+        "risk": "沿同一解析链到达变更行；不完整版本在严格模式下更可能被拒，而 TARGET 忽略 strictly 改用非严格解析器，可能使两侧结果不同。真实 VersionParser 未 mock。",
+        "code": "@Test void testStrictPartialMinor() { assertEquals(EXPECTED, Subject.call(\"1.2\", true)); }",
+        "name": "testStrictPartialMinor",
+        "args": [
+          "1.2",
+          true
+        ]
+      },
+      {
+        "risk": "非严格模式下的不完整版本路径：BASE 与 TARGET 实际都走非严格解析，用于确认设置改变对宽松校验输入的影响边界。依赖真实 VersionParser。",
+        "code": "@Test void testLenientPartialMinor() { assertEquals(EXPECTED, Subject.call(\"1.2\", false)); }",
+        "name": "testLenientPartialMinor",
+        "args": [
+          "1.2",
+          false
+        ]
+      },
+      {
+        "risk": "带预发布标识的严格合法版本，经过 isValid 与 parseValidSemVer 变更方法；用于确认 TARGET 强制非严格方向后仍能处理合法预发布段。真实依赖执行。",
+        "code": "@Test void testStrictPrerelease() { assertEquals(EXPECTED, Subject.call(\"1.2.3-beta\", true)); }",
+        "name": "testStrictPrerelease",
+        "args": [
+          "1.2.3-beta",
+          true
+        ]
+      },
+      {
+        "risk": "带 v 前缀的版本在严格模式下通常被拒，TARGET 忽略 strictly 后可能转为被非严格解析器接受，是变更行的关键两侧差异输入。真实 VersionParser 参与。",
+        "code": "@Test void testStrictLeadingV() { assertEquals(EXPECTED, Subject.call(\"v2.0.0\", true)); }",
+        "name": "testStrictLeadingV",
+        "args": [
+          "v2.0.0",
+          true
+        ]
+      },
+      {
+        "risk": "连续点号的畸形版本会进入解析异常分支，再经 isValid 转为布尔结果；用于确认 TARGET 忽略 strictly 后畸形输入仍不能绕过校验。依赖真实解析器。",
+        "code": "@Test void testStrictMalformedDoubleDot() { assertEquals(EXPECTED, Subject.call(\"1..2\", true)); }",
+        "name": "testStrictMalformedDoubleDot",
+        "args": [
+          "1..2",
+          true
+        ]
+      }
+    ]
+  },
+  "projectId": "jsemver",
+  "analysisId": "feed85ec232cd8f37955676702d9a9ddcbe885a06b45be2518f2eeb6f7d19845",
+  "focus": {
+    "graphId": "8b4d631c621e7d7eccb7175bcfbce4a68f496bae7228926d95d124fffea89a4f",
+    "versions": [
+      {
+        "side": "BASE",
+        "entry": "com.github.zafarkhaja.semver.Version#isValid(String, boolean)",
+        "entryRange": [
+          489,
+          491
+        ],
+        "paths": [
+          [
+            "com.github.zafarkhaja.semver.Version#isValid(String, boolean)",
+            "com.github.zafarkhaja.semver.Version#tryParse(String, boolean)",
+            "com.github.zafarkhaja.semver.Version#parse(String, boolean)",
+            "com.github.zafarkhaja.semver.VersionParser#parseValidSemVer(String, boolean)"
+          ]
+        ],
+        "classPaths": [
+          [
+            "com.github.zafarkhaja.semver.Version",
+            "com.github.zafarkhaja.semver.VersionParser"
+          ]
+        ],
+        "position": 17,
+        "classes": 30,
+        "cycles": 3,
+        "pending": 25,
+        "dependencies": [
+          {
+            "from": "com.github.zafarkhaja.semver.VersionParser",
+            "to": "com.github.zafarkhaja.semver.Version",
+            "kind": "TYPE",
+            "position": 17,
+            "pending": true,
+            "action": "KEEP_REAL"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.Version",
+            "to": "com.github.zafarkhaja.semver.VersionParser",
+            "kind": "CALL",
+            "position": 16,
+            "pending": false,
+            "action": "KEEP_REAL"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.Version",
+            "to": "com.github.zafarkhaja.semver.expr.Expression",
+            "kind": "TYPE",
+            "position": 26,
+            "pending": true,
+            "action": "MOCK_CANDIDATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.Version",
+            "to": "com.github.zafarkhaja.semver.expr.ExpressionParser",
+            "kind": "CALL",
+            "position": 29,
+            "pending": true,
+            "action": "MOCK_CANDIDATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.VersionParser",
+            "to": "com.github.zafarkhaja.semver.util.Stream.ElementType",
+            "kind": "CALL",
+            "position": 1,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.VersionParser",
+            "to": "com.github.zafarkhaja.semver.util.UnexpectedElementException",
+            "kind": "TYPE",
+            "position": 2,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.VersionParser",
+            "to": "com.github.zafarkhaja.semver.VersionParser.CharType",
+            "kind": "INTERFACE_DISPATCH",
+            "position": 3,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.VersionParser",
+            "to": "com.github.zafarkhaja.semver.util.Stream",
+            "kind": "TYPE",
+            "position": 6,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.Version",
+            "to": "com.github.zafarkhaja.semver.Version.Validators",
+            "kind": "CALL",
+            "position": 7,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.Version",
+            "to": "com.github.zafarkhaja.semver.Parser",
+            "kind": "TYPE",
+            "position": 8,
+            "pending": false,
+            "action": "CHECK_DISPATCH"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.VersionParser",
+            "to": "com.github.zafarkhaja.semver.Parser",
+            "kind": "TYPE",
+            "position": 8,
+            "pending": false,
+            "action": "CHECK_DISPATCH"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.VersionParser",
+            "to": "com.github.zafarkhaja.semver.ParseException",
+            "kind": "TYPE",
+            "position": 9,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.VersionParser",
+            "to": "com.github.zafarkhaja.semver.UnexpectedCharacterException",
+            "kind": "TYPE",
+            "position": 10,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.Version",
+            "to": "com.github.zafarkhaja.semver.Version.Builder",
+            "kind": "TYPE",
+            "position": 14,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.Version",
+            "to": "com.github.zafarkhaja.semver.Version.SerializationProxy",
+            "kind": "TYPE",
+            "position": 15,
+            "pending": false,
+            "action": "INTEGRATE"
+          }
+        ],
+        "conflicts": [],
+        "unresolved": 5,
+        "goals": [
+          {
+            "type": "com.github.zafarkhaja.semver.VersionParser",
+            "signature": "parseValidSemVer(String, boolean)",
+            "path": "src/main/java/com/github/zafarkhaja/semver/VersionParser.java",
+            "startLine": 224,
+            "endLine": 227,
+            "ranges": [
+              [
+                225,
+                226
+              ]
+            ]
+          }
+        ],
+        "omittedGoals": 0,
+        "omittedRoutes": 0,
+        "omittedLinks": 0
+      },
+      {
+        "side": "TARGET",
+        "entry": "com.github.zafarkhaja.semver.Version#isValid(String, boolean)",
+        "entryRange": [
+          489,
+          491
+        ],
+        "paths": [
+          [
+            "com.github.zafarkhaja.semver.Version#isValid(String, boolean)",
+            "com.github.zafarkhaja.semver.Version#tryParse(String, boolean)",
+            "com.github.zafarkhaja.semver.Version#parse(String, boolean)",
+            "com.github.zafarkhaja.semver.VersionParser#parseValidSemVer(String, boolean)"
+          ]
+        ],
+        "classPaths": [
+          [
+            "com.github.zafarkhaja.semver.Version",
+            "com.github.zafarkhaja.semver.VersionParser"
+          ]
+        ],
+        "position": 17,
+        "classes": 30,
+        "cycles": 3,
+        "pending": 25,
+        "dependencies": [
+          {
+            "from": "com.github.zafarkhaja.semver.VersionParser",
+            "to": "com.github.zafarkhaja.semver.Version",
+            "kind": "TYPE",
+            "position": 17,
+            "pending": true,
+            "action": "KEEP_REAL"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.Version",
+            "to": "com.github.zafarkhaja.semver.VersionParser",
+            "kind": "CALL",
+            "position": 16,
+            "pending": false,
+            "action": "KEEP_REAL"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.Version",
+            "to": "com.github.zafarkhaja.semver.expr.Expression",
+            "kind": "TYPE",
+            "position": 26,
+            "pending": true,
+            "action": "MOCK_CANDIDATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.Version",
+            "to": "com.github.zafarkhaja.semver.expr.ExpressionParser",
+            "kind": "CALL",
+            "position": 29,
+            "pending": true,
+            "action": "MOCK_CANDIDATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.VersionParser",
+            "to": "com.github.zafarkhaja.semver.util.Stream.ElementType",
+            "kind": "CALL",
+            "position": 1,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.VersionParser",
+            "to": "com.github.zafarkhaja.semver.util.UnexpectedElementException",
+            "kind": "TYPE",
+            "position": 2,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.VersionParser",
+            "to": "com.github.zafarkhaja.semver.VersionParser.CharType",
+            "kind": "INTERFACE_DISPATCH",
+            "position": 3,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.VersionParser",
+            "to": "com.github.zafarkhaja.semver.util.Stream",
+            "kind": "TYPE",
+            "position": 6,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.Version",
+            "to": "com.github.zafarkhaja.semver.Version.Validators",
+            "kind": "CALL",
+            "position": 7,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.Version",
+            "to": "com.github.zafarkhaja.semver.Parser",
+            "kind": "TYPE",
+            "position": 8,
+            "pending": false,
+            "action": "CHECK_DISPATCH"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.VersionParser",
+            "to": "com.github.zafarkhaja.semver.Parser",
+            "kind": "TYPE",
+            "position": 8,
+            "pending": false,
+            "action": "CHECK_DISPATCH"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.VersionParser",
+            "to": "com.github.zafarkhaja.semver.ParseException",
+            "kind": "TYPE",
+            "position": 9,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.VersionParser",
+            "to": "com.github.zafarkhaja.semver.UnexpectedCharacterException",
+            "kind": "TYPE",
+            "position": 10,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.Version",
+            "to": "com.github.zafarkhaja.semver.Version.Builder",
+            "kind": "TYPE",
+            "position": 14,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "com.github.zafarkhaja.semver.Version",
+            "to": "com.github.zafarkhaja.semver.Version.SerializationProxy",
+            "kind": "TYPE",
+            "position": 15,
+            "pending": false,
+            "action": "INTEGRATE"
+          }
+        ],
+        "conflicts": [],
+        "unresolved": 5,
+        "goals": [
+          {
+            "type": "com.github.zafarkhaja.semver.VersionParser",
+            "signature": "parseValidSemVer(String, boolean)",
+            "path": "src/main/java/com/github/zafarkhaja/semver/VersionParser.java",
+            "startLine": 224,
+            "endLine": 227,
+            "ranges": [
+              [
+                225,
+                226
+              ]
+            ]
+          }
+        ],
+        "omittedGoals": 0,
+        "omittedRoutes": 0,
+        "omittedLinks": 0
+      }
+    ]
+  },
+  "budget": 8192,
+  "contextHash": "2106f95e48c4a0a2ceb38716fba27501400b000c0a1098dc627f96fa283e1d7a",
+  "previewId": "9c155e5feb2c8f92bce5f17f2c53e405c36df238f43bda60be05301e487156e5",
+  "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+  "branches": {
+    "decisions": [],
+    "pairs": [],
+    "skipped": [],
+    "searched": 18,
+    "prior": 0,
+    "projected": 0,
+    "additions": []
+  },
+  "cases": [
+    {
+      "name": "testStrictFullVersion",
+      "risk": "沿 isValid→tryParse→parse→parseValidSemVer 到达变更行；严格完整版本两侧都应可解析，用于确认 TARGET 忽略 strictly 后不会破坏基本合法输入。依赖真实 VersionParser，无 mock 阻断。",
+      "args": [
+        "1.2.3",
+        true
+      ],
+      "source": "MODEL",
+      "expected": true
+    },
+    {
+      "name": "testStrictPartialMinor",
+      "risk": "沿同一解析链到达变更行；不完整版本在严格模式下更可能被拒，而 TARGET 忽略 strictly 改用非严格解析器，可能使两侧结果不同。真实 VersionParser 未 mock。",
+      "args": [
+        "1.2",
+        true
+      ],
+      "source": "MODEL",
+      "expected": false
+    },
+    {
+      "name": "testLenientPartialMinor",
+      "risk": "非严格模式下的不完整版本路径：BASE 与 TARGET 实际都走非严格解析，用于确认设置改变对宽松校验输入的影响边界。依赖真实 VersionParser。",
+      "args": [
+        "1.2",
+        false
+      ],
+      "source": "MODEL",
+      "expected": true
+    },
+    {
+      "name": "testStrictPrerelease",
+      "risk": "带预发布标识的严格合法版本，经过 isValid 与 parseValidSemVer 变更方法；用于确认 TARGET 强制非严格方向后仍能处理合法预发布段。真实依赖执行。",
+      "args": [
+        "1.2.3-beta",
+        true
+      ],
+      "source": "MODEL",
+      "expected": true
+    },
+    {
+      "name": "testStrictLeadingV",
+      "risk": "带 v 前缀的版本在严格模式下通常被拒，TARGET 忽略 strictly 后可能转为被非严格解析器接受，是变更行的关键两侧差异输入。真实 VersionParser 参与。",
+      "args": [
+        "v2.0.0",
+        true
+      ],
+      "source": "MODEL",
+      "expected": false
+    },
+    {
+      "name": "testStrictMalformedDoubleDot",
+      "risk": "连续点号的畸形版本会进入解析异常分支，再经 isValid 转为布尔结果；用于确认 TARGET 忽略 strictly 后畸形输入仍不能绕过校验。依赖真实解析器。",
+      "args": [
+        "1..2",
+        true
+      ],
+      "source": "MODEL",
+      "expected": false
+    }
+  ],
+  "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void testStrictFullVersion() throws Exception {\n        assertEquals(true, com.github.zafarkhaja.semver.Version.isValid(\"1.2.3\", true));\n    }\n\n    @Test\n    void testStrictPartialMinor() throws Exception {\n        assertEquals(false, com.github.zafarkhaja.semver.Version.isValid(\"1.2\", true));\n    }\n\n    @Test\n    void testLenientPartialMinor() throws Exception {\n        assertEquals(true, com.github.zafarkhaja.semver.Version.isValid(\"1.2\", false));\n    }\n\n    @Test\n    void testStrictPrerelease() throws Exception {\n        assertEquals(true, com.github.zafarkhaja.semver.Version.isValid(\"1.2.3-beta\", true));\n    }\n\n    @Test\n    void testStrictLeadingV() throws Exception {\n        assertEquals(false, com.github.zafarkhaja.semver.Version.isValid(\"v2.0.0\", true));\n    }\n\n    @Test\n    void testStrictMalformedDoubleDot() throws Exception {\n        assertEquals(false, com.github.zafarkhaja.semver.Version.isValid(\"1..2\", true));\n    }\n}\n",
+  "codeHash": "1c6bdb573068f00388e4652a3d03a60c894d5beee92df0380fea0d7d56e24990"
+}

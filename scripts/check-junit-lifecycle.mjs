@@ -42,7 +42,7 @@ const spec={module:'app',type:'transit.Fare',method:'total',mode:'SPRING',
   args:[{type:'transit.Trip',create:['stops'],properties:['stops']}],
   mocks:[{type:'transit.Rates',name:'rates',stubs:[{method:'fee',args:['stops'],returns:'price'}]}],
   returns:'int',count:1,requirement:'七站起加三元',concept:'路程附加费',expected:'stops >= 7 ? price + 3 : price'};
-const input={projectId,base,target,spec,analysisId};
+const input={projectId,base,target,spec,analysisId,graphId:info.graphId};
 const preview=await act('preview',input);
 console.log(repo, preview.profile.versions[0].build, preview.branches.decisions.length,preview.branches.skipped);
 assert.ok(preview.branches.decisions.length);

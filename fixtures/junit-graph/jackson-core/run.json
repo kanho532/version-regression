@@ -1,0 +1,315 @@
+{
+  "approvedPlan": "d11152adf27df6c4d3bf87b63c7d61d09e84eb541a9b6f7ad155c5c350d0bceb",
+  "time": "2026-12-18T14:16:29.384Z",
+  "result": {
+    "codeHash": "eb39a61e2c5da02ade3d595bfcc53e66024c6c30bab10fc6815af7e4cfb561d1",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "base": {
+      "sha": "507b5ade63f8ee33c12c711e54cc4dab7e2cdb9d",
+      "sourceCount": 138,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": true
+        }
+      ],
+      "classHash": "06e4f5c577c1d3dd5f6cfd111d25b54337c52141402cf5a71be1cfeea10ac193",
+      "compileMs": 1515,
+      "durationMs": 3604,
+      "coverage": [
+        {
+          "descriptor": "(I)I",
+          "covered": 1,
+          "missed": 1,
+          "instructions": 9
+        }
+      ],
+      "coverageHash": "c3e9b39bbe393590ddf8db738b77999202fe676254910ae9a0f608989e299de6",
+      "rounds": [
+        {
+          "started": 6,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "bfc5b50e478002bbac9819f214f72507a581e1d8af9c681ba8a523dff63b7cef",
+          "xmlHash": "fde6359adcdeb9db12e2d62efd2f687ec93a4754ea9191c0d25d21980111c3fd",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testCharToHexAtSignBoundary()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexDigitZero()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexLowerA()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexLowerF()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexUpperA()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexUpperF()",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "started": 6,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "bfc5b50e478002bbac9819f214f72507a581e1d8af9c681ba8a523dff63b7cef",
+          "xmlHash": "18fbfe5bcbaf898a9a41141f2c7365ced69a459372ba3d2ad7588f555511f86b",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testCharToHexAtSignBoundary()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexDigitZero()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexLowerA()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexLowerF()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexUpperA()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexUpperF()",
+              "status": "PASS"
+            }
+          ]
+        }
+      ],
+      "changes": {
+        "rows": [
+          {
+            "type": "tools.jackson.core.io.CharTypes",
+            "signature": "charToHex(int)",
+            "path": "src/main/java/tools/jackson/core/io/CharTypes.java",
+            "available": true,
+            "hit": 1,
+            "total": 1,
+            "ambiguous": 0,
+            "lines": [
+              {
+                "line": 316,
+                "covered": 9,
+                "missed": 1,
+                "branchesCovered": 1,
+                "branchesMissed": 1
+              }
+            ],
+            "status": "HIT"
+          }
+        ],
+        "hit": 1,
+        "total": 1,
+        "omitted": 0,
+        "status": "HIT"
+      },
+      "stable": true
+    },
+    "target": {
+      "sha": "a323c7521d48e285524f11c672fab21c9592b82e",
+      "sourceCount": 138,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": true
+        }
+      ],
+      "classHash": "ed626fd2f21738a39b6b2b560401fb7b0982fc6a93b98db7195be36791d3bcb5",
+      "compileMs": 1613,
+      "durationMs": 3697,
+      "coverage": [
+        {
+          "descriptor": "(I)I",
+          "covered": 2,
+          "missed": 0,
+          "instructions": 10
+        }
+      ],
+      "coverageHash": "03c037da0a4ceb36179805dea8a1cbd8439a307271a81ddfccfbe5d328a21a4f",
+      "rounds": [
+        {
+          "started": 6,
+          "failed": 4,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testCharToHexLowerA()]",
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testCharToHexLowerF()]",
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testCharToHexUpperA()]",
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testCharToHexUpperF()]"
+          ],
+          "testSetHash": "bfc5b50e478002bbac9819f214f72507a581e1d8af9c681ba8a523dff63b7cef",
+          "xmlHash": "c690f01b0138c69f626bfceac85efa6060244f7237ef0218c51bf3a95aa158ce",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testCharToHexAtSignBoundary()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexDigitZero()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexLowerA()",
+              "status": "FAIL",
+              "error": "expected: <10> but was: <-1>"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexLowerF()",
+              "status": "FAIL",
+              "error": "expected: <15> but was: <-1>"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexUpperA()",
+              "status": "FAIL",
+              "error": "expected: <10> but was: <-1>"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexUpperF()",
+              "status": "FAIL",
+              "error": "expected: <15> but was: <-1>"
+            }
+          ]
+        },
+        {
+          "started": 6,
+          "failed": 4,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testCharToHexLowerA()]",
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testCharToHexLowerF()]",
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testCharToHexUpperA()]",
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testCharToHexUpperF()]"
+          ],
+          "testSetHash": "bfc5b50e478002bbac9819f214f72507a581e1d8af9c681ba8a523dff63b7cef",
+          "xmlHash": "cf2dffab585d0b95ed72dd386b3acf01332b57e022576b21953d39b3c85d34cb",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testCharToHexAtSignBoundary()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexDigitZero()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexLowerA()",
+              "status": "FAIL",
+              "error": "expected: <10> but was: <-1>"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexLowerF()",
+              "status": "FAIL",
+              "error": "expected: <15> but was: <-1>"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexUpperA()",
+              "status": "FAIL",
+              "error": "expected: <10> but was: <-1>"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCharToHexUpperF()",
+              "status": "FAIL",
+              "error": "expected: <15> but was: <-1>"
+            }
+          ]
+        }
+      ],
+      "changes": {
+        "rows": [
+          {
+            "type": "tools.jackson.core.io.CharTypes",
+            "signature": "charToHex(int)",
+            "path": "src/main/java/tools/jackson/core/io/CharTypes.java",
+            "available": true,
+            "hit": 1,
+            "total": 1,
+            "ambiguous": 0,
+            "lines": [
+              {
+                "line": 316,
+                "covered": 10,
+                "missed": 0,
+                "branchesCovered": 2,
+                "branchesMissed": 0
+              }
+            ],
+            "status": "HIT"
+          }
+        ],
+        "hit": 1,
+        "total": 1,
+        "omitted": 0,
+        "status": "HIT"
+      },
+      "stable": true
+    },
+    "outcomes": [
+      {
+        "name": "testCharToHexDigitZero",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testCharToHexAtSignBoundary",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testCharToHexUpperA",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "FAIL",
+        "status": "REGRESSION",
+        "detail": "expected: <10> but was: <-1>"
+      },
+      {
+        "name": "testCharToHexUpperF",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "FAIL",
+        "status": "REGRESSION",
+        "detail": "expected: <15> but was: <-1>"
+      },
+      {
+        "name": "testCharToHexLowerA",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "FAIL",
+        "status": "REGRESSION",
+        "detail": "expected: <10> but was: <-1>"
+      },
+      {
+        "name": "testCharToHexLowerF",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "FAIL",
+        "status": "REGRESSION",
+        "detail": "expected: <15> but was: <-1>"
+      }
+    ],
+    "changeVerdict": {
+      "side": "target",
+      "verified": true,
+      "status": "HIT"
+    }
+  }
+}
