@@ -11,7 +11,6 @@ const requirements = z.object({
     constant: bounded, coefficients: z.record(key, bounded)
   }).strict()).min(1).max(24)
 }).strict();
-const entry = 'http://127.0.0.1/index.html';
 
 export function pageRevision(repo, revision, file) {
   if (!/^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.html$/i.test(file)) throw Error('需要仓库内的 HTML 文件');
@@ -22,8 +21,10 @@ export function pageRevision(repo, revision, file) {
 }
 
 // Render only the selected committed HTML. No working tree, external scripts or backend.
-export async function visitPage(browser, revision, action) {
+export async function visitPage(browser, revision, action, attempt) {
+  const entry = 'http://127.0.0.1/index.html';
   const context = await browser.newContext({ offline: true, serviceWorkers: 'block', acceptDownloads: false });
+  if (attempt) attempt.cleanup = 'UNCONFIRMED';
   try {
     let served = false;
     await context.route('**/*', async route => {
@@ -48,6 +49,7 @@ export async function visitPage(browser, revision, action) {
     return result;
   } finally {
     await context.close();
+    if (attempt) attempt.cleanup = 'CLOSED';
   }
 }
 
@@ -91,7 +93,13 @@ export async function discoverForms(page) {
   return { candidates, skipped };
 }
 
+export function requirePagePair(versions) {
+  if (versions?.length !== 2 || !versions[0]?.sha || !versions[1]?.sha || versions[0].sha === versions[1].sha)
+    throw Error('请选择两个不同的提交');
+}
+
 export async function pageProfile(browser, versions, rules) {
+  requirePagePair(versions);
   const [base, target] = versions;
   const before = await visitPage(browser, base, discoverForms);
   const after = await visitPage(browser, target, discoverForms);

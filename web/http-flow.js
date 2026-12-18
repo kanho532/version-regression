@@ -66,7 +66,9 @@ export function connectHttp(query, submit, onResult) {
     if (draft.parentPlanId) area.append(element('p', '来源 ' + draft.parentPlanId + '　' + draft.reason));
     for (const skip of draft.coverage.skipped)
       area.append(element('p', '未纳入 ' + skip.path + '　' + skip.reason));
-    for (const [mode, label, count] of [['sample', '个参数值', draft.coverage.inputSampling.available],
+    if (draft.changeGaps?.reason) area.append(element('p', draft.changeGaps.reason));
+    for (const [mode, label, count] of [['changes', '个代码变更取值', draft.changeGaps?.additions.length],
+      ['sample', '个参数值', draft.coverage.inputSampling.available],
       ['combine', '个参数组合', draft.combinations.additions.length]]) {
       if (!count) continue;
       const button = element('button', '补充 ' + count + ' ' + label + '并重新审核');

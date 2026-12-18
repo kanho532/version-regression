@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
+import { changeGaps, changeHints, supplementChanges } from './change-probes.mjs';
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { z } from 'zod';
 import { aiArchive } from './ai-archive.mjs';
 import { projects } from './analysis-service.mjs';
-import { root } from './runtime.mjs';
+import { generatedArchive, root } from './runtime.mjs';
 import { PlanStore } from './plans.mjs';
 import { httpPair, runPair } from './http-pair.mjs';
 import { applyExactRules } from './exact-rule.mjs';
@@ -32,7 +33,7 @@ const approval = selected.extend({ approvedPlan: digest, trustCode: z.literal(tr
 export const agentRun = z.object({ planId: digest, approvalId: digest }).strict();
 
 function store(name) {
-  return new PlanStore(join(process.env.VR_GENERATED_ARCHIVE || join(root, '.local'), 'contract-' + name));
+  return new PlanStore(join(generatedArchive(), 'contract-' + name));
 }
 
 async function loadPair(scope) {
@@ -55,7 +56,7 @@ export async function previewHttp(input) {
 
 function describe(snapshot) {
   const review = reviewContract(snapshot, snapshot.profile);
-  return { ...review, previewId: snapshot.previewId, projectId: snapshot.projectId,
+  return { ...review, changeGaps: changeGaps(snapshot), previewId: snapshot.previewId, projectId: snapshot.projectId,
     origin: snapshot.origin, reuse: snapshot.reuse, versions: snapshot.profile.versions,
     combinations: combinations(snapshot.profile, snapshot.plan.cases) };
 }
@@ -64,14 +65,14 @@ export async function draftHttp(input, origin = 'WORKBENCH') {
   const remote = origin === 'WORKBENCH' && input?.allowRemote === true;
   const request = (remote ? webDraft : localDraft).parse(input);
   const { allowRemote, candidate, previewId, ...scope } = request;
-  const preview = await previewHttp(scope);
+  const { preview, pair } = await loadPair(scope);
   if (previewId !== preview.previewId) throw Error('版本、入口、契约或规则有变化，请重新预览');
   const { profile } = preview;
   const draft = remote
     ? await generate(profile, { env: deepseekConfig({ approved: allowRemote }), allowRemote: true })
     : { version: 1, profile, source: 'CANDIDATE', ...recognizePlan(profile, candidate) };
   const saved = store('plans').save(freezeContract({
-    ...draft, projectId: scope.projectId, scope, origin, previewId
+    ...draft, hints: changeHints(profile, pair.files), projectId: scope.projectId, scope, origin, previewId
   }));
   return describe(saved);
 }
@@ -119,7 +120,7 @@ export async function readHttpSources(input) {
 
 export async function reviseHttp(input) {
   const { planId, previewId, mode, candidate } = selected.extend({
-    mode: z.enum(['sample', 'combine', 'edit']), candidate: z.string().max(64000).optional()
+    mode: z.enum(['sample', 'combine', 'edit', 'changes']), candidate: z.string().max(64000).optional()
   }).parse(input);
   const { snapshot } = await checked(planId, previewId);
   const { profile, scope, projectId } = snapshot;
@@ -128,9 +129,9 @@ export async function reviseHttp(input) {
     const { plan } = recognizePlan(profile, candidate);
     if (JSON.stringify(plan) === JSON.stringify(snapshot.plan)) throw Error('计划内容没有变化');
     next = { version: 1, source: 'REVISION', profile, plan, parentPlanId: planId, reason: '人工修订接口场景与输入' };
-  } else next = mode === 'sample' ? supplement(snapshot) : combinePlan(snapshot);
+  } else next = mode === 'changes' ? supplementChanges(snapshot) : mode === 'sample' ? supplement(snapshot) : combinePlan(snapshot);
   return describe(store('plans').save(freezeContract({
-    ...next, scope, projectId, previewId, origin: 'WORKBENCH'
+    ...next, hints: snapshot.hints, scope, projectId, previewId, origin: 'WORKBENCH'
   })));
 }
 

@@ -1,0 +1,31 @@
+{
+  "frozenAt": "2026-12-15T04:12:41.533Z",
+  "files": {
+    "JUNIT_HOLDOUT.md": "da1c0bb47d556e5b9ea4242ed12b689d740f7761fe6fdc29a4158232fccfbeae",
+    "package-lock.json": "2bf9e88b10d62e766dfe5105ab39dbce3112795b8674d123098ab26cc50e8f6f",
+    "pom.xml": "925b91f78fe76f3a3315d378594baf5c4b0ab3d3c14e6b6093dc302ef48d5284",
+    "scripts/junit-cli.mjs": "e6fb2b53930cc4746dd3e141b84ce4282014c90bcae6c8b0bf993f064070b840",
+    "scripts/runtime.mjs": "04da03fb5b0e5e27af0c1df4939bd3b310bbd3cf393602c475c705e202f47259",
+    "scripts/plans.mjs": "3970a3421a5aa2fa22446eef979e59a69de6c315a0728fd10fb9d31bfff03641",
+    "scripts/test-source.mjs": "12c452401af30ffe4fa74a411de6e08e2ff08be03c3c5137ea5409d15014ed2b",
+    "scripts/catalog.mjs": "134ca06c9af3aad49cf408d1daf558d0d4189b9ef9ae02eac63265c4bc31652c",
+    "scripts/deepseek-plan.mjs": "7a7ef27be8b9504d08868495c73e036adfdda5fdeeec0b56f49d0c91962934c5",
+    "scripts/plan-trace.mjs": "60d6772c1b448df569a0cf85bc37860534d530f773a919ef33295e3335e27540",
+    "scripts/plan-format.mjs": "beb3b643782c04d3db38e987d73ccc62c7afc82d5225dcac6415f8f750e114cc",
+    "scripts/java-decisions.mjs": "986ee276b1d55310ddee05ad8c483665c9d7f2d9ba89bf703dc975a28a50f08b",
+    "scripts/junit-design.mjs": "ecfbe4ce224e1bde8863bfa513bcd71c100cd739eab56b7ca9f7d58ab035db9a",
+    "scripts/contract-planner.mjs": "a2013b8c3b63782035990e9f2711723fe0b604896bf1f35552c439cdd27f868f",
+    "scripts/proposal.mjs": "16ed082190b28db5f64814d60e64a9e8faf5240cc5cefe5fdc782b36c9698324",
+    "scripts/contract-profile.mjs": "7efdfd995ca2051c3772fc3f3a1baf5074672bd7c79bf4f6fe5f80a7130588ec",
+    "scripts/exact-rule.mjs": "ab6808a8dd2ee0fc289d18c7b37888b0a13f4a5bdd0db5d528e679bf50f6602f",
+    "scripts/junit-execute.mjs": "f457aa1512e76150bc3b879833621f352476f6b93f5ddc560aca2636ac491df0",
+    "scripts/jupiter-evidence.mjs": "4525b6a2dcdbb7c538101c66d13dae47b72fa209f53fa181daed764cca955adb",
+    "scripts/surefire.mjs": "df3b0dcf7dcf4d7a1ea7398400a96f413b0708b388c6bdea18e031517928dcde",
+    "scripts/history.mjs": "81cf4c195ba108956882482236b4a2f4d0015c606faf2c35f61acb0190f94d8e",
+    "scripts/coverage.mjs": "3a3e8d353de9690289fb58fd5a4606ac471d3de484502ffbf8ce76ad4983beac",
+    "scripts/check-junit-ai.mjs": "e808bfc1dc4be4161d899a841aa012fa096d2d4eefc4cc8db1cc2a8f437d3637",
+    "scripts/junit-freeze.mjs": "f26b9cc0c8c9084ac2484842562c9d55b4855b0181da56603996d4bd9aafc7b0",
+    "src/main/java/edu/graduation/regression/Main.java": "c65b532cdcbed8671a03c5c92b22a9b1f8d931d7db2aa99ae7d693ea3bb3322e",
+    "src/main/java/edu/graduation/regression/BranchInventory.java": "0493bf504bc7cf4c6744ad99908b41386f7f95181d852ea1d7cb120cf8d40ee9"
+  }
+}

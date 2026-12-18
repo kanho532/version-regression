@@ -11,6 +11,7 @@ import { PlanStore } from './plans.mjs';
 const exec = promisify(execFile);
 const live = process.argv.includes('--allow-remote');
 const repo = await mkdtemp(join(tmpdir(), 'page-pair-'));
+const archive = join(repo, 'archive');
 const path = join(repo, 'quote.html');
 const ruleFile = join(repo, 'rules.json');
 const candidate = join(repo, 'candidate.json');
@@ -36,7 +37,7 @@ async function cli(action, args, base = 'base', target = 'bug') {
   try {
     const result = await exec(process.execPath, ['scripts/page-cli.mjs', action,
       '--repo', repo, '--file', 'quote.html', '--base', base, '--target', target, ...args],
-    { cwd: root, timeout: 220000, windowsHide: true });
+    { cwd: root, timeout: 220000, windowsHide: true, env: { ...process.env, VR_GENERATED_ARCHIVE: archive } });
     return JSON.parse(result.stdout);
   } catch (error) {
     if (error.code === 2 && error.stdout) return { ...JSON.parse(error.stdout), exit: 2 };
@@ -56,6 +57,7 @@ try {
   await writeFile(ruleFile, JSON.stringify({ rules: [rule] }));
   const rules = ['--rules', ruleFile];
   const local = [...rules, '--candidate', candidate];
+  await assert.rejects(cli('inspect', rules, 'base', 'base^{commit}'), /两个不同的提交/);
   const none = await cli('inspect', []);
   assert.equal(none.profile.candidates.base[0].form, 'quote');
   assert.equal(none.profile.operations.length, 0);
@@ -77,11 +79,14 @@ try {
   const failure = run.results.find(row => row.change === 'NEW_FAILURE');
   assert.ok(failure, JSON.stringify(run.results));
   assert.deepEqual([failure.expected, failure.base.actual, failure.target.actual, failure.repeat.actual], ['34', '34', '35', '35']);
-  for (const row of [failure.base, failure.target, failure.repeat]) {
-    const png = await readFile(join(root, '.local', 'page-evidence', row.evidence));
+  const attempts = [failure.base, failure.baseRepeat, failure.target, failure.repeat];
+  assert.equal(new Set(attempts.map(s => s.attemptId)).size, 4);
+  for (const row of attempts) {
+    assert.equal(row.cleanup, 'CLOSED');
+    const png = await readFile(join(archive, 'page-evidence', row.evidence));
     assert.equal(fingerprint(png) + '.png', row.evidence);
   }
-  const archived = new PlanStore(join(root, '.local', 'page-runs')).read(run.runId);
+  const archived = new PlanStore(join(archive, 'page-runs')).read(run.runId);
   assert.deepEqual(archived.result.results, run.results);
   console.log(JSON.stringify({ model: draft.model ?? draft.source, usage: draft.usage,
     attempts: draft.attempts?.length, count: run.results.length, failure: failure.change, runId: run.runId }));

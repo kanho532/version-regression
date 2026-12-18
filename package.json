@@ -7,6 +7,16 @@
     "node": ">=20"
   },
   "scripts": {
+    "junit:ai": "node scripts/junit-cli.mjs",
+    "junit:business": "node scripts/business-junit-service.mjs",
+    "test:junit-lifecycle": "node scripts/check-junit-lifecycle.mjs",
+    "test:junit-workbench": "node scripts/check-junit-workbench.mjs",
+    "test:junit-freeze": "node scripts/freeze-junit-lifecycle.mjs",
+    "test:junit-study": "node scripts/check-lifecycle-study.mjs",
+    "test:junit-cache": "node scripts/check-cache-resolution.mjs",
+    "junit:setup": "node scripts/junit-libraries.mjs",
+    "test:junit-business": "node scripts/check-business-bindings.mjs && node scripts/check-business-junit.mjs",
+    "test:junit-ai": "node scripts/check-junit-ai.mjs",
     "demo:maven": "node scripts/check-maven.mjs",
     "test:surefire": "node scripts/check-surefire.mjs",
     "import:surefire": "node scripts/import-results.mjs",
@@ -78,6 +88,7 @@
     "contract": "node scripts/contract-cli.mjs",
     "test:contract": "node scripts/check-contract.mjs",
     "plan:trace": "node scripts/plan-trace.mjs",
+    "plan:code": "node scripts/test-code.mjs",
     "test:plan-format": "node scripts/check-plan-format.mjs",
     "test:spring": "node scripts/check-spring.mjs",
     "page": "node scripts/page-cli.mjs",
@@ -85,6 +96,7 @@
     "test:ai-archive": "node scripts/check-ai-archive.mjs",
     "test:page-flow": "node scripts/check-page-flow.mjs",
     "test:input-coverage": "node scripts/check-input-coverage.mjs",
+    "test:change-probes": "node scripts/check-change-probes.mjs",
     "report:plan": "node scripts/plan-report.mjs",
     "test:plan-report": "node scripts/check-plan-report.mjs",
     "report:business": "node scripts/study-report.mjs",
@@ -101,6 +113,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
+    "acorn": "8.15.0",
     "saxes": "6.0.0",
     "zod": "3.25.76",
     "zod-to-json-schema": "3.25.2"

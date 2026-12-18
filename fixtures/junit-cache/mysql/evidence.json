@@ -1,0 +1,4099 @@
+{
+  "analysis": {
+    "analysis": {
+      "analysisId": "18729c05bcc892bc30de3b417dfc1681bdc0fa12760e8652e0d02fa28bc7ca54",
+      "projectId": "mysql",
+      "module": "complete",
+      "baseSha": "2549d82237f755cf4ebbff1813873cc368bf88bc",
+      "targetSha": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+      "changes": [
+        {
+          "type": "com.example.accessingdatamysql.MainController",
+          "kind": "MODIFIED",
+          "before": {
+            "path": "complete/src/main/java/com/example/accessingdatamysql/MainController.java",
+            "startLine": 11,
+            "endLine": 36
+          },
+          "after": {
+            "path": "complete/src/main/java/com/example/accessingdatamysql/MainController.java",
+            "startLine": 11,
+            "endLine": 36
+          },
+          "methods": [
+            {
+              "signature": "addNewUser(String, String)",
+              "kind": "MODIFIED",
+              "before": {
+                "path": "complete/src/main/java/com/example/accessingdatamysql/MainController.java",
+                "startLine": 18,
+                "endLine": 29
+              },
+              "after": {
+                "path": "complete/src/main/java/com/example/accessingdatamysql/MainController.java",
+                "startLine": 18,
+                "endLine": 29
+              }
+            }
+          ]
+        }
+      ],
+      "serviceChanges": [],
+      "files": [
+        {
+          "kind": "MODIFY",
+          "oldPath": "complete/src/main/java/com/example/accessingdatamysql/MainController.java",
+          "newPath": "complete/src/main/java/com/example/accessingdatamysql/MainController.java"
+        }
+      ],
+      "unboundTypes": [
+        "com.example.accessingdatamysql.MainController"
+      ],
+      "diagnostics": {
+        "base": [
+          "Unresolved call complete/src/main/java/com/example/accessingdatamysql/AccessingDataMysqlApplication.java:10 run (UnsolvedSymbolException)",
+          "Unresolved call complete/src/main/java/com/example/accessingdatamysql/MainController.java:27 save (UnsolvedSymbolException)",
+          "Unresolved call complete/src/main/java/com/example/accessingdatamysql/MainController.java:34 findAll (UnsolvedSymbolException)",
+          "Unresolved type complete/src/main/java/com/example/accessingdatamysql/UserRepository.java:8 CrudRepository (UnsolvedSymbolException)"
+        ],
+        "target": [
+          "Unresolved call complete/src/main/java/com/example/accessingdatamysql/AccessingDataMysqlApplication.java:10 run (UnsolvedSymbolException)",
+          "Unresolved call complete/src/main/java/com/example/accessingdatamysql/MainController.java:27 save (UnsolvedSymbolException)",
+          "Unresolved call complete/src/main/java/com/example/accessingdatamysql/MainController.java:34 findAll (UnsolvedSymbolException)",
+          "Unresolved type complete/src/main/java/com/example/accessingdatamysql/UserRepository.java:8 CrudRepository (UnsolvedSymbolException)"
+        ],
+        "outsideJavaScope": []
+      },
+      "junitRecommendations": []
+    },
+    "initial": {
+      "planId": "d3aadff537531bc4dba9b914b32441aff1ac6c4cdbaf54864c62aa6438284e96",
+      "status": "DRAFT",
+      "analysisId": "18729c05bcc892bc30de3b417dfc1681bdc0fa12760e8652e0d02fa28bc7ca54",
+      "items": []
+    },
+    "entry": {
+      "type": "com.example.accessingdatamysql.MainController",
+      "signature": "addNewUser(String, String)",
+      "method": "addNewUser",
+      "returns": "String",
+      "mode": "SPRING",
+      "fields": [
+        {
+          "name": "name",
+          "type": "String"
+        },
+        {
+          "name": "email",
+          "type": "String"
+        }
+      ],
+      "dependencies": [
+        "com.example.accessingdatamysql.UserRepository"
+      ],
+      "path": "complete/src/main/java/com/example/accessingdatamysql/MainController.java",
+      "line": 18,
+      "calls": [
+        "setName",
+        "setEmail",
+        "save",
+        "length"
+      ],
+      "direct": true,
+      "callsChanged": false,
+      "reasons": [
+        {
+          "side": "BASE",
+          "seed": "com.example.accessingdatamysql.MainController",
+          "affectedType": "com.example.accessingdatamysql.MainController",
+          "distance": 0,
+          "path": [],
+          "depthLimited": false
+        },
+        {
+          "side": "TARGET",
+          "seed": "com.example.accessingdatamysql.MainController",
+          "affectedType": "com.example.accessingdatamysql.MainController",
+          "distance": 0,
+          "path": [],
+          "depthLimited": false
+        }
+      ],
+      "related": [],
+      "missing": [
+        "name 的有效字符串枚举",
+        "email 的有效字符串枚举",
+        "确认注入的实现类或替身"
+      ],
+      "spec": {
+        "module": "complete",
+        "type": "com.example.accessingdatamysql.MainController",
+        "method": "addNewUser",
+        "mode": "SPRING",
+        "fields": [
+          {
+            "name": "name",
+            "type": "String",
+            "values": []
+          },
+          {
+            "name": "email",
+            "type": "String",
+            "values": []
+          }
+        ],
+        "beans": [
+          "com.example.accessingdatamysql.UserRepository"
+        ],
+        "returns": "String",
+        "count": 6,
+        "concept": "",
+        "requirement": "",
+        "expected": ""
+      }
+    }
+  },
+  "continued": {
+    "caseId": "JG-a1561e82009df9f8e4cb683a27e205a66597bf4836120ec717b190cd71d536c0",
+    "version": 1,
+    "continued": true
+  },
+  "draft-compile": {
+    "originalPlan": "c5b95b92b07287590de1bdc1c62a8547867c339a7d6d558730cb4740ae64743e",
+    "initial": [
+      {
+        "sha": "2549d82237f755cf4ebbff1813873cc368bf88bc",
+        "compiled": false,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": false,
+            "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+          }
+        ],
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": [
+            "未解析版本 com.mysql:mysql-connector-j"
+          ]
+        }
+      },
+      {
+        "sha": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+        "compiled": false,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": false,
+            "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+          }
+        ],
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": [
+            "未解析版本 com.mysql:mysql-connector-j"
+          ]
+        }
+      }
+    ],
+    "compiled": true,
+    "repaired": true,
+    "imports": [
+      {
+        "name": "org.jspecify.annotations.Nullable",
+        "candidates": [
+          "org.jspecify:jspecify:1.0.0"
+        ]
+      }
+    ],
+    "adapters": [],
+    "recoveredJars": [
+      {
+        "gav": "org.jspecify:jspecify:1.0.0",
+        "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+      }
+    ],
+    "retry": [
+      {
+        "sha": "2549d82237f755cf4ebbff1813873cc368bf88bc",
+        "compiled": true,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": false,
+            "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+          },
+          {
+            "phase": "MAVEN",
+            "ok": true
+          }
+        ],
+        "build": {
+          "modules": [],
+          "jars": [
+            {
+              "gav": "org.jspecify:jspecify:1.0.0",
+              "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+            }
+          ],
+          "warnings": [
+            "未解析版本 com.mysql:mysql-connector-j"
+          ]
+        }
+      },
+      {
+        "sha": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+        "compiled": true,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": false,
+            "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+          },
+          {
+            "phase": "MAVEN",
+            "ok": true
+          }
+        ],
+        "build": {
+          "modules": [],
+          "jars": [
+            {
+              "gav": "org.jspecify:jspecify:1.0.0",
+              "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+            }
+          ],
+          "warnings": [
+            "未解析版本 com.mysql:mysql-connector-j"
+          ]
+        }
+      }
+    ],
+    "repairedPlan": "7fa518179259ed5fe18d35a940f65496962b2106fd4095d79891340076cf1f17",
+    "compilationId": "818d7df84271226bd0e8137d39c2875078c023c639f3bdaa60fdfe46a78894bb"
+  },
+  "draft-review": {
+    "planId": "7fa518179259ed5fe18d35a940f65496962b2106fd4095d79891340076cf1f17",
+    "version": 3,
+    "model": "deepseek-flash",
+    "promptHash": "950e9ac4c60ad84e594ebdfc4811deb0ea79d9e540bc9a2931d84142bfdab500",
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 356,
+          "completion_tokens": 526,
+          "total_tokens": 882
+        },
+        "requestHash": "950e9ac4c60ad84e594ebdfc4811deb0ea79d9e540bc9a2931d84142bfdab500",
+        "httpStatus": 200,
+        "durationMs": 3226,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "f34fc55fef79e8e57d66f76e80841d0248f7a2719fe76232478484a1f9aafebf",
+        "format": "junit-verify"
+      }
+    ],
+    "traceId": "252a896e11ad491389ebc69c5744c48a1949f856dc174862319188f00b29c19f",
+    "usage": {
+      "prompt_tokens": 356,
+      "completion_tokens": 526,
+      "total_tokens": 882
+    },
+    "profile": {
+      "source": "JUNIT_BUSINESS",
+      "spec": {
+        "type": "com.example.accessingdatamysql.MainController",
+        "method": "addNewUser",
+        "mode": "SPRING",
+        "module": "complete",
+        "fields": [
+          {
+            "name": "alias",
+            "type": "String",
+            "values": [
+              "Bo",
+              "Y",
+              "Alberta",
+              "Evan Yang",
+              "Leighton",
+              "Benedict",
+              "Charlotte",
+              "Riley",
+              "Quinn-Ann",
+              "Rina"
+            ]
+          },
+          {
+            "name": "contact",
+            "type": "String",
+            "values": [
+              "a@example.org",
+              "atlas.test@example.org",
+              "s+news@example.org"
+            ]
+          }
+        ],
+        "args": [
+          "alias",
+          "contact"
+        ],
+        "beans": [],
+        "mocks": [
+          {
+            "type": "com.example.accessingdatamysql.UserRepository",
+            "name": "userRepository",
+            "primary": true,
+            "stubs": []
+          }
+        ],
+        "returns": "String",
+        "requirement": "仓库写入正常返回时，所有域内有效请求都收到 Saved 回执",
+        "expected": "\"Saved\"",
+        "concept": "创建账户时提交昵称和有效联系邮箱，检查写入后的回执",
+        "count": 6
+      },
+      "path": "complete/src/main/java/com/example/accessingdatamysql/MainController.java",
+      "versions": [
+        {
+          "sha": "2549d82237f755cf4ebbff1813873cc368bf88bc",
+          "hash": "362de183e33bc3418ad600fff559b5b23868c54cd48c014aa28716351c67a57f",
+          "tree": "bba90a590100d891e3458039b6f3d4ca6338dc78",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": [
+              "未解析版本 com.mysql:mysql-connector-j"
+            ]
+          }
+        },
+        {
+          "sha": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+          "hash": "cc2a3f6d3a5794fe6dfb7de57317d684ad70fbae4093c067932eab3634b6866d",
+          "tree": "b776ea954de604526e3ea2a73b8e091aa69d28ac",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": [
+              "未解析版本 com.mysql:mysql-connector-j"
+            ]
+          }
+        }
+      ],
+      "sourceRoot": "complete/src/main/java/",
+      "binding": {
+        "parameters": [
+          "String",
+          "String"
+        ],
+        "bindings": {
+          "0": "slot0",
+          "1": "slot1"
+        },
+        "slots": [
+          "slot0",
+          "slot1"
+        ]
+      }
+    },
+    "plan": {
+      "objective": "验证创建账户时提交昵称与有效联系邮箱后写入回执的返回结果，覆盖昵称长度、连字符与空格等临界形式，以及邮箱本地部分的加号、点号和最短形式。",
+      "methods": [
+        {
+          "risk": "最短单字符昵称 Y 搭配最短邮箱，检查昵称长度下限与邮箱基本有效性的组合回执。",
+          "code": "@Test void test1() { assertEquals(EXPECTED, Subject.call(\"Y\", \"a@example.org\")); }",
+          "name": "test1",
+          "args": [
+            "Y",
+            "a@example.org"
+          ]
+        },
+        {
+          "risk": "两字符昵称 Bo 搭配含点号本地部分的邮箱，检查昵称短边界与合法点号的组合。",
+          "code": "@Test void test2() { assertEquals(EXPECTED, Subject.call(\"Bo\", \"atlas.test@example.org\")); }",
+          "name": "test2",
+          "args": [
+            "Bo",
+            "atlas.test@example.org"
+          ]
+        },
+        {
+          "risk": "含连字符昵称 Quinn-Ann 搭配含加号别名的邮箱，检查特殊字符在两侧字段中的兼容性。",
+          "code": "@Test void test3() { assertEquals(EXPECTED, Subject.call(\"Quinn-Ann\", \"s+news@example.org\")); }",
+          "name": "test3",
+          "args": [
+            "Quinn-Ann",
+            "s+news@example.org"
+          ]
+        },
+        {
+          "risk": "含空格昵称 Evan Yang 搭配标准邮箱，检查昵称中空格是否被原样接受并影响回执。",
+          "code": "@Test void test4() { assertEquals(EXPECTED, Subject.call(\"Evan Yang\", \"a@example.org\")); }",
+          "name": "test4",
+          "args": [
+            "Evan Yang",
+            "a@example.org"
+          ]
+        },
+        {
+          "risk": "较长昵称 Alberta 搭配点号邮箱，检查普通长昵称与合法邮箱的正常写入回执。",
+          "code": "@Test void test5() { assertEquals(EXPECTED, Subject.call(\"Alberta\", \"atlas.test@example.org\")); }",
+          "name": "test5",
+          "args": [
+            "Alberta",
+            "atlas.test@example.org"
+          ]
+        },
+        {
+          "risk": "昵称 Charlotte 搭配加号邮箱，检查十字符以内昵称与带标签邮箱别名的组合回执。",
+          "code": "@Test void test6() { assertEquals(EXPECTED, Subject.call(\"Charlotte\", \"s+news@example.org\")); }",
+          "name": "test6",
+          "args": [
+            "Charlotte",
+            "s+news@example.org"
+          ]
+        }
+      ]
+    },
+    "projectId": "mysql",
+    "analysisId": "18729c05bcc892bc30de3b417dfc1681bdc0fa12760e8652e0d02fa28bc7ca54",
+    "previewId": "040e9e5664113630b98f765442e83ea5e4f0b4ac751b8cc9df8109bfc472dd92",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "adapters": [],
+    "repairOf": "c5b95b92b07287590de1bdc1c62a8547867c339a7d6d558730cb4740ae64743e",
+    "recoveredJars": [
+      {
+        "gav": "org.jspecify:jspecify:1.0.0",
+        "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+      }
+    ],
+    "branches": {
+      "decisions": [
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 8,
+          "condition": "slot0.length() > 8",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "PREDICATE"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 8,
+          "condition": "(slot0.length()) == 7",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "BOUNDARY"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 8,
+          "condition": "(slot0.length()) == 8",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "BOUNDARY"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 8,
+          "condition": "(slot0.length()) == 9",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "BOUNDARY"
+        }
+      ],
+      "pairs": [],
+      "skipped": [],
+      "searched": 30,
+      "prior": 7,
+      "projected": 8,
+      "additions": [
+        {
+          "args": [
+            "Leighton",
+            "a@example.org"
+          ],
+          "gain": [
+            5
+          ]
+        }
+      ]
+    },
+    "cases": [
+      {
+        "name": "test1",
+        "risk": "最短单字符昵称 Y 搭配最短邮箱，检查昵称长度下限与邮箱基本有效性的组合回执。",
+        "args": [
+          "Y",
+          "a@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test2",
+        "risk": "两字符昵称 Bo 搭配含点号本地部分的邮箱，检查昵称短边界与合法点号的组合。",
+        "args": [
+          "Bo",
+          "atlas.test@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test3",
+        "risk": "含连字符昵称 Quinn-Ann 搭配含加号别名的邮箱，检查特殊字符在两侧字段中的兼容性。",
+        "args": [
+          "Quinn-Ann",
+          "s+news@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test4",
+        "risk": "含空格昵称 Evan Yang 搭配标准邮箱，检查昵称中空格是否被原样接受并影响回执。",
+        "args": [
+          "Evan Yang",
+          "a@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test5",
+        "risk": "较长昵称 Alberta 搭配点号邮箱，检查普通长昵称与合法邮箱的正常写入回执。",
+        "args": [
+          "Alberta",
+          "atlas.test@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test6",
+        "risk": "昵称 Charlotte 搭配加号邮箱，检查十字符以内昵称与带标签邮箱别名的组合回执。",
+        "args": [
+          "Charlotte",
+          "s+news@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      }
+    ],
+    "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void test1() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Y\", \"a@example.org\"));\n        }\n    }\n\n    @Test\n    void test2() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Bo\", \"atlas.test@example.org\"));\n        }\n    }\n\n    @Test\n    void test3() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Quinn-Ann\", \"s+news@example.org\"));\n        }\n    }\n\n    @Test\n    void test4() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Evan Yang\", \"a@example.org\"));\n        }\n    }\n\n    @Test\n    void test5() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Alberta\", \"atlas.test@example.org\"));\n        }\n    }\n\n    @Test\n    void test6() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Charlotte\", \"s+news@example.org\"));\n        }\n    }\n}\n",
+    "codeHash": "129512603bf4ce57ceec4eeca126a94b09541bac8d4d270a22c7a397095abdfb"
+  },
+  "draft-run": {
+    "runId": "39e01bd6279ca308e7a3fb0c5e3521db1920771bfcbe2cbb71088f9250ddd9c4",
+    "codeHash": "129512603bf4ce57ceec4eeca126a94b09541bac8d4d270a22c7a397095abdfb",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "base": {
+      "sha": "2549d82237f755cf4ebbff1813873cc368bf88bc",
+      "sourceCount": 4,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": false,
+          "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+        },
+        {
+          "phase": "MAVEN",
+          "ok": true
+        }
+      ],
+      "classHash": "d041014b6d2ae1acc2498ea492d422f6f4945371656efac72a999743c8a49dd1",
+      "compileMs": 2452,
+      "durationMs": 6153,
+      "coverage": [
+        {
+          "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+          "covered": 0,
+          "missed": 0,
+          "instructions": 17
+        }
+      ],
+      "coverageHash": "ea523eb642655052eb402bdcf33103d02e4bf2e222d0ffab26cb40ccae865e68",
+      "rounds": [
+        {
+          "started": 6,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "1c540bdfe9563aef61319c8a7beaf7541ee75580b10c49a8228c836639e831b5",
+          "xmlHash": "90029775aa46767ad1ebdb5f40cb2ab81398c06527d840267b605d6ca8c9a2ae",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#test1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test3()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test4()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test5()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test6()",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "started": 6,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "1c540bdfe9563aef61319c8a7beaf7541ee75580b10c49a8228c836639e831b5",
+          "xmlHash": "a9a1522611c49c811f4ee2e4be7c151300199c48d897780213f1393e532ddf83",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#test1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test3()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test4()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test5()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test6()",
+              "status": "PASS"
+            }
+          ]
+        }
+      ],
+      "stable": true
+    },
+    "target": {
+      "sha": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+      "sourceCount": 4,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": false,
+          "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+        },
+        {
+          "phase": "MAVEN",
+          "ok": true
+        }
+      ],
+      "classHash": "08f98cc8d293e019ac25ad9c4f431ba20727562fbf8059567684d47b460ccb7b",
+      "compileMs": 2429,
+      "durationMs": 6290,
+      "coverage": [
+        {
+          "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+          "covered": 2,
+          "missed": 0,
+          "instructions": 23
+        }
+      ],
+      "coverageHash": "cda305496172f8ab00da63f378d72696fa23a5b29908cda09b13eba69df7571b",
+      "rounds": [
+        {
+          "started": 6,
+          "failed": 3,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test3()]",
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test4()]",
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test6()]"
+          ],
+          "testSetHash": "1c540bdfe9563aef61319c8a7beaf7541ee75580b10c49a8228c836639e831b5",
+          "xmlHash": "b916b5f4d1a999344f60edd9d12700aa8124012a674036cfa296deafc19ecead",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#test1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test3()",
+              "status": "FAIL",
+              "error": "expected: <Saved> but was: <Rejected>"
+            },
+            {
+              "test": "GeneratedRegressionTest#test4()",
+              "status": "FAIL",
+              "error": "expected: <Saved> but was: <Rejected>"
+            },
+            {
+              "test": "GeneratedRegressionTest#test5()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test6()",
+              "status": "FAIL",
+              "error": "expected: <Saved> but was: <Rejected>"
+            }
+          ]
+        },
+        {
+          "started": 6,
+          "failed": 3,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test3()]",
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test4()]",
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test6()]"
+          ],
+          "testSetHash": "1c540bdfe9563aef61319c8a7beaf7541ee75580b10c49a8228c836639e831b5",
+          "xmlHash": "d01c9db61c3dbebd551225e627abe48dec749680a527d22770618c13e3a75563",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#test1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test3()",
+              "status": "FAIL",
+              "error": "expected: <Saved> but was: <Rejected>"
+            },
+            {
+              "test": "GeneratedRegressionTest#test4()",
+              "status": "FAIL",
+              "error": "expected: <Saved> but was: <Rejected>"
+            },
+            {
+              "test": "GeneratedRegressionTest#test5()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test6()",
+              "status": "FAIL",
+              "error": "expected: <Saved> but was: <Rejected>"
+            }
+          ]
+        }
+      ],
+      "stable": true
+    },
+    "outcomes": [
+      {
+        "name": "test1",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "test2",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "test3",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "FAIL",
+        "status": "REGRESSION",
+        "detail": "expected: <Saved> but was: <Rejected>"
+      },
+      {
+        "name": "test4",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "FAIL",
+        "status": "REGRESSION",
+        "detail": "expected: <Saved> but was: <Rejected>"
+      },
+      {
+        "name": "test5",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "test6",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "FAIL",
+        "status": "REGRESSION",
+        "detail": "expected: <Saved> but was: <Rejected>"
+      }
+    ]
+  },
+  "draft": {
+    "planId": "c5b95b92b07287590de1bdc1c62a8547867c339a7d6d558730cb4740ae64743e",
+    "version": 3,
+    "model": "deepseek-flash",
+    "promptHash": "950e9ac4c60ad84e594ebdfc4811deb0ea79d9e540bc9a2931d84142bfdab500",
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 356,
+          "completion_tokens": 526,
+          "total_tokens": 882
+        },
+        "requestHash": "950e9ac4c60ad84e594ebdfc4811deb0ea79d9e540bc9a2931d84142bfdab500",
+        "httpStatus": 200,
+        "durationMs": 3226,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "f34fc55fef79e8e57d66f76e80841d0248f7a2719fe76232478484a1f9aafebf",
+        "format": "junit-verify"
+      }
+    ],
+    "traceId": "252a896e11ad491389ebc69c5744c48a1949f856dc174862319188f00b29c19f",
+    "usage": {
+      "prompt_tokens": 356,
+      "completion_tokens": 526,
+      "total_tokens": 882
+    },
+    "profile": {
+      "source": "JUNIT_BUSINESS",
+      "spec": {
+        "type": "com.example.accessingdatamysql.MainController",
+        "method": "addNewUser",
+        "mode": "SPRING",
+        "module": "complete",
+        "fields": [
+          {
+            "name": "alias",
+            "type": "String",
+            "values": [
+              "Bo",
+              "Y",
+              "Alberta",
+              "Evan Yang",
+              "Leighton",
+              "Benedict",
+              "Charlotte",
+              "Riley",
+              "Quinn-Ann",
+              "Rina"
+            ]
+          },
+          {
+            "name": "contact",
+            "type": "String",
+            "values": [
+              "a@example.org",
+              "atlas.test@example.org",
+              "s+news@example.org"
+            ]
+          }
+        ],
+        "args": [
+          "alias",
+          "contact"
+        ],
+        "beans": [],
+        "mocks": [
+          {
+            "type": "com.example.accessingdatamysql.UserRepository",
+            "name": "userRepository",
+            "primary": true,
+            "stubs": []
+          }
+        ],
+        "returns": "String",
+        "requirement": "仓库写入正常返回时，所有域内有效请求都收到 Saved 回执",
+        "expected": "\"Saved\"",
+        "concept": "创建账户时提交昵称和有效联系邮箱，检查写入后的回执",
+        "count": 6
+      },
+      "path": "complete/src/main/java/com/example/accessingdatamysql/MainController.java",
+      "versions": [
+        {
+          "sha": "2549d82237f755cf4ebbff1813873cc368bf88bc",
+          "hash": "362de183e33bc3418ad600fff559b5b23868c54cd48c014aa28716351c67a57f",
+          "tree": "bba90a590100d891e3458039b6f3d4ca6338dc78",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": [
+              "未解析版本 com.mysql:mysql-connector-j"
+            ]
+          }
+        },
+        {
+          "sha": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+          "hash": "cc2a3f6d3a5794fe6dfb7de57317d684ad70fbae4093c067932eab3634b6866d",
+          "tree": "b776ea954de604526e3ea2a73b8e091aa69d28ac",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": [
+              "未解析版本 com.mysql:mysql-connector-j"
+            ]
+          }
+        }
+      ],
+      "sourceRoot": "complete/src/main/java/",
+      "binding": {
+        "parameters": [
+          "String",
+          "String"
+        ],
+        "bindings": {
+          "0": "slot0",
+          "1": "slot1"
+        },
+        "slots": [
+          "slot0",
+          "slot1"
+        ]
+      }
+    },
+    "plan": {
+      "objective": "验证创建账户时提交昵称与有效联系邮箱后写入回执的返回结果，覆盖昵称长度、连字符与空格等临界形式，以及邮箱本地部分的加号、点号和最短形式。",
+      "methods": [
+        {
+          "risk": "最短单字符昵称 Y 搭配最短邮箱，检查昵称长度下限与邮箱基本有效性的组合回执。",
+          "code": "@Test void test1() { assertEquals(EXPECTED, Subject.call(\"Y\", \"a@example.org\")); }",
+          "name": "test1",
+          "args": [
+            "Y",
+            "a@example.org"
+          ]
+        },
+        {
+          "risk": "两字符昵称 Bo 搭配含点号本地部分的邮箱，检查昵称短边界与合法点号的组合。",
+          "code": "@Test void test2() { assertEquals(EXPECTED, Subject.call(\"Bo\", \"atlas.test@example.org\")); }",
+          "name": "test2",
+          "args": [
+            "Bo",
+            "atlas.test@example.org"
+          ]
+        },
+        {
+          "risk": "含连字符昵称 Quinn-Ann 搭配含加号别名的邮箱，检查特殊字符在两侧字段中的兼容性。",
+          "code": "@Test void test3() { assertEquals(EXPECTED, Subject.call(\"Quinn-Ann\", \"s+news@example.org\")); }",
+          "name": "test3",
+          "args": [
+            "Quinn-Ann",
+            "s+news@example.org"
+          ]
+        },
+        {
+          "risk": "含空格昵称 Evan Yang 搭配标准邮箱，检查昵称中空格是否被原样接受并影响回执。",
+          "code": "@Test void test4() { assertEquals(EXPECTED, Subject.call(\"Evan Yang\", \"a@example.org\")); }",
+          "name": "test4",
+          "args": [
+            "Evan Yang",
+            "a@example.org"
+          ]
+        },
+        {
+          "risk": "较长昵称 Alberta 搭配点号邮箱，检查普通长昵称与合法邮箱的正常写入回执。",
+          "code": "@Test void test5() { assertEquals(EXPECTED, Subject.call(\"Alberta\", \"atlas.test@example.org\")); }",
+          "name": "test5",
+          "args": [
+            "Alberta",
+            "atlas.test@example.org"
+          ]
+        },
+        {
+          "risk": "昵称 Charlotte 搭配加号邮箱，检查十字符以内昵称与带标签邮箱别名的组合回执。",
+          "code": "@Test void test6() { assertEquals(EXPECTED, Subject.call(\"Charlotte\", \"s+news@example.org\")); }",
+          "name": "test6",
+          "args": [
+            "Charlotte",
+            "s+news@example.org"
+          ]
+        }
+      ]
+    },
+    "projectId": "mysql",
+    "analysisId": "18729c05bcc892bc30de3b417dfc1681bdc0fa12760e8652e0d02fa28bc7ca54",
+    "previewId": "040e9e5664113630b98f765442e83ea5e4f0b4ac751b8cc9df8109bfc472dd92",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "branches": {
+      "decisions": [
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 8,
+          "condition": "slot0.length() > 8",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "PREDICATE"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 8,
+          "condition": "(slot0.length()) == 7",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "BOUNDARY"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 8,
+          "condition": "(slot0.length()) == 8",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "BOUNDARY"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 8,
+          "condition": "(slot0.length()) == 9",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "BOUNDARY"
+        }
+      ],
+      "pairs": [],
+      "skipped": [],
+      "searched": 30,
+      "prior": 7,
+      "projected": 8,
+      "additions": [
+        {
+          "args": [
+            "Leighton",
+            "a@example.org"
+          ],
+          "gain": [
+            5
+          ]
+        }
+      ]
+    },
+    "cases": [
+      {
+        "name": "test1",
+        "risk": "最短单字符昵称 Y 搭配最短邮箱，检查昵称长度下限与邮箱基本有效性的组合回执。",
+        "args": [
+          "Y",
+          "a@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test2",
+        "risk": "两字符昵称 Bo 搭配含点号本地部分的邮箱，检查昵称短边界与合法点号的组合。",
+        "args": [
+          "Bo",
+          "atlas.test@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test3",
+        "risk": "含连字符昵称 Quinn-Ann 搭配含加号别名的邮箱，检查特殊字符在两侧字段中的兼容性。",
+        "args": [
+          "Quinn-Ann",
+          "s+news@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test4",
+        "risk": "含空格昵称 Evan Yang 搭配标准邮箱，检查昵称中空格是否被原样接受并影响回执。",
+        "args": [
+          "Evan Yang",
+          "a@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test5",
+        "risk": "较长昵称 Alberta 搭配点号邮箱，检查普通长昵称与合法邮箱的正常写入回执。",
+        "args": [
+          "Alberta",
+          "atlas.test@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test6",
+        "risk": "昵称 Charlotte 搭配加号邮箱，检查十字符以内昵称与带标签邮箱别名的组合回执。",
+        "args": [
+          "Charlotte",
+          "s+news@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      }
+    ],
+    "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void test1() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Y\", \"a@example.org\"));\n        }\n    }\n\n    @Test\n    void test2() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Bo\", \"atlas.test@example.org\"));\n        }\n    }\n\n    @Test\n    void test3() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Quinn-Ann\", \"s+news@example.org\"));\n        }\n    }\n\n    @Test\n    void test4() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Evan Yang\", \"a@example.org\"));\n        }\n    }\n\n    @Test\n    void test5() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Alberta\", \"atlas.test@example.org\"));\n        }\n    }\n\n    @Test\n    void test6() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Charlotte\", \"s+news@example.org\"));\n        }\n    }\n}\n",
+    "codeHash": "129512603bf4ce57ceec4eeca126a94b09541bac8d4d270a22c7a397095abdfb"
+  },
+  "enrollment": {
+    "caseId": "JG-a1561e82009df9f8e4cb683a27e205a66597bf4836120ec717b190cd71d536c0",
+    "version": 1,
+    "duplicate": false,
+    "statuses": [
+      "PASS",
+      "PASS",
+      "REGRESSION",
+      "REGRESSION",
+      "PASS",
+      "REGRESSION",
+      "PASS"
+    ]
+  },
+  "next": {
+    "planId": "cd389b07acf48e2c331232cfcf3cfce5acae2e970d67accddd5cc2b998818924",
+    "version": 3,
+    "projectId": "mysql",
+    "model": "deepseek-flash",
+    "plan": {
+      "objective": "验证创建账户时提交昵称与有效联系邮箱后写入回执的返回结果，覆盖昵称长度、连字符与空格等临界形式，以及邮箱本地部分的加号、点号和最短形式。",
+      "methods": [
+        {
+          "risk": "最短单字符昵称 Y 搭配最短邮箱，检查昵称长度下限与邮箱基本有效性的组合回执。",
+          "code": "@Test void test1() { assertEquals(EXPECTED, Subject.call(\"Y\", \"a@example.org\")); }",
+          "name": "test1",
+          "args": [
+            "Y",
+            "a@example.org"
+          ]
+        },
+        {
+          "risk": "两字符昵称 Bo 搭配含点号本地部分的邮箱，检查昵称短边界与合法点号的组合。",
+          "code": "@Test void test2() { assertEquals(EXPECTED, Subject.call(\"Bo\", \"atlas.test@example.org\")); }",
+          "name": "test2",
+          "args": [
+            "Bo",
+            "atlas.test@example.org"
+          ]
+        },
+        {
+          "risk": "含连字符昵称 Quinn-Ann 搭配含加号别名的邮箱，检查特殊字符在两侧字段中的兼容性。",
+          "code": "@Test void test3() { assertEquals(EXPECTED, Subject.call(\"Quinn-Ann\", \"s+news@example.org\")); }",
+          "name": "test3",
+          "args": [
+            "Quinn-Ann",
+            "s+news@example.org"
+          ]
+        },
+        {
+          "risk": "含空格昵称 Evan Yang 搭配标准邮箱，检查昵称中空格是否被原样接受并影响回执。",
+          "code": "@Test void test4() { assertEquals(EXPECTED, Subject.call(\"Evan Yang\", \"a@example.org\")); }",
+          "name": "test4",
+          "args": [
+            "Evan Yang",
+            "a@example.org"
+          ]
+        },
+        {
+          "risk": "较长昵称 Alberta 搭配点号邮箱，检查普通长昵称与合法邮箱的正常写入回执。",
+          "code": "@Test void test5() { assertEquals(EXPECTED, Subject.call(\"Alberta\", \"atlas.test@example.org\")); }",
+          "name": "test5",
+          "args": [
+            "Alberta",
+            "atlas.test@example.org"
+          ]
+        },
+        {
+          "risk": "昵称 Charlotte 搭配加号邮箱，检查十字符以内昵称与带标签邮箱别名的组合回执。",
+          "code": "@Test void test6() { assertEquals(EXPECTED, Subject.call(\"Charlotte\", \"s+news@example.org\")); }",
+          "name": "test6",
+          "args": [
+            "Charlotte",
+            "s+news@example.org"
+          ]
+        }
+      ]
+    },
+    "adapters": [],
+    "profile": {
+      "source": "JUNIT_BUSINESS",
+      "spec": {
+        "type": "com.example.accessingdatamysql.MainController",
+        "method": "addNewUser",
+        "mode": "SPRING",
+        "module": "complete",
+        "fields": [
+          {
+            "name": "alias",
+            "type": "String",
+            "values": [
+              "Bo",
+              "Y",
+              "Alberta",
+              "Evan Yang",
+              "Leighton",
+              "Benedict",
+              "Charlotte",
+              "Riley",
+              "Quinn-Ann",
+              "Rina"
+            ]
+          },
+          {
+            "name": "contact",
+            "type": "String",
+            "values": [
+              "a@example.org",
+              "atlas.test@example.org",
+              "s+news@example.org"
+            ]
+          }
+        ],
+        "args": [
+          "alias",
+          "contact"
+        ],
+        "beans": [],
+        "mocks": [
+          {
+            "type": "com.example.accessingdatamysql.UserRepository",
+            "name": "userRepository",
+            "primary": true,
+            "stubs": []
+          }
+        ],
+        "returns": "String",
+        "requirement": "仓库写入正常返回时，所有域内有效请求都收到 Saved 回执",
+        "expected": "\"Saved\"",
+        "concept": "创建账户时提交昵称和有效联系邮箱，检查写入后的回执",
+        "count": 6
+      },
+      "path": "complete/src/main/java/com/example/accessingdatamysql/MainController.java",
+      "versions": [
+        {
+          "sha": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+          "hash": "cc2a3f6d3a5794fe6dfb7de57317d684ad70fbae4093c067932eab3634b6866d",
+          "tree": "b776ea954de604526e3ea2a73b8e091aa69d28ac",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": [
+              "未解析版本 com.mysql:mysql-connector-j"
+            ]
+          }
+        },
+        {
+          "sha": "42e289a63dffe29ab0a3606c4605468de58ada37",
+          "hash": "362de183e33bc3418ad600fff559b5b23868c54cd48c014aa28716351c67a57f",
+          "tree": "bba90a590100d891e3458039b6f3d4ca6338dc78",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": [
+              "未解析版本 com.mysql:mysql-connector-j"
+            ]
+          }
+        }
+      ],
+      "sourceRoot": "complete/src/main/java/",
+      "binding": {
+        "parameters": [
+          "String",
+          "String"
+        ],
+        "bindings": {
+          "0": "slot0",
+          "1": "slot1"
+        },
+        "slots": [
+          "slot0",
+          "slot1"
+        ]
+      }
+    },
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "recoveredJars": [
+      {
+        "gav": "org.jspecify:jspecify:1.0.0",
+        "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+      }
+    ],
+    "previewId": "6d1c5c7c7aabd726c75d0632fe7c05052e3d4417ad6cb99245c06c91643f7b9b",
+    "reuse": {
+      "planId": "a0678ccbea57a335638f967a87942cb452fffd8d16cc429086f3ad76fefb3b0f",
+      "runId": "22b11caf2769cf458513f9a218a534dfef80fef9008f3674c9b75d1854196359"
+    },
+    "branches": {
+      "decisions": [
+        {
+          "side": "BASE",
+          "changed": true,
+          "line": 8,
+          "condition": "slot0.length() > 8",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "PREDICATE"
+        },
+        {
+          "side": "BASE",
+          "changed": true,
+          "line": 8,
+          "condition": "(slot0.length()) == 7",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "BOUNDARY"
+        },
+        {
+          "side": "BASE",
+          "changed": true,
+          "line": 8,
+          "condition": "(slot0.length()) == 8",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "BOUNDARY"
+        },
+        {
+          "side": "BASE",
+          "changed": true,
+          "line": 8,
+          "condition": "(slot0.length()) == 9",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "BOUNDARY"
+        }
+      ],
+      "pairs": [],
+      "skipped": [],
+      "searched": 30,
+      "prior": 7,
+      "projected": 8,
+      "additions": [
+        {
+          "args": [
+            "Leighton",
+            "a@example.org"
+          ],
+          "gain": [
+            5
+          ]
+        }
+      ]
+    },
+    "cases": [
+      {
+        "name": "test1",
+        "risk": "最短单字符昵称 Y 搭配最短邮箱，检查昵称长度下限与邮箱基本有效性的组合回执。",
+        "args": [
+          "Y",
+          "a@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test2",
+        "risk": "两字符昵称 Bo 搭配含点号本地部分的邮箱，检查昵称短边界与合法点号的组合。",
+        "args": [
+          "Bo",
+          "atlas.test@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test3",
+        "risk": "含连字符昵称 Quinn-Ann 搭配含加号别名的邮箱，检查特殊字符在两侧字段中的兼容性。",
+        "args": [
+          "Quinn-Ann",
+          "s+news@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test4",
+        "risk": "含空格昵称 Evan Yang 搭配标准邮箱，检查昵称中空格是否被原样接受并影响回执。",
+        "args": [
+          "Evan Yang",
+          "a@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test5",
+        "risk": "较长昵称 Alberta 搭配点号邮箱，检查普通长昵称与合法邮箱的正常写入回执。",
+        "args": [
+          "Alberta",
+          "atlas.test@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test6",
+        "risk": "昵称 Charlotte 搭配加号邮箱，检查十字符以内昵称与带标签邮箱别名的组合回执。",
+        "args": [
+          "Charlotte",
+          "s+news@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "branch1",
+        "args": [
+          "Leighton",
+          "a@example.org"
+        ],
+        "source": "BRANCH",
+        "risk": "静态条件补测",
+        "gain": [
+          5
+        ],
+        "expected": "Saved"
+      }
+    ],
+    "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void test1() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Y\", \"a@example.org\"));\n        }\n    }\n\n    @Test\n    void test2() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Bo\", \"atlas.test@example.org\"));\n        }\n    }\n\n    @Test\n    void test3() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Quinn-Ann\", \"s+news@example.org\"));\n        }\n    }\n\n    @Test\n    void test4() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Evan Yang\", \"a@example.org\"));\n        }\n    }\n\n    @Test\n    void test5() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Alberta\", \"atlas.test@example.org\"));\n        }\n    }\n\n    @Test\n    void test6() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Charlotte\", \"s+news@example.org\"));\n        }\n    }\n\n    @Test\n    void branch1() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Leighton\", \"a@example.org\"));\n        }\n    }\n}\n",
+    "codeHash": "d8ab0d010e96f2039b93254bab4667aaf0713821ae1e45b15bcfb72cd29ea49e"
+  },
+  "protocol": {
+    "time": "2026-12-17T08:55:45.349Z",
+    "freezeId": "9e7ada2c7a09a1c626647b3f70ab8cd8c2fb7a9882748c866542abcc6173b1cb",
+    "sample": {
+      "url": "https://github.com/spring-guides/gs-accessing-data-mysql",
+      "commit": "030388341cf1ec0b1b21fde15801f9d26fb27748",
+      "module": "complete",
+      "api": "https://spring.io/guides/gs/accessing-data-mysql/",
+      "before": "return \"Saved\";",
+      "after": "return name.length() > 8 ? \"Rejected\" : \"Saved\";",
+      "spec": {
+        "type": "com.example.accessingdatamysql.MainController",
+        "method": "addNewUser",
+        "mode": "SPRING",
+        "fields": [
+          {
+            "name": "alias",
+            "type": "String",
+            "values": [
+              "Bo",
+              "Y",
+              "Alberta",
+              "Evan Yang",
+              "Leighton",
+              "Benedict",
+              "Charlotte",
+              "Riley",
+              "Quinn-Ann",
+              "Rina"
+            ]
+          },
+          {
+            "name": "contact",
+            "type": "String",
+            "values": [
+              "a@example.org",
+              "atlas.test@example.org",
+              "s+news@example.org"
+            ]
+          }
+        ],
+        "mocks": [
+          {
+            "type": "com.example.accessingdatamysql.UserRepository",
+            "name": "userRepository",
+            "stubs": []
+          }
+        ],
+        "returns": "String",
+        "concept": "创建账户时提交昵称和有效联系邮箱，检查写入后的回执",
+        "requirement": "仓库写入正常返回时，所有域内有效请求都收到 Saved 回执",
+        "expected": "\"Saved\"",
+        "count": 6
+      }
+    },
+    "path": "complete/src/main/java/com/example/accessingdatamysql/MainController.java",
+    "tree": "e1d8cd5ee50f2036579b32a6f302a895eeecffff",
+    "mutated": "14b730e88fcc38309a90f69d89c4f745d2c339ea",
+    "fixed": "42e289a63dffe29ab0a3606c4605468de58ada37",
+    "input": {
+      "projectId": "mysql",
+      "base": "2549d82237f755cf4ebbff1813873cc368bf88bc",
+      "target": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+      "spec": {
+        "type": "com.example.accessingdatamysql.MainController",
+        "method": "addNewUser",
+        "mode": "SPRING",
+        "fields": [
+          {
+            "name": "alias",
+            "type": "String",
+            "values": [
+              "Bo",
+              "Y",
+              "Alberta",
+              "Evan Yang",
+              "Leighton",
+              "Benedict",
+              "Charlotte",
+              "Riley",
+              "Quinn-Ann",
+              "Rina"
+            ]
+          },
+          {
+            "name": "contact",
+            "type": "String",
+            "values": [
+              "a@example.org",
+              "atlas.test@example.org",
+              "s+news@example.org"
+            ]
+          }
+        ],
+        "mocks": [
+          {
+            "type": "com.example.accessingdatamysql.UserRepository",
+            "name": "userRepository",
+            "stubs": []
+          }
+        ],
+        "returns": "String",
+        "concept": "创建账户时提交昵称和有效联系邮箱，检查写入后的回执",
+        "requirement": "仓库写入正常返回时，所有域内有效请求都收到 Saved 回执",
+        "expected": "\"Saved\"",
+        "count": 6,
+        "module": "complete"
+      }
+    },
+    "priorFreeze": "640528a676c8220439169f73a9dd1f2f1258fe8964d9ffd3d0f5fc783f55bee2"
+  },
+  "recommended": {
+    "analysis": {
+      "analysisId": "d28840c9f261f50b8aeff20715ea06e86e72f4e6588e8b1bcd9b2b7f919dd809",
+      "projectId": "mysql",
+      "module": "complete",
+      "baseSha": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+      "targetSha": "42e289a63dffe29ab0a3606c4605468de58ada37",
+      "changes": [
+        {
+          "type": "com.example.accessingdatamysql.MainController",
+          "kind": "MODIFIED",
+          "before": {
+            "path": "complete/src/main/java/com/example/accessingdatamysql/MainController.java",
+            "startLine": 11,
+            "endLine": 36
+          },
+          "after": {
+            "path": "complete/src/main/java/com/example/accessingdatamysql/MainController.java",
+            "startLine": 11,
+            "endLine": 36
+          },
+          "methods": [
+            {
+              "signature": "addNewUser(String, String)",
+              "kind": "MODIFIED",
+              "before": {
+                "path": "complete/src/main/java/com/example/accessingdatamysql/MainController.java",
+                "startLine": 18,
+                "endLine": 29
+              },
+              "after": {
+                "path": "complete/src/main/java/com/example/accessingdatamysql/MainController.java",
+                "startLine": 18,
+                "endLine": 29
+              }
+            }
+          ]
+        }
+      ],
+      "serviceChanges": [],
+      "files": [
+        {
+          "kind": "MODIFY",
+          "oldPath": "complete/src/main/java/com/example/accessingdatamysql/MainController.java",
+          "newPath": "complete/src/main/java/com/example/accessingdatamysql/MainController.java"
+        }
+      ],
+      "unboundTypes": [],
+      "diagnostics": {
+        "base": [
+          "Unresolved call complete/src/main/java/com/example/accessingdatamysql/AccessingDataMysqlApplication.java:10 run (UnsolvedSymbolException)",
+          "Unresolved call complete/src/main/java/com/example/accessingdatamysql/MainController.java:27 save (UnsolvedSymbolException)",
+          "Unresolved call complete/src/main/java/com/example/accessingdatamysql/MainController.java:34 findAll (UnsolvedSymbolException)",
+          "Unresolved type complete/src/main/java/com/example/accessingdatamysql/UserRepository.java:8 CrudRepository (UnsolvedSymbolException)"
+        ],
+        "target": [
+          "Unresolved call complete/src/main/java/com/example/accessingdatamysql/AccessingDataMysqlApplication.java:10 run (UnsolvedSymbolException)",
+          "Unresolved call complete/src/main/java/com/example/accessingdatamysql/MainController.java:27 save (UnsolvedSymbolException)",
+          "Unresolved call complete/src/main/java/com/example/accessingdatamysql/MainController.java:34 findAll (UnsolvedSymbolException)",
+          "Unresolved type complete/src/main/java/com/example/accessingdatamysql/UserRepository.java:8 CrudRepository (UnsolvedSymbolException)"
+        ],
+        "outsideJavaScope": []
+      },
+      "junitRecommendations": [
+        {
+          "caseId": "JG-a1561e82009df9f8e4cb683a27e205a66597bf4836120ec717b190cd71d536c0",
+          "title": "JUnit · com.example.accessingdatamysql.MainController.addNewUser · 7 条 · 仓库写入正常返回时，所有域内有效请求都收到 Saved 回执",
+          "reasons": [
+            {
+              "side": "BASE",
+              "seed": "com.example.accessingdatamysql.MainController",
+              "affectedType": "com.example.accessingdatamysql.MainController",
+              "distance": 0,
+              "path": [],
+              "depthLimited": false
+            },
+            {
+              "side": "TARGET",
+              "seed": "com.example.accessingdatamysql.MainController",
+              "affectedType": "com.example.accessingdatamysql.MainController",
+              "distance": 0,
+              "path": [],
+              "depthLimited": false
+            }
+          ],
+          "methodPaths": [],
+          "available": true,
+          "planId": "a0678ccbea57a335638f967a87942cb452fffd8d16cc429086f3ad76fefb3b0f",
+          "runId": "22b11caf2769cf458513f9a218a534dfef80fef9008f3674c9b75d1854196359",
+          "coverage": [
+            {
+              "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+              "covered": 2,
+              "missed": 0,
+              "instructions": 23
+            }
+          ],
+          "method": "addNewUser",
+          "type": "com.example.accessingdatamysql.MainController",
+          "count": 7,
+          "confirmedRegression": true
+        }
+      ]
+    },
+    "draft": {
+      "planId": "5be7ed4c18d4dcf4e236b2e0d56cb0c0da6fe2717ba9aae212cf313d285468ab",
+      "status": "DRAFT",
+      "analysisId": "d28840c9f261f50b8aeff20715ea06e86e72f4e6588e8b1bcd9b2b7f919dd809",
+      "items": [
+        {
+          "caseId": "JG-a1561e82009df9f8e4cb683a27e205a66597bf4836120ec717b190cd71d536c0",
+          "title": "JUnit · com.example.accessingdatamysql.MainController.addNewUser · 7 条 · 仓库写入正常返回时，所有域内有效请求都收到 Saved 回执",
+          "revision": 1,
+          "types": [
+            "com.example.accessingdatamysql.MainController",
+            "com.example.accessingdatamysql.UserRepository"
+          ],
+          "recommended": true,
+          "selected": true,
+          "reasons": [
+            {
+              "side": "BASE",
+              "seed": "com.example.accessingdatamysql.MainController",
+              "affectedType": "com.example.accessingdatamysql.MainController",
+              "distance": 0,
+              "path": [],
+              "depthLimited": false
+            },
+            {
+              "side": "TARGET",
+              "seed": "com.example.accessingdatamysql.MainController",
+              "affectedType": "com.example.accessingdatamysql.MainController",
+              "distance": 0,
+              "path": [],
+              "depthLimited": false
+            }
+          ],
+          "methodPaths": []
+        }
+      ]
+    },
+    "rec": {
+      "caseId": "JG-a1561e82009df9f8e4cb683a27e205a66597bf4836120ec717b190cd71d536c0",
+      "title": "JUnit · com.example.accessingdatamysql.MainController.addNewUser · 7 条 · 仓库写入正常返回时，所有域内有效请求都收到 Saved 回执",
+      "reasons": [
+        {
+          "side": "BASE",
+          "seed": "com.example.accessingdatamysql.MainController",
+          "affectedType": "com.example.accessingdatamysql.MainController",
+          "distance": 0,
+          "path": [],
+          "depthLimited": false
+        },
+        {
+          "side": "TARGET",
+          "seed": "com.example.accessingdatamysql.MainController",
+          "affectedType": "com.example.accessingdatamysql.MainController",
+          "distance": 0,
+          "path": [],
+          "depthLimited": false
+        }
+      ],
+      "methodPaths": [],
+      "available": true,
+      "planId": "a0678ccbea57a335638f967a87942cb452fffd8d16cc429086f3ad76fefb3b0f",
+      "runId": "22b11caf2769cf458513f9a218a534dfef80fef9008f3674c9b75d1854196359",
+      "coverage": [
+        {
+          "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+          "covered": 2,
+          "missed": 0,
+          "instructions": 23
+        }
+      ],
+      "method": "addNewUser",
+      "type": "com.example.accessingdatamysql.MainController",
+      "count": 7,
+      "confirmedRegression": true
+    }
+  },
+  "replay": {
+    "runId": "c5968220408e124e0d7e0388492de1c5847156020a5fa4ecfbbc8aa2ed5efdd8",
+    "codeHash": "d8ab0d010e96f2039b93254bab4667aaf0713821ae1e45b15bcfb72cd29ea49e",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "base": {
+      "sha": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+      "sourceCount": 4,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": false,
+          "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+        },
+        {
+          "phase": "MAVEN",
+          "ok": true
+        }
+      ],
+      "classHash": "08f98cc8d293e019ac25ad9c4f431ba20727562fbf8059567684d47b460ccb7b",
+      "compileMs": 2547,
+      "durationMs": 6544,
+      "coverage": [
+        {
+          "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+          "covered": 2,
+          "missed": 0,
+          "instructions": 23
+        }
+      ],
+      "coverageHash": "0063aeb640475f1d1688f7c1c7c5f3ddd1f44415acb2acb11773f702b144d386",
+      "rounds": [
+        {
+          "started": 7,
+          "failed": 3,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test3()]",
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test4()]",
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test6()]"
+          ],
+          "testSetHash": "fa8040f58ae4721b7c6429f83a68b1a3d33d85ac0aaa13db92f958ab700e7630",
+          "xmlHash": "bbe608d36c9bd194ce6b3ac4c9b176b0457431ff24107ce4f8ef7885737b3516",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#branch1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test3()",
+              "status": "FAIL",
+              "error": "expected: <Saved> but was: <Rejected>"
+            },
+            {
+              "test": "GeneratedRegressionTest#test4()",
+              "status": "FAIL",
+              "error": "expected: <Saved> but was: <Rejected>"
+            },
+            {
+              "test": "GeneratedRegressionTest#test5()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test6()",
+              "status": "FAIL",
+              "error": "expected: <Saved> but was: <Rejected>"
+            }
+          ]
+        },
+        {
+          "started": 7,
+          "failed": 3,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test3()]",
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test4()]",
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test6()]"
+          ],
+          "testSetHash": "fa8040f58ae4721b7c6429f83a68b1a3d33d85ac0aaa13db92f958ab700e7630",
+          "xmlHash": "7662f4bd126ad687e743a63075fec91a1914fdcfafa446d8eeb407ff540b6667",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#branch1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test3()",
+              "status": "FAIL",
+              "error": "expected: <Saved> but was: <Rejected>"
+            },
+            {
+              "test": "GeneratedRegressionTest#test4()",
+              "status": "FAIL",
+              "error": "expected: <Saved> but was: <Rejected>"
+            },
+            {
+              "test": "GeneratedRegressionTest#test5()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test6()",
+              "status": "FAIL",
+              "error": "expected: <Saved> but was: <Rejected>"
+            }
+          ]
+        }
+      ],
+      "stable": true
+    },
+    "target": {
+      "sha": "42e289a63dffe29ab0a3606c4605468de58ada37",
+      "sourceCount": 4,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": false,
+          "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+        },
+        {
+          "phase": "MAVEN",
+          "ok": true
+        }
+      ],
+      "classHash": "d041014b6d2ae1acc2498ea492d422f6f4945371656efac72a999743c8a49dd1",
+      "compileMs": 2696,
+      "durationMs": 7164,
+      "coverage": [
+        {
+          "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+          "covered": 0,
+          "missed": 0,
+          "instructions": 17
+        }
+      ],
+      "coverageHash": "6d8b210eb37f10bce47b2f8ee76b563b4ef049e4b069a53f5d8f492fb9c48a35",
+      "rounds": [
+        {
+          "started": 7,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "fa8040f58ae4721b7c6429f83a68b1a3d33d85ac0aaa13db92f958ab700e7630",
+          "xmlHash": "7fa1e9d43acea89c2c7a9972fd2dd3936a7e57e0c5555cac88cba273db2a1e81",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#branch1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test3()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test4()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test5()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test6()",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "started": 7,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "fa8040f58ae4721b7c6429f83a68b1a3d33d85ac0aaa13db92f958ab700e7630",
+          "xmlHash": "f6a966b0cb1001b62401391f14973d47171d3518a8d8ef66b0171eafc1fa6a1f",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#branch1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test3()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test4()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test5()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test6()",
+              "status": "PASS"
+            }
+          ]
+        }
+      ],
+      "stable": true
+    },
+    "outcomes": [
+      {
+        "name": "test1",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "test2",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "test3",
+        "source": "MODEL",
+        "before": "FAIL",
+        "after": "PASS",
+        "status": "RECOVERED",
+        "detail": "expected: <Saved> but was: <Rejected>"
+      },
+      {
+        "name": "test4",
+        "source": "MODEL",
+        "before": "FAIL",
+        "after": "PASS",
+        "status": "RECOVERED",
+        "detail": "expected: <Saved> but was: <Rejected>"
+      },
+      {
+        "name": "test5",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "test6",
+        "source": "MODEL",
+        "before": "FAIL",
+        "after": "PASS",
+        "status": "RECOVERED",
+        "detail": "expected: <Saved> but was: <Rejected>"
+      },
+      {
+        "name": "branch1",
+        "source": "BRANCH",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      }
+    ]
+  },
+  "supplement-compile": {
+    "originalPlan": "5951e9fd1ead434ff2b49b5d832d4e5e70a4038c62c15d564a75ee04ce768414",
+    "initial": [
+      {
+        "sha": "2549d82237f755cf4ebbff1813873cc368bf88bc",
+        "compiled": false,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": false,
+            "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+          }
+        ],
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": [
+            "未解析版本 com.mysql:mysql-connector-j"
+          ]
+        }
+      },
+      {
+        "sha": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+        "compiled": false,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": false,
+            "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+          }
+        ],
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": [
+            "未解析版本 com.mysql:mysql-connector-j"
+          ]
+        }
+      }
+    ],
+    "compiled": true,
+    "repaired": true,
+    "imports": [
+      {
+        "name": "org.jspecify.annotations.Nullable",
+        "candidates": [
+          "org.jspecify:jspecify:1.0.0"
+        ]
+      }
+    ],
+    "adapters": [],
+    "recoveredJars": [
+      {
+        "gav": "org.jspecify:jspecify:1.0.0",
+        "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+      }
+    ],
+    "retry": [
+      {
+        "sha": "2549d82237f755cf4ebbff1813873cc368bf88bc",
+        "compiled": true,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": false,
+            "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+          },
+          {
+            "phase": "MAVEN",
+            "ok": true
+          }
+        ],
+        "build": {
+          "modules": [],
+          "jars": [
+            {
+              "gav": "org.jspecify:jspecify:1.0.0",
+              "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+            }
+          ],
+          "warnings": [
+            "未解析版本 com.mysql:mysql-connector-j"
+          ]
+        }
+      },
+      {
+        "sha": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+        "compiled": true,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": false,
+            "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+          },
+          {
+            "phase": "MAVEN",
+            "ok": true
+          }
+        ],
+        "build": {
+          "modules": [],
+          "jars": [
+            {
+              "gav": "org.jspecify:jspecify:1.0.0",
+              "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+            }
+          ],
+          "warnings": [
+            "未解析版本 com.mysql:mysql-connector-j"
+          ]
+        }
+      }
+    ],
+    "repairedPlan": "a0678ccbea57a335638f967a87942cb452fffd8d16cc429086f3ad76fefb3b0f",
+    "compilationId": "7fe13bf61de8bb5bfcf510dd394e5609ec724474fbf7a2c03bc665a3a0e2cfd4"
+  },
+  "supplement-review": {
+    "planId": "a0678ccbea57a335638f967a87942cb452fffd8d16cc429086f3ad76fefb3b0f",
+    "version": 3,
+    "model": "deepseek-flash",
+    "promptHash": "950e9ac4c60ad84e594ebdfc4811deb0ea79d9e540bc9a2931d84142bfdab500",
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 356,
+          "completion_tokens": 526,
+          "total_tokens": 882
+        },
+        "requestHash": "950e9ac4c60ad84e594ebdfc4811deb0ea79d9e540bc9a2931d84142bfdab500",
+        "httpStatus": 200,
+        "durationMs": 3226,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "f34fc55fef79e8e57d66f76e80841d0248f7a2719fe76232478484a1f9aafebf",
+        "format": "junit-verify"
+      }
+    ],
+    "traceId": "252a896e11ad491389ebc69c5744c48a1949f856dc174862319188f00b29c19f",
+    "usage": {
+      "prompt_tokens": 356,
+      "completion_tokens": 526,
+      "total_tokens": 882
+    },
+    "profile": {
+      "source": "JUNIT_BUSINESS",
+      "spec": {
+        "type": "com.example.accessingdatamysql.MainController",
+        "method": "addNewUser",
+        "mode": "SPRING",
+        "module": "complete",
+        "fields": [
+          {
+            "name": "alias",
+            "type": "String",
+            "values": [
+              "Bo",
+              "Y",
+              "Alberta",
+              "Evan Yang",
+              "Leighton",
+              "Benedict",
+              "Charlotte",
+              "Riley",
+              "Quinn-Ann",
+              "Rina"
+            ]
+          },
+          {
+            "name": "contact",
+            "type": "String",
+            "values": [
+              "a@example.org",
+              "atlas.test@example.org",
+              "s+news@example.org"
+            ]
+          }
+        ],
+        "args": [
+          "alias",
+          "contact"
+        ],
+        "beans": [],
+        "mocks": [
+          {
+            "type": "com.example.accessingdatamysql.UserRepository",
+            "name": "userRepository",
+            "primary": true,
+            "stubs": []
+          }
+        ],
+        "returns": "String",
+        "requirement": "仓库写入正常返回时，所有域内有效请求都收到 Saved 回执",
+        "expected": "\"Saved\"",
+        "concept": "创建账户时提交昵称和有效联系邮箱，检查写入后的回执",
+        "count": 6
+      },
+      "path": "complete/src/main/java/com/example/accessingdatamysql/MainController.java",
+      "versions": [
+        {
+          "sha": "2549d82237f755cf4ebbff1813873cc368bf88bc",
+          "hash": "362de183e33bc3418ad600fff559b5b23868c54cd48c014aa28716351c67a57f",
+          "tree": "bba90a590100d891e3458039b6f3d4ca6338dc78",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": [
+              "未解析版本 com.mysql:mysql-connector-j"
+            ]
+          }
+        },
+        {
+          "sha": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+          "hash": "cc2a3f6d3a5794fe6dfb7de57317d684ad70fbae4093c067932eab3634b6866d",
+          "tree": "b776ea954de604526e3ea2a73b8e091aa69d28ac",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": [
+              "未解析版本 com.mysql:mysql-connector-j"
+            ]
+          }
+        }
+      ],
+      "sourceRoot": "complete/src/main/java/",
+      "binding": {
+        "parameters": [
+          "String",
+          "String"
+        ],
+        "bindings": {
+          "0": "slot0",
+          "1": "slot1"
+        },
+        "slots": [
+          "slot0",
+          "slot1"
+        ]
+      }
+    },
+    "plan": {
+      "objective": "验证创建账户时提交昵称与有效联系邮箱后写入回执的返回结果，覆盖昵称长度、连字符与空格等临界形式，以及邮箱本地部分的加号、点号和最短形式。",
+      "methods": [
+        {
+          "risk": "最短单字符昵称 Y 搭配最短邮箱，检查昵称长度下限与邮箱基本有效性的组合回执。",
+          "code": "@Test void test1() { assertEquals(EXPECTED, Subject.call(\"Y\", \"a@example.org\")); }",
+          "name": "test1",
+          "args": [
+            "Y",
+            "a@example.org"
+          ]
+        },
+        {
+          "risk": "两字符昵称 Bo 搭配含点号本地部分的邮箱，检查昵称短边界与合法点号的组合。",
+          "code": "@Test void test2() { assertEquals(EXPECTED, Subject.call(\"Bo\", \"atlas.test@example.org\")); }",
+          "name": "test2",
+          "args": [
+            "Bo",
+            "atlas.test@example.org"
+          ]
+        },
+        {
+          "risk": "含连字符昵称 Quinn-Ann 搭配含加号别名的邮箱，检查特殊字符在两侧字段中的兼容性。",
+          "code": "@Test void test3() { assertEquals(EXPECTED, Subject.call(\"Quinn-Ann\", \"s+news@example.org\")); }",
+          "name": "test3",
+          "args": [
+            "Quinn-Ann",
+            "s+news@example.org"
+          ]
+        },
+        {
+          "risk": "含空格昵称 Evan Yang 搭配标准邮箱，检查昵称中空格是否被原样接受并影响回执。",
+          "code": "@Test void test4() { assertEquals(EXPECTED, Subject.call(\"Evan Yang\", \"a@example.org\")); }",
+          "name": "test4",
+          "args": [
+            "Evan Yang",
+            "a@example.org"
+          ]
+        },
+        {
+          "risk": "较长昵称 Alberta 搭配点号邮箱，检查普通长昵称与合法邮箱的正常写入回执。",
+          "code": "@Test void test5() { assertEquals(EXPECTED, Subject.call(\"Alberta\", \"atlas.test@example.org\")); }",
+          "name": "test5",
+          "args": [
+            "Alberta",
+            "atlas.test@example.org"
+          ]
+        },
+        {
+          "risk": "昵称 Charlotte 搭配加号邮箱，检查十字符以内昵称与带标签邮箱别名的组合回执。",
+          "code": "@Test void test6() { assertEquals(EXPECTED, Subject.call(\"Charlotte\", \"s+news@example.org\")); }",
+          "name": "test6",
+          "args": [
+            "Charlotte",
+            "s+news@example.org"
+          ]
+        }
+      ]
+    },
+    "projectId": "mysql",
+    "analysisId": "18729c05bcc892bc30de3b417dfc1681bdc0fa12760e8652e0d02fa28bc7ca54",
+    "previewId": "040e9e5664113630b98f765442e83ea5e4f0b4ac751b8cc9df8109bfc472dd92",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "parentPlanId": "c5b95b92b07287590de1bdc1c62a8547867c339a7d6d558730cb4740ae64743e",
+    "adapters": [],
+    "repairOf": "5951e9fd1ead434ff2b49b5d832d4e5e70a4038c62c15d564a75ee04ce768414",
+    "recoveredJars": [
+      {
+        "gav": "org.jspecify:jspecify:1.0.0",
+        "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+      }
+    ],
+    "branches": {
+      "decisions": [
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 8,
+          "condition": "slot0.length() > 8",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "PREDICATE"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 8,
+          "condition": "(slot0.length()) == 7",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "BOUNDARY"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 8,
+          "condition": "(slot0.length()) == 8",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "BOUNDARY"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 8,
+          "condition": "(slot0.length()) == 9",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "BOUNDARY"
+        }
+      ],
+      "pairs": [],
+      "skipped": [],
+      "searched": 30,
+      "prior": 7,
+      "projected": 8,
+      "additions": [
+        {
+          "args": [
+            "Leighton",
+            "a@example.org"
+          ],
+          "gain": [
+            5
+          ]
+        }
+      ]
+    },
+    "cases": [
+      {
+        "name": "test1",
+        "risk": "最短单字符昵称 Y 搭配最短邮箱，检查昵称长度下限与邮箱基本有效性的组合回执。",
+        "args": [
+          "Y",
+          "a@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test2",
+        "risk": "两字符昵称 Bo 搭配含点号本地部分的邮箱，检查昵称短边界与合法点号的组合。",
+        "args": [
+          "Bo",
+          "atlas.test@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test3",
+        "risk": "含连字符昵称 Quinn-Ann 搭配含加号别名的邮箱，检查特殊字符在两侧字段中的兼容性。",
+        "args": [
+          "Quinn-Ann",
+          "s+news@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test4",
+        "risk": "含空格昵称 Evan Yang 搭配标准邮箱，检查昵称中空格是否被原样接受并影响回执。",
+        "args": [
+          "Evan Yang",
+          "a@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test5",
+        "risk": "较长昵称 Alberta 搭配点号邮箱，检查普通长昵称与合法邮箱的正常写入回执。",
+        "args": [
+          "Alberta",
+          "atlas.test@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test6",
+        "risk": "昵称 Charlotte 搭配加号邮箱，检查十字符以内昵称与带标签邮箱别名的组合回执。",
+        "args": [
+          "Charlotte",
+          "s+news@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "branch1",
+        "args": [
+          "Leighton",
+          "a@example.org"
+        ],
+        "source": "BRANCH",
+        "risk": "静态条件补测",
+        "gain": [
+          5
+        ],
+        "expected": "Saved"
+      }
+    ],
+    "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void test1() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Y\", \"a@example.org\"));\n        }\n    }\n\n    @Test\n    void test2() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Bo\", \"atlas.test@example.org\"));\n        }\n    }\n\n    @Test\n    void test3() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Quinn-Ann\", \"s+news@example.org\"));\n        }\n    }\n\n    @Test\n    void test4() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Evan Yang\", \"a@example.org\"));\n        }\n    }\n\n    @Test\n    void test5() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Alberta\", \"atlas.test@example.org\"));\n        }\n    }\n\n    @Test\n    void test6() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Charlotte\", \"s+news@example.org\"));\n        }\n    }\n\n    @Test\n    void branch1() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Leighton\", \"a@example.org\"));\n        }\n    }\n}\n",
+    "codeHash": "d8ab0d010e96f2039b93254bab4667aaf0713821ae1e45b15bcfb72cd29ea49e"
+  },
+  "supplement-run": {
+    "runId": "22b11caf2769cf458513f9a218a534dfef80fef9008f3674c9b75d1854196359",
+    "codeHash": "d8ab0d010e96f2039b93254bab4667aaf0713821ae1e45b15bcfb72cd29ea49e",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "base": {
+      "sha": "2549d82237f755cf4ebbff1813873cc368bf88bc",
+      "sourceCount": 4,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": false,
+          "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+        },
+        {
+          "phase": "MAVEN",
+          "ok": true
+        }
+      ],
+      "classHash": "d041014b6d2ae1acc2498ea492d422f6f4945371656efac72a999743c8a49dd1",
+      "compileMs": 2510,
+      "durationMs": 6815,
+      "coverage": [
+        {
+          "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+          "covered": 0,
+          "missed": 0,
+          "instructions": 17
+        }
+      ],
+      "coverageHash": "6ded26ff559d7613c441bec8fcd8ea92595c817b8aafc2717e099ca6a863d5b2",
+      "rounds": [
+        {
+          "started": 7,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "fa8040f58ae4721b7c6429f83a68b1a3d33d85ac0aaa13db92f958ab700e7630",
+          "xmlHash": "d0b2f1cc0011273451da6443db211451c6af31c5c5b0a8970b69725176090894",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#branch1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test3()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test4()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test5()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test6()",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "started": 7,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "fa8040f58ae4721b7c6429f83a68b1a3d33d85ac0aaa13db92f958ab700e7630",
+          "xmlHash": "32f54e6d4b50bdb3bcab8f0fbb945c828bf65cfd1d4b6542ed6bee9c0f5469de",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#branch1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test3()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test4()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test5()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test6()",
+              "status": "PASS"
+            }
+          ]
+        }
+      ],
+      "stable": true
+    },
+    "target": {
+      "sha": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+      "sourceCount": 4,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": false,
+          "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+        },
+        {
+          "phase": "MAVEN",
+          "ok": true
+        }
+      ],
+      "classHash": "08f98cc8d293e019ac25ad9c4f431ba20727562fbf8059567684d47b460ccb7b",
+      "compileMs": 3555,
+      "durationMs": 8418,
+      "coverage": [
+        {
+          "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+          "covered": 2,
+          "missed": 0,
+          "instructions": 23
+        }
+      ],
+      "coverageHash": "4ba6e8da26d7e62549b146e0de4ce072ddc91298d275cb4dae42dae79cc3f692",
+      "rounds": [
+        {
+          "started": 7,
+          "failed": 3,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test3()]",
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test4()]",
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test6()]"
+          ],
+          "testSetHash": "fa8040f58ae4721b7c6429f83a68b1a3d33d85ac0aaa13db92f958ab700e7630",
+          "xmlHash": "91e2935d2a63168d92168b6ee5d7d8f1e60f5fbfd984bd0571848dfe9cf573c5",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#branch1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test3()",
+              "status": "FAIL",
+              "error": "expected: <Saved> but was: <Rejected>"
+            },
+            {
+              "test": "GeneratedRegressionTest#test4()",
+              "status": "FAIL",
+              "error": "expected: <Saved> but was: <Rejected>"
+            },
+            {
+              "test": "GeneratedRegressionTest#test5()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test6()",
+              "status": "FAIL",
+              "error": "expected: <Saved> but was: <Rejected>"
+            }
+          ]
+        },
+        {
+          "started": 7,
+          "failed": 3,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test3()]",
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test4()]",
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test6()]"
+          ],
+          "testSetHash": "fa8040f58ae4721b7c6429f83a68b1a3d33d85ac0aaa13db92f958ab700e7630",
+          "xmlHash": "822dcc3170ed713c518d4a6a74da30213582b36bbfbb202fb177866828e32377",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#branch1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test3()",
+              "status": "FAIL",
+              "error": "expected: <Saved> but was: <Rejected>"
+            },
+            {
+              "test": "GeneratedRegressionTest#test4()",
+              "status": "FAIL",
+              "error": "expected: <Saved> but was: <Rejected>"
+            },
+            {
+              "test": "GeneratedRegressionTest#test5()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#test6()",
+              "status": "FAIL",
+              "error": "expected: <Saved> but was: <Rejected>"
+            }
+          ]
+        }
+      ],
+      "stable": true
+    },
+    "outcomes": [
+      {
+        "name": "test1",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "test2",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "test3",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "FAIL",
+        "status": "REGRESSION",
+        "detail": "expected: <Saved> but was: <Rejected>"
+      },
+      {
+        "name": "test4",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "FAIL",
+        "status": "REGRESSION",
+        "detail": "expected: <Saved> but was: <Rejected>"
+      },
+      {
+        "name": "test5",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "test6",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "FAIL",
+        "status": "REGRESSION",
+        "detail": "expected: <Saved> but was: <Rejected>"
+      },
+      {
+        "name": "branch1",
+        "source": "BRANCH",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      }
+    ]
+  },
+  "supplement": {
+    "planId": "5951e9fd1ead434ff2b49b5d832d4e5e70a4038c62c15d564a75ee04ce768414",
+    "version": 3,
+    "model": "deepseek-flash",
+    "promptHash": "950e9ac4c60ad84e594ebdfc4811deb0ea79d9e540bc9a2931d84142bfdab500",
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 356,
+          "completion_tokens": 526,
+          "total_tokens": 882
+        },
+        "requestHash": "950e9ac4c60ad84e594ebdfc4811deb0ea79d9e540bc9a2931d84142bfdab500",
+        "httpStatus": 200,
+        "durationMs": 3226,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "f34fc55fef79e8e57d66f76e80841d0248f7a2719fe76232478484a1f9aafebf",
+        "format": "junit-verify"
+      }
+    ],
+    "traceId": "252a896e11ad491389ebc69c5744c48a1949f856dc174862319188f00b29c19f",
+    "usage": {
+      "prompt_tokens": 356,
+      "completion_tokens": 526,
+      "total_tokens": 882
+    },
+    "profile": {
+      "source": "JUNIT_BUSINESS",
+      "spec": {
+        "type": "com.example.accessingdatamysql.MainController",
+        "method": "addNewUser",
+        "mode": "SPRING",
+        "module": "complete",
+        "fields": [
+          {
+            "name": "alias",
+            "type": "String",
+            "values": [
+              "Bo",
+              "Y",
+              "Alberta",
+              "Evan Yang",
+              "Leighton",
+              "Benedict",
+              "Charlotte",
+              "Riley",
+              "Quinn-Ann",
+              "Rina"
+            ]
+          },
+          {
+            "name": "contact",
+            "type": "String",
+            "values": [
+              "a@example.org",
+              "atlas.test@example.org",
+              "s+news@example.org"
+            ]
+          }
+        ],
+        "args": [
+          "alias",
+          "contact"
+        ],
+        "beans": [],
+        "mocks": [
+          {
+            "type": "com.example.accessingdatamysql.UserRepository",
+            "name": "userRepository",
+            "primary": true,
+            "stubs": []
+          }
+        ],
+        "returns": "String",
+        "requirement": "仓库写入正常返回时，所有域内有效请求都收到 Saved 回执",
+        "expected": "\"Saved\"",
+        "concept": "创建账户时提交昵称和有效联系邮箱，检查写入后的回执",
+        "count": 6
+      },
+      "path": "complete/src/main/java/com/example/accessingdatamysql/MainController.java",
+      "versions": [
+        {
+          "sha": "2549d82237f755cf4ebbff1813873cc368bf88bc",
+          "hash": "362de183e33bc3418ad600fff559b5b23868c54cd48c014aa28716351c67a57f",
+          "tree": "bba90a590100d891e3458039b6f3d4ca6338dc78",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": [
+              "未解析版本 com.mysql:mysql-connector-j"
+            ]
+          }
+        },
+        {
+          "sha": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+          "hash": "cc2a3f6d3a5794fe6dfb7de57317d684ad70fbae4093c067932eab3634b6866d",
+          "tree": "b776ea954de604526e3ea2a73b8e091aa69d28ac",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": [
+              "未解析版本 com.mysql:mysql-connector-j"
+            ]
+          }
+        }
+      ],
+      "sourceRoot": "complete/src/main/java/",
+      "binding": {
+        "parameters": [
+          "String",
+          "String"
+        ],
+        "bindings": {
+          "0": "slot0",
+          "1": "slot1"
+        },
+        "slots": [
+          "slot0",
+          "slot1"
+        ]
+      }
+    },
+    "plan": {
+      "objective": "验证创建账户时提交昵称与有效联系邮箱后写入回执的返回结果，覆盖昵称长度、连字符与空格等临界形式，以及邮箱本地部分的加号、点号和最短形式。",
+      "methods": [
+        {
+          "risk": "最短单字符昵称 Y 搭配最短邮箱，检查昵称长度下限与邮箱基本有效性的组合回执。",
+          "code": "@Test void test1() { assertEquals(EXPECTED, Subject.call(\"Y\", \"a@example.org\")); }",
+          "name": "test1",
+          "args": [
+            "Y",
+            "a@example.org"
+          ]
+        },
+        {
+          "risk": "两字符昵称 Bo 搭配含点号本地部分的邮箱，检查昵称短边界与合法点号的组合。",
+          "code": "@Test void test2() { assertEquals(EXPECTED, Subject.call(\"Bo\", \"atlas.test@example.org\")); }",
+          "name": "test2",
+          "args": [
+            "Bo",
+            "atlas.test@example.org"
+          ]
+        },
+        {
+          "risk": "含连字符昵称 Quinn-Ann 搭配含加号别名的邮箱，检查特殊字符在两侧字段中的兼容性。",
+          "code": "@Test void test3() { assertEquals(EXPECTED, Subject.call(\"Quinn-Ann\", \"s+news@example.org\")); }",
+          "name": "test3",
+          "args": [
+            "Quinn-Ann",
+            "s+news@example.org"
+          ]
+        },
+        {
+          "risk": "含空格昵称 Evan Yang 搭配标准邮箱，检查昵称中空格是否被原样接受并影响回执。",
+          "code": "@Test void test4() { assertEquals(EXPECTED, Subject.call(\"Evan Yang\", \"a@example.org\")); }",
+          "name": "test4",
+          "args": [
+            "Evan Yang",
+            "a@example.org"
+          ]
+        },
+        {
+          "risk": "较长昵称 Alberta 搭配点号邮箱，检查普通长昵称与合法邮箱的正常写入回执。",
+          "code": "@Test void test5() { assertEquals(EXPECTED, Subject.call(\"Alberta\", \"atlas.test@example.org\")); }",
+          "name": "test5",
+          "args": [
+            "Alberta",
+            "atlas.test@example.org"
+          ]
+        },
+        {
+          "risk": "昵称 Charlotte 搭配加号邮箱，检查十字符以内昵称与带标签邮箱别名的组合回执。",
+          "code": "@Test void test6() { assertEquals(EXPECTED, Subject.call(\"Charlotte\", \"s+news@example.org\")); }",
+          "name": "test6",
+          "args": [
+            "Charlotte",
+            "s+news@example.org"
+          ]
+        }
+      ]
+    },
+    "projectId": "mysql",
+    "analysisId": "18729c05bcc892bc30de3b417dfc1681bdc0fa12760e8652e0d02fa28bc7ca54",
+    "previewId": "040e9e5664113630b98f765442e83ea5e4f0b4ac751b8cc9df8109bfc472dd92",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "parentPlanId": "c5b95b92b07287590de1bdc1c62a8547867c339a7d6d558730cb4740ae64743e",
+    "branches": {
+      "decisions": [
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 8,
+          "condition": "slot0.length() > 8",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "PREDICATE"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 8,
+          "condition": "(slot0.length()) == 7",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "BOUNDARY"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 8,
+          "condition": "(slot0.length()) == 8",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "BOUNDARY"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 8,
+          "condition": "(slot0.length()) == 9",
+          "guards": [],
+          "outcomes": [
+            false,
+            true
+          ],
+          "kind": "BOUNDARY"
+        }
+      ],
+      "pairs": [],
+      "skipped": [],
+      "searched": 30,
+      "prior": 7,
+      "projected": 8,
+      "additions": [
+        {
+          "args": [
+            "Leighton",
+            "a@example.org"
+          ],
+          "gain": [
+            5
+          ]
+        }
+      ]
+    },
+    "cases": [
+      {
+        "name": "test1",
+        "risk": "最短单字符昵称 Y 搭配最短邮箱，检查昵称长度下限与邮箱基本有效性的组合回执。",
+        "args": [
+          "Y",
+          "a@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test2",
+        "risk": "两字符昵称 Bo 搭配含点号本地部分的邮箱，检查昵称短边界与合法点号的组合。",
+        "args": [
+          "Bo",
+          "atlas.test@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test3",
+        "risk": "含连字符昵称 Quinn-Ann 搭配含加号别名的邮箱，检查特殊字符在两侧字段中的兼容性。",
+        "args": [
+          "Quinn-Ann",
+          "s+news@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test4",
+        "risk": "含空格昵称 Evan Yang 搭配标准邮箱，检查昵称中空格是否被原样接受并影响回执。",
+        "args": [
+          "Evan Yang",
+          "a@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test5",
+        "risk": "较长昵称 Alberta 搭配点号邮箱，检查普通长昵称与合法邮箱的正常写入回执。",
+        "args": [
+          "Alberta",
+          "atlas.test@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "test6",
+        "risk": "昵称 Charlotte 搭配加号邮箱，检查十字符以内昵称与带标签邮箱别名的组合回执。",
+        "args": [
+          "Charlotte",
+          "s+news@example.org"
+        ],
+        "source": "MODEL",
+        "expected": "Saved"
+      },
+      {
+        "name": "branch1",
+        "args": [
+          "Leighton",
+          "a@example.org"
+        ],
+        "source": "BRANCH",
+        "risk": "静态条件补测",
+        "gain": [
+          5
+        ],
+        "expected": "Saved"
+      }
+    ],
+    "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void test1() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Y\", \"a@example.org\"));\n        }\n    }\n\n    @Test\n    void test2() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Bo\", \"atlas.test@example.org\"));\n        }\n    }\n\n    @Test\n    void test3() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Quinn-Ann\", \"s+news@example.org\"));\n        }\n    }\n\n    @Test\n    void test4() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Evan Yang\", \"a@example.org\"));\n        }\n    }\n\n    @Test\n    void test5() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Alberta\", \"atlas.test@example.org\"));\n        }\n    }\n\n    @Test\n    void test6() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Charlotte\", \"s+news@example.org\"));\n        }\n    }\n\n    @Test\n    void branch1() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(com.example.accessingdatamysql.UserRepository.class);\n            context.registerBean(\"userRepository\", com.example.accessingdatamysql.UserRepository.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(com.example.accessingdatamysql.MainController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.accessingdatamysql.MainController.class);\n            assertEquals(\"Saved\", subject.addNewUser(\"Leighton\", \"a@example.org\"));\n        }\n    }\n}\n",
+    "codeHash": "d8ab0d010e96f2039b93254bab4667aaf0713821ae1e45b15bcfb72cd29ea49e"
+  },
+  "trace": {
+    "version": 1,
+    "requestId": "111e9ddf-2848-4c23-b41a-d49a79f66d17",
+    "time": "2026-12-17T08:57:08.507Z",
+    "durationMs": 3227,
+    "provider": "DEEPSEEK",
+    "model": "deepseek-flash",
+    "promptHash": "950e9ac4c60ad84e594ebdfc4811deb0ea79d9e540bc9a2931d84142bfdab500",
+    "profileHash": "e9e458c58b6b4a58ec4d61c5a712215ac2490b22069fe4089e8f3f9f9040dd5b",
+    "outcome": "ACCEPTED",
+    "usage": {
+      "prompt_tokens": 356,
+      "completion_tokens": 526,
+      "total_tokens": 882
+    },
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 356,
+          "completion_tokens": 526,
+          "total_tokens": 882
+        },
+        "requestHash": "950e9ac4c60ad84e594ebdfc4811deb0ea79d9e540bc9a2931d84142bfdab500",
+        "httpStatus": 200,
+        "durationMs": 3226,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "f34fc55fef79e8e57d66f76e80841d0248f7a2719fe76232478484a1f9aafebf",
+        "format": "junit-verify"
+      }
+    ],
+    "replies": [
+      "{\"objective\":\"验证创建账户时提交昵称与有效联系邮箱后写入回执的返回结果，覆盖昵称长度、连字符与空格等临界形式，以及邮箱本地部分的加号、点号和最短形式。\",\"methods\":[{\"risk\":\"最短单字符昵称 Y 搭配最短邮箱，检查昵称长度下限与邮箱基本有效性的组合回执。\",\"code\":\"@Test void test1() { verifyCase(\\\"Y\\\", \\\"a@example.org\\\"); }\"},{\"risk\":\"两字符昵称 Bo 搭配含点号本地部分的邮箱，检查昵称短边界与合法点号的组合。\",\"code\":\"@Test void test2() { verifyCase(\\\"Bo\\\", \\\"atlas.test@example.org\\\"); }\"},{\"risk\":\"含连字符昵称 Quinn-Ann 搭配含加号别名的邮箱，检查特殊字符在两侧字段中的兼容性。\",\"code\":\"@Test void test3() { verifyCase(\\\"Quinn-Ann\\\", \\\"s+news@example.org\\\"); }\"},{\"risk\":\"含空格昵称 Evan Yang 搭配标准邮箱，检查昵称中空格是否被原样接受并影响回执。\",\"code\":\"@Test void test4() { verifyCase(\\\"Evan Yang\\\", \\\"a@example.org\\\"); }\"},{\"risk\":\"较长昵称 Alberta 搭配点号邮箱，检查普通长昵称与合法邮箱的正常写入回执。\",\"code\":\"@Test void test5() { verifyCase(\\\"Alberta\\\", \\\"atlas.test@example.org\\\"); }\"},{\"risk\":\"昵称 Charlotte 搭配加号邮箱，检查十字符以内昵称与带标签邮箱别名的组合回执。\",\"code\":\"@Test void test6() { verifyCase(\\\"Charlotte\\\", \\\"s+news@example.org\\\"); }\"}]}"
+    ],
+    "planHash": "de7544440a296fac14845238029212973c6581cc149308a144624b76dea06958"
+  },
+  "records": [
+    {
+      "planId": "39e01bd6279ca308e7a3fb0c5e3521db1920771bfcbe2cbb71088f9250ddd9c4",
+      "approvedPlan": "7fa518179259ed5fe18d35a940f65496962b2106fd4095d79891340076cf1f17",
+      "time": "2026-12-17T14:23:51.260Z",
+      "result": {
+        "codeHash": "129512603bf4ce57ceec4eeca126a94b09541bac8d4d270a22c7a397095abdfb",
+        "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+        "base": {
+          "sha": "2549d82237f755cf4ebbff1813873cc368bf88bc",
+          "sourceCount": 4,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": true
+            }
+          ],
+          "classHash": "d041014b6d2ae1acc2498ea492d422f6f4945371656efac72a999743c8a49dd1",
+          "compileMs": 2452,
+          "durationMs": 6153,
+          "coverage": [
+            {
+              "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+              "covered": 0,
+              "missed": 0,
+              "instructions": 17
+            }
+          ],
+          "coverageHash": "ea523eb642655052eb402bdcf33103d02e4bf2e222d0ffab26cb40ccae865e68",
+          "rounds": [
+            {
+              "started": 6,
+              "failed": 0,
+              "failedIds": [],
+              "testSetHash": "1c540bdfe9563aef61319c8a7beaf7541ee75580b10c49a8228c836639e831b5",
+              "xmlHash": "90029775aa46767ad1ebdb5f40cb2ab81398c06527d840267b605d6ca8c9a2ae",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#test1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test3()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test4()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test5()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test6()",
+                  "status": "PASS"
+                }
+              ]
+            },
+            {
+              "started": 6,
+              "failed": 0,
+              "failedIds": [],
+              "testSetHash": "1c540bdfe9563aef61319c8a7beaf7541ee75580b10c49a8228c836639e831b5",
+              "xmlHash": "a9a1522611c49c811f4ee2e4be7c151300199c48d897780213f1393e532ddf83",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#test1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test3()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test4()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test5()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test6()",
+                  "status": "PASS"
+                }
+              ]
+            }
+          ],
+          "stable": true
+        },
+        "target": {
+          "sha": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+          "sourceCount": 4,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": true
+            }
+          ],
+          "classHash": "08f98cc8d293e019ac25ad9c4f431ba20727562fbf8059567684d47b460ccb7b",
+          "compileMs": 2429,
+          "durationMs": 6290,
+          "coverage": [
+            {
+              "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+              "covered": 2,
+              "missed": 0,
+              "instructions": 23
+            }
+          ],
+          "coverageHash": "cda305496172f8ab00da63f378d72696fa23a5b29908cda09b13eba69df7571b",
+          "rounds": [
+            {
+              "started": 6,
+              "failed": 3,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test3()]",
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test4()]",
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test6()]"
+              ],
+              "testSetHash": "1c540bdfe9563aef61319c8a7beaf7541ee75580b10c49a8228c836639e831b5",
+              "xmlHash": "b916b5f4d1a999344f60edd9d12700aa8124012a674036cfa296deafc19ecead",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#test1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test3()",
+                  "status": "FAIL",
+                  "error": "expected: <Saved> but was: <Rejected>"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test4()",
+                  "status": "FAIL",
+                  "error": "expected: <Saved> but was: <Rejected>"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test5()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test6()",
+                  "status": "FAIL",
+                  "error": "expected: <Saved> but was: <Rejected>"
+                }
+              ]
+            },
+            {
+              "started": 6,
+              "failed": 3,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test3()]",
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test4()]",
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test6()]"
+              ],
+              "testSetHash": "1c540bdfe9563aef61319c8a7beaf7541ee75580b10c49a8228c836639e831b5",
+              "xmlHash": "d01c9db61c3dbebd551225e627abe48dec749680a527d22770618c13e3a75563",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#test1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test3()",
+                  "status": "FAIL",
+                  "error": "expected: <Saved> but was: <Rejected>"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test4()",
+                  "status": "FAIL",
+                  "error": "expected: <Saved> but was: <Rejected>"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test5()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test6()",
+                  "status": "FAIL",
+                  "error": "expected: <Saved> but was: <Rejected>"
+                }
+              ]
+            }
+          ],
+          "stable": true
+        },
+        "outcomes": [
+          {
+            "name": "test1",
+            "source": "MODEL",
+            "before": "PASS",
+            "after": "PASS",
+            "status": "PASS"
+          },
+          {
+            "name": "test2",
+            "source": "MODEL",
+            "before": "PASS",
+            "after": "PASS",
+            "status": "PASS"
+          },
+          {
+            "name": "test3",
+            "source": "MODEL",
+            "before": "PASS",
+            "after": "FAIL",
+            "status": "REGRESSION",
+            "detail": "expected: <Saved> but was: <Rejected>"
+          },
+          {
+            "name": "test4",
+            "source": "MODEL",
+            "before": "PASS",
+            "after": "FAIL",
+            "status": "REGRESSION",
+            "detail": "expected: <Saved> but was: <Rejected>"
+          },
+          {
+            "name": "test5",
+            "source": "MODEL",
+            "before": "PASS",
+            "after": "PASS",
+            "status": "PASS"
+          },
+          {
+            "name": "test6",
+            "source": "MODEL",
+            "before": "PASS",
+            "after": "FAIL",
+            "status": "REGRESSION",
+            "detail": "expected: <Saved> but was: <Rejected>"
+          }
+        ]
+      }
+    },
+    {
+      "planId": "22b11caf2769cf458513f9a218a534dfef80fef9008f3674c9b75d1854196359",
+      "approvedPlan": "a0678ccbea57a335638f967a87942cb452fffd8d16cc429086f3ad76fefb3b0f",
+      "time": "2026-12-17T14:24:07.763Z",
+      "result": {
+        "codeHash": "d8ab0d010e96f2039b93254bab4667aaf0713821ae1e45b15bcfb72cd29ea49e",
+        "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+        "base": {
+          "sha": "2549d82237f755cf4ebbff1813873cc368bf88bc",
+          "sourceCount": 4,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": true
+            }
+          ],
+          "classHash": "d041014b6d2ae1acc2498ea492d422f6f4945371656efac72a999743c8a49dd1",
+          "compileMs": 2510,
+          "durationMs": 6815,
+          "coverage": [
+            {
+              "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+              "covered": 0,
+              "missed": 0,
+              "instructions": 17
+            }
+          ],
+          "coverageHash": "6ded26ff559d7613c441bec8fcd8ea92595c817b8aafc2717e099ca6a863d5b2",
+          "rounds": [
+            {
+              "started": 7,
+              "failed": 0,
+              "failedIds": [],
+              "testSetHash": "fa8040f58ae4721b7c6429f83a68b1a3d33d85ac0aaa13db92f958ab700e7630",
+              "xmlHash": "d0b2f1cc0011273451da6443db211451c6af31c5c5b0a8970b69725176090894",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#branch1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test3()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test4()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test5()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test6()",
+                  "status": "PASS"
+                }
+              ]
+            },
+            {
+              "started": 7,
+              "failed": 0,
+              "failedIds": [],
+              "testSetHash": "fa8040f58ae4721b7c6429f83a68b1a3d33d85ac0aaa13db92f958ab700e7630",
+              "xmlHash": "32f54e6d4b50bdb3bcab8f0fbb945c828bf65cfd1d4b6542ed6bee9c0f5469de",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#branch1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test3()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test4()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test5()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test6()",
+                  "status": "PASS"
+                }
+              ]
+            }
+          ],
+          "stable": true
+        },
+        "target": {
+          "sha": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+          "sourceCount": 4,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": true
+            }
+          ],
+          "classHash": "08f98cc8d293e019ac25ad9c4f431ba20727562fbf8059567684d47b460ccb7b",
+          "compileMs": 3555,
+          "durationMs": 8418,
+          "coverage": [
+            {
+              "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+              "covered": 2,
+              "missed": 0,
+              "instructions": 23
+            }
+          ],
+          "coverageHash": "4ba6e8da26d7e62549b146e0de4ce072ddc91298d275cb4dae42dae79cc3f692",
+          "rounds": [
+            {
+              "started": 7,
+              "failed": 3,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test3()]",
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test4()]",
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test6()]"
+              ],
+              "testSetHash": "fa8040f58ae4721b7c6429f83a68b1a3d33d85ac0aaa13db92f958ab700e7630",
+              "xmlHash": "91e2935d2a63168d92168b6ee5d7d8f1e60f5fbfd984bd0571848dfe9cf573c5",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#branch1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test3()",
+                  "status": "FAIL",
+                  "error": "expected: <Saved> but was: <Rejected>"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test4()",
+                  "status": "FAIL",
+                  "error": "expected: <Saved> but was: <Rejected>"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test5()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test6()",
+                  "status": "FAIL",
+                  "error": "expected: <Saved> but was: <Rejected>"
+                }
+              ]
+            },
+            {
+              "started": 7,
+              "failed": 3,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test3()]",
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test4()]",
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test6()]"
+              ],
+              "testSetHash": "fa8040f58ae4721b7c6429f83a68b1a3d33d85ac0aaa13db92f958ab700e7630",
+              "xmlHash": "822dcc3170ed713c518d4a6a74da30213582b36bbfbb202fb177866828e32377",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#branch1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test3()",
+                  "status": "FAIL",
+                  "error": "expected: <Saved> but was: <Rejected>"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test4()",
+                  "status": "FAIL",
+                  "error": "expected: <Saved> but was: <Rejected>"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test5()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test6()",
+                  "status": "FAIL",
+                  "error": "expected: <Saved> but was: <Rejected>"
+                }
+              ]
+            }
+          ],
+          "stable": true
+        },
+        "outcomes": [
+          {
+            "name": "test1",
+            "source": "MODEL",
+            "before": "PASS",
+            "after": "PASS",
+            "status": "PASS"
+          },
+          {
+            "name": "test2",
+            "source": "MODEL",
+            "before": "PASS",
+            "after": "PASS",
+            "status": "PASS"
+          },
+          {
+            "name": "test3",
+            "source": "MODEL",
+            "before": "PASS",
+            "after": "FAIL",
+            "status": "REGRESSION",
+            "detail": "expected: <Saved> but was: <Rejected>"
+          },
+          {
+            "name": "test4",
+            "source": "MODEL",
+            "before": "PASS",
+            "after": "FAIL",
+            "status": "REGRESSION",
+            "detail": "expected: <Saved> but was: <Rejected>"
+          },
+          {
+            "name": "test5",
+            "source": "MODEL",
+            "before": "PASS",
+            "after": "PASS",
+            "status": "PASS"
+          },
+          {
+            "name": "test6",
+            "source": "MODEL",
+            "before": "PASS",
+            "after": "FAIL",
+            "status": "REGRESSION",
+            "detail": "expected: <Saved> but was: <Rejected>"
+          },
+          {
+            "name": "branch1",
+            "source": "BRANCH",
+            "before": "PASS",
+            "after": "PASS",
+            "status": "PASS"
+          }
+        ]
+      }
+    },
+    {
+      "planId": "c5968220408e124e0d7e0388492de1c5847156020a5fa4ecfbbc8aa2ed5efdd8",
+      "approvedPlan": "cd389b07acf48e2c331232cfcf3cfce5acae2e970d67accddd5cc2b998818924",
+      "time": "2026-12-17T14:25:25.404Z",
+      "result": {
+        "codeHash": "d8ab0d010e96f2039b93254bab4667aaf0713821ae1e45b15bcfb72cd29ea49e",
+        "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+        "base": {
+          "sha": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+          "sourceCount": 4,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": true
+            }
+          ],
+          "classHash": "08f98cc8d293e019ac25ad9c4f431ba20727562fbf8059567684d47b460ccb7b",
+          "compileMs": 2547,
+          "durationMs": 6544,
+          "coverage": [
+            {
+              "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+              "covered": 2,
+              "missed": 0,
+              "instructions": 23
+            }
+          ],
+          "coverageHash": "0063aeb640475f1d1688f7c1c7c5f3ddd1f44415acb2acb11773f702b144d386",
+          "rounds": [
+            {
+              "started": 7,
+              "failed": 3,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test3()]",
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test4()]",
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test6()]"
+              ],
+              "testSetHash": "fa8040f58ae4721b7c6429f83a68b1a3d33d85ac0aaa13db92f958ab700e7630",
+              "xmlHash": "bbe608d36c9bd194ce6b3ac4c9b176b0457431ff24107ce4f8ef7885737b3516",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#branch1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test3()",
+                  "status": "FAIL",
+                  "error": "expected: <Saved> but was: <Rejected>"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test4()",
+                  "status": "FAIL",
+                  "error": "expected: <Saved> but was: <Rejected>"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test5()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test6()",
+                  "status": "FAIL",
+                  "error": "expected: <Saved> but was: <Rejected>"
+                }
+              ]
+            },
+            {
+              "started": 7,
+              "failed": 3,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test3()]",
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test4()]",
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:test6()]"
+              ],
+              "testSetHash": "fa8040f58ae4721b7c6429f83a68b1a3d33d85ac0aaa13db92f958ab700e7630",
+              "xmlHash": "7662f4bd126ad687e743a63075fec91a1914fdcfafa446d8eeb407ff540b6667",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#branch1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test3()",
+                  "status": "FAIL",
+                  "error": "expected: <Saved> but was: <Rejected>"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test4()",
+                  "status": "FAIL",
+                  "error": "expected: <Saved> but was: <Rejected>"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test5()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test6()",
+                  "status": "FAIL",
+                  "error": "expected: <Saved> but was: <Rejected>"
+                }
+              ]
+            }
+          ],
+          "stable": true
+        },
+        "target": {
+          "sha": "42e289a63dffe29ab0a3606c4605468de58ada37",
+          "sourceCount": 4,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "User.java:3:32: compiler.err.doesnt.exist: org.jspecify.annotations\r\nUser.java:14:18: compiler.err.cant.resolve.location: kindname.class, Nullable, , , (compiler.misc.location: kindname.class, com.example.accessingdatamysql.User, null)\r\n2 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": true
+            }
+          ],
+          "classHash": "d041014b6d2ae1acc2498ea492d422f6f4945371656efac72a999743c8a49dd1",
+          "compileMs": 2696,
+          "durationMs": 7164,
+          "coverage": [
+            {
+              "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+              "covered": 0,
+              "missed": 0,
+              "instructions": 17
+            }
+          ],
+          "coverageHash": "6d8b210eb37f10bce47b2f8ee76b563b4ef049e4b069a53f5d8f492fb9c48a35",
+          "rounds": [
+            {
+              "started": 7,
+              "failed": 0,
+              "failedIds": [],
+              "testSetHash": "fa8040f58ae4721b7c6429f83a68b1a3d33d85ac0aaa13db92f958ab700e7630",
+              "xmlHash": "7fa1e9d43acea89c2c7a9972fd2dd3936a7e57e0c5555cac88cba273db2a1e81",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#branch1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test3()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test4()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test5()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test6()",
+                  "status": "PASS"
+                }
+              ]
+            },
+            {
+              "started": 7,
+              "failed": 0,
+              "failedIds": [],
+              "testSetHash": "fa8040f58ae4721b7c6429f83a68b1a3d33d85ac0aaa13db92f958ab700e7630",
+              "xmlHash": "f6a966b0cb1001b62401391f14973d47171d3518a8d8ef66b0171eafc1fa6a1f",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#branch1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test3()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test4()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test5()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#test6()",
+                  "status": "PASS"
+                }
+              ]
+            }
+          ],
+          "stable": true
+        },
+        "outcomes": [
+          {
+            "name": "test1",
+            "source": "MODEL",
+            "before": "PASS",
+            "after": "PASS",
+            "status": "PASS"
+          },
+          {
+            "name": "test2",
+            "source": "MODEL",
+            "before": "PASS",
+            "after": "PASS",
+            "status": "PASS"
+          },
+          {
+            "name": "test3",
+            "source": "MODEL",
+            "before": "FAIL",
+            "after": "PASS",
+            "status": "RECOVERED",
+            "detail": "expected: <Saved> but was: <Rejected>"
+          },
+          {
+            "name": "test4",
+            "source": "MODEL",
+            "before": "FAIL",
+            "after": "PASS",
+            "status": "RECOVERED",
+            "detail": "expected: <Saved> but was: <Rejected>"
+          },
+          {
+            "name": "test5",
+            "source": "MODEL",
+            "before": "PASS",
+            "after": "PASS",
+            "status": "PASS"
+          },
+          {
+            "name": "test6",
+            "source": "MODEL",
+            "before": "FAIL",
+            "after": "PASS",
+            "status": "RECOVERED",
+            "detail": "expected: <Saved> but was: <Rejected>"
+          },
+          {
+            "name": "branch1",
+            "source": "BRANCH",
+            "before": "PASS",
+            "after": "PASS",
+            "status": "PASS"
+          }
+        ]
+      }
+    }
+  ],
+  "binding": {
+    "planId": "a1561e82009df9f8e4cb683a27e205a66597bf4836120ec717b190cd71d536c0",
+    "project": "fa970d49c7460630fe419a7c44b051f59cdf15c495c0640ee5316571b552481c",
+    "projectId": "mysql",
+    "module": "complete",
+    "type": "com.example.accessingdatamysql.MainController",
+    "method": "addNewUser",
+    "originPlan": "a0678ccbea57a335638f967a87942cb452fffd8d16cc429086f3ad76fefb3b0f",
+    "runId": "22b11caf2769cf458513f9a218a534dfef80fef9008f3674c9b75d1854196359",
+    "key": "b2f5faaaee73d41b53361009bd3786cb19a787f9c85a746efffe529af0f4469e",
+    "keys": [
+      "219b4c23959d115c59c8ef8b72899f11afee7fbb2719853ac411447d51394698",
+      "239f3ae6dd9bbc81c9133f1d81ce9b945cb544520ebe587f41affa5a400c448f",
+      "3025b1bf88d8b36b881cda424dfdba843dabee597c7cc685f6f464ba5d4a9b68",
+      "4b943accb1e9fba462635aea2cdedc2f7a11b531f09e5244f61d5103ff4c80fd",
+      "5b3cc3fc9cca347ade2798a312e47866f10893f42681de2fad529016d0b3c7ff",
+      "ed4adb85742a67bc86bc6b5d80ea6e4adb995f787e07ad43915ebf4f977ffa54",
+      "fc937be92187d44068b53db92967c1c538a1f7d0c40524f9e9efe6bd5bc71059"
+    ],
+    "codeHash": "d8ab0d010e96f2039b93254bab4667aaf0713821ae1e45b15bcfb72cd29ea49e",
+    "coverage": [
+      {
+        "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+        "covered": 2,
+        "missed": 0,
+        "instructions": 23
+      }
+    ],
+    "target": "95fcd52394540a5bcd91721beea4f49a2867b72f",
+    "confirmedRegression": true
+  },
+  "continuation": {
+    "planId": "27e6885a005b6da79703abd37d6c60d8e585900ec1fc07d45a556a5cf6bb8dc2",
+    "project": "fa970d49c7460630fe419a7c44b051f59cdf15c495c0640ee5316571b552481c",
+    "projectId": "mysql",
+    "module": "complete",
+    "type": "com.example.accessingdatamysql.MainController",
+    "method": "addNewUser",
+    "originPlan": "cd389b07acf48e2c331232cfcf3cfce5acae2e970d67accddd5cc2b998818924",
+    "runId": "c5968220408e124e0d7e0388492de1c5847156020a5fa4ecfbbc8aa2ed5efdd8",
+    "key": "b2f5faaaee73d41b53361009bd3786cb19a787f9c85a746efffe529af0f4469e",
+    "keys": [
+      "219b4c23959d115c59c8ef8b72899f11afee7fbb2719853ac411447d51394698",
+      "239f3ae6dd9bbc81c9133f1d81ce9b945cb544520ebe587f41affa5a400c448f",
+      "3025b1bf88d8b36b881cda424dfdba843dabee597c7cc685f6f464ba5d4a9b68",
+      "4b943accb1e9fba462635aea2cdedc2f7a11b531f09e5244f61d5103ff4c80fd",
+      "5b3cc3fc9cca347ade2798a312e47866f10893f42681de2fad529016d0b3c7ff",
+      "ed4adb85742a67bc86bc6b5d80ea6e4adb995f787e07ad43915ebf4f977ffa54",
+      "fc937be92187d44068b53db92967c1c538a1f7d0c40524f9e9efe6bd5bc71059"
+    ],
+    "codeHash": "d8ab0d010e96f2039b93254bab4667aaf0713821ae1e45b15bcfb72cd29ea49e",
+    "coverage": [
+      {
+        "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+        "covered": 0,
+        "missed": 0,
+        "instructions": 17
+      }
+    ],
+    "target": "42e289a63dffe29ab0a3606c4605468de58ada37",
+    "confirmedRegression": false,
+    "previous": {
+      "planId": "a0678ccbea57a335638f967a87942cb452fffd8d16cc429086f3ad76fefb3b0f",
+      "runId": "22b11caf2769cf458513f9a218a534dfef80fef9008f3674c9b75d1854196359"
+    },
+    "root": "a1561e82009df9f8e4cb683a27e205a66597bf4836120ec717b190cd71d536c0"
+  }
+}

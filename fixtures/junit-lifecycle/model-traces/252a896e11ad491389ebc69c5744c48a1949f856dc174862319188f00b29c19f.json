@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "requestId": "111e9ddf-2848-4c23-b41a-d49a79f66d17",
+  "time": "2026-12-17T08:57:08.507Z",
+  "durationMs": 3227,
+  "provider": "DEEPSEEK",
+  "model": "deepseek-flash",
+  "promptHash": "950e9ac4c60ad84e594ebdfc4811deb0ea79d9e540bc9a2931d84142bfdab500",
+  "profileHash": "e9e458c58b6b4a58ec4d61c5a712215ac2490b22069fe4089e8f3f9f9040dd5b",
+  "outcome": "ACCEPTED",
+  "usage": {
+    "prompt_tokens": 356,
+    "completion_tokens": 526,
+    "total_tokens": 882
+  },
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 356,
+        "completion_tokens": 526,
+        "total_tokens": 882
+      },
+      "requestHash": "950e9ac4c60ad84e594ebdfc4811deb0ea79d9e540bc9a2931d84142bfdab500",
+      "httpStatus": 200,
+      "durationMs": 3226,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "f34fc55fef79e8e57d66f76e80841d0248f7a2719fe76232478484a1f9aafebf",
+      "format": "junit-verify"
+    }
+  ],
+  "replies": [
+    "{\"objective\":\"验证创建账户时提交昵称与有效联系邮箱后写入回执的返回结果，覆盖昵称长度、连字符与空格等临界形式，以及邮箱本地部分的加号、点号和最短形式。\",\"methods\":[{\"risk\":\"最短单字符昵称 Y 搭配最短邮箱，检查昵称长度下限与邮箱基本有效性的组合回执。\",\"code\":\"@Test void test1() { verifyCase(\\\"Y\\\", \\\"a@example.org\\\"); }\"},{\"risk\":\"两字符昵称 Bo 搭配含点号本地部分的邮箱，检查昵称短边界与合法点号的组合。\",\"code\":\"@Test void test2() { verifyCase(\\\"Bo\\\", \\\"atlas.test@example.org\\\"); }\"},{\"risk\":\"含连字符昵称 Quinn-Ann 搭配含加号别名的邮箱，检查特殊字符在两侧字段中的兼容性。\",\"code\":\"@Test void test3() { verifyCase(\\\"Quinn-Ann\\\", \\\"s+news@example.org\\\"); }\"},{\"risk\":\"含空格昵称 Evan Yang 搭配标准邮箱，检查昵称中空格是否被原样接受并影响回执。\",\"code\":\"@Test void test4() { verifyCase(\\\"Evan Yang\\\", \\\"a@example.org\\\"); }\"},{\"risk\":\"较长昵称 Alberta 搭配点号邮箱，检查普通长昵称与合法邮箱的正常写入回执。\",\"code\":\"@Test void test5() { verifyCase(\\\"Alberta\\\", \\\"atlas.test@example.org\\\"); }\"},{\"risk\":\"昵称 Charlotte 搭配加号邮箱，检查十字符以内昵称与带标签邮箱别名的组合回执。\",\"code\":\"@Test void test6() { verifyCase(\\\"Charlotte\\\", \\\"s+news@example.org\\\"); }\"}]}"
+  ],
+  "planHash": "de7544440a296fac14845238029212973c6581cc149308a144624b76dea06958"
+}

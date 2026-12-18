@@ -4,10 +4,10 @@ import { isDeepStrictEqual } from 'node:util';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { fingerprint } from './plan-format.mjs';
-import { root } from './runtime.mjs';
+import { generatedArchive } from './runtime.mjs';
 
 const digest = value => fingerprint(JSON.stringify(value));
-const directory = folder => join(folder ?? process.env.VR_GENERATED_ARCHIVE ?? join(root, '.local'), 'model-traces');
+const directory = folder => join(folder ?? generatedArchive(), 'model-traces');
 
 export function saveTrace({ model, provider, promptHash, profile, attempts, replies, usage, outcome, plan, started }) {
   const trace = {

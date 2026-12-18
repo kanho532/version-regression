@@ -1558,6 +1558,15 @@ function renderReview(result) {
       ' → ' + read.type + ' · ' + read.path + ':' + read.line));
   }
   summary.append(methodPanel(changes, true));
+  if (result.analysis.analysisId) {
+    const links = result.analysis.junitRecommendations ?? [];
+    const button = element('button', '分析 JUnit 缺口 · 可复用 ' + links.filter(x => x.available).length + ' 组');
+    button.type = 'button';
+    button.id = 'bj-from-review';
+    button.onclick = () => window.dispatchEvent(new CustomEvent('junit-analysis', { detail: result.analysis.analysisId }));
+    summary.append(button);
+    for (const link of links) summary.append(element('p', link.title + ' · ' + (link.warning || '已匹配基线运行')));
+  }
   if (result.analysis.projectId) summary.append(classOrderPanel(result.analysis));
   const issues = [...diagnostics.base, ...diagnostics.target];
   if (issues.length || diagnostics.outsideJavaScope.length) {

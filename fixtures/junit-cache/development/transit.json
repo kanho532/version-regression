@@ -1,0 +1,1861 @@
+{
+  "compilations": {
+    "1b4bc94389c9b6afa5d7a39863cd7c574b5e3f86c2902898fb31e2fee0dae4ef": {
+      "originalPlan": "5ddf0e62863d1a6655a1fa6008bd38758cac83b2dd313ae34ec6d8ec235de45b",
+      "initial": [
+        {
+          "sha": "0e0b2f34e9dd159ad01a2db3f553c056822d9675",
+          "compiled": false,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "GeneratedRegressionTest.java:8:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:10:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nFare.java:3:16: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.class, transit.Fare, null)\r\nFare.java:4:14: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.class, transit.Fare, null)\r\nGeneratedRegressionTest.java:14:35: compiler.err.report.access: transit.Trip(int), private, transit.Trip\r\nGeneratedRegressionTest.java:22:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:24:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:28:35: compiler.err.report.access: transit.Trip(int), private, transit.Trip\r\nGeneratedRegressionTest.java:36:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:38:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:42:35: compiler.err.report.access: transit.Trip(int), private, transit.Trip\r\nGeneratedRegressionTest.java:50:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:52:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:56:35: compiler.err.report.access: transit.Trip(int), private, transit.Trip\r\n14 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": false,
+              "diagnostics": "GeneratedRegressionTest.java:14:35: compiler.err.report.access: transit.Trip(int), private, transit.Trip\r\nGeneratedRegressionTest.java:28:35: compiler.err.report.access: transit.Trip(int), private, transit.Trip\r\nGeneratedRegressionTest.java:42:35: compiler.err.report.access: transit.Trip(int), private, transit.Trip\r\nGeneratedRegressionTest.java:56:35: compiler.err.report.access: transit.Trip(int), private, transit.Trip\r\n4 errors\r\n"
+            }
+          ],
+          "build": {
+            "modules": [
+              {
+                "module": "types",
+                "tree": "2a97feabe3dd0b445ed8c747a81adf53f36a7413"
+              }
+            ],
+            "jars": [],
+            "warnings": []
+          }
+        },
+        {
+          "sha": "0312f73b9717823cd8ed073d913403a8bc08f61d",
+          "compiled": false,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "GeneratedRegressionTest.java:8:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:10:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nFare.java:3:16: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.class, transit.Fare, null)\r\nFare.java:4:14: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.class, transit.Fare, null)\r\nGeneratedRegressionTest.java:14:35: compiler.err.report.access: transit.Trip(int), private, transit.Trip\r\nGeneratedRegressionTest.java:22:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:24:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:28:35: compiler.err.report.access: transit.Trip(int), private, transit.Trip\r\nGeneratedRegressionTest.java:36:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:38:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:42:35: compiler.err.report.access: transit.Trip(int), private, transit.Trip\r\nGeneratedRegressionTest.java:50:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:52:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:56:35: compiler.err.report.access: transit.Trip(int), private, transit.Trip\r\n14 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": false,
+              "diagnostics": "GeneratedRegressionTest.java:14:35: compiler.err.report.access: transit.Trip(int), private, transit.Trip\r\nGeneratedRegressionTest.java:28:35: compiler.err.report.access: transit.Trip(int), private, transit.Trip\r\nGeneratedRegressionTest.java:42:35: compiler.err.report.access: transit.Trip(int), private, transit.Trip\r\nGeneratedRegressionTest.java:56:35: compiler.err.report.access: transit.Trip(int), private, transit.Trip\r\n4 errors\r\n"
+            }
+          ],
+          "build": {
+            "modules": [
+              {
+                "module": "types",
+                "tree": "2a97feabe3dd0b445ed8c747a81adf53f36a7413"
+              }
+            ],
+            "jars": [],
+            "warnings": []
+          }
+        }
+      ],
+      "compiled": true,
+      "repaired": true,
+      "adapters": [
+        {
+          "type": "transit.Trip",
+          "arity": 1,
+          "name": "of"
+        }
+      ],
+      "recoveredJars": [],
+      "retry": [
+        {
+          "sha": "0e0b2f34e9dd159ad01a2db3f553c056822d9675",
+          "compiled": true,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "GeneratedRegressionTest.java:8:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:10:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nFare.java:3:16: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.class, transit.Fare, null)\r\nFare.java:4:14: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.class, transit.Fare, null)\r\nGeneratedRegressionTest.java:22:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:24:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:36:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:38:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:50:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:52:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\n10 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": true
+            }
+          ],
+          "build": {
+            "modules": [
+              {
+                "module": "types",
+                "tree": "2a97feabe3dd0b445ed8c747a81adf53f36a7413"
+              }
+            ],
+            "jars": [],
+            "warnings": []
+          }
+        },
+        {
+          "sha": "0312f73b9717823cd8ed073d913403a8bc08f61d",
+          "compiled": true,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "GeneratedRegressionTest.java:8:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:10:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nFare.java:3:16: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.class, transit.Fare, null)\r\nFare.java:4:14: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.class, transit.Fare, null)\r\nGeneratedRegressionTest.java:22:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:24:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:36:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:38:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:50:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:52:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\n10 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": true
+            }
+          ],
+          "build": {
+            "modules": [
+              {
+                "module": "types",
+                "tree": "2a97feabe3dd0b445ed8c747a81adf53f36a7413"
+              }
+            ],
+            "jars": [],
+            "warnings": []
+          }
+        }
+      ],
+      "repairedPlan": "bba9a2a5a650149221705dd2f67c6cf2a9b7ca84b96b7d9706dacb621925511a"
+    }
+  },
+  "plans": {
+    "5ddf0e62863d1a6655a1fa6008bd38758cac83b2dd313ae34ec6d8ec235de45b": {
+      "profile": {
+        "source": "JUNIT_BUSINESS",
+        "spec": {
+          "type": "transit.Fare",
+          "method": "total",
+          "mode": "SPRING",
+          "module": "app",
+          "fields": [
+            {
+              "name": "stops",
+              "type": "int",
+              "min": 1,
+              "max": 10
+            },
+            {
+              "name": "price",
+              "type": "int",
+              "min": 1,
+              "max": 3
+            }
+          ],
+          "args": [
+            {
+              "type": "transit.Trip",
+              "create": [
+                "stops"
+              ],
+              "properties": [
+                "stops"
+              ],
+              "set": []
+            }
+          ],
+          "beans": [],
+          "mocks": [
+            {
+              "type": "transit.Rates",
+              "name": "rates",
+              "primary": true,
+              "stubs": [
+                {
+                  "method": "fee",
+                  "args": [
+                    "stops"
+                  ],
+                  "returns": "price"
+                }
+              ]
+            }
+          ],
+          "returns": "int",
+          "requirement": "七站起加三元",
+          "expected": "stops >= 7 ? price + 3 : price",
+          "concept": "路程附加费",
+          "count": 1
+        },
+        "path": "app/src/main/java/transit/Fare.java",
+        "versions": [
+          {
+            "sha": "0e0b2f34e9dd159ad01a2db3f553c056822d9675",
+            "hash": "3d316cd0c0de6a70b32190ecf085afe9f17cf164bc1566d89a20e462e695fa46",
+            "tree": "ed56a90acefc1c42af986a6f0ca079881d24e87f",
+            "build": {
+              "modules": [
+                {
+                  "module": "types",
+                  "tree": "2a97feabe3dd0b445ed8c747a81adf53f36a7413"
+                }
+              ],
+              "jars": [],
+              "warnings": []
+            }
+          },
+          {
+            "sha": "0312f73b9717823cd8ed073d913403a8bc08f61d",
+            "hash": "0a40606f34a63990ddcffde95fb74289aff34c43e3d6ce97bd9d75bd52306f0b",
+            "tree": "82475a2fb83b1f385c95adfbe24f281b799b0dba",
+            "build": {
+              "modules": [
+                {
+                  "module": "types",
+                  "tree": "2a97feabe3dd0b445ed8c747a81adf53f36a7413"
+                }
+              ],
+              "jars": [],
+              "warnings": []
+            }
+          }
+        ],
+        "sourceRoot": "app/src/main/java/",
+        "binding": {
+          "parameters": [
+            "transit.Trip"
+          ],
+          "bindings": {
+            "0": "",
+            "0.stops": "slot0"
+          },
+          "slots": [
+            "slot0",
+            "slot1"
+          ]
+        }
+      },
+      "plan": {
+        "objective": "短途",
+        "methods": [
+          {
+            "risk": "首站",
+            "code": "@Test void testOne() { assertEquals(EXPECTED, Subject.call(1,2)); }",
+            "name": "testOne",
+            "args": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "format": "junit-verify",
+      "version": 3,
+      "projectId": "transit",
+      "analysisId": "f2d92bd35ce7c0ec7719aca2d3ee88693cf1794efd9c273abac2fe29fd88c5b6",
+      "previewId": "a1765480481da3be7adc91cdea4317715107f1501e927ac7b87adeb018791db3",
+      "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+      "parentPlanId": "f0c854f534b05f6c16fc08d65e00f5be98de3945fcfcdc1a25dd6d3440ee46f1",
+      "branches": {
+        "decisions": [
+          {
+            "side": "TARGET",
+            "changed": true,
+            "line": 2,
+            "condition": "((slot0 > 7))",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "PREDICATE"
+          },
+          {
+            "side": "TARGET",
+            "changed": true,
+            "line": 2,
+            "condition": "slot0 > 7",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "PREDICATE"
+          },
+          {
+            "side": "TARGET",
+            "changed": false,
+            "line": 2,
+            "condition": "(slot0) == 6",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "BOUNDARY"
+          },
+          {
+            "side": "TARGET",
+            "changed": false,
+            "line": 2,
+            "condition": "(slot0) == 7",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "BOUNDARY"
+          },
+          {
+            "side": "TARGET",
+            "changed": false,
+            "line": 2,
+            "condition": "(slot0) == 8",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "BOUNDARY"
+          },
+          {
+            "side": "BASE",
+            "changed": true,
+            "line": 2,
+            "condition": "((slot0 >= 7))",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "PREDICATE"
+          },
+          {
+            "side": "BASE",
+            "changed": true,
+            "line": 2,
+            "condition": "slot0 >= 7",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "PREDICATE"
+          }
+        ],
+        "pairs": [
+          {
+            "base": 5,
+            "target": 0
+          },
+          {
+            "base": 6,
+            "target": 1
+          }
+        ],
+        "skipped": [],
+        "searched": 30,
+        "prior": 7,
+        "projected": 16,
+        "additions": [
+          {
+            "args": [
+              7,
+              1
+            ],
+            "gain": [
+              7,
+              11,
+              13,
+              14,
+              16
+            ]
+          },
+          {
+            "args": [
+              8,
+              1
+            ],
+            "gain": [
+              1,
+              3,
+              9
+            ]
+          },
+          {
+            "args": [
+              6,
+              1
+            ],
+            "gain": [
+              5
+            ]
+          }
+        ]
+      },
+      "cases": [
+        {
+          "name": "testOne",
+          "risk": "首站",
+          "args": [
+            1,
+            2
+          ],
+          "source": "CANDIDATE",
+          "expected": 2
+        },
+        {
+          "name": "branch1",
+          "args": [
+            7,
+            1
+          ],
+          "source": "BRANCH",
+          "risk": "静态条件补测",
+          "gain": [
+            7,
+            11,
+            13,
+            14,
+            16
+          ],
+          "expected": 4
+        },
+        {
+          "name": "branch2",
+          "args": [
+            8,
+            1
+          ],
+          "source": "BRANCH",
+          "risk": "静态条件补测",
+          "gain": [
+            1,
+            3,
+            9
+          ],
+          "expected": 4
+        },
+        {
+          "name": "branch3",
+          "args": [
+            6,
+            1
+          ],
+          "source": "BRANCH",
+          "risk": "静态条件补测",
+          "gain": [
+            5
+          ],
+          "expected": 1
+        }
+      ],
+      "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void testOne() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(transit.Rates.class);\n            org.mockito.Mockito.when(mock0.fee(1)).thenReturn(2);\n            context.registerBean(\"rates\", transit.Rates.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(transit.Fare.class);\n            context.refresh();\n            var subject = context.getBean(transit.Fare.class);\n            transit.Trip value1 = new transit.Trip(1);\n            assertEquals(2, subject.total(value1));\n        }\n    }\n\n    @Test\n    void branch1() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(transit.Rates.class);\n            org.mockito.Mockito.when(mock0.fee(7)).thenReturn(1);\n            context.registerBean(\"rates\", transit.Rates.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(transit.Fare.class);\n            context.refresh();\n            var subject = context.getBean(transit.Fare.class);\n            transit.Trip value1 = new transit.Trip(7);\n            assertEquals(4, subject.total(value1));\n        }\n    }\n\n    @Test\n    void branch2() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(transit.Rates.class);\n            org.mockito.Mockito.when(mock0.fee(8)).thenReturn(1);\n            context.registerBean(\"rates\", transit.Rates.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(transit.Fare.class);\n            context.refresh();\n            var subject = context.getBean(transit.Fare.class);\n            transit.Trip value1 = new transit.Trip(8);\n            assertEquals(4, subject.total(value1));\n        }\n    }\n\n    @Test\n    void branch3() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(transit.Rates.class);\n            org.mockito.Mockito.when(mock0.fee(6)).thenReturn(1);\n            context.registerBean(\"rates\", transit.Rates.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(transit.Fare.class);\n            context.refresh();\n            var subject = context.getBean(transit.Fare.class);\n            transit.Trip value1 = new transit.Trip(6);\n            assertEquals(1, subject.total(value1));\n        }\n    }\n}\n",
+      "codeHash": "6e42bff3e62e54cfb3bfade89aea5cea5a31c180cf5da73c5cdb321f4ce74aa2"
+    },
+    "b68042921e1af00ae9f723e046e0cc902e62acab6a04771e5606441b13f10a05": {
+      "version": 3,
+      "projectId": "transit",
+      "plan": {
+        "objective": "短途",
+        "methods": [
+          {
+            "risk": "首站",
+            "code": "@Test void testOne() { assertEquals(EXPECTED, Subject.call(1,2)); }",
+            "name": "testOne",
+            "args": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "adapters": [
+        {
+          "type": "transit.Trip",
+          "arity": 1,
+          "name": "of"
+        }
+      ],
+      "profile": {
+        "source": "JUNIT_BUSINESS",
+        "spec": {
+          "type": "transit.Fare",
+          "method": "total",
+          "mode": "SPRING",
+          "module": "app",
+          "fields": [
+            {
+              "name": "stops",
+              "type": "int",
+              "min": 1,
+              "max": 10
+            },
+            {
+              "name": "price",
+              "type": "int",
+              "min": 1,
+              "max": 3
+            }
+          ],
+          "args": [
+            {
+              "type": "transit.Trip",
+              "create": [
+                "stops"
+              ],
+              "properties": [
+                "stops"
+              ],
+              "set": []
+            }
+          ],
+          "beans": [],
+          "mocks": [
+            {
+              "type": "transit.Rates",
+              "name": "rates",
+              "primary": true,
+              "stubs": [
+                {
+                  "method": "fee",
+                  "args": [
+                    "stops"
+                  ],
+                  "returns": "price"
+                }
+              ]
+            }
+          ],
+          "returns": "int",
+          "requirement": "七站起加三元",
+          "expected": "stops >= 7 ? price + 3 : price",
+          "concept": "路程附加费",
+          "count": 1
+        },
+        "path": "app/src/main/java/transit/Fare.java",
+        "versions": [
+          {
+            "sha": "0312f73b9717823cd8ed073d913403a8bc08f61d",
+            "hash": "0a40606f34a63990ddcffde95fb74289aff34c43e3d6ce97bd9d75bd52306f0b",
+            "tree": "82475a2fb83b1f385c95adfbe24f281b799b0dba",
+            "build": {
+              "modules": [
+                {
+                  "module": "types",
+                  "tree": "2a97feabe3dd0b445ed8c747a81adf53f36a7413"
+                }
+              ],
+              "jars": [],
+              "warnings": []
+            }
+          },
+          {
+            "sha": "767c3516e2e2a8ba1501b8f4da9bd2ee0770c269",
+            "hash": "3d316cd0c0de6a70b32190ecf085afe9f17cf164bc1566d89a20e462e695fa46",
+            "tree": "ed56a90acefc1c42af986a6f0ca079881d24e87f",
+            "build": {
+              "modules": [
+                {
+                  "module": "types",
+                  "tree": "2a97feabe3dd0b445ed8c747a81adf53f36a7413"
+                }
+              ],
+              "jars": [],
+              "warnings": []
+            }
+          }
+        ],
+        "sourceRoot": "app/src/main/java/",
+        "binding": {
+          "parameters": [
+            "transit.Trip"
+          ],
+          "bindings": {
+            "0": "",
+            "0.stops": "slot0"
+          },
+          "slots": [
+            "slot0",
+            "slot1"
+          ]
+        }
+      },
+      "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+      "previewId": "58ac5d9755f4d10e842c2782e79fd7c2c9f5015d981056cf6d70469346807ef1",
+      "reuse": {
+        "planId": "bba9a2a5a650149221705dd2f67c6cf2a9b7ca84b96b7d9706dacb621925511a",
+        "runId": "24a96eb043361fe7580e955ced6116fd563051a231bc35cb372f0c4b3471b95b"
+      },
+      "branches": {
+        "decisions": [
+          {
+            "side": "TARGET",
+            "changed": true,
+            "line": 2,
+            "condition": "((slot0 >= 7))",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "PREDICATE"
+          },
+          {
+            "side": "TARGET",
+            "changed": true,
+            "line": 2,
+            "condition": "slot0 >= 7",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "PREDICATE"
+          },
+          {
+            "side": "TARGET",
+            "changed": false,
+            "line": 2,
+            "condition": "(slot0) == 6",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "BOUNDARY"
+          },
+          {
+            "side": "TARGET",
+            "changed": false,
+            "line": 2,
+            "condition": "(slot0) == 7",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "BOUNDARY"
+          },
+          {
+            "side": "TARGET",
+            "changed": false,
+            "line": 2,
+            "condition": "(slot0) == 8",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "BOUNDARY"
+          },
+          {
+            "side": "BASE",
+            "changed": true,
+            "line": 2,
+            "condition": "((slot0 > 7))",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "PREDICATE"
+          },
+          {
+            "side": "BASE",
+            "changed": true,
+            "line": 2,
+            "condition": "slot0 > 7",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "PREDICATE"
+          }
+        ],
+        "pairs": [
+          {
+            "base": 5,
+            "target": 0
+          },
+          {
+            "base": 6,
+            "target": 1
+          }
+        ],
+        "skipped": [],
+        "searched": 30,
+        "prior": 7,
+        "projected": 16,
+        "additions": [
+          {
+            "args": [
+              7,
+              1
+            ],
+            "gain": [
+              1,
+              3,
+              7,
+              15,
+              17
+            ]
+          },
+          {
+            "args": [
+              8,
+              1
+            ],
+            "gain": [
+              9,
+              11,
+              13
+            ]
+          },
+          {
+            "args": [
+              6,
+              1
+            ],
+            "gain": [
+              5
+            ]
+          }
+        ]
+      },
+      "cases": [
+        {
+          "name": "testOne",
+          "risk": "首站",
+          "args": [
+            1,
+            2
+          ],
+          "source": "CANDIDATE",
+          "expected": 2
+        },
+        {
+          "name": "branch1",
+          "args": [
+            7,
+            1
+          ],
+          "source": "BRANCH",
+          "risk": "静态条件补测",
+          "gain": [
+            7,
+            11,
+            13,
+            14,
+            16
+          ],
+          "expected": 4
+        },
+        {
+          "name": "branch2",
+          "args": [
+            8,
+            1
+          ],
+          "source": "BRANCH",
+          "risk": "静态条件补测",
+          "gain": [
+            1,
+            3,
+            9
+          ],
+          "expected": 4
+        },
+        {
+          "name": "branch3",
+          "args": [
+            6,
+            1
+          ],
+          "source": "BRANCH",
+          "risk": "静态条件补测",
+          "gain": [
+            5
+          ],
+          "expected": 1
+        }
+      ],
+      "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void testOne() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(transit.Rates.class);\n            org.mockito.Mockito.when(mock0.fee(1)).thenReturn(2);\n            context.registerBean(\"rates\", transit.Rates.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(transit.Fare.class);\n            context.refresh();\n            var subject = context.getBean(transit.Fare.class);\n            transit.Trip value1 = transit.Trip.of(1);\n            assertEquals(2, subject.total(value1));\n        }\n    }\n\n    @Test\n    void branch1() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(transit.Rates.class);\n            org.mockito.Mockito.when(mock0.fee(7)).thenReturn(1);\n            context.registerBean(\"rates\", transit.Rates.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(transit.Fare.class);\n            context.refresh();\n            var subject = context.getBean(transit.Fare.class);\n            transit.Trip value1 = transit.Trip.of(7);\n            assertEquals(4, subject.total(value1));\n        }\n    }\n\n    @Test\n    void branch2() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(transit.Rates.class);\n            org.mockito.Mockito.when(mock0.fee(8)).thenReturn(1);\n            context.registerBean(\"rates\", transit.Rates.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(transit.Fare.class);\n            context.refresh();\n            var subject = context.getBean(transit.Fare.class);\n            transit.Trip value1 = transit.Trip.of(8);\n            assertEquals(4, subject.total(value1));\n        }\n    }\n\n    @Test\n    void branch3() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(transit.Rates.class);\n            org.mockito.Mockito.when(mock0.fee(6)).thenReturn(1);\n            context.registerBean(\"rates\", transit.Rates.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(transit.Fare.class);\n            context.refresh();\n            var subject = context.getBean(transit.Fare.class);\n            transit.Trip value1 = transit.Trip.of(6);\n            assertEquals(1, subject.total(value1));\n        }\n    }\n}\n",
+      "codeHash": "1fc3aee8f7b0c4a8693e6b8d05b778c6ba4dfd49b496114a441f5466450dbc86"
+    },
+    "bba9a2a5a650149221705dd2f67c6cf2a9b7ca84b96b7d9706dacb621925511a": {
+      "profile": {
+        "source": "JUNIT_BUSINESS",
+        "spec": {
+          "type": "transit.Fare",
+          "method": "total",
+          "mode": "SPRING",
+          "module": "app",
+          "fields": [
+            {
+              "name": "stops",
+              "type": "int",
+              "min": 1,
+              "max": 10
+            },
+            {
+              "name": "price",
+              "type": "int",
+              "min": 1,
+              "max": 3
+            }
+          ],
+          "args": [
+            {
+              "type": "transit.Trip",
+              "create": [
+                "stops"
+              ],
+              "properties": [
+                "stops"
+              ],
+              "set": []
+            }
+          ],
+          "beans": [],
+          "mocks": [
+            {
+              "type": "transit.Rates",
+              "name": "rates",
+              "primary": true,
+              "stubs": [
+                {
+                  "method": "fee",
+                  "args": [
+                    "stops"
+                  ],
+                  "returns": "price"
+                }
+              ]
+            }
+          ],
+          "returns": "int",
+          "requirement": "七站起加三元",
+          "expected": "stops >= 7 ? price + 3 : price",
+          "concept": "路程附加费",
+          "count": 1
+        },
+        "path": "app/src/main/java/transit/Fare.java",
+        "versions": [
+          {
+            "sha": "0e0b2f34e9dd159ad01a2db3f553c056822d9675",
+            "hash": "3d316cd0c0de6a70b32190ecf085afe9f17cf164bc1566d89a20e462e695fa46",
+            "tree": "ed56a90acefc1c42af986a6f0ca079881d24e87f",
+            "build": {
+              "modules": [
+                {
+                  "module": "types",
+                  "tree": "2a97feabe3dd0b445ed8c747a81adf53f36a7413"
+                }
+              ],
+              "jars": [],
+              "warnings": []
+            }
+          },
+          {
+            "sha": "0312f73b9717823cd8ed073d913403a8bc08f61d",
+            "hash": "0a40606f34a63990ddcffde95fb74289aff34c43e3d6ce97bd9d75bd52306f0b",
+            "tree": "82475a2fb83b1f385c95adfbe24f281b799b0dba",
+            "build": {
+              "modules": [
+                {
+                  "module": "types",
+                  "tree": "2a97feabe3dd0b445ed8c747a81adf53f36a7413"
+                }
+              ],
+              "jars": [],
+              "warnings": []
+            }
+          }
+        ],
+        "sourceRoot": "app/src/main/java/",
+        "binding": {
+          "parameters": [
+            "transit.Trip"
+          ],
+          "bindings": {
+            "0": "",
+            "0.stops": "slot0"
+          },
+          "slots": [
+            "slot0",
+            "slot1"
+          ]
+        }
+      },
+      "plan": {
+        "objective": "短途",
+        "methods": [
+          {
+            "risk": "首站",
+            "code": "@Test void testOne() { assertEquals(EXPECTED, Subject.call(1,2)); }",
+            "name": "testOne",
+            "args": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "format": "junit-verify",
+      "version": 3,
+      "projectId": "transit",
+      "analysisId": "f2d92bd35ce7c0ec7719aca2d3ee88693cf1794efd9c273abac2fe29fd88c5b6",
+      "previewId": "a1765480481da3be7adc91cdea4317715107f1501e927ac7b87adeb018791db3",
+      "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+      "parentPlanId": "f0c854f534b05f6c16fc08d65e00f5be98de3945fcfcdc1a25dd6d3440ee46f1",
+      "adapters": [
+        {
+          "type": "transit.Trip",
+          "arity": 1,
+          "name": "of"
+        }
+      ],
+      "repairOf": "5ddf0e62863d1a6655a1fa6008bd38758cac83b2dd313ae34ec6d8ec235de45b",
+      "branches": {
+        "decisions": [
+          {
+            "side": "TARGET",
+            "changed": true,
+            "line": 2,
+            "condition": "((slot0 > 7))",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "PREDICATE"
+          },
+          {
+            "side": "TARGET",
+            "changed": true,
+            "line": 2,
+            "condition": "slot0 > 7",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "PREDICATE"
+          },
+          {
+            "side": "TARGET",
+            "changed": false,
+            "line": 2,
+            "condition": "(slot0) == 6",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "BOUNDARY"
+          },
+          {
+            "side": "TARGET",
+            "changed": false,
+            "line": 2,
+            "condition": "(slot0) == 7",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "BOUNDARY"
+          },
+          {
+            "side": "TARGET",
+            "changed": false,
+            "line": 2,
+            "condition": "(slot0) == 8",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "BOUNDARY"
+          },
+          {
+            "side": "BASE",
+            "changed": true,
+            "line": 2,
+            "condition": "((slot0 >= 7))",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "PREDICATE"
+          },
+          {
+            "side": "BASE",
+            "changed": true,
+            "line": 2,
+            "condition": "slot0 >= 7",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "PREDICATE"
+          }
+        ],
+        "pairs": [
+          {
+            "base": 5,
+            "target": 0
+          },
+          {
+            "base": 6,
+            "target": 1
+          }
+        ],
+        "skipped": [],
+        "searched": 30,
+        "prior": 7,
+        "projected": 16,
+        "additions": [
+          {
+            "args": [
+              7,
+              1
+            ],
+            "gain": [
+              7,
+              11,
+              13,
+              14,
+              16
+            ]
+          },
+          {
+            "args": [
+              8,
+              1
+            ],
+            "gain": [
+              1,
+              3,
+              9
+            ]
+          },
+          {
+            "args": [
+              6,
+              1
+            ],
+            "gain": [
+              5
+            ]
+          }
+        ]
+      },
+      "cases": [
+        {
+          "name": "testOne",
+          "risk": "首站",
+          "args": [
+            1,
+            2
+          ],
+          "source": "CANDIDATE",
+          "expected": 2
+        },
+        {
+          "name": "branch1",
+          "args": [
+            7,
+            1
+          ],
+          "source": "BRANCH",
+          "risk": "静态条件补测",
+          "gain": [
+            7,
+            11,
+            13,
+            14,
+            16
+          ],
+          "expected": 4
+        },
+        {
+          "name": "branch2",
+          "args": [
+            8,
+            1
+          ],
+          "source": "BRANCH",
+          "risk": "静态条件补测",
+          "gain": [
+            1,
+            3,
+            9
+          ],
+          "expected": 4
+        },
+        {
+          "name": "branch3",
+          "args": [
+            6,
+            1
+          ],
+          "source": "BRANCH",
+          "risk": "静态条件补测",
+          "gain": [
+            5
+          ],
+          "expected": 1
+        }
+      ],
+      "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void testOne() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(transit.Rates.class);\n            org.mockito.Mockito.when(mock0.fee(1)).thenReturn(2);\n            context.registerBean(\"rates\", transit.Rates.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(transit.Fare.class);\n            context.refresh();\n            var subject = context.getBean(transit.Fare.class);\n            transit.Trip value1 = transit.Trip.of(1);\n            assertEquals(2, subject.total(value1));\n        }\n    }\n\n    @Test\n    void branch1() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(transit.Rates.class);\n            org.mockito.Mockito.when(mock0.fee(7)).thenReturn(1);\n            context.registerBean(\"rates\", transit.Rates.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(transit.Fare.class);\n            context.refresh();\n            var subject = context.getBean(transit.Fare.class);\n            transit.Trip value1 = transit.Trip.of(7);\n            assertEquals(4, subject.total(value1));\n        }\n    }\n\n    @Test\n    void branch2() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(transit.Rates.class);\n            org.mockito.Mockito.when(mock0.fee(8)).thenReturn(1);\n            context.registerBean(\"rates\", transit.Rates.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(transit.Fare.class);\n            context.refresh();\n            var subject = context.getBean(transit.Fare.class);\n            transit.Trip value1 = transit.Trip.of(8);\n            assertEquals(4, subject.total(value1));\n        }\n    }\n\n    @Test\n    void branch3() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(transit.Rates.class);\n            org.mockito.Mockito.when(mock0.fee(6)).thenReturn(1);\n            context.registerBean(\"rates\", transit.Rates.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(transit.Fare.class);\n            context.refresh();\n            var subject = context.getBean(transit.Fare.class);\n            transit.Trip value1 = transit.Trip.of(6);\n            assertEquals(1, subject.total(value1));\n        }\n    }\n}\n",
+      "codeHash": "1fc3aee8f7b0c4a8693e6b8d05b778c6ba4dfd49b496114a441f5466450dbc86"
+    },
+    "f0c854f534b05f6c16fc08d65e00f5be98de3945fcfcdc1a25dd6d3440ee46f1": {
+      "profile": {
+        "source": "JUNIT_BUSINESS",
+        "spec": {
+          "type": "transit.Fare",
+          "method": "total",
+          "mode": "SPRING",
+          "module": "app",
+          "fields": [
+            {
+              "name": "stops",
+              "type": "int",
+              "min": 1,
+              "max": 10
+            },
+            {
+              "name": "price",
+              "type": "int",
+              "min": 1,
+              "max": 3
+            }
+          ],
+          "args": [
+            {
+              "type": "transit.Trip",
+              "create": [
+                "stops"
+              ],
+              "properties": [
+                "stops"
+              ],
+              "set": []
+            }
+          ],
+          "beans": [],
+          "mocks": [
+            {
+              "type": "transit.Rates",
+              "name": "rates",
+              "primary": true,
+              "stubs": [
+                {
+                  "method": "fee",
+                  "args": [
+                    "stops"
+                  ],
+                  "returns": "price"
+                }
+              ]
+            }
+          ],
+          "returns": "int",
+          "requirement": "七站起加三元",
+          "expected": "stops >= 7 ? price + 3 : price",
+          "concept": "路程附加费",
+          "count": 1
+        },
+        "path": "app/src/main/java/transit/Fare.java",
+        "versions": [
+          {
+            "sha": "0e0b2f34e9dd159ad01a2db3f553c056822d9675",
+            "hash": "3d316cd0c0de6a70b32190ecf085afe9f17cf164bc1566d89a20e462e695fa46",
+            "tree": "ed56a90acefc1c42af986a6f0ca079881d24e87f",
+            "build": {
+              "modules": [
+                {
+                  "module": "types",
+                  "tree": "2a97feabe3dd0b445ed8c747a81adf53f36a7413"
+                }
+              ],
+              "jars": [],
+              "warnings": []
+            }
+          },
+          {
+            "sha": "0312f73b9717823cd8ed073d913403a8bc08f61d",
+            "hash": "0a40606f34a63990ddcffde95fb74289aff34c43e3d6ce97bd9d75bd52306f0b",
+            "tree": "82475a2fb83b1f385c95adfbe24f281b799b0dba",
+            "build": {
+              "modules": [
+                {
+                  "module": "types",
+                  "tree": "2a97feabe3dd0b445ed8c747a81adf53f36a7413"
+                }
+              ],
+              "jars": [],
+              "warnings": []
+            }
+          }
+        ],
+        "sourceRoot": "app/src/main/java/",
+        "binding": {
+          "parameters": [
+            "transit.Trip"
+          ],
+          "bindings": {
+            "0": "",
+            "0.stops": "slot0"
+          },
+          "slots": [
+            "slot0",
+            "slot1"
+          ]
+        }
+      },
+      "plan": {
+        "objective": "短途",
+        "methods": [
+          {
+            "risk": "首站",
+            "code": "@Test void testOne() { assertEquals(EXPECTED, Subject.call(1,2)); }",
+            "name": "testOne",
+            "args": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "format": "junit-verify",
+      "version": 3,
+      "projectId": "transit",
+      "analysisId": "f2d92bd35ce7c0ec7719aca2d3ee88693cf1794efd9c273abac2fe29fd88c5b6",
+      "previewId": "a1765480481da3be7adc91cdea4317715107f1501e927ac7b87adeb018791db3",
+      "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+      "branches": {
+        "decisions": [
+          {
+            "side": "TARGET",
+            "changed": true,
+            "line": 2,
+            "condition": "((slot0 > 7))",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "PREDICATE"
+          },
+          {
+            "side": "TARGET",
+            "changed": true,
+            "line": 2,
+            "condition": "slot0 > 7",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "PREDICATE"
+          },
+          {
+            "side": "TARGET",
+            "changed": false,
+            "line": 2,
+            "condition": "(slot0) == 6",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "BOUNDARY"
+          },
+          {
+            "side": "TARGET",
+            "changed": false,
+            "line": 2,
+            "condition": "(slot0) == 7",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "BOUNDARY"
+          },
+          {
+            "side": "TARGET",
+            "changed": false,
+            "line": 2,
+            "condition": "(slot0) == 8",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "BOUNDARY"
+          },
+          {
+            "side": "BASE",
+            "changed": true,
+            "line": 2,
+            "condition": "((slot0 >= 7))",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "PREDICATE"
+          },
+          {
+            "side": "BASE",
+            "changed": true,
+            "line": 2,
+            "condition": "slot0 >= 7",
+            "guards": [],
+            "outcomes": [
+              false,
+              true
+            ],
+            "kind": "PREDICATE"
+          }
+        ],
+        "pairs": [
+          {
+            "base": 5,
+            "target": 0
+          },
+          {
+            "base": 6,
+            "target": 1
+          }
+        ],
+        "skipped": [],
+        "searched": 30,
+        "prior": 7,
+        "projected": 16,
+        "additions": [
+          {
+            "args": [
+              7,
+              1
+            ],
+            "gain": [
+              7,
+              11,
+              13,
+              14,
+              16
+            ]
+          },
+          {
+            "args": [
+              8,
+              1
+            ],
+            "gain": [
+              1,
+              3,
+              9
+            ]
+          },
+          {
+            "args": [
+              6,
+              1
+            ],
+            "gain": [
+              5
+            ]
+          }
+        ]
+      },
+      "cases": [
+        {
+          "name": "testOne",
+          "risk": "首站",
+          "args": [
+            1,
+            2
+          ],
+          "source": "CANDIDATE",
+          "expected": 2
+        }
+      ],
+      "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void testOne() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(transit.Rates.class);\n            org.mockito.Mockito.when(mock0.fee(1)).thenReturn(2);\n            context.registerBean(\"rates\", transit.Rates.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(transit.Fare.class);\n            context.refresh();\n            var subject = context.getBean(transit.Fare.class);\n            transit.Trip value1 = new transit.Trip(1);\n            assertEquals(2, subject.total(value1));\n        }\n    }\n}\n",
+      "codeHash": "97e8732ed480861c54fc1ee4f07285b825a020ccc323f24316e7048571a40eb1"
+    }
+  },
+  "runs": {
+    "24a96eb043361fe7580e955ced6116fd563051a231bc35cb372f0c4b3471b95b": {
+      "approvedPlan": "bba9a2a5a650149221705dd2f67c6cf2a9b7ca84b96b7d9706dacb621925511a",
+      "time": "2026-12-17T14:30:06.370Z",
+      "result": {
+        "codeHash": "1fc3aee8f7b0c4a8693e6b8d05b778c6ba4dfd49b496114a441f5466450dbc86",
+        "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+        "base": {
+          "sha": "0e0b2f34e9dd159ad01a2db3f553c056822d9675",
+          "sourceCount": 3,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "GeneratedRegressionTest.java:8:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:10:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nFare.java:3:16: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.class, transit.Fare, null)\r\nFare.java:4:14: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.class, transit.Fare, null)\r\nGeneratedRegressionTest.java:22:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:24:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:36:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:38:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:50:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:52:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\n10 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": true
+            }
+          ],
+          "classHash": "f9abe55af8fd19dd6f22c738b4742bdc52b43f8296c8f989bed1e5d500f2f275",
+          "compileMs": 2438,
+          "durationMs": 6156,
+          "coverage": [
+            {
+              "descriptor": "(Ltransit/Trip;)I",
+              "covered": 2,
+              "missed": 0,
+              "instructions": 18
+            }
+          ],
+          "coverageHash": "7c666764c77eb7e9ceb0cf781412c55c7c44f79fa5d2b6ee08086868cdd87f4c",
+          "rounds": [
+            {
+              "started": 4,
+              "failed": 0,
+              "failedIds": [],
+              "testSetHash": "c0e2811a8288b92df666a134d6ebdd4e63abe780be26a99ff2a69339cff62ad6",
+              "xmlHash": "d4043735db0cbd9ddf9c9db4c63bd471704ca0562911c994401482810a15d886",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#branch1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#branch2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#branch3()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#testOne()",
+                  "status": "PASS"
+                }
+              ]
+            },
+            {
+              "started": 4,
+              "failed": 0,
+              "failedIds": [],
+              "testSetHash": "c0e2811a8288b92df666a134d6ebdd4e63abe780be26a99ff2a69339cff62ad6",
+              "xmlHash": "ca249bfabe5f585a49d37b3034615d842a6e50871e3e4ac0e4c3e0989f4e2351",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#branch1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#branch2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#branch3()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#testOne()",
+                  "status": "PASS"
+                }
+              ]
+            }
+          ],
+          "stable": true
+        },
+        "target": {
+          "sha": "0312f73b9717823cd8ed073d913403a8bc08f61d",
+          "sourceCount": 3,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "GeneratedRegressionTest.java:8:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:10:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nFare.java:3:16: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.class, transit.Fare, null)\r\nFare.java:4:14: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.class, transit.Fare, null)\r\nGeneratedRegressionTest.java:22:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:24:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:36:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:38:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:50:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:52:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\n10 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": true
+            }
+          ],
+          "classHash": "e55b61bce785359ddbc49df44a89613e212a7561045d0b278272b63d22154d73",
+          "compileMs": 2422,
+          "durationMs": 5978,
+          "coverage": [
+            {
+              "descriptor": "(Ltransit/Trip;)I",
+              "covered": 2,
+              "missed": 0,
+              "instructions": 18
+            }
+          ],
+          "coverageHash": "b2973722b77a77a048e290fb0caa4b9bbf1edb9d90c8ed17e10fcc21e98f84a4",
+          "rounds": [
+            {
+              "started": 4,
+              "failed": 1,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:branch1()]"
+              ],
+              "testSetHash": "c0e2811a8288b92df666a134d6ebdd4e63abe780be26a99ff2a69339cff62ad6",
+              "xmlHash": "536165bd4b5097efbd460abddc0682d05b96863f1b4fc66f862095aa64184097",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#branch1()",
+                  "status": "FAIL",
+                  "error": "expected: <4> but was: <1>"
+                },
+                {
+                  "test": "GeneratedRegressionTest#branch2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#branch3()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#testOne()",
+                  "status": "PASS"
+                }
+              ]
+            },
+            {
+              "started": 4,
+              "failed": 1,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:branch1()]"
+              ],
+              "testSetHash": "c0e2811a8288b92df666a134d6ebdd4e63abe780be26a99ff2a69339cff62ad6",
+              "xmlHash": "16ace112b9b8521fbd3ac3259355a7536c33ba542415a5d09401557bd05da479",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#branch1()",
+                  "status": "FAIL",
+                  "error": "expected: <4> but was: <1>"
+                },
+                {
+                  "test": "GeneratedRegressionTest#branch2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#branch3()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#testOne()",
+                  "status": "PASS"
+                }
+              ]
+            }
+          ],
+          "stable": true
+        },
+        "outcomes": [
+          {
+            "name": "testOne",
+            "source": "CANDIDATE",
+            "before": "PASS",
+            "after": "PASS",
+            "status": "PASS"
+          },
+          {
+            "name": "branch1",
+            "source": "BRANCH",
+            "before": "PASS",
+            "after": "FAIL",
+            "status": "REGRESSION",
+            "detail": "expected: <4> but was: <1>"
+          },
+          {
+            "name": "branch2",
+            "source": "BRANCH",
+            "before": "PASS",
+            "after": "PASS",
+            "status": "PASS"
+          },
+          {
+            "name": "branch3",
+            "source": "BRANCH",
+            "before": "PASS",
+            "after": "PASS",
+            "status": "PASS"
+          }
+        ]
+      }
+    },
+    "3c59ff03a57c7ccfdeb8706b5b9d0d14e1fa3b91a28d2407e0194fa76ac850cf": {
+      "approvedPlan": "b68042921e1af00ae9f723e046e0cc902e62acab6a04771e5606441b13f10a05",
+      "time": "2026-12-17T14:30:31.695Z",
+      "result": {
+        "codeHash": "1fc3aee8f7b0c4a8693e6b8d05b778c6ba4dfd49b496114a441f5466450dbc86",
+        "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+        "base": {
+          "sha": "0312f73b9717823cd8ed073d913403a8bc08f61d",
+          "sourceCount": 3,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "GeneratedRegressionTest.java:8:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:10:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nFare.java:3:16: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.class, transit.Fare, null)\r\nFare.java:4:14: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.class, transit.Fare, null)\r\nGeneratedRegressionTest.java:22:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:24:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:36:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:38:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:50:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:52:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\n10 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": true
+            }
+          ],
+          "classHash": "e55b61bce785359ddbc49df44a89613e212a7561045d0b278272b63d22154d73",
+          "compileMs": 2366,
+          "durationMs": 6051,
+          "coverage": [
+            {
+              "descriptor": "(Ltransit/Trip;)I",
+              "covered": 2,
+              "missed": 0,
+              "instructions": 18
+            }
+          ],
+          "coverageHash": "c0a9eb7dd2c7bb2fe884da365082e994f1c541457a884e7cfe08251b89489bae",
+          "rounds": [
+            {
+              "started": 4,
+              "failed": 1,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:branch1()]"
+              ],
+              "testSetHash": "c0e2811a8288b92df666a134d6ebdd4e63abe780be26a99ff2a69339cff62ad6",
+              "xmlHash": "d3dc9da0b6e963ebddddf21f59184bdaf9a7e7633e4ff7b1057d4b8e441146f1",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#branch1()",
+                  "status": "FAIL",
+                  "error": "expected: <4> but was: <1>"
+                },
+                {
+                  "test": "GeneratedRegressionTest#branch2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#branch3()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#testOne()",
+                  "status": "PASS"
+                }
+              ]
+            },
+            {
+              "started": 4,
+              "failed": 1,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:branch1()]"
+              ],
+              "testSetHash": "c0e2811a8288b92df666a134d6ebdd4e63abe780be26a99ff2a69339cff62ad6",
+              "xmlHash": "e96dde9f035085d39d1fd97a6961d1956c3ba23803df33a488bfe49caa017e1a",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#branch1()",
+                  "status": "FAIL",
+                  "error": "expected: <4> but was: <1>"
+                },
+                {
+                  "test": "GeneratedRegressionTest#branch2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#branch3()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#testOne()",
+                  "status": "PASS"
+                }
+              ]
+            }
+          ],
+          "stable": true
+        },
+        "target": {
+          "sha": "767c3516e2e2a8ba1501b8f4da9bd2ee0770c269",
+          "sourceCount": 3,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "GeneratedRegressionTest.java:8:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:10:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nFare.java:3:16: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.class, transit.Fare, null)\r\nFare.java:4:14: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.class, transit.Fare, null)\r\nGeneratedRegressionTest.java:22:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:24:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:36:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:38:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:50:57: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\nGeneratedRegressionTest.java:52:50: compiler.err.cant.resolve.location: kindname.class, Rates, , , (compiler.misc.location: kindname.package, transit, null)\r\n10 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": true
+            }
+          ],
+          "classHash": "f9abe55af8fd19dd6f22c738b4742bdc52b43f8296c8f989bed1e5d500f2f275",
+          "compileMs": 2393,
+          "durationMs": 6099,
+          "coverage": [
+            {
+              "descriptor": "(Ltransit/Trip;)I",
+              "covered": 2,
+              "missed": 0,
+              "instructions": 18
+            }
+          ],
+          "coverageHash": "7e2b2cd468417680f0cdf99986beff45b56cc4f0d8a12100eb18bf24bdb8543e",
+          "rounds": [
+            {
+              "started": 4,
+              "failed": 0,
+              "failedIds": [],
+              "testSetHash": "c0e2811a8288b92df666a134d6ebdd4e63abe780be26a99ff2a69339cff62ad6",
+              "xmlHash": "f19235a13cd052c163b71b814808b3255b8f001f1eadfd672b435a8a6750fc45",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#branch1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#branch2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#branch3()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#testOne()",
+                  "status": "PASS"
+                }
+              ]
+            },
+            {
+              "started": 4,
+              "failed": 0,
+              "failedIds": [],
+              "testSetHash": "c0e2811a8288b92df666a134d6ebdd4e63abe780be26a99ff2a69339cff62ad6",
+              "xmlHash": "73e0d496425677e69e3ff6f80701fa898064d005e52ce9bc2c0e7021abd6f734",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#branch1()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#branch2()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#branch3()",
+                  "status": "PASS"
+                },
+                {
+                  "test": "GeneratedRegressionTest#testOne()",
+                  "status": "PASS"
+                }
+              ]
+            }
+          ],
+          "stable": true
+        },
+        "outcomes": [
+          {
+            "name": "testOne",
+            "source": "CANDIDATE",
+            "before": "PASS",
+            "after": "PASS",
+            "status": "PASS"
+          },
+          {
+            "name": "branch1",
+            "source": "BRANCH",
+            "before": "FAIL",
+            "after": "PASS",
+            "status": "RECOVERED",
+            "detail": "expected: <4> but was: <1>"
+          },
+          {
+            "name": "branch2",
+            "source": "BRANCH",
+            "before": "PASS",
+            "after": "PASS",
+            "status": "PASS"
+          },
+          {
+            "name": "branch3",
+            "source": "BRANCH",
+            "before": "PASS",
+            "after": "PASS",
+            "status": "PASS"
+          }
+        ]
+      }
+    }
+  },
+  "bindings": {
+    "c5a63bc809e0e48969ad5bc913b235eb5586a018d293c28d33da3e4e9951f0f3": {
+      "project": "eb82bd0b431a22cace38023ef4c2ce5293e3cc068f5642ad358dbb76c43972ff",
+      "projectId": "transit",
+      "module": "app",
+      "type": "transit.Fare",
+      "method": "total",
+      "originPlan": "b68042921e1af00ae9f723e046e0cc902e62acab6a04771e5606441b13f10a05",
+      "runId": "3c59ff03a57c7ccfdeb8706b5b9d0d14e1fa3b91a28d2407e0194fa76ac850cf",
+      "key": "6d7916e4de3e919d898a14711557dba2e403cee9cdc5c08e6b8cf09640fd0433",
+      "keys": [
+        "5fc950bfa90a87f848bfeb02760bd7f35fe92608e7b664d5acf8fbb694e55a52",
+        "6287de9b13f31b2950bee2462698b41343a1152aefe1fc944c53d357deec1817",
+        "6695acbd0843704e26db318d48435b95854955241d670a8c0ee36b44d4612805",
+        "a2afd1c889e983af84283fccccb65331744293196e0cce729fc0f1b652bf4424"
+      ],
+      "codeHash": "1fc3aee8f7b0c4a8693e6b8d05b778c6ba4dfd49b496114a441f5466450dbc86",
+      "coverage": [
+        {
+          "descriptor": "(Ltransit/Trip;)I",
+          "covered": 2,
+          "missed": 0,
+          "instructions": 18
+        }
+      ],
+      "target": "767c3516e2e2a8ba1501b8f4da9bd2ee0770c269",
+      "confirmedRegression": false,
+      "previous": {
+        "planId": "bba9a2a5a650149221705dd2f67c6cf2a9b7ca84b96b7d9706dacb621925511a",
+        "runId": "24a96eb043361fe7580e955ced6116fd563051a231bc35cb372f0c4b3471b95b"
+      },
+      "root": "e2a080d94ccd63db27327110afac483baf8f236b0a64066100c8a4f240ad5f05"
+    },
+    "e2a080d94ccd63db27327110afac483baf8f236b0a64066100c8a4f240ad5f05": {
+      "project": "eb82bd0b431a22cace38023ef4c2ce5293e3cc068f5642ad358dbb76c43972ff",
+      "projectId": "transit",
+      "module": "app",
+      "type": "transit.Fare",
+      "method": "total",
+      "originPlan": "bba9a2a5a650149221705dd2f67c6cf2a9b7ca84b96b7d9706dacb621925511a",
+      "runId": "24a96eb043361fe7580e955ced6116fd563051a231bc35cb372f0c4b3471b95b",
+      "key": "6d7916e4de3e919d898a14711557dba2e403cee9cdc5c08e6b8cf09640fd0433",
+      "keys": [
+        "5fc950bfa90a87f848bfeb02760bd7f35fe92608e7b664d5acf8fbb694e55a52",
+        "6287de9b13f31b2950bee2462698b41343a1152aefe1fc944c53d357deec1817",
+        "6695acbd0843704e26db318d48435b95854955241d670a8c0ee36b44d4612805",
+        "a2afd1c889e983af84283fccccb65331744293196e0cce729fc0f1b652bf4424"
+      ],
+      "codeHash": "1fc3aee8f7b0c4a8693e6b8d05b778c6ba4dfd49b496114a441f5466450dbc86",
+      "coverage": [
+        {
+          "descriptor": "(Ltransit/Trip;)I",
+          "covered": 2,
+          "missed": 0,
+          "instructions": 18
+        }
+      ],
+      "target": "0312f73b9717823cd8ed073d913403a8bc08f61d",
+      "confirmedRegression": true
+    }
+  }
+}

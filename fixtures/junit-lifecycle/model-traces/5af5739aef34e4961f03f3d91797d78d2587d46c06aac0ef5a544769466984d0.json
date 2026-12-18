@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "requestId": "e684010a-a5bf-4883-a596-196b021ea7e5",
+  "time": "2026-12-17T08:57:51.315Z",
+  "durationMs": 4938,
+  "provider": "DEEPSEEK",
+  "model": "deepseek-flash",
+  "promptHash": "ec704154992006ba1482bd779938e1539972e45f476bfb6f1d2e14ff65ada72c",
+  "profileHash": "860e95a1e80353d44956bc62c2f6eaa44888e3e0dbca8656d9ae312cbf9ead56",
+  "outcome": "ACCEPTED",
+  "usage": {
+    "prompt_tokens": 1020,
+    "completion_tokens": 1331,
+    "total_tokens": 2351
+  },
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": false,
+      "usage": {
+        "prompt_tokens": 331,
+        "completion_tokens": 809,
+        "total_tokens": 1140
+      },
+      "requestHash": "ec704154992006ba1482bd779938e1539972e45f476bfb6f1d2e14ff65ada72c",
+      "httpStatus": 200,
+      "durationMs": 3201,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "4ac4b223f2078c836b43c1d5668ea4a28f25599587d7fe9c632bfb0711bcc562",
+      "issues": [
+        "参数类型或范围错误 value"
+      ]
+    },
+    {
+      "round": 2,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 689,
+        "completion_tokens": 522,
+        "total_tokens": 1211
+      },
+      "requestHash": "f43037546c25077f322ccecde923ba7e817035b58ca9be95e1de4a96cd9aa734",
+      "httpStatus": 200,
+      "durationMs": 1735,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "74b491c905f46d249a07f6f2f5537b43a33bb112939c0f33dd5feddf327d34b1",
+      "format": "junit-verify"
+    }
+  ],
+  "replies": [
+    "{\"objective\":\"检查字符串是否只含允许的编码字符，覆盖空串、单字符、标准与URL安全字符、填充和非典型空白等不同字符种类与长度临界点。\",\"methods\":[{\"risk\":\"空字符串是长度下界，用于检查允许字符集合在零长度输入下的边界处理。\",\"code\":\"@Test void testEmptyString() { verifyCase(\\\"\\\"); }\"},{\"risk\":\"单字符短长度输入，用于检查在仅有一个字符时是否仍按允许的编码字符集合判定。\",\"code\":\"@Test void testSingleDigit() { verifyCase(\\\"7\\\"); }\"},{\"risk\":\"带等号填充的标准编码样例，用于检查字母数字与填充符组合的典型有效形态。\",\"code\":\"@Test void testStandardPadding() { verifyCase(\\\"Zg==\\\"); }\"},{\"risk\":\"标准编码中常见的加号和斜杠组合，用于检查特殊允许字符的连续出现。\",\"code\":\"@Test void testStandardSpecialChars() { verifyCase(\\\"+/\\\"); }\"},{\"risk\":\"URL安全编码使用的连字符、下划线和等号组合，用于检查不同编码字符种类及填充符。\",\"code\":\"@Test void testUrlSafeChars() { verifyCase(\\\"- _=\\\"); }\"},{\"risk\":\"中间含空格的非典型输入，用于检查空白字符是否被排除在允许集合之外。\",\"code\":\"@Test void testEmbeddedSpace() { verifyCase(\\\"A Z\\\"); }\"}]}",
+    "{\"objective\":\"检查字符串是否只含允许的编码字符，覆盖空串、单字符、标准与URL安全字符、填充和非典型空白等不同字符种类与长度临界点。\",\"methods\":[{\"risk\":\"空字符串是长度下界，用于检查允许字符集合在零长度输入下的边界处理。\",\"code\":\"@Test void testEmptyString() { verifyCase(\\\"\\\"); }\"},{\"risk\":\"单字符短长度输入，用于检查在仅有一个字符时是否仍按允许的编码字符集合判定。\",\"code\":\"@Test void testSingleDigit() { verifyCase(\\\"7\\\"); }\"},{\"risk\":\"带等号填充的标准编码样例，用于检查字母数字与填充符组合的典型有效形态。\",\"code\":\"@Test void testStandardPadding() { verifyCase(\\\"Zg==\\\"); }\"},{\"risk\":\"标准编码中常见的加号和斜杠组合，用于检查特殊允许字符的连续出现。\",\"code\":\"@Test void testStandardSpecialChars() { verifyCase(\\\"+/\\\"); }\"},{\"risk\":\"URL安全编码使用的连字符、下划线和等号组合，用于检查不同编码字符种类及填充符。\",\"code\":\"@Test void testUrlSafeChars() { verifyCase(\\\"-_=\\\"); }\"},{\"risk\":\"中间含空格的非典型输入，用于检查空白字符是否被排除在允许集合之外。\",\"code\":\"@Test void testEmbeddedSpace() { verifyCase(\\\"A Z\\\"); }\"}]}"
+  ],
+  "planHash": "c1f5742589a9bbb6f710f6792105c7ae685fcb0727c739c176bc43f9841b3f8d"
+}

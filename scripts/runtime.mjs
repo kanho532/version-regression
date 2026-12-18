@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { writeFileSync } from 'node:fs';
 
 export const root = dirname(dirname(fileURLToPath(import.meta.url)));
+export const generatedArchive = () => process.env.VR_GENERATED_ARCHIVE || join(root, '.local');
 export const fixtureSources = join(root, 'fixtures', 'order-app');
 export const java = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, 'bin', 'java') : 'java';
 export const javac = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, 'bin', 'javac') : 'javac';

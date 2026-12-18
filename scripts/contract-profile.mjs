@@ -41,10 +41,12 @@ const response = z.object({
   properties: z.record(key, field), description: z.string().optional(), example: z.unknown().optional()
 }).strict();
 
-function normalize(path, entry, security) {
+function normalize(path, entry, security, servers) {
   if (!/^\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\/?$/.test(path) || entry.$ref)
     throw Error('路径含模板或引用');
   const op = entry.get;
+  if (servers !== undefined && (!Array.isArray(servers) || servers.some(server => server?.url !== '/')))
+    throw Error('仅支持根路径服务，请核对 OpenAPI 全局 servers 配置');
   if (!op || op.requestBody || op.$ref || op.deprecated || op.servers || entry.servers
       || !Array.isArray(op.security ?? security) || (op.security ?? security).length)
     throw Error('仅支持无鉴权、无请求体的 GET');
@@ -91,7 +93,7 @@ export function inspectOpenApi(raw, sha, file) {
     }
     if (!entry?.get && !entry?.$ref) continue;
     try {
-      operations.push(normalize(path, entry, doc.security ?? []));
+      operations.push(normalize(path, entry, doc.security ?? [], doc.servers));
     } catch (error) {
       skipped.push({ path, method: 'get', reason: error.message });
     }

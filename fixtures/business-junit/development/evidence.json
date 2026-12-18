@@ -1,0 +1,669 @@
+{
+  "classification": "DEVELOPMENT",
+  "profile": {
+    "source": "JUNIT_BUSINESS",
+    "spec": {
+      "type": "repairs.Workshop",
+      "method": "invoice",
+      "mode": "SPRING",
+      "fields": [
+        {
+          "name": "hours",
+          "type": "int",
+          "min": 0,
+          "max": 48
+        },
+        {
+          "name": "urgent",
+          "type": "boolean"
+        }
+      ],
+      "args": [
+        {
+          "type": "repairs.Ticket",
+          "create": [],
+          "set": [
+            {
+              "property": "job",
+              "value": {
+                "type": "repairs.Details",
+                "create": [
+                  "hours",
+                  "urgent"
+                ],
+                "properties": [
+                  "hours",
+                  "urgent"
+                ],
+                "set": []
+              }
+            }
+          ]
+        }
+      ],
+      "beans": [
+        "repairs.Labor"
+      ],
+      "result": {
+        "type": "repairs.Invoice",
+        "accessor": "price"
+      },
+      "returns": "int",
+      "requirement": "14 per hour. No fee for zero hours. Urgent fee 11 below 23 hours and 30 thereafter.",
+      "expected": "hours == 0 ? 0 : hours * 14 + (urgent ? (hours < 23 ? 11 : 30) : 0)",
+      "concept": "Workshop labour invoice with a surcharge for urgent repairs",
+      "count": 4
+    },
+    "path": "src/main/java/repairs/Workshop.java",
+    "versions": [
+      {
+        "sha": "db26978f188c19b9178644682e112eec06bbbc97",
+        "hash": "c36d72acabba3190fc983b84b7375ebe2f53a6f70c6d95734d9da6c94de94743",
+        "tree": "914c67396f2b7a1eaced3ef6e72981c0b99e6cd4"
+      },
+      {
+        "sha": "d843359a86dc1e7a008cd2b47a8d2d4f26b75104",
+        "hash": "bf0b8b41524a4063ec3b310d6dfe36857e230567d31034be1679f316090eb599",
+        "tree": "d0b43c259b51c9610600fd47322fc799466f5286"
+      }
+    ],
+    "sourceRoot": "src/main/java/",
+    "binding": {
+      "parameters": [
+        "repairs.Ticket"
+      ],
+      "bindings": {
+        "0": "",
+        "0.job": "",
+        "0.job.hours": "slot0",
+        "0.job.urgent": "slot1"
+      },
+      "slots": [
+        "slot0",
+        "slot1"
+      ]
+    }
+  },
+  "traceId": "56858c26976a53920925ed571b49064f6bf92f8953b64ef0375b14e75741e8df",
+  "trace": {
+    "version": 1,
+    "requestId": "3999933c-cc8f-497e-b0d8-597bc692e680",
+    "time": "2026-12-15T09:14:21.287Z",
+    "durationMs": 5152,
+    "provider": "DEEPSEEK",
+    "model": "deepseek-flash",
+    "promptHash": "aa139d9a42df4abeaab8092a7974f752c7ff61e9810b4c5b3872b569811de7f4",
+    "profileHash": "6a720efd7c6e1a742c1681a91002f29bebfe4863622b0c66fae9aa26b011f202",
+    "outcome": "ACCEPTED",
+    "usage": {
+      "prompt_tokens": 296,
+      "completion_tokens": 712,
+      "total_tokens": 1008
+    },
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 296,
+          "completion_tokens": 712,
+          "total_tokens": 1008
+        },
+        "requestHash": "aa139d9a42df4abeaab8092a7974f752c7ff61e9810b4c5b3872b569811de7f4",
+        "httpStatus": 200,
+        "durationMs": 5150,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "ebf79bae96417e2f66839d4152ec39394b771f4ecd91090351600860702cfef4",
+        "format": "JSON"
+      }
+    ],
+    "replies": [
+      "{\"objective\":\"验证车间工时发票在紧急维修附加费下的计费临界点与边界组合\",\"methods\":[{\"risk\":\"零工时且非紧急，验证不产生工时费用也不附加紧急费用，作为最小边界基准\",\"code\":\"@Test void testZeroHoursNormal() { assertEquals(EXPECTED, Subject.call(0, false)); }\"},{\"risk\":\"零工时但标记紧急，验证紧急附加费在无工时时是否仍触发或保持零，覆盖最小工时与附加费交互\",\"code\":\"@Test void testZeroHoursUrgent() { assertEquals(EXPECTED, Subject.call(0, true)); }\"},{\"risk\":\"最大工时且非紧急，验证工时上限处的正常计费，避免上限边界少算或多算\",\"code\":\"@Test void testMaxHoursNormal() { assertEquals(EXPECTED, Subject.call(48, false)); }\"},{\"risk\":\"单工时且紧急，验证非典型最小正工时与紧急附加费叠加后的计费结果\",\"code\":\"@Test void testOneHourUrgent() { assertEquals(EXPECTED, Subject.call(1, true)); }\"}]}"
+    ],
+    "planHash": "703a893e791be2be780a9397faf2c09f0766156feac2368028762f33e9b45ffc"
+  },
+  "cases": [
+    {
+      "name": "testZeroHoursNormal",
+      "risk": "零工时且非紧急，验证不产生工时费用也不附加紧急费用，作为最小边界基准",
+      "args": [
+        0,
+        false
+      ],
+      "source": "MODEL",
+      "expected": 0
+    },
+    {
+      "name": "testZeroHoursUrgent",
+      "risk": "零工时但标记紧急，验证紧急附加费在无工时时是否仍触发或保持零，覆盖最小工时与附加费交互",
+      "args": [
+        0,
+        true
+      ],
+      "source": "MODEL",
+      "expected": 0
+    },
+    {
+      "name": "testMaxHoursNormal",
+      "risk": "最大工时且非紧急，验证工时上限处的正常计费，避免上限边界少算或多算",
+      "args": [
+        48,
+        false
+      ],
+      "source": "MODEL",
+      "expected": 672
+    },
+    {
+      "name": "testOneHourUrgent",
+      "risk": "单工时且紧急，验证非典型最小正工时与紧急附加费叠加后的计费结果",
+      "args": [
+        1,
+        true
+      ],
+      "source": "MODEL",
+      "expected": 25
+    },
+    {
+      "name": "branch1",
+      "args": [
+        23,
+        true
+      ],
+      "source": "BRANCH",
+      "risk": "静态条件补测",
+      "gain": [
+        15,
+        23,
+        28
+      ],
+      "expected": 352
+    },
+    {
+      "name": "branch2",
+      "args": [
+        25,
+        true
+      ],
+      "source": "BRANCH",
+      "risk": "静态条件补测",
+      "gain": [
+        7,
+        19
+      ],
+      "expected": 380
+    },
+    {
+      "name": "branch3",
+      "args": [
+        22,
+        true
+      ],
+      "source": "BRANCH",
+      "risk": "静态条件补测",
+      "gain": [
+        25
+      ],
+      "expected": 319
+    },
+    {
+      "name": "branch4",
+      "args": [
+        24,
+        true
+      ],
+      "source": "BRANCH",
+      "risk": "静态条件补测",
+      "gain": [
+        17
+      ],
+      "expected": 366
+    }
+  ],
+  "raw": {
+    "runId": "5f49afc2a2368b0d762dcb90951699f69e84ace774edd29e7c2492f985f91c45",
+    "planId": "33a985fef676a24d8768862f63b08c6ba1850eba86e9ce72dd96e9d647ecd7e4",
+    "codeHash": "4a683fe8a1304ae197ee759197d15df8af393da11886e15a865afc22d43d8655",
+    "libraryHash": "3de9343e01cd09b74500a97f1eaadfde66bbe50396b4e6b7b7c57563e8ef47d8",
+    "base": {
+      "sha": "db26978f188c19b9178644682e112eec06bbbc97",
+      "sourceCount": 5,
+      "classHash": "472b3780299019e26319b6d2bc4e63c3602069a7a83e285b013df5f68aec2e22",
+      "compileMs": 2086,
+      "durationMs": 5708,
+      "coverage": [
+        {
+          "descriptor": "(Lrepairs/Ticket;)Lrepairs/Invoice;",
+          "covered": 6,
+          "missed": 2,
+          "instructions": 39
+        }
+      ],
+      "coverageHash": "9fe36b951fc3aa9979988f326e8098f22f3283bba7063125175706ecf8b52cfc",
+      "rounds": [
+        {
+          "started": 4,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "262bb902f0fcc630edafa938f57016f582f81ded9c22bbb02aee0474f11c2dda",
+          "xmlHash": "f2178769f26804f4437cf29fe34817a71126d5e8882479246c7bc77fbd603c0b",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testMaxHoursNormal()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testOneHourUrgent()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testZeroHoursNormal()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testZeroHoursUrgent()",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "started": 4,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "262bb902f0fcc630edafa938f57016f582f81ded9c22bbb02aee0474f11c2dda",
+          "xmlHash": "4d8a1410e658e2030a55cba538234f8f36d2239661769a500f242baf807603d1",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testMaxHoursNormal()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testOneHourUrgent()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testZeroHoursNormal()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testZeroHoursUrgent()",
+              "status": "PASS"
+            }
+          ]
+        }
+      ],
+      "stable": true
+    },
+    "target": {
+      "sha": "d843359a86dc1e7a008cd2b47a8d2d4f26b75104",
+      "sourceCount": 5,
+      "classHash": "bdb97762cea17850716023def6f8010bb35b90eb878b0e8999bc242c14b954f2",
+      "compileMs": 2152,
+      "durationMs": 5827,
+      "coverage": [
+        {
+          "descriptor": "(Lrepairs/Ticket;)Lrepairs/Invoice;",
+          "covered": 6,
+          "missed": 2,
+          "instructions": 39
+        }
+      ],
+      "coverageHash": "b88737eb0af61c7bfd60039e82309cada699a6d4acb5273b15a44c81add57fed",
+      "rounds": [
+        {
+          "started": 4,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "262bb902f0fcc630edafa938f57016f582f81ded9c22bbb02aee0474f11c2dda",
+          "xmlHash": "411f2a730a6e82f2bf3d257ab9d4ec4c75750b0ecd7d3c060e130178183c7331",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testMaxHoursNormal()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testOneHourUrgent()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testZeroHoursNormal()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testZeroHoursUrgent()",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "started": 4,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "262bb902f0fcc630edafa938f57016f582f81ded9c22bbb02aee0474f11c2dda",
+          "xmlHash": "4d61772ae763edd3dd1203ed575d96f5acd150cebf18ae9de3a8d61375bbb150",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testMaxHoursNormal()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testOneHourUrgent()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testZeroHoursNormal()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testZeroHoursUrgent()",
+              "status": "PASS"
+            }
+          ]
+        }
+      ],
+      "stable": true
+    },
+    "outcomes": [
+      {
+        "name": "testZeroHoursNormal",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testZeroHoursUrgent",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testMaxHoursNormal",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testOneHourUrgent",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      }
+    ]
+  },
+  "full": {
+    "runId": "ed24a5f78e7be3abf547fd09fd2c4e3d19d8324206582a6787a74aaae8376e17",
+    "planId": "6993649021c7e3b0a4145602949d288335487e7620a36419d450f5e3ae0df9e7",
+    "codeHash": "d3e14aa045b39099e2fe9ce7d3f188baed97c8bdd290e0f6086ca05768bca8be",
+    "libraryHash": "3de9343e01cd09b74500a97f1eaadfde66bbe50396b4e6b7b7c57563e8ef47d8",
+    "base": {
+      "sha": "db26978f188c19b9178644682e112eec06bbbc97",
+      "sourceCount": 5,
+      "classHash": "472b3780299019e26319b6d2bc4e63c3602069a7a83e285b013df5f68aec2e22",
+      "compileMs": 1901,
+      "durationMs": 5615,
+      "coverage": [
+        {
+          "descriptor": "(Lrepairs/Ticket;)Lrepairs/Invoice;",
+          "covered": 7,
+          "missed": 1,
+          "instructions": 41
+        }
+      ],
+      "coverageHash": "680188cba7192ae629c021f6c5203c41510e7e3d2ab829392f3697b70a9167f8",
+      "rounds": [
+        {
+          "started": 8,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "dede8dffc3086e12ee7dafbf877c70c4e6c49bb7f2523c5f6e99880f58eba5e3",
+          "xmlHash": "9180afb71b9750d4c0f4774e454bdd178c3ff135da3dcce02c0698bead089ea2",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#branch1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#branch2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#branch3()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#branch4()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testMaxHoursNormal()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testOneHourUrgent()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testZeroHoursNormal()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testZeroHoursUrgent()",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "started": 8,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "dede8dffc3086e12ee7dafbf877c70c4e6c49bb7f2523c5f6e99880f58eba5e3",
+          "xmlHash": "67ae34d5d3cb5a25406b56da3e4a4dc1fa61318b9387f8365aaee80ce2bfe702",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#branch1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#branch2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#branch3()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#branch4()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testMaxHoursNormal()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testOneHourUrgent()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testZeroHoursNormal()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testZeroHoursUrgent()",
+              "status": "PASS"
+            }
+          ]
+        }
+      ],
+      "stable": true
+    },
+    "target": {
+      "sha": "d843359a86dc1e7a008cd2b47a8d2d4f26b75104",
+      "sourceCount": 5,
+      "classHash": "bdb97762cea17850716023def6f8010bb35b90eb878b0e8999bc242c14b954f2",
+      "compileMs": 1929,
+      "durationMs": 5808,
+      "coverage": [
+        {
+          "descriptor": "(Lrepairs/Ticket;)Lrepairs/Invoice;",
+          "covered": 7,
+          "missed": 1,
+          "instructions": 41
+        }
+      ],
+      "coverageHash": "a63121521becff0dc8f9e23ccb49c45cf8fc623b5bf9adb133e2bf1806ff64a2",
+      "rounds": [
+        {
+          "started": 8,
+          "failed": 1,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:branch1()]"
+          ],
+          "testSetHash": "dede8dffc3086e12ee7dafbf877c70c4e6c49bb7f2523c5f6e99880f58eba5e3",
+          "xmlHash": "2559959c8fd3ea74917ce6c36e7c726a08195be9aab2d155af76451b282cee21",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#branch1()",
+              "status": "FAIL",
+              "error": "expected: <352> but was: <333>"
+            },
+            {
+              "test": "GeneratedRegressionTest#branch2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#branch3()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#branch4()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testMaxHoursNormal()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testOneHourUrgent()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testZeroHoursNormal()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testZeroHoursUrgent()",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "started": 8,
+          "failed": 1,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:branch1()]"
+          ],
+          "testSetHash": "dede8dffc3086e12ee7dafbf877c70c4e6c49bb7f2523c5f6e99880f58eba5e3",
+          "xmlHash": "c9ad18a92d19ef4b63c4a286116b601479ef6781850d804c0c8ab743b8d34496",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#branch1()",
+              "status": "FAIL",
+              "error": "expected: <352> but was: <333>"
+            },
+            {
+              "test": "GeneratedRegressionTest#branch2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#branch3()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#branch4()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testMaxHoursNormal()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testOneHourUrgent()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testZeroHoursNormal()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testZeroHoursUrgent()",
+              "status": "PASS"
+            }
+          ]
+        }
+      ],
+      "stable": true
+    },
+    "outcomes": [
+      {
+        "name": "testZeroHoursNormal",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testZeroHoursUrgent",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testMaxHoursNormal",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testOneHourUrgent",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "branch1",
+        "source": "BRANCH",
+        "before": "PASS",
+        "after": "FAIL",
+        "status": "REGRESSION",
+        "detail": "expected: <352> but was: <333>"
+      },
+      {
+        "name": "branch2",
+        "source": "BRANCH",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "branch3",
+        "source": "BRANCH",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "branch4",
+        "source": "BRANCH",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      }
+    ]
+  }
+}

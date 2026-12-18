@@ -7,7 +7,7 @@ import { freezeContract, reviewContract, reviseContract } from './contract-revie
 import { deepseekConfig } from './deepseek-plan.mjs';
 import { parseArgs } from 'node:util';
 import { join } from 'node:path';
-import { root } from './runtime.mjs';
+import { generatedArchive } from './runtime.mjs';
 import { PlanStore } from './plans.mjs';
 import { inspectContract } from './contract-profile.mjs';
 import { candidateSchema } from './proposal.mjs';
@@ -27,7 +27,8 @@ async function main() {
   const profile = inspectContract(values.repo, values.revision, values.file, values);
   if (action === 'inspect') return { profile, modelPayload: modelInput(profile), candidateSchema: candidateSchema(profile) };
   if (action === 'check') return checkCandidate(profile, values.candidate, reviewContract);
-  const plans = new PlanStore(join(root, '.local', 'contract-plans'));
+  const dir = generatedArchive();
+  const plans = new PlanStore(join(dir, 'contract-plans'));
   if (action === 'draft') {
     const allowRemote = values['allow-remote'];
     const env = values.deepseek ? deepseekConfig({ approved: allowRemote }) : process.env;
@@ -54,7 +55,7 @@ async function main() {
   const snapshot = plans.read(values.approve);
   checkTrace(snapshot);
   const result = await executeContract(snapshot, profile, values.port);
-  const runs = new PlanStore(join(root, '.local', 'contract-runs'));
+  const runs = new PlanStore(join(dir, 'contract-runs'));
   const { planId: runId } = runs.save({ approvedPlan: values.approve, time: new Date().toISOString(), result });
   if (result.rows.some(row => row.status !== 'PASS')) process.exitCode = 2;
   return { runId, approvedPlan: values.approve, ...result };

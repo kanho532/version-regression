@@ -202,6 +202,16 @@ export function connectPageFlow(query, submit, onResult) {
       element('p', (draft.model === 'SUPPLEMENT' ? '本地补测计划' : draft.model) +
         '　' + draft.manifest.length + ' 条用例'), samplingInfo(draft.sampling));
     if (draft.traceId) area.append(traceControl(query, draft.traceId));
+    if (draft.changeGaps?.reason) area.append(element('p', draft.changeGaps.reason));
+    if (draft.changeGaps?.additions.length) {
+      const button = element('button', '补充 ' + draft.changeGaps.additions.length + ' 个代码变更取值并重新审核');
+      button.type = 'button';
+      button.onclick = () => perform('正在核对分支输入…', async () => {
+        node('approve').checked = false;
+        renderDraft(await submit('page/supplement', { planId, previewId, changes: true }));
+      });
+      area.append(button);
+    }
     if (draft.sampling.available) {
       const button = element('button', '本地补充 ' + draft.sampling.available + ' 条并重新审核');
       button.type = 'button';

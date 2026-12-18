@@ -1,0 +1,295 @@
+{
+  "protocol": {
+    "base": "31d5018fef31b50ecb7de980a5a920901583c0e0",
+    "head": "22da917f24c260982679c7993bff6e4841bcb7ed",
+    "fixed": "cd09b2bf4b56ab1dd1ca51e18095915dbc337ace",
+    "path": "src/main/java/com/thealgorithms/maths/Prime/PrimeCheck.java",
+    "fault": "Lower minimum prime threshold by one",
+    "specHash": "8bcaf17564ec8db32b4229ba556287c86e1c9fb4ef592dcb545f4a2a76b80d34",
+    "object": "b5869e2cbfe9dedc14e9feb7917bbef0e93ead09"
+  },
+  "protocolHash": "89456446a7169ff0a4d04acf94310b6d185bc207bc7d168cde0b9aaed4f7459a",
+  "spec": {
+    "type": "com.thealgorithms.maths.Prime.PrimeCheck",
+    "method": "isPrime",
+    "returns": "boolean",
+    "count": 6,
+    "concept": "Is the given signed integer a prime number?",
+    "fields": [
+      {
+        "name": "number",
+        "type": "int",
+        "min": -50,
+        "max": 150
+      }
+    ],
+    "requirement": "Membership in the primes generated independently by the sieve of Eratosthenes",
+    "expected": "number == 2 || number == 3 || number == 5 || number == 7 || number == 11 || number == 13 || number == 17 || number == 19 || number == 23 || number == 29 || number == 31 || number == 37 || number == 41 || number == 43 || number == 47 || number == 53 || number == 59 || number == 61 || number == 67 || number == 71 || number == 73 || number == 79 || number == 83 || number == 89 || number == 97 || number == 101 || number == 103 || number == 107 || number == 109 || number == 113 || number == 127 || number == 131 || number == 137 || number == 139 || number == 149"
+  },
+  "requests": [
+    {
+      "traceId": "edb28214987a4fdf0b9ef00156e4a5f0c3ffa89b6c124d1a1c1a360bb67cec94",
+      "time": "2026-12-15T04:16:23.519Z",
+      "durationMs": 10871,
+      "outcome": "PROVIDER_ERROR",
+      "attempts": [
+        {
+          "round": 1,
+          "accepted": false,
+          "usage": {},
+          "requestHash": "7b981ac8c7c258448ebbdf4d2a99d7bbb0c0c18b1602c540ff5eead2df1988ba",
+          "durationMs": 10867,
+          "issues": [
+            "模型请求失败、超时或响应无法解析"
+          ]
+        }
+      ],
+      "profileHash": "d73d24b27eb9e020fae099b6a86cf363f1cf8816947211ad11a526a940ae68ca"
+    },
+    {
+      "traceId": "b1dcdc376d41f5fdc4f8dbd85ebe81a0c920b563ac85d2cf3bdd190d8c9861c8",
+      "time": "2026-12-15T04:17:07.013Z",
+      "durationMs": 10871,
+      "outcome": "PROVIDER_ERROR",
+      "attempts": [
+        {
+          "round": 1,
+          "accepted": false,
+          "usage": {},
+          "requestHash": "7b981ac8c7c258448ebbdf4d2a99d7bbb0c0c18b1602c540ff5eead2df1988ba",
+          "durationMs": 10869,
+          "issues": [
+            "模型请求失败、超时或响应无法解析"
+          ]
+        }
+      ],
+      "profileHash": "d73d24b27eb9e020fae099b6a86cf363f1cf8816947211ad11a526a940ae68ca"
+    },
+    {
+      "traceId": "2d6e4de9adacc54a1e58b79b4822f273916386309a04ba2c57acc170acc6f57e",
+      "time": "2026-12-15T04:17:33.855Z",
+      "durationMs": 5104,
+      "outcome": "ACCEPTED",
+      "attempts": [
+        {
+          "round": 1,
+          "accepted": true,
+          "usage": {
+            "prompt_tokens": 298,
+            "completion_tokens": 1348,
+            "total_tokens": 1646
+          },
+          "requestHash": "7b981ac8c7c258448ebbdf4d2a99d7bbb0c0c18b1602c540ff5eead2df1988ba",
+          "httpStatus": 200,
+          "durationMs": 5099,
+          "returnedModel": "deepseek-flash",
+          "replyHash": "e8f6ca6842af6f27b29204a75cffb1e56b1eab2b651b677a02bc7d1a780f3e74",
+          "format": "JSON"
+        }
+      ],
+      "profileHash": "d73d24b27eb9e020fae099b6a86cf363f1cf8816947211ad11a526a940ae68ca"
+    }
+  ],
+  "model": "deepseek-flash",
+  "proposal": {
+    "objective": "验证整数素数判定函数对负数边界、0、1、最小素数、接近最大边界的素数及最大边界合数的返回行为",
+    "methods": [
+      {
+        "risk": "最小边界负数 -50，负数均不是素数，用于验证负数边界",
+        "code": "@Test void testNegativeBoundary() { assertEquals(EXPECTED, Subject.call(-50)); }"
+      },
+      {
+        "risk": "特殊值 0 不是素数，用于验证零值处理",
+        "code": "@Test void testZero() { assertEquals(EXPECTED, Subject.call(0)); }"
+      },
+      {
+        "risk": "特殊值 1 既非素数也非合数，用于验证最小非平凡边界",
+        "code": "@Test void testOne() { assertEquals(EXPECTED, Subject.call(1)); }"
+      },
+      {
+        "risk": "最小素数 2，用于验证素数判定的最小真值",
+        "code": "@Test void testSmallestPrime() { assertEquals(EXPECTED, Subject.call(2)); }"
+      },
+      {
+        "risk": "149 为接近最大边界 150 的素数，用于验证大值素数判定",
+        "code": "@Test void testLargePrime() { assertEquals(EXPECTED, Subject.call(149)); }"
+      },
+      {
+        "risk": "最大边界 150 为合数，用于验证上界合数判定",
+        "code": "@Test void testMaxComposite() { assertEquals(EXPECTED, Subject.call(150)); }"
+      }
+    ]
+  },
+  "codeHash": "2c3d41f6798179b86763c04f444c00b15409175fb251bc54419f56ef08070fb9",
+  "branches": {
+    "evaluated": 7,
+    "skipped": 4,
+    "prior": 16,
+    "projected": 16,
+    "added": 0
+  },
+  "first": {
+    "runId": "c5e4a063a49c495a994f5301793c9c09391054cdc4f6349306502b6947145121",
+    "planId": "90c829af3a4949b10814e47062b9da1fdf39fde6c1a47cec0f5c4ee228ab3693",
+    "at": "2026-12-15T04:18:17.298Z",
+    "sides": [
+      {
+        "sha": "31d5018fef31b50ecb7de980a5a920901583c0e0",
+        "files": 856,
+        "compileMs": 5691,
+        "durationMs": 9774,
+        "testSetHash": "778c437816f6ae1f3adab32b78c0da0e613876c9fd903735782bd3d3e3a57e46",
+        "xmlHashes": [
+          "93f1f1449e2b65026c25262d3d28ffc882b9ca47407cef4906e837b22f952a15",
+          "0c576b59bf61993fe8ee0c4c09116cb27e7916c7a509854897183a96729fb3a2"
+        ],
+        "rows": [
+          {
+            "test": "GeneratedRegressionTest#testLargePrime()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testMaxComposite()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testNegativeBoundary()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testOne()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testSmallestPrime()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testZero()",
+            "status": "PASS"
+          }
+        ]
+      },
+      {
+        "sha": "22da917f24c260982679c7993bff6e4841bcb7ed",
+        "files": 856,
+        "compileMs": 4271,
+        "durationMs": 8250,
+        "testSetHash": "778c437816f6ae1f3adab32b78c0da0e613876c9fd903735782bd3d3e3a57e46",
+        "xmlHashes": [
+          "57da14ad7cfb058a7d6c95351bd5939d63eb66bd7dbb8ddd52def3ecfdbcc1f3",
+          "200a36668bc89ade1438a3802181fc504acf98c26adad6d5901490418baae1a7"
+        ],
+        "rows": [
+          {
+            "test": "GeneratedRegressionTest#testLargePrime()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testMaxComposite()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testNegativeBoundary()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testOne()",
+            "status": "FAIL",
+            "error": "expected: <false> but was: <true>"
+          },
+          {
+            "test": "GeneratedRegressionTest#testSmallestPrime()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testZero()",
+            "status": "PASS"
+          }
+        ]
+      }
+    ]
+  },
+  "second": {
+    "runId": "0fe6655708e2db7dcf86c2b1098f4dc2dc5c3d9d820caca9199dbd0ff431be9c",
+    "planId": "24f9977379e2ebc2eef707f21fa55b22a932fed09545f17564fd87a2f0269ddb",
+    "at": "2026-12-15T04:18:44.475Z",
+    "sides": [
+      {
+        "sha": "22da917f24c260982679c7993bff6e4841bcb7ed",
+        "files": 856,
+        "compileMs": 5102,
+        "durationMs": 9283,
+        "testSetHash": "778c437816f6ae1f3adab32b78c0da0e613876c9fd903735782bd3d3e3a57e46",
+        "xmlHashes": [
+          "e91521d67512e1e9561ca4eac6c220a4d837f08fec55e6ca9942d19b3c0992b6",
+          "2907a9afdb42525536c27b6a932e1192d98339d6e33d35138770cd1cf0fa852a"
+        ],
+        "rows": [
+          {
+            "test": "GeneratedRegressionTest#testLargePrime()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testMaxComposite()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testNegativeBoundary()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testOne()",
+            "status": "FAIL",
+            "error": "expected: <false> but was: <true>"
+          },
+          {
+            "test": "GeneratedRegressionTest#testSmallestPrime()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testZero()",
+            "status": "PASS"
+          }
+        ]
+      },
+      {
+        "sha": "cd09b2bf4b56ab1dd1ca51e18095915dbc337ace",
+        "files": 856,
+        "compileMs": 4041,
+        "durationMs": 8020,
+        "testSetHash": "778c437816f6ae1f3adab32b78c0da0e613876c9fd903735782bd3d3e3a57e46",
+        "xmlHashes": [
+          "2492bc510c51ac194ff4a6f6aec379bd85c221e90e5259285eaf0924d4f9886e",
+          "2c482514930a997620de26d63ba98710306429c3dea3f38878f795c6ce0a114d"
+        ],
+        "rows": [
+          {
+            "test": "GeneratedRegressionTest#testLargePrime()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testMaxComposite()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testNegativeBoundary()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testOne()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testSmallestPrime()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testZero()",
+            "status": "PASS"
+          }
+        ]
+      }
+    ]
+  }
+}

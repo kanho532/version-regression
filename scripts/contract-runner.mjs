@@ -1,7 +1,7 @@
 import { matches } from './contract-profile.mjs';
 import { reviewContract } from './contract-review.mjs';
 
-function scalarType(value) {
+export function scalarType(value) {
   return value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
 }
 

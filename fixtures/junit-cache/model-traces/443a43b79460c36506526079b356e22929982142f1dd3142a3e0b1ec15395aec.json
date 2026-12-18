@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "requestId": "e6fd331b-5d5a-44ef-944a-b3dd50a20b7c",
+  "time": "2026-12-17T14:24:20.322Z",
+  "durationMs": 2428,
+  "provider": "DEEPSEEK",
+  "model": "deepseek-flash",
+  "promptHash": "e92a302340904966b161ed3e1e416964b186ef53ecdeb9c9bbe34eed403b2c80",
+  "profileHash": "83f867c75bec16b40c48d529f541635c4c57bdb12b3d248138f8c3a048c54862",
+  "outcome": "ACCEPTED",
+  "usage": {
+    "prompt_tokens": 313,
+    "completion_tokens": 456,
+    "total_tokens": 769
+  },
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 313,
+        "completion_tokens": 456,
+        "total_tokens": 769
+      },
+      "requestHash": "e92a302340904966b161ed3e1e416964b186ef53ecdeb9c9bbe34eed403b2c80",
+      "httpStatus": 200,
+      "durationMs": 2425,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "64cd2c7c2b02876c4a0591ae589d66ef2220203edf1f6d9bebf99bc5a982d3f1",
+      "format": "junit-verify"
+    }
+  ],
+  "replies": [
+    "{\"objective\":\"判断输入文本是否空白，覆盖空串、不同长度纯空格、单个非空字符以及首尾含空格的临界输入\",\"methods\":[{\"risk\":\"空字符串是最小长度的边界输入，用于确认空白判定对零长度文本的处理\",\"code\":\"@Test void test1() { verifyCase(\\\"\\\"); }\"},{\"risk\":\"单个空格是最短的纯空白文本，用于确认只含一个空白字符时仍判定为空白\",\"code\":\"@Test void test2() { verifyCase(\\\" \\\"); }\"},{\"risk\":\"连续多个空格属于非典型的纯空白内部值，用于确认任意长度的空白串都能被识别\",\"code\":\"@Test void test3() { verifyCase(\\\"     \\\"); }\"},{\"risk\":\"单个小写字母是最短的非空非空白输入，用于确认长度为一的普通字符不会被误判为空白\",\"code\":\"@Test void test4() { verifyCase(\\\"a\\\"); }\"},{\"risk\":\"前导空格加字符用于确认文本开头存在空白但整体非空白时仍判定为非空白\",\"code\":\"@Test void test5() { verifyCase(\\\" A\\\"); }\"},{\"risk\":\"字符加尾随空格用于确认文本结尾存在空白但整体非空白时仍判定为非空白\",\"code\":\"@Test void test6() { verifyCase(\\\"A \\\"); }\"}]}"
+  ],
+  "planHash": "767f4763def408621fd4d25c5d4a9bce99fd665ff12fbd100968db1e6797b9b2"
+}

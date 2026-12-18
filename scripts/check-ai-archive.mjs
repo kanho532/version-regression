@@ -36,7 +36,7 @@ try {
   const plan = { objective: '验证输入回显', cases: [{
     id: 'TC-X', title: '变更对照', operation: 0, priority: 'P1', kind: 'boundary', risk: '偏差', input: { n: 8 }
   }] };
-  const draft = { version: 1, model: 'mock', profile, plan };
+  const draft = { version: 1, model: 'mock', projectId: 'example', profile, plan };
   const store = type => new PlanStore(join(temp, type));
   const plans = store('page-plans');
   const snapshot = plans.save({ ...draft, manifest: pageManifest(draft, profile) });
@@ -88,6 +88,11 @@ try {
   const detail = (await inspect(args)).structuredContent;
   assert.deepEqual(detail, await (await http('/detail', args)).json());
   assert.deepEqual(detail.run.warnings, []);
+  const code = await http('/test-code', args);
+  assert.equal(code.status, 200);
+  assert.match(code.headers.get('content-disposition'), /attachment/);
+  assert.match(await code.text(), /await form\.locator\(.*\)\.fill\("8"\)/);
+  assert.equal((await http('/test-code', { kind: args.kind, planId: args.planId })).status, 400);
   const contractArgs = { kind: 'contract', planId: api.planId, runId: contractRun.planId };
   const inspection = (await inspect(contractArgs)).structuredContent;
   assert.deepEqual(inspection, await (await http('/detail', contractArgs)).json());
@@ -113,7 +118,7 @@ try {
   await page.locator('#generated-plan').selectOption(snapshot.planId);
   await page.getByText(/TC-X.*新增失败/).click();
   await page.locator('.evidence-strip img').last().scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => [...document.querySelectorAll('.evidence-strip img')].filter(img => img.naturalWidth).length === 3);
+  await page.waitForFunction(() => [...document.querySelectorAll('.evidence-strip img')].filter(img => img.naturalWidth).length === 4);
   assert.ok(await page.locator('#generated').evaluate(el => el.scrollWidth <= el.clientWidth));
   await page.locator('#generated-run').selectOption('');
   await page.getByText(/TC-X.*未执行/).waitFor();
@@ -138,11 +143,19 @@ try {
   assert.equal(changed.results[0].change, 'BASE_DRIFT');
   const changedRecord = store('page-runs').save({ approvedPlan: repeatedPlan.planId, time: new Date().toISOString(), result: changed });
   const checked = await inspect({ kind: 'page', planId: repeatedPlan.planId, runId: changedRecord.planId });
-  assert.equal(checked.structuredContent.run.rows[0].change, 'BASE_DRIFT');
+  // The simulated drift above used a fictitious historical value (10 instead of 9).
+  // The runner reports drift, but the archive must reject this false lineage.
+  assert.equal(checked.isError, true);
+  assert.match(checked.content[0].text, /复用清单与来源不一致/);
+  const duplicated = structuredClone(result);
+  duplicated.results[0].repeat.attemptId = duplicated.results[0].target.attemptId;
+  const stale = store('page-runs').save({ approvedPlan: snapshot.planId, time: new Date(0).toISOString(), result: duplicated });
+  assert.equal((await http('/detail', { ...args, runId: stale.planId })).status, 400);
   const name = result.results[0].target.evidence;
   await writeFile(join(temp, 'page-evidence', name), 'damaged');
   assert.equal((await http('/image', { runId, name })).status, 400);
   assert.ok((await inspect(args)).structuredContent.run.warnings.length);
+  assert.equal((await http('/test-code', args)).status, 400);
   await page.locator('#generated-kind').selectOption('page');
   await page.locator('#generated-plan').selectOption(snapshot.planId);
   await page.getByText(/TC-X.*证据不全/).waitFor();

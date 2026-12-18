@@ -1,0 +1,556 @@
+{
+  "protocolHash": "42b83378f2fe28bd66fca17c4da3f12eb49deb70023e4de71b964c3cdc187976",
+  "protocol": {
+    "projectId": "math",
+    "base": "16abfe5de688cc52fb0396e0609cb33044b15653",
+    "target": "973a7d02e41f476faa4923b9a74421a21f8aeee6",
+    "fixed": "952a4d5d1702d980789664b1c3b267b6d459422e",
+    "path": "src/main/java/org/apache/commons/math3/fraction/Fraction.java",
+    "fault": "Treat equality as a strictly smaller rational",
+    "inputHash": "5348807bba3c6c8e0527a7fe472cc97c60cff0ae4892c8c9e3a90981e368e4ac",
+    "object": "959969cf918389cd94e5212016830b03e2105b5a"
+  },
+  "input": {
+    "projectId": "math",
+    "base": "16abfe5de688cc52fb0396e0609cb33044b15653",
+    "target": "973a7d02e41f476faa4923b9a74421a21f8aeee6",
+    "spec": {
+      "type": "org.apache.commons.math3.fraction.Fraction",
+      "mode": "INSTANCE",
+      "method": "compareTo",
+      "receiver": {
+        "type": "org.apache.commons.math3.fraction.Fraction",
+        "create": [
+          "leftNumerator",
+          "leftDenominator"
+        ],
+        "properties": [
+          "numerator",
+          "denominator"
+        ]
+      },
+      "args": [
+        {
+          "type": "org.apache.commons.math3.fraction.Fraction",
+          "create": [
+            "rightNumerator",
+            "rightDenominator"
+          ],
+          "properties": [
+            "numerator",
+            "denominator"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "type": "int",
+          "name": "leftNumerator",
+          "min": -12,
+          "max": 12
+        },
+        {
+          "type": "int",
+          "name": "leftDenominator",
+          "min": 1,
+          "max": 12
+        },
+        {
+          "type": "int",
+          "name": "rightNumerator",
+          "min": -12,
+          "max": 12
+        },
+        {
+          "type": "int",
+          "name": "rightDenominator",
+          "min": 1,
+          "max": 12
+        }
+      ],
+      "count": 6,
+      "returns": "int",
+      "concept": "Natural ordering of two signed rational numbers with positive denominators",
+      "requirement": "The sign of the rational difference as -1, 0 or 1.",
+      "expected": "Math.max(-1, Math.min(1, leftNumerator * rightDenominator - rightNumerator * leftDenominator))"
+    }
+  },
+  "traceId": "38b2d6ca607d0696524aca5e118b7c662ef266f5a1c0e85bb668692a0be279a5",
+  "trace": {
+    "version": 1,
+    "requestId": "a1150e51-ba7f-434e-bc9b-59d1a6fbe1e1",
+    "time": "2026-12-15T04:39:41.631Z",
+    "durationMs": 9787,
+    "provider": "DEEPSEEK",
+    "model": "deepseek-flash",
+    "promptHash": "39c07e3b0b307ae6594aea97d2b7881284669ce28983d4874da95615a6e9e16e",
+    "profileHash": "60ab73129b31e4313b4ed4e7d7550ba41603d3454115331218e8cf3ca7471c39",
+    "outcome": "REJECTED",
+    "usage": {
+      "prompt_tokens": 1107,
+      "completion_tokens": 2486,
+      "total_tokens": 3593
+    },
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": false,
+        "usage": {
+          "prompt_tokens": 346,
+          "completion_tokens": 737,
+          "total_tokens": 1083
+        },
+        "requestHash": "39c07e3b0b307ae6594aea97d2b7881284669ce28983d4874da95615a6e9e16e",
+        "httpStatus": 200,
+        "durationMs": 3130,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "045923b96392663e3ee95f01031c71a041354717df1096efccf620d57c4485af",
+        "issues": [
+          "仅允许 @Test void testName() { assertEquals(EXPECTED, Subject.call(字面量)); }"
+        ]
+      },
+      {
+        "round": 2,
+        "accepted": false,
+        "usage": {
+          "prompt_tokens": 761,
+          "completion_tokens": 1749,
+          "total_tokens": 2510
+        },
+        "requestHash": "2ad6da0c9f34f03689a7640e414d80b50aa59fa85767095026f54042c04a083d",
+        "httpStatus": 200,
+        "durationMs": 6654,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "9b06f784fdf9557454173dd85630a63c7c65ebc73f083e428b4d0c1f83a9431e",
+        "issues": [
+          "仅允许 @Test void testName() { assertEquals(EXPECTED, Subject.call(字面量)); }"
+        ]
+      }
+    ],
+    "replies": [
+      "{\"objective\":\"验证两个正分母有符号有理数按自然顺序比较的返回值：左小于右返回-1，相等返回0，左大于右返回1\",\"methods\":[{\"risk\":\"等价但约分不同的两个分数应判为相等，覆盖分子分母成倍放大的非典型内部表示\",\"code\":\"@Test void test1() { assertEquals(0, Subject.call(1, 2, 2, 4)); }\"},{\"risk\":\"负数与正数比较的符号临界点，左为负右为正应返回-1\",\"code\":\"@Test void test2() { assertEquals(-1, Subject.call(-1, 3, 1, 12)); }\"},{\"risk\":\"零与负数比较的边界，零大于任意负数应返回1\",\"code\":\"@Test void test3() { assertEquals(1, Subject.call(0, 5, -1, 12)); }\"},{\"risk\":\"两个负数且分母相同，分子更小者数值更小，验证负数方向不被反转\",\"code\":\"@Test void test4() { assertEquals(-1, Subject.call(-3, 4, -2, 4)); }\"},{\"risk\":\"分子取极值12与-12且分母取最小1和最大12，验证极端正负组合\",\"code\":\"@Test void test5() { assertEquals(1, Subject.call(12, 1, -12, 12)); }\"},{\"risk\":\"同号正分子相同而分母不同，分母较大者数值较小，验证分母影响方向\",\"code\":\"@Test void test6() { assertEquals(1, Subject.call(5, 10, 5, 12)); }\"}]}",
+      "{\"objective\":\"验证正分母有符号有理数按自然顺序比较的返回值：左小于右返回-1，相等返回0，左大于右返回1\",\"methods\":[{\"risk\":\"两个同号负数分子相同而分母不同，分母较大者数值更接近零因此更小，验证负数下的分母方向\",\"code\":\"@Test void test1() { assertEquals(-1, Subject.call(-7, 8, -7, 9)); }\"},{\"risk\":\"约分后相等的两个正分数9/12与2/3应判为相等，覆盖非最简内部表示\",\"code\":\"@Test void test2() { assertEquals(0, Subject.call(9, 12, 2, 3)); }\"},{\"risk\":\"等价但分子分母均成倍放大的3/9与4/12应判为相等，覆盖约分临界\",\"code\":\"@Test void test3() { assertEquals(0, Subject.call(3, 9, 4, 12)); }\"},{\"risk\":\"绝对值大的负整数与绝对值小的负数比较，验证负方向不被反转\",\"code\":\"@Test void test4() { assertEquals(-1, Subject.call(-4, 1, -3, 12)); }\"},{\"risk\":\"最小正分数1/12与最大正整数12比较，验证极端分母与分子边界\",\"code\":\"@Test void test5() { assertEquals(-1, Subject.call(1, 12, 12, 1)); }\"},{\"risk\":\"零与最小负分数比较的符号临界点，零应大于任意负数\",\"code\":\"@Test void test6() { assertEquals(1, Subject.call(0, 12, -1, 12)); }\"}]}"
+    ]
+  },
+  "control": true,
+  "localProposal": {
+    "objective": "Local construction check; no AI credit",
+    "methods": [
+      {
+        "code": "@Test void testCorner0() { assertEquals(EXPECTED, Subject.call(-12, 1, -12, 1)); }",
+        "risk": "Lexicographic domain corner"
+      },
+      {
+        "code": "@Test void testCorner1() { assertEquals(EXPECTED, Subject.call(-12, 1, -12, 12)); }",
+        "risk": "Lexicographic domain corner"
+      },
+      {
+        "code": "@Test void testCorner2() { assertEquals(EXPECTED, Subject.call(-12, 1, 12, 1)); }",
+        "risk": "Lexicographic domain corner"
+      },
+      {
+        "code": "@Test void testCorner3() { assertEquals(EXPECTED, Subject.call(-12, 1, 12, 12)); }",
+        "risk": "Lexicographic domain corner"
+      },
+      {
+        "code": "@Test void testCorner4() { assertEquals(EXPECTED, Subject.call(-12, 12, -12, 1)); }",
+        "risk": "Lexicographic domain corner"
+      },
+      {
+        "code": "@Test void testCorner5() { assertEquals(EXPECTED, Subject.call(-12, 12, -12, 12)); }",
+        "risk": "Lexicographic domain corner"
+      }
+    ]
+  },
+  "profile": {
+    "source": "JUNIT_BUSINESS",
+    "spec": {
+      "type": "org.apache.commons.math3.fraction.Fraction",
+      "method": "compareTo",
+      "mode": "INSTANCE",
+      "fields": [
+        {
+          "name": "leftNumerator",
+          "type": "int",
+          "min": -12,
+          "max": 12
+        },
+        {
+          "name": "leftDenominator",
+          "type": "int",
+          "min": 1,
+          "max": 12
+        },
+        {
+          "name": "rightNumerator",
+          "type": "int",
+          "min": -12,
+          "max": 12
+        },
+        {
+          "name": "rightDenominator",
+          "type": "int",
+          "min": 1,
+          "max": 12
+        }
+      ],
+      "args": [
+        {
+          "type": "org.apache.commons.math3.fraction.Fraction",
+          "create": [
+            "rightNumerator",
+            "rightDenominator"
+          ],
+          "properties": [
+            "numerator",
+            "denominator"
+          ],
+          "set": []
+        }
+      ],
+      "receiver": {
+        "type": "org.apache.commons.math3.fraction.Fraction",
+        "create": [
+          "leftNumerator",
+          "leftDenominator"
+        ],
+        "properties": [
+          "numerator",
+          "denominator"
+        ],
+        "set": []
+      },
+      "beans": [],
+      "returns": "int",
+      "requirement": "The sign of the rational difference as -1, 0 or 1.",
+      "expected": "Math.max(-1, Math.min(1, leftNumerator * rightDenominator - rightNumerator * leftDenominator))",
+      "concept": "Natural ordering of two signed rational numbers with positive denominators",
+      "count": 6
+    },
+    "path": "src/main/java/org/apache/commons/math3/fraction/Fraction.java",
+    "versions": [
+      {
+        "sha": "16abfe5de688cc52fb0396e0609cb33044b15653",
+        "hash": "dded63e58356178a83cf0869ab517da32ff8dc384010f5e25b6e45770fa61352",
+        "tree": "924b460a0e564a7a6fa90ac1df3f743227b5d4b8"
+      },
+      {
+        "sha": "973a7d02e41f476faa4923b9a74421a21f8aeee6",
+        "hash": "38c53a2d395b8e122db4fa06b9a341214cd4298b9866c2ffa86fbd73668c3f02",
+        "tree": "1fd3a3bc445c32e3ee99e903ef394395c85cd892"
+      }
+    ],
+    "sourceRoot": "src/main/java/",
+    "binding": {
+      "parameters": [
+        "org.apache.commons.math3.fraction.Fraction"
+      ],
+      "bindings": {
+        "0": "",
+        "0.numerator": "slot2",
+        "0.denominator": "slot3",
+        "self": "",
+        "self.numerator": "slot0",
+        "self.denominator": "slot1"
+      },
+      "slots": [
+        "slot0",
+        "slot1",
+        "slot2",
+        "slot3"
+      ]
+    }
+  },
+  "libraryHash": "3de9343e01cd09b74500a97f1eaadfde66bbe50396b4e6b7b7c57563e8ef47d8",
+  "codeHash": "bfea937e8d6e0e2f4c8abb5e4d1b9a4288b5f25e776ce442bc2e35908a7502c5",
+  "cases": [
+    {
+      "name": "testCorner0",
+      "risk": "Lexicographic domain corner",
+      "args": [
+        -12,
+        1,
+        -12,
+        1
+      ],
+      "source": "CANDIDATE",
+      "expected": 0
+    },
+    {
+      "name": "testCorner1",
+      "risk": "Lexicographic domain corner",
+      "args": [
+        -12,
+        1,
+        -12,
+        12
+      ],
+      "source": "CANDIDATE",
+      "expected": -1
+    },
+    {
+      "name": "testCorner2",
+      "risk": "Lexicographic domain corner",
+      "args": [
+        -12,
+        1,
+        12,
+        1
+      ],
+      "source": "CANDIDATE",
+      "expected": -1
+    },
+    {
+      "name": "testCorner3",
+      "risk": "Lexicographic domain corner",
+      "args": [
+        -12,
+        1,
+        12,
+        12
+      ],
+      "source": "CANDIDATE",
+      "expected": -1
+    },
+    {
+      "name": "testCorner4",
+      "risk": "Lexicographic domain corner",
+      "args": [
+        -12,
+        12,
+        -12,
+        1
+      ],
+      "source": "CANDIDATE",
+      "expected": 1
+    },
+    {
+      "name": "testCorner5",
+      "risk": "Lexicographic domain corner",
+      "args": [
+        -12,
+        12,
+        -12,
+        12
+      ],
+      "source": "CANDIDATE",
+      "expected": 0
+    }
+  ],
+  "search": {
+    "prior": 0,
+    "projected": 0,
+    "evaluated": 0,
+    "skipped": 8,
+    "reasons": [
+      "Unexpected token (1:11)",
+      "Unexpected token (1:10)",
+      "Unexpected token (1:13)"
+    ],
+    "additions": []
+  },
+  "records": {
+    "run": {
+      "runId": "ee5be9a5c7312cb166524c58f05a6bd23e2d82f663ccb53332562c3504e9e092",
+      "planId": "1c5ca292f558b8b232b2c7ef6652052ce1a900926f0d496c8eb789c44c8257d2",
+      "time": "2026-12-15T04:42:40.813Z",
+      "sides": [
+        {
+          "sha": "16abfe5de688cc52fb0396e0609cb33044b15653",
+          "classHash": "8c159d9269fcebe64c1ece5844824b411e512149be1db5f5cbe37c787b45044d",
+          "compileMs": 9815,
+          "durationMs": 14845,
+          "coverage": [
+            {
+              "descriptor": "(Lorg/apache/commons/math3/fraction/Fraction;)I",
+              "covered": 4,
+              "missed": 0,
+              "instructions": 30
+            }
+          ],
+          "coverageHash": "83a727b40ae710f95516e27a7f523d7430f7dc3b7778c9f011c43a044039be57",
+          "xmlHashes": [
+            "f38579acf22ec3db805a846cb9ccde251b2ff982b8fdaab0e276b8cbdd01a7d3",
+            "1d02d7d54c86179157b0786ddad242c9d327c6fd0fdf9e907343f749d68af5d1"
+          ],
+          "testSetHash": "08c49f130673ebf9d0386ac146fce2d3c380cb1235315a4cfda306c2ed189bac",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testCorner0()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner3()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner4()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner5()",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "sha": "973a7d02e41f476faa4923b9a74421a21f8aeee6",
+          "classHash": "1dee4efd8eec3becef493623d391cca35c6739d2be16fc4270370a62a8ca3111",
+          "compileMs": 9983,
+          "durationMs": 15297,
+          "coverage": [
+            {
+              "descriptor": "(Lorg/apache/commons/math3/fraction/Fraction;)I",
+              "covered": 3,
+              "missed": 1,
+              "instructions": 29
+            }
+          ],
+          "coverageHash": "f4606f651aa8e7814899d4a38489d645607861085cd7b774018045d83b20cc11",
+          "xmlHashes": [
+            "e295eee81a5290ada830796cdeed99495307ff86128eade297b603a55edc73f7",
+            "eef0aa8e1e4016d96531fc589d2250086701623dce6641dee7aafe104d9bccc8"
+          ],
+          "testSetHash": "08c49f130673ebf9d0386ac146fce2d3c380cb1235315a4cfda306c2ed189bac",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testCorner0()",
+              "status": "FAIL",
+              "error": "expected: <0> but was: <-1>"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner3()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner4()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner5()",
+              "status": "FAIL",
+              "error": "expected: <0> but was: <-1>"
+            }
+          ]
+        }
+      ]
+    },
+    "replay": {
+      "runId": "af7f91e17ea7e274170d223a714641bc51d501b2d20a0f7ebe5186bf92a44f44",
+      "planId": "137de88df4c196c65c1d4d98f10c87630ec84e7920bf84abc63e96e234f6c1f5",
+      "time": "2026-12-15T04:43:20.731Z",
+      "sides": [
+        {
+          "sha": "973a7d02e41f476faa4923b9a74421a21f8aeee6",
+          "classHash": "1dee4efd8eec3becef493623d391cca35c6739d2be16fc4270370a62a8ca3111",
+          "compileMs": 10158,
+          "durationMs": 15047,
+          "coverage": [
+            {
+              "descriptor": "(Lorg/apache/commons/math3/fraction/Fraction;)I",
+              "covered": 3,
+              "missed": 1,
+              "instructions": 29
+            }
+          ],
+          "coverageHash": "1f14ef5ba787c34eb78a23f6bb735c174e9ea3b13aaf10abc4158861a6e5d814",
+          "xmlHashes": [
+            "f2256b312e61e09fd99797c873f4b0a2bc28a671f3be4c105563f8e637551de5",
+            "2e06304ac34f6d9c6f5b23541c73219eb93bd8497b9a039ff6bf1c7a055b2b1f"
+          ],
+          "testSetHash": "08c49f130673ebf9d0386ac146fce2d3c380cb1235315a4cfda306c2ed189bac",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testCorner0()",
+              "status": "FAIL",
+              "error": "expected: <0> but was: <-1>"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner3()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner4()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner5()",
+              "status": "FAIL",
+              "error": "expected: <0> but was: <-1>"
+            }
+          ]
+        },
+        {
+          "sha": "952a4d5d1702d980789664b1c3b267b6d459422e",
+          "classHash": "8c159d9269fcebe64c1ece5844824b411e512149be1db5f5cbe37c787b45044d",
+          "compileMs": 8986,
+          "durationMs": 13822,
+          "coverage": [
+            {
+              "descriptor": "(Lorg/apache/commons/math3/fraction/Fraction;)I",
+              "covered": 4,
+              "missed": 0,
+              "instructions": 30
+            }
+          ],
+          "coverageHash": "123343b4ec735699dd3f0b7205e5efa46a8416220369cbcd3aa654f868d4d7f4",
+          "xmlHashes": [
+            "7904eac22b99aa54141a724faaa7b3f7fd01f645b2ddd748ba9de22d43ebe147",
+            "2b27f0ded33de051271b4e88503e7b43a19efc2cc559ced140a06fd98278486c"
+          ],
+          "testSetHash": "08c49f130673ebf9d0386ac146fce2d3c380cb1235315a4cfda306c2ed189bac",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testCorner0()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner1()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner2()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner3()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner4()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testCorner5()",
+              "status": "PASS"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

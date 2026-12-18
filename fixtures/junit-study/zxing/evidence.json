@@ -1,0 +1,278 @@
+{
+  "protocol": {
+    "base": "f0f1a94439db0300ff0c4618f4e0a41aa630aeac",
+    "head": "e0aef6993f138e0ae7e9ce5167d759c81a2e8d1d",
+    "fixed": "a7c4cc079cd43583429545ccbe99472bb7334f64",
+    "path": "core/src/main/java/com/google/zxing/oned/UPCEReader.java",
+    "fault": "Omit one zero in expansion group 4",
+    "specHash": "590bcf7ccb2762ed07d1f10df63a19e07f1a86d2ba53ff616a0f81f3d1383714",
+    "object": "9928743457fc2be46f3a3551e9d24c247da4ba74"
+  },
+  "protocolHash": "10647d378bfd95cef77c40a4db86728a7228b72ded465c703e086d6bf94f7107",
+  "spec": {
+    "module": "core",
+    "type": "com.google.zxing.oned.UPCEReader",
+    "method": "convertUPCEtoUPCA",
+    "returns": "String",
+    "count": 6,
+    "concept": "Expand compressed retail barcode UPC-E into UPC-A, with optional check digit",
+    "fields": [
+      {
+        "name": "barcode",
+        "type": "String",
+        "values": [
+          "0637890",
+          "06378909",
+          "1637891",
+          "16378915",
+          "0637892",
+          "06378927",
+          "1637893",
+          "16378930",
+          "0637894",
+          "06378947",
+          "1637895",
+          "16378957",
+          "0637896",
+          "06378967",
+          "1637897",
+          "16378971",
+          "0637898",
+          "06378981",
+          "1637899",
+          "16378995"
+        ]
+      }
+    ],
+    "requirement": "UPC-E expansion per GS1 table 5-7, preserve optional check digit",
+    "expected": "(barcode.charAt(6) <= \"2\" ? barcode.substring(0,3) + barcode.charAt(6) + \"0000\" + barcode.substring(3,6) : barcode.charAt(6) == \"3\" ? barcode.substring(0,4) + \"00000\" + barcode.substring(4,6) : barcode.charAt(6) == \"4\" ? barcode.substring(0,5) + \"00000\" + barcode.charAt(5) : barcode.substring(0,6) + \"0000\" + barcode.charAt(6)) + barcode.substring(7)"
+  },
+  "requests": [
+    {
+      "traceId": "f1a922a7831ef5cb0ec3346bd2a7791bfaef1ba359d0177824f94bec76ac4e25",
+      "time": "2026-12-15T04:15:59.352Z",
+      "durationMs": 5307,
+      "outcome": "ACCEPTED",
+      "attempts": [
+        {
+          "round": 1,
+          "accepted": true,
+          "usage": {
+            "prompt_tokens": 380,
+            "completion_tokens": 1523,
+            "total_tokens": 1903
+          },
+          "requestHash": "67445fb0c067bb8290024e11c5f618c7be86700321efa20d4bd0f84c06771a6e",
+          "httpStatus": 200,
+          "durationMs": 5301,
+          "returnedModel": "deepseek-flash",
+          "replyHash": "ba86b8da4dd228426f7ef7ec1732acf37c5519fd57d455a99b0e28f431188a0c",
+          "format": "JSON"
+        }
+      ],
+      "profileHash": "b7965e6918945d30a3ab008657bccaa84da618ff174a501f5e37111575f0dc03"
+    }
+  ],
+  "model": "deepseek-flash",
+  "proposal": {
+    "objective": "验证 UPC-E 压缩条码展开为 UPC-A 的逻辑，覆盖 7 位无校验位与 8 位带校验位输入、0/1 数字系统前缀以及末位不同的展开规则分支。",
+    "methods": [
+      {
+        "risk": "7 位无校验位、数字系统 0、末位为 0 的基础展开分支，验证最常见零售压缩码。",
+        "code": "@Test void testBarcode0637890() { assertEquals(EXPECTED, Subject.call(\"0637890\")); }"
+      },
+      {
+        "risk": "7 位输入且数字系统为 1、末位为 1，验证不同前缀与制造商编码补零规则。",
+        "code": "@Test void testBarcode1637891() { assertEquals(EXPECTED, Subject.call(\"1637891\")); }"
+      },
+      {
+        "risk": "8 位带校验位、数字系统 0、末位为 2，验证校验位处理与展开结果一致性。",
+        "code": "@Test void testBarcode06378927() { assertEquals(EXPECTED, Subject.call(\"06378927\")); }"
+      },
+      {
+        "risk": "7 位输入数字系统 1、末位为 3，验证商品编码前补零的特殊展开特例。",
+        "code": "@Test void testBarcode1637893() { assertEquals(EXPECTED, Subject.call(\"1637893\")); }"
+      },
+      {
+        "risk": "8 位带校验位、数字系统 0、末位为 4，验证末位 3 至 9 分支在含校验位输入下的处理。",
+        "code": "@Test void testBarcode06378947() { assertEquals(EXPECTED, Subject.call(\"06378947\")); }"
+      },
+      {
+        "risk": "8 位带校验位、数字系统 1、末位为 9，验证末位为 9 时插入五个零的边界展开分支。",
+        "code": "@Test void testBarcode16378995() { assertEquals(EXPECTED, Subject.call(\"16378995\")); }"
+      }
+    ]
+  },
+  "codeHash": "09386be26b0789690d1caa99e8c24d52b3e582d30a12cd5f1553b8a6cb489887",
+  "branches": {
+    "evaluated": 1,
+    "skipped": 5,
+    "prior": 2,
+    "projected": 2,
+    "added": 0
+  },
+  "first": {
+    "runId": "98e2e266decd6d685ed7f1ebd6a5ce4897d75e0c5e0bde7eacc3f3cc3d80bbac",
+    "planId": "2f7dad6de013dd3f9f666fd5207268d5838ec997ce93a5e49c5d72cf4c196532",
+    "at": "2026-12-15T04:17:36.096Z",
+    "sides": [
+      {
+        "sha": "f0f1a94439db0300ff0c4618f4e0a41aa630aeac",
+        "files": 238,
+        "compileMs": 3992,
+        "durationMs": 7732,
+        "testSetHash": "067cd91c97b52ffaaeb564c18baee098afc2ffd1e858c4be7e74e778b497556a",
+        "xmlHashes": [
+          "101bd1de2f750720cbdce63bba54ba95c7d9f482a028418df714fc8461f3491f",
+          "c7dfaa0ee4261980477b4a4291d8c23fca108f001612fb90d29428d4a0cb5cc4"
+        ],
+        "rows": [
+          {
+            "test": "GeneratedRegressionTest#testBarcode0637890()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode06378927()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode06378947()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode1637891()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode1637893()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode16378995()",
+            "status": "PASS"
+          }
+        ]
+      },
+      {
+        "sha": "e0aef6993f138e0ae7e9ce5167d759c81a2e8d1d",
+        "files": 238,
+        "compileMs": 4082,
+        "durationMs": 7863,
+        "testSetHash": "067cd91c97b52ffaaeb564c18baee098afc2ffd1e858c4be7e74e778b497556a",
+        "xmlHashes": [
+          "a0eecf208e5d00f73bf23e38d5ae03b0ca1585d64cb9dacd547c9c7ad0915dfd",
+          "d64f0603cac783b21c2f8fe391a4369c92f71be3bb8a2bcfdf8c6c30315645dc"
+        ],
+        "rows": [
+          {
+            "test": "GeneratedRegressionTest#testBarcode0637890()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode06378927()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode06378947()",
+            "status": "FAIL",
+            "error": "expected: <063780000097> but was: <06378000097>"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode1637891()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode1637893()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode16378995()",
+            "status": "PASS"
+          }
+        ]
+      }
+    ]
+  },
+  "second": {
+    "runId": "59c295bfccfd7c73875a58b7269aa28e5cafb119232e3164aa417ba40e94bff8",
+    "planId": "265706ab8c1d5c2f5ff7b5729f40b8cb1fe21bfeb7d1ffeab58606dde56d44f0",
+    "at": "2026-12-15T04:18:00.976Z",
+    "sides": [
+      {
+        "sha": "e0aef6993f138e0ae7e9ce5167d759c81a2e8d1d",
+        "files": 238,
+        "compileMs": 4125,
+        "durationMs": 8386,
+        "testSetHash": "067cd91c97b52ffaaeb564c18baee098afc2ffd1e858c4be7e74e778b497556a",
+        "xmlHashes": [
+          "da733646ac91ee5c51b6fe4f18c78d6b29d55e92cddf855a86cd79c471b73b76",
+          "2fdfd70adc5e8205ee004c41b9708c252e46e29ed1fc7bfb1121e9888df57185"
+        ],
+        "rows": [
+          {
+            "test": "GeneratedRegressionTest#testBarcode0637890()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode06378927()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode06378947()",
+            "status": "FAIL",
+            "error": "expected: <063780000097> but was: <06378000097>"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode1637891()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode1637893()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode16378995()",
+            "status": "PASS"
+          }
+        ]
+      },
+      {
+        "sha": "a7c4cc079cd43583429545ccbe99472bb7334f64",
+        "files": 238,
+        "compileMs": 4121,
+        "durationMs": 9450,
+        "testSetHash": "067cd91c97b52ffaaeb564c18baee098afc2ffd1e858c4be7e74e778b497556a",
+        "xmlHashes": [
+          "42761acf1b93a94cc175cd25aad3105fb2ef9ec2134138801748a35ce58e4189",
+          "a9d7bd590c8f8a0402bb07adf4c7563b2e5688d5c63861972e96ffaeb46fbe13"
+        ],
+        "rows": [
+          {
+            "test": "GeneratedRegressionTest#testBarcode0637890()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode06378927()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode06378947()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode1637891()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode1637893()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testBarcode16378995()",
+            "status": "PASS"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,8 +1,10 @@
+import { businessWorker } from './business-junit-service.mjs';
 import { reuseHttp, previewHttp, draftHttp, reviewHttp, readHttpSources, reviseHttp, authorizeHttp, executeHttp } from './http-service.mjs';
 import { projectEvidence } from './project-evidence.mjs';
 import { studyReport } from './study-report.mjs';
 import { previewPage, draftPage, supplementPage, executePage, reusePage } from './page-service.mjs';
 import { aiArchive } from './ai-archive.mjs';
+import { testCode } from './test-code.mjs';
 import { browserReplay } from './browser-replay.mjs';
 import { portablePresentation } from './portable.mjs';
 import { integrationBenchmarks } from './integration-benchmarks.mjs';
@@ -39,6 +41,7 @@ async function post(path, request) {
     if (body.length > (['/api/surefire', '/api/schedule', '/api/isolated'].includes(path) ? 12000000 : 100000)) throw new Error('请求过大');
   }
   const input = JSON.parse(body);
+  if (path.startsWith('/api/business-junit/')) return businessWorker(path.slice('/api/business-junit/'.length), input);
   if (path === '/api/http/preview') return previewHttp(input);
   if (path === '/api/http/draft') return draftHttp(input);
   if (path === '/api/http/reuse') return reuseHttp(input);
@@ -144,6 +147,10 @@ const assets = new Map([
   ['/page-reuse.js', ['page-reuse.js', 'text/javascript']],
   ['/page-flow.js', ['page-flow.js', 'text/javascript']],
   ['/generated.js', ['generated.js', 'text/javascript']],
+  ['/business-junit.js', ['business-junit.js', 'text/javascript']],
+  ['/junit-editor.js', ['junit-editor.js', 'text/javascript']],
+  ['/junit-view.js', ['junit-view.js', 'text/javascript']],
+  ['/junit-flow.css', ['junit-flow.css', 'text/css']],
   ['/experiment-views.js', ['experiment-views.js', 'text/javascript']],
   ['/replay-view.js', ['replay-view.js', 'text/javascript']],
   ['/integration-diff.js', ['integration-diff.js', 'text/javascript']],
@@ -191,6 +198,11 @@ export function workbench({ reportsOnly = false } = {}) {
         response.end(JSON.stringify(aiArchive.list(Object.fromEntries(url.searchParams))));
       } else if (url.pathname === '/api/generated/detail') {
         response.end(JSON.stringify(aiArchive.detail(Object.fromEntries(url.searchParams))));
+      } else if (url.pathname === '/api/generated/test-code') {
+        const source = testCode(Object.fromEntries(url.searchParams));
+        response.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        response.setHeader('Content-Disposition', 'attachment; filename="regression.test.mjs"');
+        response.end(source);
       } else if (url.pathname === '/api/generated/trace') {
         response.end(JSON.stringify(aiArchive.trace(Object.fromEntries(url.searchParams))));
       } else if (url.pathname === '/api/generated/image') {

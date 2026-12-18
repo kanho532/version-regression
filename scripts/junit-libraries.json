@@ -1,0 +1,122 @@
+[
+  {
+    "path": "org/springframework/data/spring-data-commons/3.4.7/spring-data-commons-3.4.7.jar",
+    "sha256": "de6b331e34a4911e8279bba03ec5a1f6b5f882c9c06c2793cd4d28b4bf192e4e"
+  },
+  {
+    "path": "org/springframework/data/spring-data-jpa/3.4.7/spring-data-jpa-3.4.7.jar",
+    "sha256": "84372a2bf25a799846a0f8cadd362d56b528ae0f6c533be050dae7216427c4b8"
+  },
+  {
+    "path": "org/springframework/spring-jdbc/6.2.8/spring-jdbc-6.2.8.jar",
+    "sha256": "83d52866301cfba6252fde96c3fbc5912ba60c18e4884e900c70028b3629d291"
+  },
+  {
+    "path": "org/springframework/spring-orm/6.2.8/spring-orm-6.2.8.jar",
+    "sha256": "7d65701324bf41c1412f784d5bd9283cd8c1bfc90f9bf57fec0195d22b52fe38"
+  },
+  {
+    "path": "org/mockito/mockito-core/5.17.0/mockito-core-5.17.0.jar",
+    "sha256": "dff59ad8c61b026ef86cc113f94f2301eb06caaf81dec30c78a96a1a65595c5e"
+  },
+  {
+    "path": "net/bytebuddy/byte-buddy/1.15.11/byte-buddy-1.15.11.jar",
+    "sha256": "fa08998aae1e7bdae83bde0712c50e8444d71c0e0c196bb2247ade8d4ad0eb90"
+  },
+  {
+    "path": "net/bytebuddy/byte-buddy-agent/1.15.11/byte-buddy-agent-1.15.11.jar",
+    "sha256": "316d2c0795c2a4d4c4756f2e6f9349837c7430ac34e0477ead874d05f5cc19e5"
+  },
+  {
+    "path": "org/objenesis/objenesis/3.3/objenesis-3.3.jar",
+    "sha256": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
+  },
+  {
+    "path": "jakarta/annotation/jakarta.annotation-api/2.1.1/jakarta.annotation-api-2.1.1.jar",
+    "sha256": "5f65fdaf424eee2b55e1d882ba9bb376be93fb09b37b808be6e22e8851c909fe"
+  },
+  {
+    "path": "jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar",
+    "sha256": "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c"
+  },
+  {
+    "path": "jakarta/persistence/jakarta.persistence-api/3.1.0/jakarta.persistence-api-3.1.0.jar",
+    "sha256": "475389446d35c6f46c565728b756dc508c284644ea2690644e0d8e7e339d42fd"
+  },
+  {
+    "path": "jakarta/servlet/jakarta.servlet-api/6.0.0/jakarta.servlet-api-6.0.0.jar",
+    "sha256": "c034eb1afb158987dbb53a5fea0cadf611c8dae8daadd59c44d9d5ab70129cef"
+  },
+  {
+    "path": "jakarta/validation/jakarta.validation-api/3.0.2/jakarta.validation-api-3.0.2.jar",
+    "sha256": "291c25e6910cc6a7ebd96d4c6baebf6d7c37676c5482c2d96146e901b62c1fc9"
+  },
+  {
+    "path": "io/micrometer/micrometer-commons/1.14.7/micrometer-commons-1.14.7.jar",
+    "sha256": "abaa708c886e8236bb5ec835db05e67b85aee369bddb34f5f5632b4c0bc4aee4"
+  },
+  {
+    "path": "io/micrometer/micrometer-observation/1.14.7/micrometer-observation-1.14.7.jar",
+    "sha256": "0f5ee6cbd8e8192b4bc383c3466fcbc86722c8d616e341a10a2f65138d9014fe"
+  },
+  {
+    "path": "org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar",
+    "sha256": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832"
+  },
+  {
+    "path": "org/springframework/spring-aop/6.2.8/spring-aop-6.2.8.jar",
+    "sha256": "e74bfc1e95b60c73785258559020929885424ede9667a5163a9651d51b894e38"
+  },
+  {
+    "path": "org/springframework/spring-beans/6.2.8/spring-beans-6.2.8.jar",
+    "sha256": "a6ae270c6eb06e9502aa7e47ee3fc66deb1853285b4a4e020f3d22767f2fabd3"
+  },
+  {
+    "path": "org/springframework/boot/spring-boot/3.4.7/spring-boot-3.4.7.jar",
+    "sha256": "328d2abe609786f931a78859a7596d4aaca176ab30cdd7d79bd5ad3113742ecb"
+  },
+  {
+    "path": "org/springframework/boot/spring-boot-autoconfigure/3.4.7/spring-boot-autoconfigure-3.4.7.jar",
+    "sha256": "229fe81ff399a0866b3e3b83b6ff71422d8671c1e7275fa32081e14458bf549c"
+  },
+  {
+    "path": "org/springframework/spring-context/6.2.8/spring-context-6.2.8.jar",
+    "sha256": "1cf85780301b86f8d876a2dfbfbdd9ee187179cdb361337a2ba4ee56025f6432"
+  },
+  {
+    "path": "org/springframework/spring-core/6.2.8/spring-core-6.2.8.jar",
+    "sha256": "27f640340164d74a0e90ee176b75d5a18a93f82fa96f444a757acf0bf3ae7257"
+  },
+  {
+    "path": "org/springframework/spring-expression/6.2.8/spring-expression-6.2.8.jar",
+    "sha256": "d46b922eb2200710ec5100f00d35fd8786d5e7bc459d09c8bbda32432726a5ba"
+  },
+  {
+    "path": "org/springframework/spring-jcl/6.2.8/spring-jcl-6.2.8.jar",
+    "sha256": "bd8b6add12db54602bc5926b8449a48fd922a36778323218aea88cfaea591e72"
+  },
+  {
+    "path": "org/springframework/spring-tx/6.2.8/spring-tx-6.2.8.jar",
+    "sha256": "e2a7d229f39b79729e4fef093775d32a03c079e98e6f6c8fddf886700d9d05bf"
+  },
+  {
+    "path": "org/springframework/spring-web/6.2.8/spring-web-6.2.8.jar",
+    "sha256": "152405afabc056dc8007dca8ef105503c7cbbb132f7d1ab75fef3e27eaabd461"
+  },
+  {
+    "path": "org/springframework/spring-webmvc/6.2.8/spring-webmvc-6.2.8.jar",
+    "sha256": "897e6d34737d1a475cdcb9e414abf42de51d5d547232345cfb7f34d344992f5d"
+  },
+  {
+    "path": "org/jacoco/org.jacoco.agent/0.8.13/org.jacoco.agent-0.8.13-runtime.jar",
+    "sha256": "47e700ccb0fdb9e27c5241353f8161938f4e53c3561dd35e063c5fe88dc3349b"
+  },
+  {
+    "path": "org/jacoco/org.jacoco.cli/0.8.13/org.jacoco.cli-0.8.13-nodeps.jar",
+    "sha256": "8f748683833d4dc4d72cea5d6b43f49344687b831e0582c97bcb9b984e3de0a3"
+  },
+  {
+    "path": "org/junit/platform/junit-platform-console-standalone/1.12.2/junit-platform-console-standalone-1.12.2.jar",
+    "sha256": "329bd10288875a74d04c9ca6b7c9889c265ddf87b21a9ea42a7f7392f391472a"
+  }
+]

@@ -1,0 +1,529 @@
+{
+  "protocolHash": "ceb733273c90aff683e39685ae889b1b88f8c4afe7b93f363f22a06a2294f130",
+  "protocol": {
+    "projectId": "validator",
+    "base": "63bb9d1e1eef0efccd5f093c4e97d3abbeafabdc",
+    "target": "eb9b39de52141441fdb6a0da9be0214291aac897",
+    "fixed": "b4002fd5ab9dc8af3be88e179d66888b6725e0af",
+    "path": "src/main/java/org/apache/commons/validator/routines/IntegerValidator.java",
+    "fault": "Exclude upper bound of closed interval",
+    "inputHash": "f99503a1ad1e2923329b18e8103b176699d5db1e0b426640870133ff7e4cc43b",
+    "object": "b0d821409d1f7b050ea7c72f3c04062867bc40c1"
+  },
+  "input": {
+    "projectId": "validator",
+    "base": "63bb9d1e1eef0efccd5f093c4e97d3abbeafabdc",
+    "target": "eb9b39de52141441fdb6a0da9be0214291aac897",
+    "spec": {
+      "type": "org.apache.commons.validator.routines.IntegerValidator",
+      "mode": "INSTANCE",
+      "method": "isInRange",
+      "fields": [
+        {
+          "type": "int",
+          "name": "quantity",
+          "min": 0,
+          "max": 120
+        },
+        {
+          "type": "int",
+          "name": "lowerLimit",
+          "min": 1,
+          "max": 40
+        },
+        {
+          "type": "int",
+          "name": "upperLimit",
+          "min": 60,
+          "max": 119
+        }
+      ],
+      "count": 6,
+      "returns": "boolean",
+      "concept": "Determine whether a quantity is within an inclusive allowed range",
+      "requirement": "A closed interval contains both endpoints. The product of the signed differences must be nonpositive.",
+      "expected": "(quantity - lowerLimit) * (quantity - upperLimit) <= 0"
+    }
+  },
+  "traceId": "c6289869a680f6e333d44b466d1b7644bb3fe069e2da37541a0fcee8869aff7c",
+  "trace": {
+    "version": 1,
+    "requestId": "239ea2b8-d796-4833-ae83-2da8d994036b",
+    "time": "2026-12-15T04:39:54.422Z",
+    "durationMs": 6328,
+    "provider": "DEEPSEEK",
+    "model": "deepseek-flash",
+    "promptHash": "7eec133c6c22a12a55c0fbe8bc93b76309b6c2278c1cdda5a572778514f62b24",
+    "profileHash": "f0aeda4a176532f6037e63a1c38b430d5f28039d7e518e601cbfa12e3fddd868",
+    "outcome": "ACCEPTED",
+    "usage": {
+      "prompt_tokens": 988,
+      "completion_tokens": 1659,
+      "total_tokens": 2647
+    },
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": false,
+        "usage": {
+          "prompt_tokens": 320,
+          "completion_tokens": 1048,
+          "total_tokens": 1368
+        },
+        "requestHash": "7eec133c6c22a12a55c0fbe8bc93b76309b6c2278c1cdda5a572778514f62b24",
+        "httpStatus": 200,
+        "durationMs": 4229,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "0ece2de4bb24d1cbb4dd9b5200573cb99ddb1d4180cb1d5e3f395b81c721d36c",
+        "issues": [
+          "仅允许 @Test void testName() { assertEquals(EXPECTED, Subject.call(字面量)); }"
+        ]
+      },
+      {
+        "round": 2,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 668,
+          "completion_tokens": 611,
+          "total_tokens": 1279
+        },
+        "requestHash": "480be8eea653824697b86e0fe4e1e7028d4975dacce44a4b485c8b7abd786489",
+        "httpStatus": 200,
+        "durationMs": 2097,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "55f21064e84b1133136ef35d8d791ee99afd25fdbb8d00cd12040f1c23a06094",
+        "format": "JSON"
+      }
+    ],
+    "replies": [
+      "{\"objective\":\"判断数量是否位于包含上下限的允许范围内\",\"methods\":[{\"risk\":\"数量等于下限时属于包含范围，应返回允许。\",\"code\":\"@Test void testLowerBoundInclusive() { assertEquals(true, Subject.call(1, 1, 60)); }\"},{\"risk\":\"数量等于上限时仍属于包含范围，应返回允许。\",\"code\":\"@Test void testUpperBoundInclusive() { assertEquals(true, Subject.call(119, 40, 119)); }\"},{\"risk\":\"数量比下限小1，落在允许范围外，应返回不允许。\",\"code\":\"@Test void testBelowLowerBound() { assertEquals(false, Subject.call(0, 1, 60)); }\"},{\"risk\":\"数量比上限大1，落在允许范围外，应返回不允许。\",\"code\":\"@Test void testAboveUpperBound() { assertEquals(false, Subject.call(61, 40, 60)); }\"},{\"risk\":\"数量处于上下限之间的普通内部值，应返回允许。\",\"code\":\"@Test void testInsideRange() { assertEquals(true, Subject.call(35, 10, 80)); }\"},{\"risk\":\"数量接近上限但未超过上限，应保持允许判定。\",\"code\":\"@Test void testNearUpperInside() { assertEquals(true, Subject.call(59, 40, 60)); }\"}]}",
+      "{\"objective\":\"判断数量是否位于包含上下限的允许范围内\",\"methods\":[{\"risk\":\"数量等于下限时属于包含范围，应返回允许。\",\"code\":\"@Test void testLowerBoundInclusive() { assertEquals(EXPECTED, Subject.call(1, 1, 60)); }\"},{\"risk\":\"数量等于上限时仍属于包含范围，应返回允许。\",\"code\":\"@Test void testUpperBoundInclusive() { assertEquals(EXPECTED, Subject.call(119, 40, 119)); }\"},{\"risk\":\"数量比下限小1，落在允许范围外，应返回不允许。\",\"code\":\"@Test void testBelowLowerBound() { assertEquals(EXPECTED, Subject.call(0, 1, 60)); }\"},{\"risk\":\"数量比上限大1，落在允许范围外，应返回不允许。\",\"code\":\"@Test void testAboveUpperBound() { assertEquals(EXPECTED, Subject.call(61, 40, 60)); }\"},{\"risk\":\"数量处于上下限之间的普通内部值，应返回允许。\",\"code\":\"@Test void testInsideRange() { assertEquals(EXPECTED, Subject.call(35, 10, 80)); }\"},{\"risk\":\"数量接近上限但未超过上限，应保持允许判定。\",\"code\":\"@Test void testNearUpperInside() { assertEquals(EXPECTED, Subject.call(59, 40, 60)); }\"}]}"
+    ],
+    "planHash": "28ee0765928a51fcf46a538de8147b4547a77904945010bb410e9c50fb338d06"
+  },
+  "control": false,
+  "proposal": {
+    "objective": "判断数量是否位于包含上下限的允许范围内",
+    "methods": [
+      {
+        "risk": "数量等于下限时属于包含范围，应返回允许。",
+        "code": "@Test void testLowerBoundInclusive() { assertEquals(EXPECTED, Subject.call(1, 1, 60)); }"
+      },
+      {
+        "risk": "数量等于上限时仍属于包含范围，应返回允许。",
+        "code": "@Test void testUpperBoundInclusive() { assertEquals(EXPECTED, Subject.call(119, 40, 119)); }"
+      },
+      {
+        "risk": "数量比下限小1，落在允许范围外，应返回不允许。",
+        "code": "@Test void testBelowLowerBound() { assertEquals(EXPECTED, Subject.call(0, 1, 60)); }"
+      },
+      {
+        "risk": "数量比上限大1，落在允许范围外，应返回不允许。",
+        "code": "@Test void testAboveUpperBound() { assertEquals(EXPECTED, Subject.call(61, 40, 60)); }"
+      },
+      {
+        "risk": "数量处于上下限之间的普通内部值，应返回允许。",
+        "code": "@Test void testInsideRange() { assertEquals(EXPECTED, Subject.call(35, 10, 80)); }"
+      },
+      {
+        "risk": "数量接近上限但未超过上限，应保持允许判定。",
+        "code": "@Test void testNearUpperInside() { assertEquals(EXPECTED, Subject.call(59, 40, 60)); }"
+      }
+    ]
+  },
+  "profile": {
+    "source": "JUNIT_BUSINESS",
+    "spec": {
+      "type": "org.apache.commons.validator.routines.IntegerValidator",
+      "method": "isInRange",
+      "mode": "INSTANCE",
+      "fields": [
+        {
+          "name": "quantity",
+          "type": "int",
+          "min": 0,
+          "max": 120
+        },
+        {
+          "name": "lowerLimit",
+          "type": "int",
+          "min": 1,
+          "max": 40
+        },
+        {
+          "name": "upperLimit",
+          "type": "int",
+          "min": 60,
+          "max": 119
+        }
+      ],
+      "args": [
+        "quantity",
+        "lowerLimit",
+        "upperLimit"
+      ],
+      "receiver": {
+        "type": "org.apache.commons.validator.routines.IntegerValidator",
+        "create": [],
+        "set": []
+      },
+      "beans": [],
+      "returns": "boolean",
+      "requirement": "A closed interval contains both endpoints. The product of the signed differences must be nonpositive.",
+      "expected": "(quantity - lowerLimit) * (quantity - upperLimit) <= 0",
+      "concept": "Determine whether a quantity is within an inclusive allowed range",
+      "count": 6
+    },
+    "path": "src/main/java/org/apache/commons/validator/routines/IntegerValidator.java",
+    "versions": [
+      {
+        "sha": "63bb9d1e1eef0efccd5f093c4e97d3abbeafabdc",
+        "hash": "770b5829736939cda8486765a13f011cb6b71ae16f77bcaae0335e8b6321a6d0",
+        "tree": "1d9167cb77ff5ddfd0e51d988bac2a873c868453"
+      },
+      {
+        "sha": "eb9b39de52141441fdb6a0da9be0214291aac897",
+        "hash": "6112d10c70a0385eb7275a89236405683d90eccc384b6a58c4538116947f227a",
+        "tree": "7cf2b27b069f54b5e979d941e9f7d42e19dcfd33"
+      }
+    ],
+    "sourceRoot": "src/main/java/",
+    "binding": {
+      "parameters": [
+        "int",
+        "int",
+        "int"
+      ],
+      "bindings": {
+        "0": "slot0",
+        "1": "slot1",
+        "2": "slot2",
+        "self": ""
+      },
+      "slots": [
+        "slot0",
+        "slot1",
+        "slot2"
+      ]
+    }
+  },
+  "libraryHash": "3de9343e01cd09b74500a97f1eaadfde66bbe50396b4e6b7b7c57563e8ef47d8",
+  "codeHash": "e5c435b1d5449bb5daa956ddbca04537c448e1cee41b7b5cb855476cdaada0ec",
+  "cases": [
+    {
+      "name": "testLowerBoundInclusive",
+      "risk": "数量等于下限时属于包含范围，应返回允许。",
+      "args": [
+        1,
+        1,
+        60
+      ],
+      "source": "MODEL",
+      "expected": true
+    },
+    {
+      "name": "testUpperBoundInclusive",
+      "risk": "数量等于上限时仍属于包含范围，应返回允许。",
+      "args": [
+        119,
+        40,
+        119
+      ],
+      "source": "MODEL",
+      "expected": true
+    },
+    {
+      "name": "testBelowLowerBound",
+      "risk": "数量比下限小1，落在允许范围外，应返回不允许。",
+      "args": [
+        0,
+        1,
+        60
+      ],
+      "source": "MODEL",
+      "expected": false
+    },
+    {
+      "name": "testAboveUpperBound",
+      "risk": "数量比上限大1，落在允许范围外，应返回不允许。",
+      "args": [
+        61,
+        40,
+        60
+      ],
+      "source": "MODEL",
+      "expected": false
+    },
+    {
+      "name": "testInsideRange",
+      "risk": "数量处于上下限之间的普通内部值，应返回允许。",
+      "args": [
+        35,
+        10,
+        80
+      ],
+      "source": "MODEL",
+      "expected": true
+    },
+    {
+      "name": "testNearUpperInside",
+      "risk": "数量接近上限但未超过上限，应保持允许判定。",
+      "args": [
+        59,
+        40,
+        60
+      ],
+      "source": "MODEL",
+      "expected": true
+    }
+  ],
+  "search": {
+    "prior": 12,
+    "projected": 12,
+    "evaluated": 5,
+    "skipped": 0,
+    "reasons": [],
+    "additions": []
+  },
+  "records": {},
+  "external": {
+    "jars": {
+      "commons-collections-3.2.2.jar": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8",
+      "commons-beanutils-1.11.0.jar": "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709",
+      "commons-digester-2.1.jar": "e0b2b980a84fc6533c5ce291f1917b32c507f62bcad64198fff44368c2196a3d",
+      "commons-logging-1.4.0.jar": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc"
+    },
+    "codeHash": "e5c435b1d5449bb5daa956ddbca04537c448e1cee41b7b5cb855476cdaada0ec",
+    "records": [
+      {
+        "sha": "63bb9d1e1eef0efccd5f093c4e97d3abbeafabdc",
+        "rounds": [
+          {
+            "xmlHash": "c8cddc82a56b9c00b735b758e63d51f52fa56ae8f2d6e4802106984fdb072853",
+            "started": 6,
+            "failed": 0,
+            "failedIds": [],
+            "testSetHash": "16879456b46f7377021eeed2fae7421730cc4b927182e058ed27c08341ff97f0",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testAboveUpperBound()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testBelowLowerBound()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testInsideRange()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testLowerBoundInclusive()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testNearUpperInside()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testUpperBoundInclusive()",
+                "status": "PASS"
+              }
+            ]
+          },
+          {
+            "xmlHash": "5eeb6eb6021d7a329907582661956ffa6f65ca1b7312d223e0ffee1ef8d5bf75",
+            "started": 6,
+            "failed": 0,
+            "failedIds": [],
+            "testSetHash": "16879456b46f7377021eeed2fae7421730cc4b927182e058ed27c08341ff97f0",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testAboveUpperBound()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testBelowLowerBound()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testInsideRange()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testLowerBoundInclusive()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testNearUpperInside()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testUpperBoundInclusive()",
+                "status": "PASS"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "sha": "eb9b39de52141441fdb6a0da9be0214291aac897",
+        "rounds": [
+          {
+            "xmlHash": "aa563be3f2377a16d9ce9a0087a2e3cc820694fa6a9812eab311e49d90c2a5e3",
+            "started": 6,
+            "failed": 1,
+            "failedIds": [
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testUpperBoundInclusive()]"
+            ],
+            "testSetHash": "16879456b46f7377021eeed2fae7421730cc4b927182e058ed27c08341ff97f0",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testAboveUpperBound()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testBelowLowerBound()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testInsideRange()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testLowerBoundInclusive()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testNearUpperInside()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testUpperBoundInclusive()",
+                "status": "FAIL",
+                "error": "expected: <true> but was: <false>"
+              }
+            ]
+          },
+          {
+            "xmlHash": "5c099e305a7eea71e8cc97de89c777aeda91cb1386566cb6eca57ab40151ad8a",
+            "started": 6,
+            "failed": 1,
+            "failedIds": [
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testUpperBoundInclusive()]"
+            ],
+            "testSetHash": "16879456b46f7377021eeed2fae7421730cc4b927182e058ed27c08341ff97f0",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testAboveUpperBound()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testBelowLowerBound()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testInsideRange()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testLowerBoundInclusive()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testNearUpperInside()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testUpperBoundInclusive()",
+                "status": "FAIL",
+                "error": "expected: <true> but was: <false>"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "sha": "b4002fd5ab9dc8af3be88e179d66888b6725e0af",
+        "rounds": [
+          {
+            "xmlHash": "d56951bf211f652250fa7667458968f2a1f6322b376c0dfb708714892da3cd14",
+            "started": 6,
+            "failed": 0,
+            "failedIds": [],
+            "testSetHash": "16879456b46f7377021eeed2fae7421730cc4b927182e058ed27c08341ff97f0",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testAboveUpperBound()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testBelowLowerBound()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testInsideRange()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testLowerBoundInclusive()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testNearUpperInside()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testUpperBoundInclusive()",
+                "status": "PASS"
+              }
+            ]
+          },
+          {
+            "xmlHash": "71c685d1ed9b3af2dc2176a8bfb449d83e6411aa1f7140df18411b442a02dddf",
+            "started": 6,
+            "failed": 0,
+            "failedIds": [],
+            "testSetHash": "16879456b46f7377021eeed2fae7421730cc4b927182e058ed27c08341ff97f0",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testAboveUpperBound()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testBelowLowerBound()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testInsideRange()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testLowerBoundInclusive()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testNearUpperInside()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testUpperBoundInclusive()",
+                "status": "PASS"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "compileFailure": {
+    "stage": "javac",
+    "diagnosticHash": "09e2118f6ff6a87c31127b2b3f0e8755010d9885f9364698a638e8edf0a058b0",
+    "missingSymbols": [
+      "Digester",
+      "DigesterLoader",
+      "FastHashMap",
+      "PropertyUtils"
+    ]
+  }
+}

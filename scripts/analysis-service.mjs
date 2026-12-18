@@ -1,4 +1,5 @@
 import { validModule, moduleInventory } from './module-inventory.mjs';
+import { recommendations } from './junit-lifecycle.mjs';
 import { createHash } from 'node:crypto';
 import { integrationOrder } from './integration-order.mjs';
 import { dependencyEvidence, sourceCheck, testIndex } from './test-source.mjs';
@@ -68,7 +69,8 @@ export async function analyzeVersions({ projectId, base, target, module = '', de
     const { planId: analysisId } = analyses.save({ analysis, catalog });
     const { baseSha, targetSha, changes, serviceChanges, resourceChanges, unboundTypes, diagnostics } = analysis;
     const files = analysis.files.map(({ kind, oldPath, newPath }) => ({ kind, oldPath, newPath }));
-    return { analysisId, projectId, ...(module ? { module } : {}), baseSha, targetSha, changes, serviceChanges, resourceChanges, files, unboundTypes, diagnostics };
+    return { analysisId, projectId, ...(module ? { module } : {}), baseSha, targetSha, changes, serviceChanges, resourceChanges, files, unboundTypes, diagnostics,
+      junitRecommendations: recommendations(project, analysis, catalog) };
   } finally {
     await rm(task, { recursive: true, force: true });
   }

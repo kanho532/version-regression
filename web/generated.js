@@ -33,6 +33,18 @@ function show(data, query) {
       (data.usage?.total_tokens ? '，共 ' + data.usage.total_tokens + ' tokens' : '') +
       '，数值边界覆盖 ' + (bounds.total ? bounds.covered + '/' + bounds.total : '不适用')), samplingInfo(data.sampling), meta);
   if (data.trace) container.append(traceControl(query, data.trace.traceId));
+  if (run && !warnings.length) {
+    const download = element('a', '下载测试代码（.test.mjs）');
+    download.href = '/api/generated/test-code?' + new URLSearchParams({
+      kind: data.kind, planId: data.planId, runId: run.runId
+    });
+    download.download = 'regression-' + data.planId.slice(0, 10) + '.test.mjs';
+    container.append(download, element('p', data.kind === 'page'
+      ? '需安装 Playwright 并设置 VR_TEST_REPO。默认验证目标提交，VR_TEST_SIDE=base 可验证基线。'
+      : '设置 VR_TEST_PORT 指向已授权的本机只读服务。独立脚本不验证部署提交。'));
+  }
+  if (data.kind === 'contract' && data.cases.some(item => !item.oracle.exact?.length))
+    container.append(element('p', '部分用例只检查响应契约。类型和范围通过时，业务数值仍可能有误。', 'archive-warning'));
   if (data.skipped?.length) {
     const omitted = element('details');
     omitted.append(element('summary', '未纳入的入口（' + data.skipped.length + '）'),
@@ -46,7 +58,9 @@ function show(data, query) {
   for (const { item, row } of cases) {
     const block = element('details');
     const incomplete = warnings.some(problem => problem.id === item.id);
-    const status = !row ? '未执行' : incomplete ? '证据不全' : changes[row.change ?? row.status];
+    const contractOnly = data.kind === 'contract' && !item.oracle.exact?.length;
+    const status = !row ? '未执行' : incomplete ? '证据不全' :
+      contractOnly && row.change === 'STILL_PASSING' ? '仅契约通过' : changes[row.change ?? row.status];
     const heading = element('summary', null, 'case-heading');
     const state = row?.change ?? row?.status;
     const tone = !row ? '' : incomplete ? 'INCOMPLETE' : ['STILL_PASSING', 'FIXED', 'PASS'].includes(state) ? 'PASS'
@@ -59,11 +73,17 @@ function show(data, query) {
       block.append(element('p', '依据 ' + row.requirement + '，预期 ' + row.expected));
       if (row.previousActual != null) block.append(element('p', '历史目标实测 ' + row.previousActual));
       const strip = element('div', null, 'evidence-strip');
-      for (const [stage, label] of [['base', '基线'], ['target', '目标'], ['repeat', '目标复测']]) {
+      for (const [stage, label] of [['base', '基线'], ['baseRepeat', '基线复测'], ['target', '目标'], ['repeat', '目标复测']]) {
         const sample = row[stage];
         if (!sample) continue;
         const figure = element('figure');
         figure.append(element('figcaption', label + '　' + (sample.actual ?? sample.reason ?? '无观察')));
+        if (sample.attemptId) {
+          const info = element('details');
+          info.append(element('summary', sample.durationMs + ' 毫秒 · ' + (sample.cleanup === 'CLOSED' ? '已清理' : '核对清理')),
+            element('pre', JSON.stringify(sample, null, 2)));
+          figure.append(info);
+        }
         if (sample.evidence && !warnings.some(w => w.id === item.id && w.message.startsWith(stage + ' '))) {
           const link = element('a');
           link.href = '/api/generated/image?' + new URLSearchParams({ runId: run.runId, name: sample.evidence });

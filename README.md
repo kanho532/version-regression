@@ -4,6 +4,14 @@
 
 ## 陌生项目与 AI 测试计划
 
+点击顶部 **JUnit 回归**，选择项目和两个版本，分析变更并匹配已有测试。用表单配置嵌套对象、Spring 依赖、Mock 行为和预期规则，无需手写 JSON。可授权 AI 生成或在本地生成。审阅源码和风险后，一键编译、修复并执行，核对 JaCoCo 覆盖变化和失败原因，审核入库后可在下一版本沿用。
+
+首次使用请运行 `npm run junit:setup` 校验依赖，参见[八步操作指南](JUNIT_LIFECYCLE.md)、[独立浏览器验收](JUNIT_WORKBENCH.md)、[高级规格](BUSINESS_JUNIT.md)和[历史冻结验收](JUNIT_LIFECYCLE_RESULTS.md)。
+
+Java 项目可通过 [JUnit 生成与双版本回归](JUNIT_AI.md) 接入。模型撰写受限的 Jupiter 测试方法，独立需求给出预期。命令行可检查嵌套分支、补测、导出源码、核对两版结果并在修复版本复用。参见[独立验收协议](JUNIT_HOLDOUT.md)及[实测记录](JUNIT_RESULTS.md)。
+
+模型生成结构化场景，程序按独立规则或接口契约补全断言。新建双版本 HTTP 或页面计划时，可在本机[按两版分支条件补测](AI_TEST_PLANNING.md#按两版分支条件补测)，单独审核新增的输入。执行后可在“AI 测试档案”[下载可运行的测试源码](AI_TEST_PLANNING.md#导出可运行测试代码)，使用 Node.js 自带的测试运行器执行 HTTP 或 Playwright 用例。只通过契约检查时，业务数值仍需另行核对。
+
 工作台的 DeepSeek 选项和命令行 `--deepseek` 使用 [DeepSeek V4.1 Flash](AI_TEST_PLANNING.md#deepseek-v41-flash-入口)，通过官方别名 `deepseek-flash` 跟随最新版本。已有密钥可继续使用。首次实验按生成时的 V4 Pro 记录回放。
 
 运行 `npm run project:add -- 项目编号 本机仓库目录` 登记项目，再用 `npm run present` 打开工作台。在“AI 测试档案”选择“检查项目入口”，指定两个提交，查看契约、页面、源码和现有测试的变化及缺口。对应 MCP 工具为 `inspect_project_pair`。详见[首次接入](AI_TEST_PLANNING.md#首次接入检查项目入口)。

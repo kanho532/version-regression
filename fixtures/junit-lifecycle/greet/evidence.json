@@ -1,0 +1,2069 @@
+{
+  "analysis": {
+    "analysis": {
+      "analysisId": "01bd38d49f96b4b7484ac77940a4627795cb9c0a378d9695f7ac5a08d4019463",
+      "projectId": "greet",
+      "module": "complete",
+      "baseSha": "867b28438a644bb714bee41bc161bec8166fb4b9",
+      "targetSha": "e6e4e2772066d6ae4c528c0680b8d3a820289d2a",
+      "changes": [
+        {
+          "type": "com.example.restservice.GreetingController",
+          "kind": "MODIFIED",
+          "before": {
+            "path": "complete/src/main/java/com/example/restservice/GreetingController.java",
+            "startLine": 9,
+            "endLine": 19
+          },
+          "after": {
+            "path": "complete/src/main/java/com/example/restservice/GreetingController.java",
+            "startLine": 9,
+            "endLine": 19
+          },
+          "methods": [
+            {
+              "signature": "greeting(String)",
+              "kind": "MODIFIED",
+              "before": {
+                "path": "complete/src/main/java/com/example/restservice/GreetingController.java",
+                "startLine": 15,
+                "endLine": 18
+              },
+              "after": {
+                "path": "complete/src/main/java/com/example/restservice/GreetingController.java",
+                "startLine": 15,
+                "endLine": 18
+              }
+            }
+          ]
+        }
+      ],
+      "serviceChanges": [],
+      "files": [
+        {
+          "kind": "MODIFY",
+          "oldPath": "complete/src/main/java/com/example/restservice/GreetingController.java",
+          "newPath": "complete/src/main/java/com/example/restservice/GreetingController.java"
+        }
+      ],
+      "unboundTypes": [
+        "com.example.restservice.GreetingController"
+      ],
+      "diagnostics": {
+        "base": [
+          "Unresolved call complete/src/main/java/com/example/restservice/RestServiceApplication.java:10 run (UnsolvedSymbolException)"
+        ],
+        "target": [
+          "Unresolved call complete/src/main/java/com/example/restservice/RestServiceApplication.java:10 run (UnsolvedSymbolException)"
+        ],
+        "outsideJavaScope": []
+      },
+      "junitRecommendations": []
+    },
+    "initial": {
+      "planId": "4f6395765256b0d1e17a30e97dce8ad6bcd9b6b7cac791c6f1c02d12d31c09d1",
+      "status": "DRAFT",
+      "analysisId": "01bd38d49f96b4b7484ac77940a4627795cb9c0a378d9695f7ac5a08d4019463",
+      "items": []
+    },
+    "entry": {
+      "type": "com.example.restservice.GreetingController",
+      "signature": "greeting(String)",
+      "method": "greeting",
+      "returns": "Greeting",
+      "mode": "SPRING",
+      "fields": [
+        {
+          "name": "name",
+          "type": "String"
+        }
+      ],
+      "dependencies": [],
+      "path": "complete/src/main/java/com/example/restservice/GreetingController.java",
+      "line": 15,
+      "calls": [
+        "incrementAndGet",
+        "formatted",
+        "split"
+      ],
+      "direct": true,
+      "callsChanged": false,
+      "reasons": [
+        {
+          "side": "BASE",
+          "seed": "com.example.restservice.GreetingController",
+          "affectedType": "com.example.restservice.GreetingController",
+          "distance": 0,
+          "path": [],
+          "depthLimited": false
+        },
+        {
+          "side": "TARGET",
+          "seed": "com.example.restservice.GreetingController",
+          "affectedType": "com.example.restservice.GreetingController",
+          "distance": 0,
+          "path": [],
+          "depthLimited": false
+        }
+      ],
+      "related": [],
+      "missing": [
+        "name 的有效字符串枚举",
+        "标量返回值访问器"
+      ],
+      "spec": {
+        "module": "complete",
+        "type": "com.example.restservice.GreetingController",
+        "method": "greeting",
+        "mode": "SPRING",
+        "fields": [
+          {
+            "name": "name",
+            "type": "String",
+            "values": []
+          }
+        ],
+        "returns": "Greeting",
+        "count": 6,
+        "concept": "",
+        "requirement": "",
+        "expected": ""
+      }
+    }
+  },
+  "continued": {
+    "caseId": "JG-6609179b78653b724b7c5b6dccb2f0f277f5ddee472461f48317272a5ae97b15",
+    "version": 1,
+    "continued": true
+  },
+  "draft-compile": {
+    "originalPlan": "ca35c2bc1581fa2a8c06cbf9662f55960dcaf8cf6254f9e71ca702f3efb8f671",
+    "initial": [
+      {
+        "sha": "867b28438a644bb714bee41bc161bec8166fb4b9",
+        "compiled": true,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": []
+        }
+      },
+      {
+        "sha": "e6e4e2772066d6ae4c528c0680b8d3a820289d2a",
+        "compiled": true,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": []
+        }
+      }
+    ],
+    "compiled": true,
+    "repaired": false,
+    "compilationId": "e01f2f561a1badae1232fec98988761c219bd277e611cf31de33014cb9ddc605"
+  },
+  "draft-run": {
+    "runId": "a4dd471548f1167af703cd140bdc958e1844666c12f07e221a08fcb47ebecdf4",
+    "codeHash": "2caf364128cc9041b4308b38e985d9780eab23f4123c7df3d118e56518e002bf",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "base": {
+      "sha": "867b28438a644bb714bee41bc161bec8166fb4b9",
+      "sourceCount": 3,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": true
+        }
+      ],
+      "classHash": "66c9718b94b6f5471474f4c4bc647c83447edccc1f0450b09ded70a580bdf551",
+      "compileMs": 3158,
+      "durationMs": 9759,
+      "coverage": [
+        {
+          "descriptor": "(Ljava/lang/String;)Lcom/example/restservice/Greeting;",
+          "covered": 0,
+          "missed": 0,
+          "instructions": 15
+        }
+      ],
+      "coverageHash": "ecbf61f29f5a795391d0298b9dde661869ce3830427044f684111bb530645d4f",
+      "rounds": [
+        {
+          "started": 6,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "e7d2b605cde099e468b27d3f59e63c7f667fd6686aafe241682615dc2fe35193",
+          "xmlHash": "ce322f98d2e2b1dccfb69ddb20d40b1d334f6451624d9fa2fb1d2e2cd28f623c",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testAmpersandName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testBaselineWorld()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testHyphenName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testNumericStringName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSingleCharacter()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSpaceName()",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "started": 6,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "e7d2b605cde099e468b27d3f59e63c7f667fd6686aafe241682615dc2fe35193",
+          "xmlHash": "b7cb84782f2ee35b42b437920af585e86f849dd38b97d8dab20bc3917a7dae1e",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testAmpersandName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testBaselineWorld()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testHyphenName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testNumericStringName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSingleCharacter()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSpaceName()",
+              "status": "PASS"
+            }
+          ]
+        }
+      ],
+      "stable": true
+    },
+    "target": {
+      "sha": "e6e4e2772066d6ae4c528c0680b8d3a820289d2a",
+      "sourceCount": 3,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": true
+        }
+      ],
+      "classHash": "e1c8490f374958376ce4c442ae4865e17da0eb3b7f46eb3f1efa6c3871a08be4",
+      "compileMs": 3464,
+      "durationMs": 10300,
+      "coverage": [
+        {
+          "descriptor": "(Ljava/lang/String;)Lcom/example/restservice/Greeting;",
+          "covered": 0,
+          "missed": 0,
+          "instructions": 20
+        }
+      ],
+      "coverageHash": "b9f84fbaa196abe5d8c15823623310e8050495f814f4b251b5a094336d4db600",
+      "rounds": [
+        {
+          "started": 6,
+          "failed": 1,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testSpaceName()]"
+          ],
+          "testSetHash": "e7d2b605cde099e468b27d3f59e63c7f667fd6686aafe241682615dc2fe35193",
+          "xmlHash": "fcaf8b18016e8fed67f45abb173e79ee64144fab5b329f907ed6c30d3dae5680",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testAmpersandName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testBaselineWorld()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testHyphenName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testNumericStringName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSingleCharacter()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSpaceName()",
+              "status": "FAIL",
+              "error": "expected: <Hello, Ana Li!> but was: <Hello, Ana!>"
+            }
+          ]
+        },
+        {
+          "started": 6,
+          "failed": 1,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testSpaceName()]"
+          ],
+          "testSetHash": "e7d2b605cde099e468b27d3f59e63c7f667fd6686aafe241682615dc2fe35193",
+          "xmlHash": "b39e55f604991f44fb553a8089bfab5fc2dbcbc7041d7aaefdfc66d229e60524",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testAmpersandName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testBaselineWorld()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testHyphenName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testNumericStringName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSingleCharacter()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSpaceName()",
+              "status": "FAIL",
+              "error": "expected: <Hello, Ana Li!> but was: <Hello, Ana!>"
+            }
+          ]
+        }
+      ],
+      "stable": true
+    },
+    "outcomes": [
+      {
+        "name": "testBaselineWorld",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testSingleCharacter",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testSpaceName",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "FAIL",
+        "status": "REGRESSION",
+        "detail": "expected: <Hello, Ana Li!> but was: <Hello, Ana!>"
+      },
+      {
+        "name": "testHyphenName",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testAmpersandName",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testNumericStringName",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      }
+    ]
+  },
+  "draft": {
+    "planId": "ca35c2bc1581fa2a8c06cbf9662f55960dcaf8cf6254f9e71ca702f3efb8f671",
+    "version": 3,
+    "model": "deepseek-flash",
+    "promptHash": "786e8008f2f37f20382c157cdb3ff14a9a569054befcc11d267deffbdde9652e",
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 326,
+          "completion_tokens": 700,
+          "total_tokens": 1026
+        },
+        "requestHash": "786e8008f2f37f20382c157cdb3ff14a9a569054befcc11d267deffbdde9652e",
+        "httpStatus": 200,
+        "durationMs": 2650,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "7cd17a95e9889240b6dab6bf24692420af77990408730fa93b3f8898844b8fe0",
+        "format": "junit-verify"
+      }
+    ],
+    "traceId": "2dea92ca4afbc1091bb4ede69b0de5ef67f53f6d84bb1c6d518690c17051a738",
+    "usage": {
+      "prompt_tokens": 326,
+      "completion_tokens": 700,
+      "total_tokens": 1026
+    },
+    "profile": {
+      "source": "JUNIT_BUSINESS",
+      "spec": {
+        "type": "com.example.restservice.GreetingController",
+        "method": "greeting",
+        "mode": "SPRING",
+        "module": "complete",
+        "fields": [
+          {
+            "name": "label",
+            "type": "String",
+            "values": [
+              "World",
+              "User",
+              "J",
+              "Ana Li",
+              "Sam Ray",
+              "Dr Lee",
+              "Jo-Anne",
+              "A&B",
+              "T.A.",
+              "8",
+              "Rae",
+              "Kai"
+            ]
+          }
+        ],
+        "args": [
+          "label"
+        ],
+        "beans": [],
+        "result": {
+          "type": "com.example.restservice.Greeting",
+          "accessor": "content"
+        },
+        "returns": "String",
+        "requirement": "完整显示传入的名字，前缀 Hello, 和空格，结尾为叹号",
+        "expected": "\"Hello, \" + label + \"!\"",
+        "concept": "根据显示名生成欢迎信息，选择代表不同格式的显示名",
+        "count": 6
+      },
+      "path": "complete/src/main/java/com/example/restservice/GreetingController.java",
+      "versions": [
+        {
+          "sha": "867b28438a644bb714bee41bc161bec8166fb4b9",
+          "hash": "ac8984576f74c759e814ac281257e21388427573c451ffe5b7f7824138e0348a",
+          "tree": "844472c85ee5232e14f8d97d83805fdaca563719",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        },
+        {
+          "sha": "e6e4e2772066d6ae4c528c0680b8d3a820289d2a",
+          "hash": "2fad448350655f633a4690f0d17bc6646c6f399eeefefcdf9cf36a05a7dbe210",
+          "tree": "d0f4bf92402be457cbbb1a430bdbbdf753e075fb",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        }
+      ],
+      "sourceRoot": "complete/src/main/java/",
+      "binding": {
+        "parameters": [
+          "String"
+        ],
+        "bindings": {
+          "0": "slot0"
+        },
+        "slots": [
+          "slot0"
+        ]
+      }
+    },
+    "plan": {
+      "objective": "根据显示名生成欢迎信息，覆盖空格式基准、单字符、空格、连字符、特殊符号和纯数字等不同显示名格式。",
+      "methods": [
+        {
+          "risk": "使用常见完整单词作为基准，验证标准显示名的欢迎信息生成。",
+          "code": "@Test void testBaselineWorld() { assertEquals(EXPECTED, Subject.call(\"World\")); }",
+          "name": "testBaselineWorld",
+          "args": [
+            "World"
+          ]
+        },
+        {
+          "risk": "单字符显示名属于长度边界，验证最短非空名称的欢迎信息生成。",
+          "code": "@Test void testSingleCharacter() { assertEquals(EXPECTED, Subject.call(\"J\")); }",
+          "name": "testSingleCharacter",
+          "args": [
+            "J"
+          ]
+        },
+        {
+          "risk": "包含空格的复合显示名，验证空格不会被误判为分隔或截断。",
+          "code": "@Test void testSpaceName() { assertEquals(EXPECTED, Subject.call(\"Ana Li\")); }",
+          "name": "testSpaceName",
+          "args": [
+            "Ana Li"
+          ]
+        },
+        {
+          "risk": "包含连字符的显示名，验证特殊连接符在欢迎信息中被完整保留。",
+          "code": "@Test void testHyphenName() { assertEquals(EXPECTED, Subject.call(\"Jo-Anne\")); }",
+          "name": "testHyphenName",
+          "args": [
+            "Jo-Anne"
+          ]
+        },
+        {
+          "risk": "包含与号等特殊字符的显示名，验证符号不会被转义或丢失。",
+          "code": "@Test void testAmpersandName() { assertEquals(EXPECTED, Subject.call(\"A&B\")); }",
+          "name": "testAmpersandName",
+          "args": [
+            "A&B"
+          ]
+        },
+        {
+          "risk": "纯数字字符串作为显示名，验证数字名称仍按普通显示名处理。",
+          "code": "@Test void testNumericStringName() { assertEquals(EXPECTED, Subject.call(\"8\")); }",
+          "name": "testNumericStringName",
+          "args": [
+            "8"
+          ]
+        }
+      ]
+    },
+    "projectId": "greet",
+    "analysisId": "01bd38d49f96b4b7484ac77940a4627795cb9c0a378d9695f7ac5a08d4019463",
+    "previewId": "619222d43cd6b2eb9e09567a8c598eb3c0a44b92869bca843dab2dadd34e0b2d",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "branches": {
+      "decisions": [],
+      "pairs": [],
+      "skipped": [],
+      "searched": 12,
+      "prior": 0,
+      "projected": 0,
+      "additions": []
+    },
+    "cases": [
+      {
+        "name": "testBaselineWorld",
+        "risk": "使用常见完整单词作为基准，验证标准显示名的欢迎信息生成。",
+        "args": [
+          "World"
+        ],
+        "source": "MODEL",
+        "expected": "Hello, World!"
+      },
+      {
+        "name": "testSingleCharacter",
+        "risk": "单字符显示名属于长度边界，验证最短非空名称的欢迎信息生成。",
+        "args": [
+          "J"
+        ],
+        "source": "MODEL",
+        "expected": "Hello, J!"
+      },
+      {
+        "name": "testSpaceName",
+        "risk": "包含空格的复合显示名，验证空格不会被误判为分隔或截断。",
+        "args": [
+          "Ana Li"
+        ],
+        "source": "MODEL",
+        "expected": "Hello, Ana Li!"
+      },
+      {
+        "name": "testHyphenName",
+        "risk": "包含连字符的显示名，验证特殊连接符在欢迎信息中被完整保留。",
+        "args": [
+          "Jo-Anne"
+        ],
+        "source": "MODEL",
+        "expected": "Hello, Jo-Anne!"
+      },
+      {
+        "name": "testAmpersandName",
+        "risk": "包含与号等特殊字符的显示名，验证符号不会被转义或丢失。",
+        "args": [
+          "A&B"
+        ],
+        "source": "MODEL",
+        "expected": "Hello, A&B!"
+      },
+      {
+        "name": "testNumericStringName",
+        "risk": "纯数字字符串作为显示名，验证数字名称仍按普通显示名处理。",
+        "args": [
+          "8"
+        ],
+        "source": "MODEL",
+        "expected": "Hello, 8!"
+      }
+    ],
+    "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void testBaselineWorld() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            context.register(com.example.restservice.GreetingController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.restservice.GreetingController.class);\n            assertEquals(\"Hello, World!\", subject.greeting(\"World\").content());\n        }\n    }\n\n    @Test\n    void testSingleCharacter() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            context.register(com.example.restservice.GreetingController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.restservice.GreetingController.class);\n            assertEquals(\"Hello, J!\", subject.greeting(\"J\").content());\n        }\n    }\n\n    @Test\n    void testSpaceName() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            context.register(com.example.restservice.GreetingController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.restservice.GreetingController.class);\n            assertEquals(\"Hello, Ana Li!\", subject.greeting(\"Ana Li\").content());\n        }\n    }\n\n    @Test\n    void testHyphenName() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            context.register(com.example.restservice.GreetingController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.restservice.GreetingController.class);\n            assertEquals(\"Hello, Jo-Anne!\", subject.greeting(\"Jo-Anne\").content());\n        }\n    }\n\n    @Test\n    void testAmpersandName() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            context.register(com.example.restservice.GreetingController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.restservice.GreetingController.class);\n            assertEquals(\"Hello, A&B!\", subject.greeting(\"A&B\").content());\n        }\n    }\n\n    @Test\n    void testNumericStringName() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            context.register(com.example.restservice.GreetingController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.restservice.GreetingController.class);\n            assertEquals(\"Hello, 8!\", subject.greeting(\"8\").content());\n        }\n    }\n}\n",
+    "codeHash": "2caf364128cc9041b4308b38e985d9780eab23f4123c7df3d118e56518e002bf"
+  },
+  "enrollment": {
+    "caseId": "JG-6609179b78653b724b7c5b6dccb2f0f277f5ddee472461f48317272a5ae97b15",
+    "version": 1,
+    "duplicate": false,
+    "statuses": [
+      "PASS",
+      "PASS",
+      "REGRESSION",
+      "PASS",
+      "PASS",
+      "PASS"
+    ]
+  },
+  "next": {
+    "planId": "b5c59ad42e10d1b8abe878002312e0ea3eb56e7738e46458c484a2c5e33280ce",
+    "version": 3,
+    "projectId": "greet",
+    "model": "deepseek-flash",
+    "plan": {
+      "objective": "根据显示名生成欢迎信息，覆盖空格式基准、单字符、空格、连字符、特殊符号和纯数字等不同显示名格式。",
+      "methods": [
+        {
+          "risk": "使用常见完整单词作为基准，验证标准显示名的欢迎信息生成。",
+          "code": "@Test void testBaselineWorld() { assertEquals(EXPECTED, Subject.call(\"World\")); }",
+          "name": "testBaselineWorld",
+          "args": [
+            "World"
+          ]
+        },
+        {
+          "risk": "单字符显示名属于长度边界，验证最短非空名称的欢迎信息生成。",
+          "code": "@Test void testSingleCharacter() { assertEquals(EXPECTED, Subject.call(\"J\")); }",
+          "name": "testSingleCharacter",
+          "args": [
+            "J"
+          ]
+        },
+        {
+          "risk": "包含空格的复合显示名，验证空格不会被误判为分隔或截断。",
+          "code": "@Test void testSpaceName() { assertEquals(EXPECTED, Subject.call(\"Ana Li\")); }",
+          "name": "testSpaceName",
+          "args": [
+            "Ana Li"
+          ]
+        },
+        {
+          "risk": "包含连字符的显示名，验证特殊连接符在欢迎信息中被完整保留。",
+          "code": "@Test void testHyphenName() { assertEquals(EXPECTED, Subject.call(\"Jo-Anne\")); }",
+          "name": "testHyphenName",
+          "args": [
+            "Jo-Anne"
+          ]
+        },
+        {
+          "risk": "包含与号等特殊字符的显示名，验证符号不会被转义或丢失。",
+          "code": "@Test void testAmpersandName() { assertEquals(EXPECTED, Subject.call(\"A&B\")); }",
+          "name": "testAmpersandName",
+          "args": [
+            "A&B"
+          ]
+        },
+        {
+          "risk": "纯数字字符串作为显示名，验证数字名称仍按普通显示名处理。",
+          "code": "@Test void testNumericStringName() { assertEquals(EXPECTED, Subject.call(\"8\")); }",
+          "name": "testNumericStringName",
+          "args": [
+            "8"
+          ]
+        }
+      ]
+    },
+    "profile": {
+      "source": "JUNIT_BUSINESS",
+      "spec": {
+        "type": "com.example.restservice.GreetingController",
+        "method": "greeting",
+        "mode": "SPRING",
+        "module": "complete",
+        "fields": [
+          {
+            "name": "label",
+            "type": "String",
+            "values": [
+              "World",
+              "User",
+              "J",
+              "Ana Li",
+              "Sam Ray",
+              "Dr Lee",
+              "Jo-Anne",
+              "A&B",
+              "T.A.",
+              "8",
+              "Rae",
+              "Kai"
+            ]
+          }
+        ],
+        "args": [
+          "label"
+        ],
+        "beans": [],
+        "result": {
+          "type": "com.example.restservice.Greeting",
+          "accessor": "content"
+        },
+        "returns": "String",
+        "requirement": "完整显示传入的名字，前缀 Hello, 和空格，结尾为叹号",
+        "expected": "\"Hello, \" + label + \"!\"",
+        "concept": "根据显示名生成欢迎信息，选择代表不同格式的显示名",
+        "count": 6
+      },
+      "path": "complete/src/main/java/com/example/restservice/GreetingController.java",
+      "versions": [
+        {
+          "sha": "e6e4e2772066d6ae4c528c0680b8d3a820289d2a",
+          "hash": "2fad448350655f633a4690f0d17bc6646c6f399eeefefcdf9cf36a05a7dbe210",
+          "tree": "d0f4bf92402be457cbbb1a430bdbbdf753e075fb",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        },
+        {
+          "sha": "a281b3df03d2d42b3ec4712bcd46d13fa3e50449",
+          "hash": "ac8984576f74c759e814ac281257e21388427573c451ffe5b7f7824138e0348a",
+          "tree": "844472c85ee5232e14f8d97d83805fdaca563719",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        }
+      ],
+      "sourceRoot": "complete/src/main/java/",
+      "binding": {
+        "parameters": [
+          "String"
+        ],
+        "bindings": {
+          "0": "slot0"
+        },
+        "slots": [
+          "slot0"
+        ]
+      }
+    },
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "previewId": "6b61592f36d62f608569cc9924a54f7ee364fb8567369986b86c31d04f60f75d",
+    "reuse": {
+      "planId": "ca35c2bc1581fa2a8c06cbf9662f55960dcaf8cf6254f9e71ca702f3efb8f671",
+      "runId": "a4dd471548f1167af703cd140bdc958e1844666c12f07e221a08fcb47ebecdf4"
+    },
+    "branches": {
+      "decisions": [],
+      "pairs": [],
+      "skipped": [],
+      "searched": 12,
+      "prior": 0,
+      "projected": 0,
+      "additions": []
+    },
+    "cases": [
+      {
+        "name": "testBaselineWorld",
+        "risk": "使用常见完整单词作为基准，验证标准显示名的欢迎信息生成。",
+        "args": [
+          "World"
+        ],
+        "source": "MODEL",
+        "expected": "Hello, World!"
+      },
+      {
+        "name": "testSingleCharacter",
+        "risk": "单字符显示名属于长度边界，验证最短非空名称的欢迎信息生成。",
+        "args": [
+          "J"
+        ],
+        "source": "MODEL",
+        "expected": "Hello, J!"
+      },
+      {
+        "name": "testSpaceName",
+        "risk": "包含空格的复合显示名，验证空格不会被误判为分隔或截断。",
+        "args": [
+          "Ana Li"
+        ],
+        "source": "MODEL",
+        "expected": "Hello, Ana Li!"
+      },
+      {
+        "name": "testHyphenName",
+        "risk": "包含连字符的显示名，验证特殊连接符在欢迎信息中被完整保留。",
+        "args": [
+          "Jo-Anne"
+        ],
+        "source": "MODEL",
+        "expected": "Hello, Jo-Anne!"
+      },
+      {
+        "name": "testAmpersandName",
+        "risk": "包含与号等特殊字符的显示名，验证符号不会被转义或丢失。",
+        "args": [
+          "A&B"
+        ],
+        "source": "MODEL",
+        "expected": "Hello, A&B!"
+      },
+      {
+        "name": "testNumericStringName",
+        "risk": "纯数字字符串作为显示名，验证数字名称仍按普通显示名处理。",
+        "args": [
+          "8"
+        ],
+        "source": "MODEL",
+        "expected": "Hello, 8!"
+      }
+    ],
+    "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void testBaselineWorld() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            context.register(com.example.restservice.GreetingController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.restservice.GreetingController.class);\n            assertEquals(\"Hello, World!\", subject.greeting(\"World\").content());\n        }\n    }\n\n    @Test\n    void testSingleCharacter() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            context.register(com.example.restservice.GreetingController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.restservice.GreetingController.class);\n            assertEquals(\"Hello, J!\", subject.greeting(\"J\").content());\n        }\n    }\n\n    @Test\n    void testSpaceName() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            context.register(com.example.restservice.GreetingController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.restservice.GreetingController.class);\n            assertEquals(\"Hello, Ana Li!\", subject.greeting(\"Ana Li\").content());\n        }\n    }\n\n    @Test\n    void testHyphenName() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            context.register(com.example.restservice.GreetingController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.restservice.GreetingController.class);\n            assertEquals(\"Hello, Jo-Anne!\", subject.greeting(\"Jo-Anne\").content());\n        }\n    }\n\n    @Test\n    void testAmpersandName() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            context.register(com.example.restservice.GreetingController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.restservice.GreetingController.class);\n            assertEquals(\"Hello, A&B!\", subject.greeting(\"A&B\").content());\n        }\n    }\n\n    @Test\n    void testNumericStringName() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            context.register(com.example.restservice.GreetingController.class);\n            context.refresh();\n            var subject = context.getBean(com.example.restservice.GreetingController.class);\n            assertEquals(\"Hello, 8!\", subject.greeting(\"8\").content());\n        }\n    }\n}\n",
+    "codeHash": "2caf364128cc9041b4308b38e985d9780eab23f4123c7df3d118e56518e002bf"
+  },
+  "preview": {
+    "profile": {
+      "source": "JUNIT_BUSINESS",
+      "spec": {
+        "type": "com.example.restservice.GreetingController",
+        "method": "greeting",
+        "mode": "SPRING",
+        "module": "complete",
+        "fields": [
+          {
+            "name": "label",
+            "type": "String",
+            "values": [
+              "World",
+              "User",
+              "J",
+              "Ana Li",
+              "Sam Ray",
+              "Dr Lee",
+              "Jo-Anne",
+              "A&B",
+              "T.A.",
+              "8",
+              "Rae",
+              "Kai"
+            ]
+          }
+        ],
+        "args": [
+          "label"
+        ],
+        "beans": [],
+        "result": {
+          "type": "com.example.restservice.Greeting",
+          "accessor": "content"
+        },
+        "returns": "String",
+        "requirement": "完整显示传入的名字，前缀 Hello, 和空格，结尾为叹号",
+        "expected": "\"Hello, \" + label + \"!\"",
+        "concept": "根据显示名生成欢迎信息，选择代表不同格式的显示名",
+        "count": 6
+      },
+      "path": "complete/src/main/java/com/example/restservice/GreetingController.java",
+      "versions": [
+        {
+          "sha": "867b28438a644bb714bee41bc161bec8166fb4b9",
+          "hash": "ac8984576f74c759e814ac281257e21388427573c451ffe5b7f7824138e0348a",
+          "tree": "844472c85ee5232e14f8d97d83805fdaca563719",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        },
+        {
+          "sha": "e6e4e2772066d6ae4c528c0680b8d3a820289d2a",
+          "hash": "2fad448350655f633a4690f0d17bc6646c6f399eeefefcdf9cf36a05a7dbe210",
+          "tree": "d0f4bf92402be457cbbb1a430bdbbdf753e075fb",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        }
+      ],
+      "sourceRoot": "complete/src/main/java/",
+      "binding": {
+        "parameters": [
+          "String"
+        ],
+        "bindings": {
+          "0": "slot0"
+        },
+        "slots": [
+          "slot0"
+        ]
+      }
+    },
+    "modelPayload": {
+      "concept": "根据显示名生成欢迎信息，选择代表不同格式的显示名",
+      "parameters": [
+        {
+          "name": "label",
+          "type": "String",
+          "values": [
+            "World",
+            "User",
+            "J",
+            "Ana Li",
+            "Sam Ray",
+            "Dr Lee",
+            "Jo-Anne",
+            "A&B",
+            "T.A.",
+            "8",
+            "Rae",
+            "Kai"
+          ]
+        }
+      ],
+      "returns": "String",
+      "count": 6
+    },
+    "branches": {
+      "decisions": [],
+      "pairs": [],
+      "skipped": [],
+      "searched": 12,
+      "prior": 0,
+      "projected": 0,
+      "additions": []
+    },
+    "previewId": "619222d43cd6b2eb9e09567a8c598eb3c0a44b92869bca843dab2dadd34e0b2d",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3"
+  },
+  "protocol": {
+    "time": "2026-12-17T08:55:42.960Z",
+    "freezeId": "640528a676c8220439169f73a9dd1f2f1258fe8964d9ffd3d0f5fc783f55bee2",
+    "sample": {
+      "url": "https://github.com/spring-guides/gs-rest-service",
+      "commit": "331517b6d0d187f470523a4386d3ad915cdd5408",
+      "module": "complete",
+      "api": "https://spring.io/guides/gs/rest-service/",
+      "before": "template.formatted(name)",
+      "after": "template.formatted(name.split(\" \", 2)[0])",
+      "spec": {
+        "type": "com.example.restservice.GreetingController",
+        "method": "greeting",
+        "mode": "SPRING",
+        "fields": [
+          {
+            "name": "label",
+            "type": "String",
+            "values": [
+              "World",
+              "User",
+              "J",
+              "Ana Li",
+              "Sam Ray",
+              "Dr Lee",
+              "Jo-Anne",
+              "A&B",
+              "T.A.",
+              "8",
+              "Rae",
+              "Kai"
+            ]
+          }
+        ],
+        "result": {
+          "type": "com.example.restservice.Greeting",
+          "accessor": "content"
+        },
+        "returns": "String",
+        "concept": "根据显示名生成欢迎信息，选择代表不同格式的显示名",
+        "requirement": "完整显示传入的名字，前缀 Hello, 和空格，结尾为叹号",
+        "expected": "\"Hello, \" + label + \"!\"",
+        "count": 6
+      }
+    },
+    "path": "complete/src/main/java/com/example/restservice/GreetingController.java",
+    "tree": "a4f439f840f37f008efdc398333a824433af707b",
+    "mutated": "9f1852cee9e1d27e968bcee2481ae1a3727d5da1",
+    "fixed": "a281b3df03d2d42b3ec4712bcd46d13fa3e50449",
+    "input": {
+      "projectId": "greet",
+      "base": "867b28438a644bb714bee41bc161bec8166fb4b9",
+      "target": "e6e4e2772066d6ae4c528c0680b8d3a820289d2a",
+      "spec": {
+        "type": "com.example.restservice.GreetingController",
+        "method": "greeting",
+        "mode": "SPRING",
+        "fields": [
+          {
+            "name": "label",
+            "type": "String",
+            "values": [
+              "World",
+              "User",
+              "J",
+              "Ana Li",
+              "Sam Ray",
+              "Dr Lee",
+              "Jo-Anne",
+              "A&B",
+              "T.A.",
+              "8",
+              "Rae",
+              "Kai"
+            ]
+          }
+        ],
+        "result": {
+          "type": "com.example.restservice.Greeting",
+          "accessor": "content"
+        },
+        "returns": "String",
+        "concept": "根据显示名生成欢迎信息，选择代表不同格式的显示名",
+        "requirement": "完整显示传入的名字，前缀 Hello, 和空格，结尾为叹号",
+        "expected": "\"Hello, \" + label + \"!\"",
+        "count": 6,
+        "module": "complete"
+      }
+    }
+  },
+  "recommended": {
+    "analysis": {
+      "analysisId": "7441fac535faab5bd5bf6af290575b0387d1f0fd732f685e16dbce4679865db9",
+      "projectId": "greet",
+      "module": "complete",
+      "baseSha": "e6e4e2772066d6ae4c528c0680b8d3a820289d2a",
+      "targetSha": "a281b3df03d2d42b3ec4712bcd46d13fa3e50449",
+      "changes": [
+        {
+          "type": "com.example.restservice.GreetingController",
+          "kind": "MODIFIED",
+          "before": {
+            "path": "complete/src/main/java/com/example/restservice/GreetingController.java",
+            "startLine": 9,
+            "endLine": 19
+          },
+          "after": {
+            "path": "complete/src/main/java/com/example/restservice/GreetingController.java",
+            "startLine": 9,
+            "endLine": 19
+          },
+          "methods": [
+            {
+              "signature": "greeting(String)",
+              "kind": "MODIFIED",
+              "before": {
+                "path": "complete/src/main/java/com/example/restservice/GreetingController.java",
+                "startLine": 15,
+                "endLine": 18
+              },
+              "after": {
+                "path": "complete/src/main/java/com/example/restservice/GreetingController.java",
+                "startLine": 15,
+                "endLine": 18
+              }
+            }
+          ]
+        }
+      ],
+      "serviceChanges": [],
+      "files": [
+        {
+          "kind": "MODIFY",
+          "oldPath": "complete/src/main/java/com/example/restservice/GreetingController.java",
+          "newPath": "complete/src/main/java/com/example/restservice/GreetingController.java"
+        }
+      ],
+      "unboundTypes": [],
+      "diagnostics": {
+        "base": [
+          "Unresolved call complete/src/main/java/com/example/restservice/RestServiceApplication.java:10 run (UnsolvedSymbolException)"
+        ],
+        "target": [
+          "Unresolved call complete/src/main/java/com/example/restservice/RestServiceApplication.java:10 run (UnsolvedSymbolException)"
+        ],
+        "outsideJavaScope": []
+      },
+      "junitRecommendations": [
+        {
+          "caseId": "JG-6609179b78653b724b7c5b6dccb2f0f277f5ddee472461f48317272a5ae97b15",
+          "title": "JUnit · com.example.restservice.GreetingController.greeting · 6 条 · 完整显示传入的名字，前缀 Hello, 和空格，结尾为叹号",
+          "reasons": [
+            {
+              "side": "BASE",
+              "seed": "com.example.restservice.GreetingController",
+              "affectedType": "com.example.restservice.GreetingController",
+              "distance": 0,
+              "path": [],
+              "depthLimited": false
+            },
+            {
+              "side": "TARGET",
+              "seed": "com.example.restservice.GreetingController",
+              "affectedType": "com.example.restservice.GreetingController",
+              "distance": 0,
+              "path": [],
+              "depthLimited": false
+            }
+          ],
+          "methodPaths": [],
+          "available": true,
+          "planId": "ca35c2bc1581fa2a8c06cbf9662f55960dcaf8cf6254f9e71ca702f3efb8f671",
+          "runId": "a4dd471548f1167af703cd140bdc958e1844666c12f07e221a08fcb47ebecdf4",
+          "coverage": [
+            {
+              "descriptor": "(Ljava/lang/String;)Lcom/example/restservice/Greeting;",
+              "covered": 0,
+              "missed": 0,
+              "instructions": 20
+            }
+          ],
+          "method": "greeting",
+          "type": "com.example.restservice.GreetingController",
+          "count": 6,
+          "confirmedRegression": true
+        }
+      ]
+    },
+    "draft": {
+      "planId": "549175f340e8ad601d5f3b7948f50904a374af1a112ced15e973b0241ddb808c",
+      "status": "DRAFT",
+      "analysisId": "7441fac535faab5bd5bf6af290575b0387d1f0fd732f685e16dbce4679865db9",
+      "items": [
+        {
+          "caseId": "JG-6609179b78653b724b7c5b6dccb2f0f277f5ddee472461f48317272a5ae97b15",
+          "title": "JUnit · com.example.restservice.GreetingController.greeting · 6 条 · 完整显示传入的名字，前缀 Hello, 和空格，结尾为叹号",
+          "revision": 1,
+          "types": [
+            "com.example.restservice.GreetingController"
+          ],
+          "recommended": true,
+          "selected": true,
+          "reasons": [
+            {
+              "side": "BASE",
+              "seed": "com.example.restservice.GreetingController",
+              "affectedType": "com.example.restservice.GreetingController",
+              "distance": 0,
+              "path": [],
+              "depthLimited": false
+            },
+            {
+              "side": "TARGET",
+              "seed": "com.example.restservice.GreetingController",
+              "affectedType": "com.example.restservice.GreetingController",
+              "distance": 0,
+              "path": [],
+              "depthLimited": false
+            }
+          ],
+          "methodPaths": []
+        }
+      ]
+    },
+    "rec": {
+      "caseId": "JG-6609179b78653b724b7c5b6dccb2f0f277f5ddee472461f48317272a5ae97b15",
+      "title": "JUnit · com.example.restservice.GreetingController.greeting · 6 条 · 完整显示传入的名字，前缀 Hello, 和空格，结尾为叹号",
+      "reasons": [
+        {
+          "side": "BASE",
+          "seed": "com.example.restservice.GreetingController",
+          "affectedType": "com.example.restservice.GreetingController",
+          "distance": 0,
+          "path": [],
+          "depthLimited": false
+        },
+        {
+          "side": "TARGET",
+          "seed": "com.example.restservice.GreetingController",
+          "affectedType": "com.example.restservice.GreetingController",
+          "distance": 0,
+          "path": [],
+          "depthLimited": false
+        }
+      ],
+      "methodPaths": [],
+      "available": true,
+      "planId": "ca35c2bc1581fa2a8c06cbf9662f55960dcaf8cf6254f9e71ca702f3efb8f671",
+      "runId": "a4dd471548f1167af703cd140bdc958e1844666c12f07e221a08fcb47ebecdf4",
+      "coverage": [
+        {
+          "descriptor": "(Ljava/lang/String;)Lcom/example/restservice/Greeting;",
+          "covered": 0,
+          "missed": 0,
+          "instructions": 20
+        }
+      ],
+      "method": "greeting",
+      "type": "com.example.restservice.GreetingController",
+      "count": 6,
+      "confirmedRegression": true
+    }
+  },
+  "replay": {
+    "runId": "fe30fbf406a53625549a3394565ef59d1737190fffa6cbda2e74093045dee44b",
+    "codeHash": "2caf364128cc9041b4308b38e985d9780eab23f4123c7df3d118e56518e002bf",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "base": {
+      "sha": "e6e4e2772066d6ae4c528c0680b8d3a820289d2a",
+      "sourceCount": 3,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": true
+        }
+      ],
+      "classHash": "e1c8490f374958376ce4c442ae4865e17da0eb3b7f46eb3f1efa6c3871a08be4",
+      "compileMs": 1398,
+      "durationMs": 4263,
+      "coverage": [
+        {
+          "descriptor": "(Ljava/lang/String;)Lcom/example/restservice/Greeting;",
+          "covered": 0,
+          "missed": 0,
+          "instructions": 20
+        }
+      ],
+      "coverageHash": "1d9b736398c2b46bdf6a3c47facad05a98696b4fc782d0f485f343c74d06183c",
+      "rounds": [
+        {
+          "started": 6,
+          "failed": 1,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testSpaceName()]"
+          ],
+          "testSetHash": "e7d2b605cde099e468b27d3f59e63c7f667fd6686aafe241682615dc2fe35193",
+          "xmlHash": "9d52f291a3ee24a79a0bca7f6c034f60ba75276e2dceadb198c9b28e08dc403e",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testAmpersandName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testBaselineWorld()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testHyphenName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testNumericStringName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSingleCharacter()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSpaceName()",
+              "status": "FAIL",
+              "error": "expected: <Hello, Ana Li!> but was: <Hello, Ana!>"
+            }
+          ]
+        },
+        {
+          "started": 6,
+          "failed": 1,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testSpaceName()]"
+          ],
+          "testSetHash": "e7d2b605cde099e468b27d3f59e63c7f667fd6686aafe241682615dc2fe35193",
+          "xmlHash": "26280f5807b09ba82ef4a5cf7eb33760add3071a3d958fa00e2b6b325efbfe6b",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testAmpersandName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testBaselineWorld()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testHyphenName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testNumericStringName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSingleCharacter()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSpaceName()",
+              "status": "FAIL",
+              "error": "expected: <Hello, Ana Li!> but was: <Hello, Ana!>"
+            }
+          ]
+        }
+      ],
+      "stable": true
+    },
+    "target": {
+      "sha": "a281b3df03d2d42b3ec4712bcd46d13fa3e50449",
+      "sourceCount": 3,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": true
+        }
+      ],
+      "classHash": "66c9718b94b6f5471474f4c4bc647c83447edccc1f0450b09ded70a580bdf551",
+      "compileMs": 1330,
+      "durationMs": 3905,
+      "coverage": [
+        {
+          "descriptor": "(Ljava/lang/String;)Lcom/example/restservice/Greeting;",
+          "covered": 0,
+          "missed": 0,
+          "instructions": 15
+        }
+      ],
+      "coverageHash": "4d9e2a9d6cd551ec2fea4a81dc9f66d23b55e44f1c7ef3737265a1f87154c6e5",
+      "rounds": [
+        {
+          "started": 6,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "e7d2b605cde099e468b27d3f59e63c7f667fd6686aafe241682615dc2fe35193",
+          "xmlHash": "c5624adb8ba958463ce1606001e2a17f86fe60052b181d60f49e138fd49e1040",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testAmpersandName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testBaselineWorld()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testHyphenName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testNumericStringName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSingleCharacter()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSpaceName()",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "started": 6,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "e7d2b605cde099e468b27d3f59e63c7f667fd6686aafe241682615dc2fe35193",
+          "xmlHash": "c158d9538ad4291e217f522a2856d39ba52bd38c2e4c14f5eeb6a532d74746b8",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testAmpersandName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testBaselineWorld()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testHyphenName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testNumericStringName()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSingleCharacter()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSpaceName()",
+              "status": "PASS"
+            }
+          ]
+        }
+      ],
+      "stable": true
+    },
+    "outcomes": [
+      {
+        "name": "testBaselineWorld",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testSingleCharacter",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testSpaceName",
+        "source": "MODEL",
+        "before": "FAIL",
+        "after": "PASS",
+        "status": "RECOVERED",
+        "detail": "expected: <Hello, Ana Li!> but was: <Hello, Ana!>"
+      },
+      {
+        "name": "testHyphenName",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testAmpersandName",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testNumericStringName",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      }
+    ]
+  },
+  "trace": {
+    "version": 1,
+    "requestId": "ba42b518-d66e-4007-85e2-5a0e8be98979",
+    "time": "2026-12-17T08:56:52.486Z",
+    "durationMs": 2657,
+    "provider": "DEEPSEEK",
+    "model": "deepseek-flash",
+    "promptHash": "786e8008f2f37f20382c157cdb3ff14a9a569054befcc11d267deffbdde9652e",
+    "profileHash": "6a7b6c1913968ec8deb27ef6bce18553a7318702abc9a3d0eecc9d18c185180e",
+    "outcome": "ACCEPTED",
+    "usage": {
+      "prompt_tokens": 326,
+      "completion_tokens": 700,
+      "total_tokens": 1026
+    },
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 326,
+          "completion_tokens": 700,
+          "total_tokens": 1026
+        },
+        "requestHash": "786e8008f2f37f20382c157cdb3ff14a9a569054befcc11d267deffbdde9652e",
+        "httpStatus": 200,
+        "durationMs": 2650,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "7cd17a95e9889240b6dab6bf24692420af77990408730fa93b3f8898844b8fe0",
+        "format": "junit-verify"
+      }
+    ],
+    "replies": [
+      "{\n  \"objective\": \"根据显示名生成欢迎信息，覆盖空格式基准、单字符、空格、连字符、特殊符号和纯数字等不同显示名格式。\",\n  \"methods\": [\n    {\n      \"risk\": \"使用常见完整单词作为基准，验证标准显示名的欢迎信息生成。\",\n      \"code\": \"@Test void testBaselineWorld() { verifyCase(\\\"World\\\"); }\"\n    },\n    {\n      \"risk\": \"单字符显示名属于长度边界，验证最短非空名称的欢迎信息生成。\",\n      \"code\": \"@Test void testSingleCharacter() { verifyCase(\\\"J\\\"); }\"\n    },\n    {\n      \"risk\": \"包含空格的复合显示名，验证空格不会被误判为分隔或截断。\",\n      \"code\": \"@Test void testSpaceName() { verifyCase(\\\"Ana Li\\\"); }\"\n    },\n    {\n      \"risk\": \"包含连字符的显示名，验证特殊连接符在欢迎信息中被完整保留。\",\n      \"code\": \"@Test void testHyphenName() { verifyCase(\\\"Jo-Anne\\\"); }\"\n    },\n    {\n      \"risk\": \"包含与号等特殊字符的显示名，验证符号不会被转义或丢失。\",\n      \"code\": \"@Test void testAmpersandName() { verifyCase(\\\"A&B\\\"); }\"\n    },\n    {\n      \"risk\": \"纯数字字符串作为显示名，验证数字名称仍按普通显示名处理。\",\n      \"code\": \"@Test void testNumericStringName() { verifyCase(\\\"8\\\"); }\"\n    }\n  ]\n}"
+    ],
+    "planHash": "610b20009a79e5b824ce2c06e77c19ef0515cf3c182d8b3678a4005822ba1f1c"
+  },
+  "runRecord": {
+    "planId": "a4dd471548f1167af703cd140bdc958e1844666c12f07e221a08fcb47ebecdf4",
+    "approvedPlan": "ca35c2bc1581fa2a8c06cbf9662f55960dcaf8cf6254f9e71ca702f3efb8f671",
+    "time": "2026-12-17T08:59:11.319Z",
+    "result": {
+      "codeHash": "2caf364128cc9041b4308b38e985d9780eab23f4123c7df3d118e56518e002bf",
+      "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+      "base": {
+        "sha": "867b28438a644bb714bee41bc161bec8166fb4b9",
+        "sourceCount": 3,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "classHash": "66c9718b94b6f5471474f4c4bc647c83447edccc1f0450b09ded70a580bdf551",
+        "compileMs": 3158,
+        "durationMs": 9759,
+        "coverage": [
+          {
+            "descriptor": "(Ljava/lang/String;)Lcom/example/restservice/Greeting;",
+            "covered": 0,
+            "missed": 0,
+            "instructions": 15
+          }
+        ],
+        "coverageHash": "ecbf61f29f5a795391d0298b9dde661869ce3830427044f684111bb530645d4f",
+        "rounds": [
+          {
+            "started": 6,
+            "failed": 0,
+            "failedIds": [],
+            "testSetHash": "e7d2b605cde099e468b27d3f59e63c7f667fd6686aafe241682615dc2fe35193",
+            "xmlHash": "ce322f98d2e2b1dccfb69ddb20d40b1d334f6451624d9fa2fb1d2e2cd28f623c",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testAmpersandName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testBaselineWorld()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testHyphenName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testNumericStringName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSingleCharacter()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSpaceName()",
+                "status": "PASS"
+              }
+            ]
+          },
+          {
+            "started": 6,
+            "failed": 0,
+            "failedIds": [],
+            "testSetHash": "e7d2b605cde099e468b27d3f59e63c7f667fd6686aafe241682615dc2fe35193",
+            "xmlHash": "b7cb84782f2ee35b42b437920af585e86f849dd38b97d8dab20bc3917a7dae1e",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testAmpersandName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testBaselineWorld()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testHyphenName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testNumericStringName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSingleCharacter()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSpaceName()",
+                "status": "PASS"
+              }
+            ]
+          }
+        ],
+        "stable": true
+      },
+      "target": {
+        "sha": "e6e4e2772066d6ae4c528c0680b8d3a820289d2a",
+        "sourceCount": 3,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "classHash": "e1c8490f374958376ce4c442ae4865e17da0eb3b7f46eb3f1efa6c3871a08be4",
+        "compileMs": 3464,
+        "durationMs": 10300,
+        "coverage": [
+          {
+            "descriptor": "(Ljava/lang/String;)Lcom/example/restservice/Greeting;",
+            "covered": 0,
+            "missed": 0,
+            "instructions": 20
+          }
+        ],
+        "coverageHash": "b9f84fbaa196abe5d8c15823623310e8050495f814f4b251b5a094336d4db600",
+        "rounds": [
+          {
+            "started": 6,
+            "failed": 1,
+            "failedIds": [
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testSpaceName()]"
+            ],
+            "testSetHash": "e7d2b605cde099e468b27d3f59e63c7f667fd6686aafe241682615dc2fe35193",
+            "xmlHash": "fcaf8b18016e8fed67f45abb173e79ee64144fab5b329f907ed6c30d3dae5680",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testAmpersandName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testBaselineWorld()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testHyphenName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testNumericStringName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSingleCharacter()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSpaceName()",
+                "status": "FAIL",
+                "error": "expected: <Hello, Ana Li!> but was: <Hello, Ana!>"
+              }
+            ]
+          },
+          {
+            "started": 6,
+            "failed": 1,
+            "failedIds": [
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testSpaceName()]"
+            ],
+            "testSetHash": "e7d2b605cde099e468b27d3f59e63c7f667fd6686aafe241682615dc2fe35193",
+            "xmlHash": "b39e55f604991f44fb553a8089bfab5fc2dbcbc7041d7aaefdfc66d229e60524",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testAmpersandName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testBaselineWorld()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testHyphenName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testNumericStringName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSingleCharacter()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSpaceName()",
+                "status": "FAIL",
+                "error": "expected: <Hello, Ana Li!> but was: <Hello, Ana!>"
+              }
+            ]
+          }
+        ],
+        "stable": true
+      },
+      "outcomes": [
+        {
+          "name": "testBaselineWorld",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "testSingleCharacter",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "testSpaceName",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "FAIL",
+          "status": "REGRESSION",
+          "detail": "expected: <Hello, Ana Li!> but was: <Hello, Ana!>"
+        },
+        {
+          "name": "testHyphenName",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "testAmpersandName",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "testNumericStringName",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        }
+      ]
+    }
+  },
+  "replayRecord": {
+    "planId": "fe30fbf406a53625549a3394565ef59d1737190fffa6cbda2e74093045dee44b",
+    "approvedPlan": "b5c59ad42e10d1b8abe878002312e0ea3eb56e7738e46458c484a2c5e33280ce",
+    "time": "2026-12-17T14:12:06.361Z",
+    "result": {
+      "codeHash": "2caf364128cc9041b4308b38e985d9780eab23f4123c7df3d118e56518e002bf",
+      "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+      "base": {
+        "sha": "e6e4e2772066d6ae4c528c0680b8d3a820289d2a",
+        "sourceCount": 3,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "classHash": "e1c8490f374958376ce4c442ae4865e17da0eb3b7f46eb3f1efa6c3871a08be4",
+        "compileMs": 1398,
+        "durationMs": 4263,
+        "coverage": [
+          {
+            "descriptor": "(Ljava/lang/String;)Lcom/example/restservice/Greeting;",
+            "covered": 0,
+            "missed": 0,
+            "instructions": 20
+          }
+        ],
+        "coverageHash": "1d9b736398c2b46bdf6a3c47facad05a98696b4fc782d0f485f343c74d06183c",
+        "rounds": [
+          {
+            "started": 6,
+            "failed": 1,
+            "failedIds": [
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testSpaceName()]"
+            ],
+            "testSetHash": "e7d2b605cde099e468b27d3f59e63c7f667fd6686aafe241682615dc2fe35193",
+            "xmlHash": "9d52f291a3ee24a79a0bca7f6c034f60ba75276e2dceadb198c9b28e08dc403e",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testAmpersandName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testBaselineWorld()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testHyphenName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testNumericStringName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSingleCharacter()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSpaceName()",
+                "status": "FAIL",
+                "error": "expected: <Hello, Ana Li!> but was: <Hello, Ana!>"
+              }
+            ]
+          },
+          {
+            "started": 6,
+            "failed": 1,
+            "failedIds": [
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testSpaceName()]"
+            ],
+            "testSetHash": "e7d2b605cde099e468b27d3f59e63c7f667fd6686aafe241682615dc2fe35193",
+            "xmlHash": "26280f5807b09ba82ef4a5cf7eb33760add3071a3d958fa00e2b6b325efbfe6b",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testAmpersandName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testBaselineWorld()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testHyphenName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testNumericStringName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSingleCharacter()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSpaceName()",
+                "status": "FAIL",
+                "error": "expected: <Hello, Ana Li!> but was: <Hello, Ana!>"
+              }
+            ]
+          }
+        ],
+        "stable": true
+      },
+      "target": {
+        "sha": "a281b3df03d2d42b3ec4712bcd46d13fa3e50449",
+        "sourceCount": 3,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "classHash": "66c9718b94b6f5471474f4c4bc647c83447edccc1f0450b09ded70a580bdf551",
+        "compileMs": 1330,
+        "durationMs": 3905,
+        "coverage": [
+          {
+            "descriptor": "(Ljava/lang/String;)Lcom/example/restservice/Greeting;",
+            "covered": 0,
+            "missed": 0,
+            "instructions": 15
+          }
+        ],
+        "coverageHash": "4d9e2a9d6cd551ec2fea4a81dc9f66d23b55e44f1c7ef3737265a1f87154c6e5",
+        "rounds": [
+          {
+            "started": 6,
+            "failed": 0,
+            "failedIds": [],
+            "testSetHash": "e7d2b605cde099e468b27d3f59e63c7f667fd6686aafe241682615dc2fe35193",
+            "xmlHash": "c5624adb8ba958463ce1606001e2a17f86fe60052b181d60f49e138fd49e1040",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testAmpersandName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testBaselineWorld()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testHyphenName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testNumericStringName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSingleCharacter()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSpaceName()",
+                "status": "PASS"
+              }
+            ]
+          },
+          {
+            "started": 6,
+            "failed": 0,
+            "failedIds": [],
+            "testSetHash": "e7d2b605cde099e468b27d3f59e63c7f667fd6686aafe241682615dc2fe35193",
+            "xmlHash": "c158d9538ad4291e217f522a2856d39ba52bd38c2e4c14f5eeb6a532d74746b8",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testAmpersandName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testBaselineWorld()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testHyphenName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testNumericStringName()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSingleCharacter()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSpaceName()",
+                "status": "PASS"
+              }
+            ]
+          }
+        ],
+        "stable": true
+      },
+      "outcomes": [
+        {
+          "name": "testBaselineWorld",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "testSingleCharacter",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "testSpaceName",
+          "source": "MODEL",
+          "before": "FAIL",
+          "after": "PASS",
+          "status": "RECOVERED",
+          "detail": "expected: <Hello, Ana Li!> but was: <Hello, Ana!>"
+        },
+        {
+          "name": "testHyphenName",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "testAmpersandName",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "testNumericStringName",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        }
+      ]
+    }
+  },
+  "binding": {
+    "planId": "6609179b78653b724b7c5b6dccb2f0f277f5ddee472461f48317272a5ae97b15",
+    "project": "0eb3867d8d04ec070048fc33f09f8927736c6e9b30b0e6caba2f4a2611c06ff9",
+    "projectId": "greet",
+    "module": "complete",
+    "type": "com.example.restservice.GreetingController",
+    "method": "greeting",
+    "originPlan": "ca35c2bc1581fa2a8c06cbf9662f55960dcaf8cf6254f9e71ca702f3efb8f671",
+    "runId": "a4dd471548f1167af703cd140bdc958e1844666c12f07e221a08fcb47ebecdf4",
+    "key": "d4b94c4c417c921a587297584bbb6e08a305c15e0a9965f0e105caed2e55338b",
+    "keys": [
+      "636e1aab07c2700b4a930c1dc1079947fbc8aa604016360e8ff88113d4dc67ce",
+      "68cd42e1dc14d7e19f5d564401506044cb0b064841257a64c8eaee87094fc1ce",
+      "98d82d100d722ccb1dd758591eca64aa326dc62379530b3fba04681e770540c7",
+      "ce573988bf9804f8a4ba5705be4726501982021e9621a9202d2851714b7faff9",
+      "e952bd20a255a2eb7f776738c5d612077fd002edda815ff6e2f3e6630c3a0307",
+      "eded72d60249ddeae3b247510d85352e2ce59d9b6d93232d4612db8f831b4a30"
+    ],
+    "codeHash": "2caf364128cc9041b4308b38e985d9780eab23f4123c7df3d118e56518e002bf",
+    "coverage": [
+      {
+        "descriptor": "(Ljava/lang/String;)Lcom/example/restservice/Greeting;",
+        "covered": 0,
+        "missed": 0,
+        "instructions": 20
+      }
+    ],
+    "target": "e6e4e2772066d6ae4c528c0680b8d3a820289d2a",
+    "confirmedRegression": true
+  },
+  "continuation": {
+    "planId": "d5865c2e0c5679c762a5d8cfa3fb7eb3cd2977ecda716f68910207e53b81c651",
+    "project": "0eb3867d8d04ec070048fc33f09f8927736c6e9b30b0e6caba2f4a2611c06ff9",
+    "projectId": "greet",
+    "module": "complete",
+    "type": "com.example.restservice.GreetingController",
+    "method": "greeting",
+    "originPlan": "b5c59ad42e10d1b8abe878002312e0ea3eb56e7738e46458c484a2c5e33280ce",
+    "runId": "fe30fbf406a53625549a3394565ef59d1737190fffa6cbda2e74093045dee44b",
+    "key": "d4b94c4c417c921a587297584bbb6e08a305c15e0a9965f0e105caed2e55338b",
+    "keys": [
+      "636e1aab07c2700b4a930c1dc1079947fbc8aa604016360e8ff88113d4dc67ce",
+      "68cd42e1dc14d7e19f5d564401506044cb0b064841257a64c8eaee87094fc1ce",
+      "98d82d100d722ccb1dd758591eca64aa326dc62379530b3fba04681e770540c7",
+      "ce573988bf9804f8a4ba5705be4726501982021e9621a9202d2851714b7faff9",
+      "e952bd20a255a2eb7f776738c5d612077fd002edda815ff6e2f3e6630c3a0307",
+      "eded72d60249ddeae3b247510d85352e2ce59d9b6d93232d4612db8f831b4a30"
+    ],
+    "codeHash": "2caf364128cc9041b4308b38e985d9780eab23f4123c7df3d118e56518e002bf",
+    "coverage": [
+      {
+        "descriptor": "(Ljava/lang/String;)Lcom/example/restservice/Greeting;",
+        "covered": 0,
+        "missed": 0,
+        "instructions": 15
+      }
+    ],
+    "target": "a281b3df03d2d42b3ec4712bcd46d13fa3e50449",
+    "confirmedRegression": false,
+    "previous": {
+      "planId": "ca35c2bc1581fa2a8c06cbf9662f55960dcaf8cf6254f9e71ca702f3efb8f671",
+      "runId": "a4dd471548f1167af703cd140bdc958e1844666c12f07e221a08fcb47ebecdf4"
+    },
+    "root": "6609179b78653b724b7c5b6dccb2f0f277f5ddee472461f48317272a5ae97b15"
+  }
+}

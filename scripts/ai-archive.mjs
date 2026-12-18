@@ -2,10 +2,10 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
-import { root } from './runtime.mjs';
+import { generatedArchive } from './runtime.mjs';
 import { PlanStore } from './plans.mjs';
 import { reviewContract, boundaryCoverage } from './contract-review.mjs';
-import { pageManifest } from './page-runner.mjs';
+import { pageChange, pageManifest } from './page-runner.mjs';
 import { pairChange } from './http-pair.mjs';
 import { checkTrace, readTrace } from './plan-trace.mjs';
 import { inputCoverage } from './input-coverage.mjs';
@@ -30,13 +30,22 @@ function readImage(folder, name) {
   return bytes;
 }
 
-function checkPage(folder, row, item, previous) {
+function checkPage(folder, row, item, previous, result, seen) {
   ensure(row.expected === item.oracle.expected && row.requirement === item.requirement);
-  ensure(Boolean(row.repeat) === (row.target.status === 'FAIL'));
+  const paired = result.protocol === 'PAGE_PAIR_V2';
+  ensure(paired || result.protocol === undefined);
+  ensure(Boolean(row.baseRepeat) === paired && Boolean(row.repeat) === (paired || row.target.status === 'FAIL'));
   const warnings = [];
-  for (const stage of ['base', 'target', 'repeat']) {
+  for (const stage of ['base', 'baseRepeat', 'target', 'repeat']) {
     const sample = row[stage];
-    if (!sample && stage === 'repeat') continue;
+    if (!sample && (stage === 'repeat' || stage === 'baseRepeat')) continue;
+    if (paired) {
+      ensure(sample.sha === result.versions[stage.startsWith('base') ? 0 : 1].sha);
+      ensure(z.string().uuid().safeParse(sample.attemptId).success && !seen.has(sample.attemptId));
+      seen.add(sample.attemptId);
+      ensure(Number.isSafeInteger(sample.durationMs) && sample.durationMs >= 0 && Number.isFinite(Date.parse(sample.startedAt)));
+      ensure(sample.cleanup === 'CLOSED' || (sample.status === 'ERROR' && ['NOT_CREATED', 'UNCONFIRMED'].includes(sample.cleanup)));
+    }
     if (sample.status === 'ERROR') continue;
     ensure(typeof sample.actual === 'string' && sample.status === (sample.actual === row.expected ? 'PASS' : 'FAIL'));
     try {
@@ -45,15 +54,9 @@ function checkPage(folder, row, item, previous) {
       warnings.push(stage + ' 截图缺失或校验失败');
     }
   }
-  const { base, target, repeat } = row;
   if (previous) ensure(previous.id === row.id && previous.actual === row.previousActual);
   else ensure(row.previousActual === undefined);
-  const expectedChange = [base, target, repeat].some(s => s?.status === 'ERROR') ? 'INCONCLUSIVE'
-    : previous && previous.actual !== base.actual ? 'BASE_DRIFT'
-    : repeat && target.actual !== repeat.actual ? 'UNSTABLE'
-    : base.status === 'PASS' ? target.status === 'PASS' ? 'STILL_PASSING' : 'NEW_FAILURE'
-      : target.status === 'PASS' ? 'FIXED' : 'STILL_FAILING';
-  ensure(row.change === expectedChange);
+  ensure(row.change === pageChange(row, previous));
   return warnings;
 }
 
@@ -96,7 +99,7 @@ function checkPair(row, item, versions, seen, previous) {
   return [];
 }
 
-export function createArchive(folder = join(root, '.local')) {
+export function createArchive(folder = generatedArchive()) {
   const store = (type, entity) => new PlanStore(join(folder, type + '-' + entity));
   function entries(type, entity, warnings) {
     const records = store(type, entity);
@@ -137,6 +140,25 @@ export function createArchive(folder = join(root, '.local')) {
       '缺少审批、观察不完整或结果不稳定，不能复用');
     return source.run.rows.map(({ id, target }) => ({ id, status: target.status, checks: target.checks }));
   }
+  function pageSource(planId, runId) {
+    ensure(hash.safeParse(runId).success, '需要指定来源运行');
+    const record = detail({ kind: 'page', planId, runId });
+    ensure(record.projectId && !record.run.warnings.length &&
+      record.run.rows.every(row => ['STILL_PASSING', 'STILL_FAILING', 'NEW_FAILURE', 'FIXED'].includes(row.change)),
+      '来源未登记、证据不全或存在未稳定复现的用例，不能直接复用');
+    return record.run.rows.map(row => ({ id: row.id, actual: row.target.actual }));
+  }
+  function checkPageReuse(snapshot) {
+    const { planId, runId, previous, rulesConfirmed } = snapshot.reuse ?? {};
+    ensure(snapshot.source === 'REUSED' && rulesConfirmed === true && hash.safeParse(planId).success,
+      '缺少页面复用来源或规则确认');
+    const prior = store('page', 'plans').read(planId);
+    ensure(snapshot.projectId === prior.projectId &&
+      isDeepStrictEqual(snapshot.profile.versions[0], prior.profile.versions[1]) &&
+      isDeepStrictEqual(snapshot.profile.operations, prior.profile.operations) &&
+      isDeepStrictEqual(snapshot.plan, prior.plan) && isDeepStrictEqual(snapshot.manifest, prior.manifest) &&
+      isDeepStrictEqual(previous, pageSource(planId, runId)), '页面复用清单与来源不一致');
+  }
   function checkReuse(snapshot) {
     const { planId, runId, previous, rulesConfirmed } = snapshot.reuse;
     const prior = store('contract', 'plans').read(planId);
@@ -155,6 +177,7 @@ export function createArchive(folder = join(root, '.local')) {
     const profile = snapshot.profile;
     const page = kind === 'page';
     const pair = !page && profile.source === 'HTTP_PAIR';
+    if (page && (snapshot.reuse || snapshot.source === 'REUSED')) checkPageReuse(snapshot);
     if (pair && (snapshot.reuse || snapshot.source === 'REUSED')) checkReuse(snapshot);
     const cases = page ? pageManifest(snapshot, profile) : reviewContract(snapshot, profile).cases;
     if (page) ensure(isDeepStrictEqual(snapshot.manifest, cases), '浏览器计划清单不一致');
@@ -187,7 +210,7 @@ export function createArchive(folder = join(root, '.local')) {
     rows.forEach((row, i) => {
       const item = cases[i];
       ensure(row.id === item.id);
-      const problems = page ? checkPage(folder, row, item, snapshot.reuse?.previous[i])
+      const problems = page ? checkPage(folder, row, item, snapshot.reuse?.previous[i], result, seen)
         : pair ? checkPair(row, item, profile.versions, seen, snapshot.reuse?.previous[i]) : checkContract(row, item);
       for (const message of problems) warnings.push({ id: row.id, message });
     });
@@ -196,7 +219,7 @@ export function createArchive(folder = join(root, '.local')) {
   function image(input) {
     const { runId, name } = z.object({ runId: hash, name: z.string().regex(/^[a-f0-9]{64}\.png$/) }).strict().parse(input);
     const run = store('page', 'runs').read(runId);
-    ensure(run.result.results.some(row => [row.base, row.target, row.repeat].some(s => s?.evidence === name)),
+    ensure(run.result.results.some(row => [row.base, row.baseRepeat, row.target, row.repeat].some(s => s?.evidence === name)),
       '截图不属于该运行');
     return readImage(folder, name);
   }
@@ -204,7 +227,7 @@ export function createArchive(folder = join(root, '.local')) {
     const { traceId } = z.object({ traceId: hash }).strict().parse(input);
     return readTrace(traceId, folder);
   }
-  return { list, detail, image, trace, httpSource, checkReuse };
+  return { list, detail, image, trace, httpSource, checkReuse, pageSource, checkPageReuse };
 }
 
-export const aiArchive = createArchive(process.env.VR_GENERATED_ARCHIVE);
+export const aiArchive = createArchive();

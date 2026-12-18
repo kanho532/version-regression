@@ -24,7 +24,16 @@ export function recognizePlan(profile, raw) {
   return { format, plan: validatePlan(profile, draft) };
 }
 
-export async function generate(profile, { env = process.env, allowRemote = false, repair = true } = {}) {
+export async function generate(profile, options) {
+  if (!profile.operations.length || profile.operations.length > 24) throw Error('单次生成需要 1 至 24 个受支持接口');
+  const guidance = profile.source === 'JAVA_SCALAR' ? instructions +
+    '\n本次为单参数数学或日期函数，路径表示需求的概念名称。仅给出恰好 8 个不同的合法整数输入，兼顾边界、典型值和特殊业务规则。不提供代码与预期。' :
+    profile.source === 'PAGE' ? instructions +
+    '\n本任务中的每个操作是一个独立网页表单，path 是表单编号，query 是输入控件，requiredResponseFields 是待观察的输出控件。只设计输入，无需提供定位器或脚本。' : instructions;
+  return requestPlan(profile, { guidance, payload: modelInput(profile), recognize: recognizePlan }, options);
+}
+
+export async function requestPlan(profile, { guidance, payload, recognize }, { env = process.env, allowRemote = false, repair = true } = {}) {
   const model = env.VR_PLAN_MODEL?.trim();
   if (!model) throw Error('请配置 VR_PLAN_MODEL');
   if (env.VR_PLAN_KEY && !env.VR_PLAN_URL) throw Error('配置令牌时必须明确指定 VR_PLAN_URL');
@@ -32,16 +41,11 @@ export async function generate(profile, { env = process.env, allowRemote = false
   const local = url.hostname === '127.0.0.1' && url.protocol === 'http:';
   if (url.username || url.password || url.search || url.hash || (!local && (url.protocol !== 'https:' || !allowRemote)))
     throw Error('远程模型需要 HTTPS 和 --allow-remote 授权');
-  if (!profile.operations.length || profile.operations.length > 24) throw Error('单次生成需要 1 至 24 个受支持接口');
-  const content = JSON.stringify(modelInput(profile));
+  const content = JSON.stringify(payload);
   if (content.length > 24000) throw Error('契约摘要过长，请缩小范围');
   const headers = { 'Content-Type': 'application/json' };
   if (env.VR_PLAN_KEY) headers.Authorization = 'Bearer ' + env.VR_PLAN_KEY;
   const deepseek = url.href === 'https://api.deepseek.com/chat/completions';
-  const guidance = profile.source === 'JAVA_SCALAR' ? instructions +
-    '\n本次为单参数数学或日期函数，路径表示需求的概念名称。仅给出恰好 8 个不同的合法整数输入，兼顾边界、典型值和特殊业务规则。不提供代码与预期。' :
-    profile.source === 'PAGE' ? instructions +
-    '\n本任务中的每个操作是一个独立网页表单，path 是表单编号，query 是输入控件，requiredResponseFields 是待观察的输出控件。只设计输入，无需提供定位器或脚本。' : instructions;
   const messages = [{ role: 'system', content: guidance }, { role: 'user', content }];
   const attempts = [], replies = [], usage = {}, started = Date.now();
   const provider = deepseek ? 'DEEPSEEK' : local ? 'LOOPBACK' : 'CUSTOM_HTTPS';
@@ -101,7 +105,7 @@ export async function generate(profile, { env = process.env, allowRemote = false
     }
     let recognized;
     try {
-      recognized = recognizePlan(profile, reply);
+      recognized = recognize(profile, reply);
     } catch (error) {
       attempt.issues = describeIssues(error);
       if (round || !repair) fail('计划未通过校验，已停止。' + attempt.issues.join(' / '), 'REJECTED');

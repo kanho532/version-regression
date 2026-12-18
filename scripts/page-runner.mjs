@@ -1,12 +1,14 @@
 import { checkTrace } from './plan-trace.mjs';
+import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { visitPage, discoverForms } from './page-profile.mjs';
+import { visitPage, discoverForms, requirePagePair } from './page-profile.mjs';
 import { validatePlan } from './contract-planner.mjs';
 import { fingerprint } from './plan-format.mjs';
 
 export function pageManifest(snapshot, profile) {
+  requirePagePair(profile.versions);
   if (snapshot.version !== 1 || profile.source !== 'PAGE' || !isDeepStrictEqual(snapshot.profile, profile))
     throw Error('页面提交、控件或规则已变化，请重新审核');
   const plan = validatePlan(profile, snapshot.plan);
@@ -23,8 +25,11 @@ export function pageManifest(snapshot, profile) {
 }
 
 async function attempt(browser, revision, item, definition, directory) {
+  const start = Date.now();
+  const record = { attemptId: randomUUID(), sha: revision.sha, startedAt: new Date(start).toISOString(),
+    cleanup: 'NOT_CREATED' };
   try {
-    return await visitPage(browser, revision, async page => {
+    const observation = await visitPage(browser, revision, async page => {
       const observed = await discoverForms(page);
       if (!observed.candidates.some(form => isDeepStrictEqual(form, definition))) throw Error('控件不一致');
       const form = page.locator('#' + item.form);
@@ -47,13 +52,24 @@ async function attempt(browser, revision, item, definition, directory) {
       const evidence = fingerprint(image) + '.png';
       writeFileSync(join(directory, evidence), image);
       return { status: actual === item.oracle.expected ? 'PASS' : 'FAIL', actual, evidence };
-    });
+    }, record);
+    Object.assign(record, observation);
   } catch (error) {
-    return { status: 'ERROR', reason: error.name === 'TimeoutError' ? '定位或等待结果超时' : error.message.split('\n')[0].slice(0, 140) };
+    record.status = 'ERROR';
+    record.reason = error.name === 'TimeoutError' ? '定位或等待结果超时' : error.message.split('\n')[0].slice(0, 140);
   }
+  return { ...record, durationMs: Date.now() - start };
 }
 
-export async function runPagePair(browser, versions, profile, snapshot, directory) {
+export function pageChange({ base, baseRepeat, target, repeat }, previous) {
+  if ([base, baseRepeat, target, repeat].some(s => s?.status === 'ERROR')) return 'INCONCLUSIVE';
+  if (previous && previous.actual !== base.actual) return 'BASE_DRIFT';
+  if ((baseRepeat && base.actual !== baseRepeat.actual) || (repeat && target.actual !== repeat.actual)) return 'UNSTABLE';
+  return base.status === 'PASS' ? target.status === 'PASS' ? 'STILL_PASSING' : 'NEW_FAILURE'
+    : target.status === 'PASS' ? 'FIXED' : 'STILL_FAILING';
+}
+
+export async function runPagePair(browser, versions, profile, snapshot, directory, { frozenStudy = false } = {}) {
   checkTrace(snapshot);
   const manifest = pageManifest(snapshot, profile);
   if (!isDeepStrictEqual(manifest, snapshot.manifest)) throw Error('执行清单与已审核计划不一致');
@@ -67,16 +83,12 @@ export async function runPagePair(browser, versions, profile, snapshot, director
     const definition = profile.operations[item.operation].form;
     const run = revision => attempt(browser, revision, item, definition, directory);
     const base = await run(versions[0]);
+    const baseRepeat = frozenStudy ? null : await run(versions[0]);
     const target = await run(versions[1]);
-    const repeat = target.status === 'FAIL' ? await run(versions[1]) : null;
-    let change;
-    if ([base, target, repeat].some(row => row?.status === 'ERROR')) change = 'INCONCLUSIVE';
-    else if (previous && previous.actual !== base.actual) change = 'BASE_DRIFT';
-    else if (repeat && (target.actual !== repeat.actual || target.status !== repeat.status)) change = 'UNSTABLE';
-    else if (base.status === 'PASS') change = target.status === 'PASS' ? 'STILL_PASSING' : 'NEW_FAILURE';
-    else change = target.status === 'PASS' ? 'FIXED' : 'STILL_FAILING';
+    const repeat = !frozenStudy || target.status === 'FAIL' ? await run(versions[1]) : null;
+    const samples = { base, ...(baseRepeat && { baseRepeat }), target, repeat };
     results.push({ id: item.id, requirement: item.requirement, expected: item.oracle.expected,
-      base, target, repeat, change, ...(previous && { previousActual: previous.actual }) });
+      ...samples, change: pageChange(samples, previous), ...(previous && { previousActual: previous.actual }) });
   }
-  return { browser: browser.version(), versions: identities, results };
+  return { browser: browser.version(), versions: identities, results, ...(!frozenStudy && { protocol: 'PAGE_PAIR_V2' }) };
 }

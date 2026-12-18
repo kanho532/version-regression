@@ -1,0 +1,260 @@
+{
+  "protocolHash": "fadfbdbd0cb1d05c77e430f1461ac750c73d263d2e4ed2d0394fa39470650c51",
+  "protocol": {
+    "projectId": "spring",
+    "base": "59fdb257403b4aea13c254bfbbe6fca7794483b8",
+    "target": "cc5816db344c6778bd21af07763c87d243fd8c13",
+    "fixed": "456d09b0591d8dd2a62dbab7b29cc98b40e8830f",
+    "path": "complete/src/main/java/com/example/testingweb/GreetingService.java",
+    "fault": "Omit comma in injected greeting service",
+    "inputHash": "5cb3fffd6405e5c1ef9b2ae8560e1b32b4ad40513680bef10c4a0b55a61c18a9",
+    "object": "fa1910f2a17b48e13ebd6ea78bf8038ddf0449a5"
+  },
+  "input": {
+    "projectId": "spring",
+    "base": "59fdb257403b4aea13c254bfbbe6fca7794483b8",
+    "target": "cc5816db344c6778bd21af07763c87d243fd8c13",
+    "spec": {
+      "type": "com.example.testingweb.GreetingController",
+      "module": "complete",
+      "mode": "SPRING",
+      "method": "greeting",
+      "beans": [
+        "com.example.testingweb.GreetingService"
+      ],
+      "fields": [],
+      "count": 1,
+      "returns": "String",
+      "concept": "Welcome text provided by a dependency; no input arguments",
+      "requirement": "The greeting contract is the exact text Hello, World including punctuation and space.",
+      "expected": "\"Hello, World\""
+    }
+  },
+  "traceId": "aa1b2d14206abb45319ca533ca05b5eefb43e88583510d793ba6f3013678b6f1",
+  "trace": {
+    "version": 1,
+    "requestId": "fee815f9-22d9-41e2-bc9b-fc4b6616899c",
+    "time": "2026-12-15T04:39:36.873Z",
+    "durationMs": 1279,
+    "provider": "DEEPSEEK",
+    "model": "deepseek-flash",
+    "promptHash": "db4d878a46dc56b28b00e473b4459bc5970c5a1ad0d598afd237faf8536a83f7",
+    "profileHash": "e579c01b2ac35542af7f2bb5f75cf60a84906c6fad875b9af36a420412ccb8b4",
+    "outcome": "ACCEPTED",
+    "usage": {
+      "prompt_tokens": 270,
+      "completion_tokens": 186,
+      "total_tokens": 456
+    },
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 270,
+          "completion_tokens": 186,
+          "total_tokens": 456
+        },
+        "requestHash": "db4d878a46dc56b28b00e473b4459bc5970c5a1ad0d598afd237faf8536a83f7",
+        "httpStatus": 200,
+        "durationMs": 1275,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "9941144e2f213ec899e946f43747e9f29fd5f61d82c219e4154440c50b3c9537",
+        "format": "JSON"
+      }
+    ],
+    "replies": [
+      "{\"objective\":\"验证无入参时 Subject.call() 返回依赖提供的欢迎文本，确认该文本在无输入条件下保持稳定且与依赖默认文案一致。\",\"methods\":[{\"risk\":\"本次无参调用依赖外围 welcome 依赖的默认文案；若依赖版本升级、文案被覆盖或返回 null，预期字符串将失效，因此聚焦该非典型无输入临界场景。\",\"code\":\"@Test void testWelcomeDefault() { assertEquals(EXPECTED, Subject.call()); }\"}]}"
+    ],
+    "planHash": "999c03c49a46485e42da3d2c515aacf6afc2c5d4438b5214cbff724f2a750133"
+  },
+  "control": false,
+  "proposal": {
+    "objective": "验证无入参时 Subject.call() 返回依赖提供的欢迎文本，确认该文本在无输入条件下保持稳定且与依赖默认文案一致。",
+    "methods": [
+      {
+        "risk": "本次无参调用依赖外围 welcome 依赖的默认文案；若依赖版本升级、文案被覆盖或返回 null，预期字符串将失效，因此聚焦该非典型无输入临界场景。",
+        "code": "@Test void testWelcomeDefault() { assertEquals(EXPECTED, Subject.call()); }"
+      }
+    ]
+  },
+  "profile": {
+    "source": "JUNIT_BUSINESS",
+    "spec": {
+      "type": "com.example.testingweb.GreetingController",
+      "method": "greeting",
+      "mode": "SPRING",
+      "module": "complete",
+      "fields": [],
+      "args": [],
+      "beans": [
+        "com.example.testingweb.GreetingService"
+      ],
+      "returns": "String",
+      "requirement": "The greeting contract is the exact text Hello, World including punctuation and space.",
+      "expected": "\"Hello, World\"",
+      "concept": "Welcome text provided by a dependency; no input arguments",
+      "count": 1
+    },
+    "path": "complete/src/main/java/com/example/testingweb/GreetingController.java",
+    "versions": [
+      {
+        "sha": "59fdb257403b4aea13c254bfbbe6fca7794483b8",
+        "hash": "0e1aa00c7ec184e5ffc9410c28ba4251bb17c45bc318361823e20078fc2ec834",
+        "tree": "e4067bb5f76b95bf6ad88a14b3d91b351aeb27e1"
+      },
+      {
+        "sha": "cc5816db344c6778bd21af07763c87d243fd8c13",
+        "hash": "0e1aa00c7ec184e5ffc9410c28ba4251bb17c45bc318361823e20078fc2ec834",
+        "tree": "780ec6efd7c3a060f3dc635c22a7cf23131cbfe6"
+      }
+    ],
+    "sourceRoot": "complete/src/main/java/",
+    "binding": {
+      "parameters": [],
+      "bindings": {},
+      "slots": []
+    }
+  },
+  "libraryHash": "3de9343e01cd09b74500a97f1eaadfde66bbe50396b4e6b7b7c57563e8ef47d8",
+  "codeHash": "34b0e1fdbe520b1519f140ac00ee5a3c7239f4d90c34176129204eb037139e32",
+  "cases": [
+    {
+      "name": "testWelcomeDefault",
+      "risk": "本次无参调用依赖外围 welcome 依赖的默认文案；若依赖版本升级、文案被覆盖或返回 null，预期字符串将失效，因此聚焦该非典型无输入临界场景。",
+      "args": [],
+      "source": "MODEL",
+      "expected": "Hello, World"
+    }
+  ],
+  "search": {
+    "prior": 0,
+    "projected": 0,
+    "evaluated": 0,
+    "skipped": 0,
+    "reasons": [],
+    "additions": []
+  },
+  "records": {
+    "run": {
+      "runId": "02889015151f9b57dc3ca7e9d3edf385e787019b04e62a702fb9237f7067b9c6",
+      "planId": "4dee3765b166fbef4f6873e0f1300c9fd57fc3457d5d7bd7b5d369ae9b7ee74f",
+      "time": "2026-12-15T04:40:27.265Z",
+      "sides": [
+        {
+          "sha": "59fdb257403b4aea13c254bfbbe6fca7794483b8",
+          "classHash": "f50290d0bbdaf2c4a435b271432e9dc04ae559960b9f83ee6a91db5e806a6af3",
+          "compileMs": 3098,
+          "durationMs": 9505,
+          "coverage": [
+            {
+              "descriptor": "()Ljava/lang/String;",
+              "covered": 0,
+              "missed": 0,
+              "instructions": 4
+            }
+          ],
+          "coverageHash": "a4ebb4fe87daf54d33d59cb3ccbd6f6b4f7a5a7ae9799088eb02488fe80d428e",
+          "xmlHashes": [
+            "6665ccae764079e237d1d8dc9c6b44fc4bfb3e5d4fc784b5eafa0a67aa0fcdbd",
+            "a147174e90d3d1fe9801f67f789f35b74635d09885a4ed69535c76f0fa4204f7"
+          ],
+          "testSetHash": "d3cebf740072825b8fe55e4364584782bfe31c442933f642c07fd6cb482da9a4",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testWelcomeDefault()",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "sha": "cc5816db344c6778bd21af07763c87d243fd8c13",
+          "classHash": "f50290d0bbdaf2c4a435b271432e9dc04ae559960b9f83ee6a91db5e806a6af3",
+          "compileMs": 2924,
+          "durationMs": 9798,
+          "coverage": [
+            {
+              "descriptor": "()Ljava/lang/String;",
+              "covered": 0,
+              "missed": 0,
+              "instructions": 4
+            }
+          ],
+          "coverageHash": "883313ae082290592f814d77812474ca656a3fa199f67e46cb5f8934c5e0556c",
+          "xmlHashes": [
+            "90f8e91d3dc6ef0ac688fc1ad0353327b29eefec17190aae91a36888c1bf585e",
+            "ff60303f608bf529a25a364a502a46a778bb912d02c68a0d4683c18d6a24fbb4"
+          ],
+          "testSetHash": "d3cebf740072825b8fe55e4364584782bfe31c442933f642c07fd6cb482da9a4",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testWelcomeDefault()",
+              "status": "FAIL",
+              "error": "expected: <Hello, World> but was: <Hello World>"
+            }
+          ]
+        }
+      ]
+    },
+    "replay": {
+      "runId": "d55a236229affdcd6831cc016d59d408c169f0ecd3614e182266937b0850c94d",
+      "planId": "94f0c7e2cb6f235f4e396a2fc7d08083757b75d18ac7e6324cd2e79f04bf1864",
+      "time": "2026-12-15T04:40:52.755Z",
+      "sides": [
+        {
+          "sha": "cc5816db344c6778bd21af07763c87d243fd8c13",
+          "classHash": "f50290d0bbdaf2c4a435b271432e9dc04ae559960b9f83ee6a91db5e806a6af3",
+          "compileMs": 2710,
+          "durationMs": 8649,
+          "coverage": [
+            {
+              "descriptor": "()Ljava/lang/String;",
+              "covered": 0,
+              "missed": 0,
+              "instructions": 4
+            }
+          ],
+          "coverageHash": "1836c80aaa757da954748e58424131e2877c8509da64a3590abf7a0d3d466de9",
+          "xmlHashes": [
+            "c7ab6b769736db695e89197e71cca0b90992bb85886f39ce1a1923a4c17c7309",
+            "cd8fb0d666b21ed1d969d40d67dd5f9b2860d69f3a27dab54fa4be19d74f4395"
+          ],
+          "testSetHash": "d3cebf740072825b8fe55e4364584782bfe31c442933f642c07fd6cb482da9a4",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testWelcomeDefault()",
+              "status": "FAIL",
+              "error": "expected: <Hello, World> but was: <Hello World>"
+            }
+          ]
+        },
+        {
+          "sha": "456d09b0591d8dd2a62dbab7b29cc98b40e8830f",
+          "classHash": "f50290d0bbdaf2c4a435b271432e9dc04ae559960b9f83ee6a91db5e806a6af3",
+          "compileMs": 2765,
+          "durationMs": 8583,
+          "coverage": [
+            {
+              "descriptor": "()Ljava/lang/String;",
+              "covered": 0,
+              "missed": 0,
+              "instructions": 4
+            }
+          ],
+          "coverageHash": "d59f2369e71e20e7b2339c36a1a15c7fe33bef0402c59cc11bdde29bce282df4",
+          "xmlHashes": [
+            "9c9fb0690aa0df3f76a86e8f82a6528436c12860cb718ec679f9d3b5e60cfc3b",
+            "21de470d676d31a1bd8db0734798775d7cf3aced820a372bd30ffabec8bb8515"
+          ],
+          "testSetHash": "d3cebf740072825b8fe55e4364584782bfe31c442933f642c07fd6cb482da9a4",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testWelcomeDefault()",
+              "status": "PASS"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

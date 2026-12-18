@@ -17,6 +17,7 @@ import { listModules, classOrder, catalogTests, junitDiff, discoverTests, analyz
 import { requestStatus, runPlan, executionOptions } from './execution-service.mjs';
 import { comparison, experiments } from './experiment-reader.mjs';
 import { PlanStore } from './plans.mjs';
+import { businessWorker, businessSchemas } from './business-junit-service.mjs';
 
 const server = new McpServer({ name: 'version-regression', version: '0.1.0' });
 const planId = z.string().regex(/^[a-f0-9]{64}$/);
@@ -33,6 +34,22 @@ function registerTool(name, description, inputSchema, query, readOnlyHint = true
 }
 
 const revision = z.string().trim().min(1).max(256);
+for (const [action, description] of Object.entries({
+  suggestions: '从 Git 分析摘要读取受影响入口、测试缺口、已入库的 JUnit 与可复用证据',
+  preview: '预览业务分支、构造绑定和模型输入，不调用外部模型',
+  draft: '仅保存本地候选 JSON，生成待审的 JUnit 源码',
+  review: '复核业务测试、来源、依赖与独立断言',
+  supplement: '生成分支补测草稿，需重新审核',
+  preflight: '双版本 javac 预检，必要时生成修复草稿，不执行生产代码',
+  compilation: '读取编译诊断和修复证据',
+  authorized: '使用工作台签发的单次十分钟审批执行对应计划',
+  result: '读取双版本 JUnit 运行与覆盖率',
+  reuse: '根据稳定运行生成下一版本待审草案，保持测试源码与独立规则'
+})) {
+  const schema = action === 'draft' ? businessSchemas.draft.options[0] : businessSchemas[action];
+  registerTool(action + '_business_junit', description, schema.shape, args => businessWorker(action, args),
+    !['draft','supplement','preflight','authorized','reuse'].includes(action));
+}
 const requestId = z.string().trim().min(1).max(128);
 registerTool('inspect_business_study', '核对并回放合成业务仓库的六个注入故障、模型首稿与漏检情况。数据为离线归档，不触发模型或服务。', {
   fault: z.enum(['P1', 'P2', 'P3', 'M1', 'M2', 'M3']).optional()

@@ -1,0 +1,711 @@
+{
+  "compilations": {
+    "38e75e4f0375366cf5d84956cd0b93cd5e8d7e887bd132e9aefe5ba133469e1c": {
+      "originalPlan": "ded6b4f08dfc10e6341db908e44412a4aef5083be80b5fda5af0c501a51f6715",
+      "initial": [
+        {
+          "sha": "299eaa66e4c20d35bba9cf42dd00828cd1d76a01",
+          "compiled": false,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "Format.java:2:38: compiler.err.doesnt.exist: com.github.javaparser.ast.expr\r\nFormat.java:4:54: compiler.err.cant.resolve.location: kindname.class, IntegerLiteralExpr, , , (compiler.misc.location: kindname.class, labels.Format, null)\r\n2 errors\r\n"
+            }
+          ],
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        },
+        {
+          "sha": "61d2b940d20de45fc6361461a583ed26adddb617",
+          "compiled": false,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "Format.java:2:38: compiler.err.doesnt.exist: com.github.javaparser.ast.expr\r\nFormat.java:4:54: compiler.err.cant.resolve.location: kindname.class, IntegerLiteralExpr, , , (compiler.misc.location: kindname.class, labels.Format, null)\r\n2 errors\r\n"
+            }
+          ],
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        }
+      ],
+      "compiled": true,
+      "repaired": true,
+      "imports": [
+        {
+          "name": "com.github.javaparser.ast.expr.IntegerLiteralExpr",
+          "candidates": [
+            "com.github.javaparser:javaparser-core:3.27.1"
+          ]
+        }
+      ],
+      "adapters": [],
+      "recoveredJars": [
+        {
+          "gav": "com.github.javaparser:javaparser-core:3.27.1",
+          "sha256": "7ae10d11c5388060a7bf93b721600b951f5585f3782778b6d0555160680d35f8"
+        }
+      ],
+      "retry": [
+        {
+          "sha": "299eaa66e4c20d35bba9cf42dd00828cd1d76a01",
+          "compiled": true,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "Format.java:2:38: compiler.err.doesnt.exist: com.github.javaparser.ast.expr\r\nFormat.java:4:54: compiler.err.cant.resolve.location: kindname.class, IntegerLiteralExpr, , , (compiler.misc.location: kindname.class, labels.Format, null)\r\n2 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": true
+            }
+          ],
+          "build": {
+            "modules": [],
+            "jars": [
+              {
+                "gav": "com.github.javaparser:javaparser-core:3.27.1",
+                "sha256": "7ae10d11c5388060a7bf93b721600b951f5585f3782778b6d0555160680d35f8"
+              }
+            ],
+            "warnings": []
+          }
+        },
+        {
+          "sha": "61d2b940d20de45fc6361461a583ed26adddb617",
+          "compiled": true,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "Format.java:2:38: compiler.err.doesnt.exist: com.github.javaparser.ast.expr\r\nFormat.java:4:54: compiler.err.cant.resolve.location: kindname.class, IntegerLiteralExpr, , , (compiler.misc.location: kindname.class, labels.Format, null)\r\n2 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": true
+            }
+          ],
+          "build": {
+            "modules": [],
+            "jars": [
+              {
+                "gav": "com.github.javaparser:javaparser-core:3.27.1",
+                "sha256": "7ae10d11c5388060a7bf93b721600b951f5585f3782778b6d0555160680d35f8"
+              }
+            ],
+            "warnings": []
+          }
+        }
+      ],
+      "repairedPlan": "9ac6009b857159a7cd6427d0933e888f3d882dae909ddf7032e828be0f12d00d"
+    }
+  },
+  "plans": {
+    "9ac6009b857159a7cd6427d0933e888f3d882dae909ddf7032e828be0f12d00d": {
+      "profile": {
+        "source": "JUNIT_BUSINESS",
+        "spec": {
+          "type": "labels.Format",
+          "method": "tag",
+          "mode": "STATIC",
+          "fields": [
+            {
+              "name": "ordinal",
+              "type": "int",
+              "min": 0,
+              "max": 12
+            }
+          ],
+          "args": [
+            "ordinal"
+          ],
+          "beans": [],
+          "returns": "String",
+          "requirement": "序号前加井号",
+          "expected": "\"#\" + ordinal",
+          "concept": "标签",
+          "count": 1
+        },
+        "path": "src/main/java/labels/Format.java",
+        "versions": [
+          {
+            "sha": "299eaa66e4c20d35bba9cf42dd00828cd1d76a01",
+            "hash": "e81dcf1a432b9087db14387dc58cd7d9500451eed86adbd70ecd1627382c62db",
+            "tree": "4c3953817935184509d40679167b1cafc002578c",
+            "build": {
+              "modules": [],
+              "jars": [],
+              "warnings": []
+            }
+          },
+          {
+            "sha": "61d2b940d20de45fc6361461a583ed26adddb617",
+            "hash": "f9dc223fbd2bdb0a1f28fa131a96f58dde9a55780ddc716e8a231d389a716581",
+            "tree": "74c5d6e46662e3220e4ab7cb1d88fbfbe27dc905",
+            "build": {
+              "modules": [],
+              "jars": [],
+              "warnings": []
+            }
+          }
+        ],
+        "sourceRoot": "src/main/java/",
+        "binding": {
+          "parameters": [
+            "int"
+          ],
+          "bindings": {
+            "0": "slot0"
+          },
+          "slots": [
+            "slot0"
+          ]
+        }
+      },
+      "plan": {
+        "objective": "标签",
+        "methods": [
+          {
+            "risk": "首个序号",
+            "code": "@Test void testFirst() { assertEquals(EXPECTED, Subject.call(1)); }",
+            "name": "testFirst",
+            "args": [
+              1
+            ]
+          }
+        ]
+      },
+      "format": "junit-verify",
+      "version": 3,
+      "projectId": "labels",
+      "previewId": "fb9ef157e88346e7c50f057748f609f3b4873c0d2ea60c53faa96fae22b29ceb",
+      "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+      "adapters": [],
+      "repairOf": "ded6b4f08dfc10e6341db908e44412a4aef5083be80b5fda5af0c501a51f6715",
+      "recoveredJars": [
+        {
+          "gav": "com.github.javaparser:javaparser-core:3.27.1",
+          "sha256": "7ae10d11c5388060a7bf93b721600b951f5585f3782778b6d0555160680d35f8"
+        }
+      ],
+      "branches": {
+        "decisions": [],
+        "pairs": [],
+        "skipped": [],
+        "searched": 13,
+        "prior": 0,
+        "projected": 0,
+        "additions": []
+      },
+      "cases": [
+        {
+          "name": "testFirst",
+          "risk": "首个序号",
+          "args": [
+            1
+          ],
+          "source": "CANDIDATE",
+          "expected": "#1"
+        }
+      ],
+      "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void testFirst() throws Exception {\n        assertEquals(\"#1\", labels.Format.tag(1));\n    }\n}\n",
+      "codeHash": "b38177abb2bfc9650a4ce07a541f866d0dda5e8b059a5021406f31d7c3a29f80"
+    },
+    "ded6b4f08dfc10e6341db908e44412a4aef5083be80b5fda5af0c501a51f6715": {
+      "profile": {
+        "source": "JUNIT_BUSINESS",
+        "spec": {
+          "type": "labels.Format",
+          "method": "tag",
+          "mode": "STATIC",
+          "fields": [
+            {
+              "name": "ordinal",
+              "type": "int",
+              "min": 0,
+              "max": 12
+            }
+          ],
+          "args": [
+            "ordinal"
+          ],
+          "beans": [],
+          "returns": "String",
+          "requirement": "序号前加井号",
+          "expected": "\"#\" + ordinal",
+          "concept": "标签",
+          "count": 1
+        },
+        "path": "src/main/java/labels/Format.java",
+        "versions": [
+          {
+            "sha": "299eaa66e4c20d35bba9cf42dd00828cd1d76a01",
+            "hash": "e81dcf1a432b9087db14387dc58cd7d9500451eed86adbd70ecd1627382c62db",
+            "tree": "4c3953817935184509d40679167b1cafc002578c",
+            "build": {
+              "modules": [],
+              "jars": [],
+              "warnings": []
+            }
+          },
+          {
+            "sha": "61d2b940d20de45fc6361461a583ed26adddb617",
+            "hash": "f9dc223fbd2bdb0a1f28fa131a96f58dde9a55780ddc716e8a231d389a716581",
+            "tree": "74c5d6e46662e3220e4ab7cb1d88fbfbe27dc905",
+            "build": {
+              "modules": [],
+              "jars": [],
+              "warnings": []
+            }
+          }
+        ],
+        "sourceRoot": "src/main/java/",
+        "binding": {
+          "parameters": [
+            "int"
+          ],
+          "bindings": {
+            "0": "slot0"
+          },
+          "slots": [
+            "slot0"
+          ]
+        }
+      },
+      "plan": {
+        "objective": "标签",
+        "methods": [
+          {
+            "risk": "首个序号",
+            "code": "@Test void testFirst() { assertEquals(EXPECTED, Subject.call(1)); }",
+            "name": "testFirst",
+            "args": [
+              1
+            ]
+          }
+        ]
+      },
+      "format": "junit-verify",
+      "version": 3,
+      "projectId": "labels",
+      "previewId": "fb9ef157e88346e7c50f057748f609f3b4873c0d2ea60c53faa96fae22b29ceb",
+      "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+      "branches": {
+        "decisions": [],
+        "pairs": [],
+        "skipped": [],
+        "searched": 13,
+        "prior": 0,
+        "projected": 0,
+        "additions": []
+      },
+      "cases": [
+        {
+          "name": "testFirst",
+          "risk": "首个序号",
+          "args": [
+            1
+          ],
+          "source": "CANDIDATE",
+          "expected": "#1"
+        }
+      ],
+      "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void testFirst() throws Exception {\n        assertEquals(\"#1\", labels.Format.tag(1));\n    }\n}\n",
+      "codeHash": "b38177abb2bfc9650a4ce07a541f866d0dda5e8b059a5021406f31d7c3a29f80"
+    },
+    "faf044ce0868900ef18a39cf0d3141b2f77568f9f98818d558b0fcdd954e8713": {
+      "version": 3,
+      "projectId": "labels",
+      "plan": {
+        "objective": "标签",
+        "methods": [
+          {
+            "risk": "首个序号",
+            "code": "@Test void testFirst() { assertEquals(EXPECTED, Subject.call(1)); }",
+            "name": "testFirst",
+            "args": [
+              1
+            ]
+          }
+        ]
+      },
+      "adapters": [],
+      "profile": {
+        "source": "JUNIT_BUSINESS",
+        "spec": {
+          "type": "labels.Format",
+          "method": "tag",
+          "mode": "STATIC",
+          "fields": [
+            {
+              "name": "ordinal",
+              "type": "int",
+              "min": 0,
+              "max": 12
+            }
+          ],
+          "args": [
+            "ordinal"
+          ],
+          "beans": [],
+          "returns": "String",
+          "requirement": "序号前加井号",
+          "expected": "\"#\" + ordinal",
+          "concept": "标签",
+          "count": 1
+        },
+        "path": "src/main/java/labels/Format.java",
+        "versions": [
+          {
+            "sha": "61d2b940d20de45fc6361461a583ed26adddb617",
+            "hash": "f9dc223fbd2bdb0a1f28fa131a96f58dde9a55780ddc716e8a231d389a716581",
+            "tree": "74c5d6e46662e3220e4ab7cb1d88fbfbe27dc905",
+            "build": {
+              "modules": [],
+              "jars": [],
+              "warnings": []
+            }
+          },
+          {
+            "sha": "181214f1a5fd472d2c129585ec179ed51d776a33",
+            "hash": "e81dcf1a432b9087db14387dc58cd7d9500451eed86adbd70ecd1627382c62db",
+            "tree": "4c3953817935184509d40679167b1cafc002578c",
+            "build": {
+              "modules": [],
+              "jars": [],
+              "warnings": []
+            }
+          }
+        ],
+        "sourceRoot": "src/main/java/",
+        "binding": {
+          "parameters": [
+            "int"
+          ],
+          "bindings": {
+            "0": "slot0"
+          },
+          "slots": [
+            "slot0"
+          ]
+        }
+      },
+      "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+      "recoveredJars": [
+        {
+          "gav": "com.github.javaparser:javaparser-core:3.27.1",
+          "sha256": "7ae10d11c5388060a7bf93b721600b951f5585f3782778b6d0555160680d35f8"
+        }
+      ],
+      "previewId": "d77ee55044ed82d56a22b24d754308c9be71fddf653759b23a8fe947dd572198",
+      "reuse": {
+        "planId": "9ac6009b857159a7cd6427d0933e888f3d882dae909ddf7032e828be0f12d00d",
+        "runId": "deed8a6a1449c4aeb98f0b00e80bf30f2cef3ec0f97045ee28fdcd1db7634fec"
+      },
+      "branches": {
+        "decisions": [],
+        "pairs": [],
+        "skipped": [],
+        "searched": 13,
+        "prior": 0,
+        "projected": 0,
+        "additions": []
+      },
+      "cases": [
+        {
+          "name": "testFirst",
+          "risk": "首个序号",
+          "args": [
+            1
+          ],
+          "source": "CANDIDATE",
+          "expected": "#1"
+        }
+      ],
+      "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void testFirst() throws Exception {\n        assertEquals(\"#1\", labels.Format.tag(1));\n    }\n}\n",
+      "codeHash": "b38177abb2bfc9650a4ce07a541f866d0dda5e8b059a5021406f31d7c3a29f80"
+    }
+  },
+  "runs": {
+    "b52a20ed6f3003587934758f0ae657eae3af0b8f622f2ba897e0a455143b4aa3": {
+      "approvedPlan": "faf044ce0868900ef18a39cf0d3141b2f77568f9f98818d558b0fcdd954e8713",
+      "time": "2026-12-17T14:21:08.284Z",
+      "result": {
+        "codeHash": "b38177abb2bfc9650a4ce07a541f866d0dda5e8b059a5021406f31d7c3a29f80",
+        "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+        "base": {
+          "sha": "61d2b940d20de45fc6361461a583ed26adddb617",
+          "sourceCount": 1,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "Format.java:2:38: compiler.err.doesnt.exist: com.github.javaparser.ast.expr\r\nFormat.java:4:54: compiler.err.cant.resolve.location: kindname.class, IntegerLiteralExpr, , , (compiler.misc.location: kindname.class, labels.Format, null)\r\n2 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": true
+            }
+          ],
+          "classHash": "4546a88f6e71a9706e7235eb84976b123eaf004a096354aae7f9122918dcf7ee",
+          "compileMs": 2042,
+          "durationMs": 4211,
+          "coverage": [
+            {
+              "descriptor": "(I)Ljava/lang/String;",
+              "covered": 0,
+              "missed": 0,
+              "instructions": 8
+            }
+          ],
+          "coverageHash": "4649b79107bc1cc399f43bc421d0f704a4c6ee0e3414243d7bd1943069148f8e",
+          "rounds": [
+            {
+              "started": 1,
+              "failed": 1,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testFirst()]"
+              ],
+              "testSetHash": "618d351992408d761192230a38288de13a89b5c6f922200089ca470f3bb2881f",
+              "xmlHash": "116dcadaffccbca2ffc7c0bd212b448e7f81ae5a680ec91a8914dc273ee93b50",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#testFirst()",
+                  "status": "FAIL",
+                  "error": "expected: <#1> but was: <-1>"
+                }
+              ]
+            },
+            {
+              "started": 1,
+              "failed": 1,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testFirst()]"
+              ],
+              "testSetHash": "618d351992408d761192230a38288de13a89b5c6f922200089ca470f3bb2881f",
+              "xmlHash": "4ef055e8267b3f2aec73ed1ef19aa74df2bc38fa34d8b0eb2804576b880a8783",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#testFirst()",
+                  "status": "FAIL",
+                  "error": "expected: <#1> but was: <-1>"
+                }
+              ]
+            }
+          ],
+          "stable": true
+        },
+        "target": {
+          "sha": "181214f1a5fd472d2c129585ec179ed51d776a33",
+          "sourceCount": 1,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "Format.java:2:38: compiler.err.doesnt.exist: com.github.javaparser.ast.expr\r\nFormat.java:4:54: compiler.err.cant.resolve.location: kindname.class, IntegerLiteralExpr, , , (compiler.misc.location: kindname.class, labels.Format, null)\r\n2 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": true
+            }
+          ],
+          "classHash": "6d142ea75d2feb4edd59f23020546b67fb385d348ec010a5e29c0de8f9a6d922",
+          "compileMs": 2186,
+          "durationMs": 4258,
+          "coverage": [
+            {
+              "descriptor": "(I)Ljava/lang/String;",
+              "covered": 0,
+              "missed": 0,
+              "instructions": 8
+            }
+          ],
+          "coverageHash": "8ea9f787a2991c60add1ba4a9d43fbe7a9e065f632f3eb4c248c3c2e998278b7",
+          "rounds": [
+            {
+              "started": 1,
+              "failed": 0,
+              "failedIds": [],
+              "testSetHash": "618d351992408d761192230a38288de13a89b5c6f922200089ca470f3bb2881f",
+              "xmlHash": "bf27fe7f73884d976f0f6217e790b10895c4d92a1dd0bcd56a50981b90881c56",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#testFirst()",
+                  "status": "PASS"
+                }
+              ]
+            },
+            {
+              "started": 1,
+              "failed": 0,
+              "failedIds": [],
+              "testSetHash": "618d351992408d761192230a38288de13a89b5c6f922200089ca470f3bb2881f",
+              "xmlHash": "760a961c3d138ab79a7ccfad5fd9822820109fcb4a59d9014447c786130c7d6d",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#testFirst()",
+                  "status": "PASS"
+                }
+              ]
+            }
+          ],
+          "stable": true
+        },
+        "outcomes": [
+          {
+            "name": "testFirst",
+            "source": "CANDIDATE",
+            "before": "FAIL",
+            "after": "PASS",
+            "status": "RECOVERED",
+            "detail": "expected: <#1> but was: <-1>"
+          }
+        ]
+      }
+    },
+    "deed8a6a1449c4aeb98f0b00e80bf30f2cef3ec0f97045ee28fdcd1db7634fec": {
+      "approvedPlan": "9ac6009b857159a7cd6427d0933e888f3d882dae909ddf7032e828be0f12d00d",
+      "time": "2026-12-17T14:20:56.491Z",
+      "result": {
+        "codeHash": "b38177abb2bfc9650a4ce07a541f866d0dda5e8b059a5021406f31d7c3a29f80",
+        "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+        "base": {
+          "sha": "299eaa66e4c20d35bba9cf42dd00828cd1d76a01",
+          "sourceCount": 1,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "Format.java:2:38: compiler.err.doesnt.exist: com.github.javaparser.ast.expr\r\nFormat.java:4:54: compiler.err.cant.resolve.location: kindname.class, IntegerLiteralExpr, , , (compiler.misc.location: kindname.class, labels.Format, null)\r\n2 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": true
+            }
+          ],
+          "classHash": "6d142ea75d2feb4edd59f23020546b67fb385d348ec010a5e29c0de8f9a6d922",
+          "compileMs": 2035,
+          "durationMs": 4039,
+          "coverage": [
+            {
+              "descriptor": "(I)Ljava/lang/String;",
+              "covered": 0,
+              "missed": 0,
+              "instructions": 8
+            }
+          ],
+          "coverageHash": "6416b5101de980917ceb5ab9deaf36c92bcf68543105a41fe50545ba3cc5bed1",
+          "rounds": [
+            {
+              "started": 1,
+              "failed": 0,
+              "failedIds": [],
+              "testSetHash": "618d351992408d761192230a38288de13a89b5c6f922200089ca470f3bb2881f",
+              "xmlHash": "791b61f0dbcab937acb805d1dddc3286fc4a500ac0e36e345603e266aed0cdbd",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#testFirst()",
+                  "status": "PASS"
+                }
+              ]
+            },
+            {
+              "started": 1,
+              "failed": 0,
+              "failedIds": [],
+              "testSetHash": "618d351992408d761192230a38288de13a89b5c6f922200089ca470f3bb2881f",
+              "xmlHash": "ca23f690f7e1e3ffef53e83d35fea8d0dd4569d81a5b15d9d36b6c0e52f8a035",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#testFirst()",
+                  "status": "PASS"
+                }
+              ]
+            }
+          ],
+          "stable": true
+        },
+        "target": {
+          "sha": "61d2b940d20de45fc6361461a583ed26adddb617",
+          "sourceCount": 1,
+          "attempts": [
+            {
+              "phase": "LOCKED",
+              "ok": false,
+              "diagnostics": "Format.java:2:38: compiler.err.doesnt.exist: com.github.javaparser.ast.expr\r\nFormat.java:4:54: compiler.err.cant.resolve.location: kindname.class, IntegerLiteralExpr, , , (compiler.misc.location: kindname.class, labels.Format, null)\r\n2 errors\r\n"
+            },
+            {
+              "phase": "MAVEN",
+              "ok": true
+            }
+          ],
+          "classHash": "4546a88f6e71a9706e7235eb84976b123eaf004a096354aae7f9122918dcf7ee",
+          "compileMs": 1978,
+          "durationMs": 3977,
+          "coverage": [
+            {
+              "descriptor": "(I)Ljava/lang/String;",
+              "covered": 0,
+              "missed": 0,
+              "instructions": 8
+            }
+          ],
+          "coverageHash": "1b839e982f08a74613bda8b00dfbcdaa5a2303718be9e72a4aa7d936da0dee6a",
+          "rounds": [
+            {
+              "started": 1,
+              "failed": 1,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testFirst()]"
+              ],
+              "testSetHash": "618d351992408d761192230a38288de13a89b5c6f922200089ca470f3bb2881f",
+              "xmlHash": "b166650ba2219ce0805114bf707aecd0e1abf8e681450f7341962068759f3715",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#testFirst()",
+                  "status": "FAIL",
+                  "error": "expected: <#1> but was: <-1>"
+                }
+              ]
+            },
+            {
+              "started": 1,
+              "failed": 1,
+              "failedIds": [
+                "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testFirst()]"
+              ],
+              "testSetHash": "618d351992408d761192230a38288de13a89b5c6f922200089ca470f3bb2881f",
+              "xmlHash": "c3da0b89f27aa63e0181fea0379d121eb8f5876108a35764280d46390c96e13f",
+              "rows": [
+                {
+                  "test": "GeneratedRegressionTest#testFirst()",
+                  "status": "FAIL",
+                  "error": "expected: <#1> but was: <-1>"
+                }
+              ]
+            }
+          ],
+          "stable": true
+        },
+        "outcomes": [
+          {
+            "name": "testFirst",
+            "source": "CANDIDATE",
+            "before": "PASS",
+            "after": "FAIL",
+            "status": "REGRESSION",
+            "detail": "expected: <#1> but was: <-1>"
+          }
+        ]
+      }
+    }
+  }
+}

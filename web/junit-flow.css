@@ -1,0 +1,89 @@
+#bj {
+  width:min(1000px,96vw); max-width:96vw; max-height:94dvh;
+  padding:0; background:var(--wash); scroll-padding-top:156px;
+}
+#bj [hidden] { display:none!important }
+#bj .bj-top { background:white; position:sticky; top:0; z-index:3; padding:16px 26px 0; border-bottom:1px solid var(--line) }
+#bj .bj-top .pair { margin-bottom:12px }
+#bj h2 { font-size:20px }
+#bj-steps { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:6px }
+#bj-steps button { font-size:13px; padding:7px 2px; border-color:transparent; background:var(--wash) }
+#bj-steps button:not(:disabled) { color:var(--accent-text); background:var(--tint) }
+#bj-steps button[aria-current=step] { color:white; background:var(--accent) }
+#bj-status { position:static; padding:8px 0; border-radius:0; color:var(--quiet); background:none; max-height:76px; overflow:auto }
+#bj-status[data-error=true] { color:var(--red); background:white; white-space:pre-wrap }
+#bj[aria-busy=true] #bj-status::before { content:""; display:inline-block; width:10px; height:10px; border:2px solid var(--tint); border-top-color:var(--accent); border-radius:50%; margin-right:8px; animation:bj-spin 1s linear infinite }
+@keyframes bj-spin { to {transform:rotate(360deg)} }
+#bj #bj-content { padding:16px 26px 30px }
+#bj .bj-history { margin-bottom:16px; color:var(--quiet); font-size:13px }
+#bj .bj-history select { margin:0 }
+#bj section { padding:20px 22px; margin-bottom:15px; box-shadow:var(--shadow); min-width:0 }
+#bj h3 { border:0; margin:0 0 16px; padding:0; font-size:17px; display:flex; align-items:center; gap:10px }
+#bj h3 span { font-size:13px; letter-spacing:.06em; background:var(--tint); color:var(--accent-text); border-radius:7px; padding:4px 9px }
+#bj h4 { font-size:15px; margin:0 0 6px }
+#bj :is(details,.bj-unit,.bj-scenario,.bj-binding) { margin:10px 0; padding:12px 14px; border-radius:9px; min-width:0 }
+#bj details { background:var(--wash); box-shadow:none }
+#bj summary { margin:0; font-size:13px; color:#3f4d6d; font-weight:500; line-height:1.6 }
+#bj :is(code,pre) { overflow-wrap:anywhere; white-space:pre-wrap }
+#bj #bj-source { background:#19243c; color:#e4eafa; border:0; max-height:400px; padding:18px; tab-size:4 }
+#bj .bj-grid { gap:10px 18px; margin:8px 0 12px }
+#bj label:not([hidden]) { margin:6px 0; min-width:0; font-size:13px }
+#bj label input:not([type=checkbox]),#bj label select { width:100%; display:block; margin:5px 0 0; min-width:0 }
+#bj input[type=checkbox] { vertical-align:middle; width:16px; height:16px; margin:0 8px 2px 0 }
+#bj label:has(input[type=checkbox]) { padding:10px; background:#fafbfe; border-radius:8px; font-size:14px }
+#bj button { min-height:36px }
+#bj button:disabled { background:var(--wash); color:#818ba1; border-color:var(--line); box-shadow:none }
+#bj .bj-actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:10px 0 }
+#bj .bj-actions:has(label) { align-items:flex-end }
+#bj .bj-actions label,#bj .bj-actions select { flex:1 1 155px; min-width:0; margin:0 }
+#bj .bj-actions strong { align-self:center; font-size:13px }
+#bj .bj-sub { margin-top:18px; padding:16px 0 4px; border-top:1px solid var(--line) }
+#bj .bj-sub :is(button,small) { font-size:13px }
+#bj .bj-sub small { display:block; margin:6px 0 }
+#bj .bj-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr)); align-items:end; gap:4px 12px }
+#bj .bj-unit { background:#f7f9fd; border:1px solid var(--line) }
+#bj .bj-values { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:0 12px }
+#bj .bj-unit:has(>.bj-fields)>button:last-child,#bj .bj-remove { color:var(--red); padding-inline:10px }
+#bj .bj-binding { border-left:3px solid #cfcefa; background:#f7f8ff }
+#bj .bj-object .bj-binding { background:white; border:1px solid var(--line); border-left:3px solid #78b2b1 }
+#bj .bj-binding .bj-actions { margin:4px 0 }
+#bj .bj-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:12px }
+#bj .bj-metric { padding:12px 16px; background:var(--wash); border-radius:8px }
+#bj .bj-metric strong { display:block; font-size:21px; font-variant-numeric:tabular-nums }
+#bj .bj-tag { background:var(--tint); color:var(--accent-text); padding:3px 9px; font-size:13px; border-radius:6px }
+#bj .good { color:var(--green); background:#e4f7ee }
+#bj .bj-scenario { border:1px solid var(--line); font-size:14px }
+#bj .bj-scenario p { color:var(--ink); margin:3px 0; padding:0 }
+#bj .bj-scenario small { display:block; white-space:pre-wrap }
+#bj .bj-fail { border-color:#ffcbbb; color:#972a1c; background:#fff5f0 }
+#bj .bj-fail small,#bj .bj-warn,#bj-warnings { color:var(--amber) }
+#bj :is(#bj-disclosure,#bj-rule,#bj-branch-summary,#bj-repair:not(:empty)) { margin:12px 0; background:var(--tint); padding:13px 16px; border-radius:9px }
+#bj #bj-repair:not(:empty) { background:#fff8ed }
+#bj-budget { align-self:center; font-size:14px; color:var(--quiet) }
+#bj .bj-bar { display:flex; align-items:center; gap:12px; font-size:13px; margin-top:6px }
+#bj progress { flex:1; min-width:20px; height:12px; accent-color:var(--accent) }
+#bj-saved { color:var(--green) }
+@media(max-width:650px) {
+  #bj { width:100vw; max-width:100vw; margin:auto; max-height:100dvh; border-radius:10px; scroll-padding-top:184px }
+  #bj .bj-top { padding:10px 12px 0 }
+  #bj .bj-top .pair { margin-bottom:6px }
+  #bj .bj-top h2 { font-size:17px }
+  #bj-steps { grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px }
+  #bj-steps button { font-size:12px; min-height:30px; padding:3px 1px }
+  #bj #bj-content { padding:12px }
+  #bj section { padding:14px }
+  #bj .bj-grid,#bj .bj-fields { grid-template-columns:minmax(0,1fr); gap:3px }
+  #bj .bj-metrics {grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px}
+  #bj .bj-metric {padding:8px 12px}
+  #bj .bj-metric strong {font-size:18px}
+  #bj .bj-history span {display:none}
+  #bj .bj-history select {width:0}
+  #bj .bj-binding {padding:8px 5px 8px 9px}
+  #bj .bj-actions label {flex-basis:100%}
+  #bj .bj-actions button {flex-grow:1}
+  #bj pre {font-size:12px}
+}
+@media(max-height:525px) {
+  #bj .bj-top {position:static}
+  #bj { scroll-padding-top:0 }
+}

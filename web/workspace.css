@@ -1,3 +1,19 @@
+#bj { width:min(850px,95vw); max-height:94dvh; padding:clamp(14px,3vw,28px) }
+#bj fieldset { min-width:0; padding:0; margin:0; border:0 }
+#bj h3 { border-top:1px solid #dbe3ea; padding-top:18px; margin-top:20px }
+#bj label:not([hidden]) { display:block; margin:12px 0; line-height:1.6 }
+#bj :is(select,textarea) { width:100%; min-width:0; display:block; margin-top:5px; box-sizing:border-box }
+#bj :is(textarea,pre) { font:13px/1.6 Consolas,monospace; color:#1e374b; padding:12px; border:1px solid #dbe4eb; border-radius:9px; background:#f5f8fb }
+#bj pre { white-space:pre-wrap; overflow-wrap:anywhere; overflow:auto; max-height:325px }
+#bj .bj-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+#bj .pair { flex-wrap:wrap; gap:10px }
+#bj-history { flex:1; max-width:100% }
+#bj summary { margin:12px 0; justify-content:flex-start; cursor:pointer }
+#bj-status { position:sticky; top:0; background:#eef5ff; color:#254d83; border-radius:8px; padding:10px; z-index:1 }
+#bj-status[data-error=true], #bj .bj-fail { color:#982810; background:#fff1e9 }
+#bj-results p { padding:8px; border-radius:6px; margin:4px 0 }
+#bj button { max-width:100%; white-space:normal; overflow-wrap:anywhere }
+@media(max-width:580px) { #bj .bj-grid { grid-template-columns:minmax(0,1fr); gap:0 } }
 /* Full workbench. The read-only presentation uses the shared stylesheet only. */
 :root {
   --ink:#19233b; --quiet:#68758c; --line:#e2e7f0; --wash:#f6f8fc;
@@ -179,10 +195,12 @@ dialog [role=status]:empty { display:none }
 #generated-result>details[open] { border-color:#c6c8f3 }
 #generated-result .page-reuse { padding:16px; background:var(--wash) }
 .page-reuse h3 { margin-top:0 }
-@media(max-width:1100px) {
+@media(max-width:1240px) {
   .mast { gap:20px }
   .mast nav { gap:10px }
   .mast nav :is(a,button) { font-size:14px; gap:6px }
+}
+@media(max-width:1100px) {
   main { gap:16px; grid-template-columns:290px minmax(0,1fr) }
   main,.mast { padding-inline:22px }
   .overview { padding:18px }
@@ -191,9 +209,11 @@ dialog [role=status]:empty { display:none }
   .history-heading,.filters,#warnings { margin-inline:13px }
   .metadata { gap:7px 14px }
 }
-@media(max-width:950px) {
+@media(max-width:1040px) {
   .mast { flex-wrap:wrap; gap:8px; padding-top:13px }
-  .mast nav { flex:1 1 100%; order:3; gap:16px; overflow-x:auto; scrollbar-width:none; height:48px }
+  .mast nav { flex:1 1 100%; order:3; gap:12px; justify-content:space-between; height:48px }
+}
+@media(max-width:950px) {
   .overview-heading { gap:8px }
   .overview-heading h2 { font-size:18px }
   .download { margin:0 }
@@ -217,10 +237,18 @@ dialog [role=status]:empty { display:none }
   .test-case th,.test-case td { padding:7px 9px }
   dialog { padding:17px }
 }
-@media(max-width:580px) {
-  .mast { gap:6px }
+@media(max-width:740px) {
   .mast nav { height:60px; justify-content:space-between; gap:2px; overflow:visible }
   .mast nav :is(a,button) { font-size:12px; padding-inline:2px; flex-direction:column; justify-content:center; gap:3px }
+}
+@media(max-width:430px) {
+  .mast nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); height:auto; gap:3px }
+  .mast nav :is(a,button) { flex-direction:row; min-height:41px; gap:5px }
+  .mast nav a[aria-current] { background:var(--tint); border-radius:7px }
+  .mast nav a::after { display:none }
+}
+@media(max-width:580px) {
+  .mast { gap:6px }
   .brand strong { font-size:17px }
   .brand svg { width:32px; height:32px }
   .brand { gap:8px }

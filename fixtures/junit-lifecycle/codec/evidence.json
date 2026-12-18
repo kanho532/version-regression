@@ -1,0 +1,2579 @@
+{
+  "analysis": {
+    "analysis": {
+      "analysisId": "bf8dd883dd523b9f75bf69eda0d8fedeb06bfc3c826a5e6afbb5ef3410d5f83c",
+      "projectId": "codec",
+      "baseSha": "f883d4f3af1fca1612c1d338975d2437a1179d8e",
+      "targetSha": "31dd7118552ddc9f2f544bb266eff92f056f7f81",
+      "changes": [
+        {
+          "type": "org.apache.commons.codec.binary.Base64",
+          "kind": "MODIFIED",
+          "before": {
+            "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+            "startLine": 224,
+            "endLine": 1405
+          },
+          "after": {
+            "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+            "startLine": 224,
+            "endLine": 1405
+          },
+          "methods": [
+            {
+              "signature": "isBase64(byte[])",
+              "kind": "MODIFIED",
+              "before": {
+                "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+                "startLine": 823,
+                "endLine": 830
+              },
+              "after": {
+                "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+                "startLine": 823,
+                "endLine": 830
+              }
+            }
+          ]
+        }
+      ],
+      "serviceChanges": [],
+      "files": [
+        {
+          "kind": "MODIFY",
+          "oldPath": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+          "newPath": "src/main/java/org/apache/commons/codec/binary/Base64.java"
+        }
+      ],
+      "unboundTypes": [
+        "org.apache.commons.codec.StringEncoderComparator",
+        "org.apache.commons.codec.binary.Base64",
+        "org.apache.commons.codec.binary.Base64.Builder",
+        "org.apache.commons.codec.binary.Base64InputStream",
+        "org.apache.commons.codec.binary.Base64InputStream.Builder",
+        "org.apache.commons.codec.binary.Base64OutputStream",
+        "org.apache.commons.codec.binary.Base64OutputStream.Builder",
+        "org.apache.commons.codec.language.Caverphone2",
+        "org.apache.commons.codec.language.Nysiis",
+        "org.apache.commons.codec.language.RefinedSoundex",
+        "org.apache.commons.codec.language.Soundex",
+        "org.apache.commons.codec.language.SoundexUtils",
+        "org.apache.commons.codec.net.BCodec"
+      ],
+      "diagnostics": {
+        "base": [
+          "Unresolved resource path src/main/java/org/apache/commons/codec/Resources.java:39",
+          "Unresolved call src/main/java/org/apache/commons/codec/digest/Crc16.java:87 table (UnsolvedSymbolException)",
+          "Unresolved call src/main/java/org/apache/commons/codec/language/bm/Rule.java:371 addAll (MethodAmbiguityException)"
+        ],
+        "target": [
+          "Unresolved resource path src/main/java/org/apache/commons/codec/Resources.java:39",
+          "Unresolved call src/main/java/org/apache/commons/codec/digest/Crc16.java:87 table (UnsolvedSymbolException)",
+          "Unresolved call src/main/java/org/apache/commons/codec/language/bm/Rule.java:371 addAll (MethodAmbiguityException)"
+        ],
+        "outsideJavaScope": []
+      },
+      "junitRecommendations": []
+    },
+    "initial": {
+      "planId": "06ff58d372652fa835c218b4f7196fc95159a91f9ffdc38b7432da8f4afdd409",
+      "status": "DRAFT",
+      "analysisId": "bf8dd883dd523b9f75bf69eda0d8fedeb06bfc3c826a5e6afbb5ef3410d5f83c",
+      "items": []
+    },
+    "entry": {
+      "type": "org.apache.commons.codec.binary.Base64",
+      "signature": "isBase64(String)",
+      "method": "isBase64",
+      "returns": "boolean",
+      "mode": "STATIC",
+      "fields": [
+        {
+          "name": "base64",
+          "type": "String"
+        }
+      ],
+      "dependencies": [],
+      "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+      "line": 849,
+      "calls": [
+        "isBase64",
+        "getBytesUtf8"
+      ],
+      "direct": false,
+      "callsChanged": true,
+      "reasons": [
+        {
+          "side": "BASE",
+          "seed": "org.apache.commons.codec.binary.Base64",
+          "affectedType": "org.apache.commons.codec.binary.Base64",
+          "distance": 0,
+          "path": [],
+          "depthLimited": false
+        },
+        {
+          "side": "TARGET",
+          "seed": "org.apache.commons.codec.binary.Base64",
+          "affectedType": "org.apache.commons.codec.binary.Base64",
+          "distance": 0,
+          "path": [],
+          "depthLimited": false
+        }
+      ],
+      "related": [],
+      "missing": [
+        "base64 的有效字符串枚举"
+      ],
+      "spec": {
+        "type": "org.apache.commons.codec.binary.Base64",
+        "method": "isBase64",
+        "mode": "STATIC",
+        "fields": [
+          {
+            "name": "base64",
+            "type": "String",
+            "values": []
+          }
+        ],
+        "returns": "boolean",
+        "count": 6,
+        "concept": "",
+        "requirement": "",
+        "expected": ""
+      }
+    }
+  },
+  "continued": {
+    "caseId": "JG-8767997c95e85f6aaa36a3805a644a4261a14e8001a9c9874c309b97db9a3aa4",
+    "version": 1,
+    "continued": true
+  },
+  "draft-compile": {
+    "originalPlan": "ef0439382488c07c9e4107237a3606c41ee598af70227b8eb6c0f046966cce7a",
+    "initial": [
+      {
+        "sha": "f883d4f3af1fca1612c1d338975d2437a1179d8e",
+        "compiled": true,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": []
+        }
+      },
+      {
+        "sha": "31dd7118552ddc9f2f544bb266eff92f056f7f81",
+        "compiled": true,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": []
+        }
+      }
+    ],
+    "compiled": true,
+    "repaired": false,
+    "compilationId": "1592c501a9e216832cecb15dca076104051964097f2593000f5c522ada9e9c23"
+  },
+  "draft-run": {
+    "runId": "bd306bcc9353054f7821533f3d3b57358e007d1b345f35516e0a9cb4056a66f2",
+    "codeHash": "6774c550da8ff171eebf63d30b14ffdfa248915c67139d6e8b6d5f0879154065",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "base": {
+      "sha": "f883d4f3af1fca1612c1d338975d2437a1179d8e",
+      "sourceCount": 90,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": true
+        }
+      ],
+      "classHash": "3f9463662baf3d03069784802fac7041ac97a8e13ac483f22b5d6098dde4b103",
+      "compileMs": 4521,
+      "durationMs": 9875,
+      "coverage": [
+        {
+          "descriptor": "(B)Z",
+          "covered": 6,
+          "missed": 2,
+          "instructions": 18
+        },
+        {
+          "descriptor": "([B)Z",
+          "covered": 5,
+          "missed": 1,
+          "instructions": 24
+        },
+        {
+          "descriptor": "(Ljava/lang/String;)Z",
+          "covered": 0,
+          "missed": 0,
+          "instructions": 4
+        }
+      ],
+      "coverageHash": "45ced8f55def84da94fd686ac1de86a376d5532ae73305dcd8dc098b0986f358",
+      "rounds": [
+        {
+          "started": 6,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "9c6f7a4861f39cfc4dbd3f4da98793bf2156f58ce516e3648b1ff002753e4410",
+          "xmlHash": "1a1823b5b0a380c15fe5638b327c944ce3cfb37f687c58d9ee17a066c4c00bd7",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testEmbeddedSpace()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testEmptyString()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSingleDigit()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStandardPadding()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStandardSpecialChars()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testUrlSafeChars()",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "started": 6,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "9c6f7a4861f39cfc4dbd3f4da98793bf2156f58ce516e3648b1ff002753e4410",
+          "xmlHash": "f1d4bc3bd937e23fd01d2da781f0fcf5e61b22cd65c9ff2d95cabbddff09c385",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testEmbeddedSpace()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testEmptyString()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSingleDigit()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStandardPadding()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStandardSpecialChars()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testUrlSafeChars()",
+              "status": "PASS"
+            }
+          ]
+        }
+      ],
+      "stable": true
+    },
+    "target": {
+      "sha": "31dd7118552ddc9f2f544bb266eff92f056f7f81",
+      "sourceCount": 90,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": true
+        }
+      ],
+      "classHash": "2dde4de96a493ef828baa1ab1f0bd3290042a70272aedd6a4828ba9a80f5cf01",
+      "compileMs": 4368,
+      "durationMs": 9566,
+      "coverage": [
+        {
+          "descriptor": "(B)Z",
+          "covered": 6,
+          "missed": 2,
+          "instructions": 18
+        },
+        {
+          "descriptor": "([B)Z",
+          "covered": 4,
+          "missed": 0,
+          "instructions": 23
+        },
+        {
+          "descriptor": "(Ljava/lang/String;)Z",
+          "covered": 0,
+          "missed": 0,
+          "instructions": 4
+        }
+      ],
+      "coverageHash": "e01bd0777d5adf8dfcecc5f2ea02cb7dc6f57adfeb921f8cd4ef17fbaa4e4c70",
+      "rounds": [
+        {
+          "started": 6,
+          "failed": 1,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testEmbeddedSpace()]"
+          ],
+          "testSetHash": "9c6f7a4861f39cfc4dbd3f4da98793bf2156f58ce516e3648b1ff002753e4410",
+          "xmlHash": "6b69829e8854c6c55f3883f4372a318c038c23588712d2555027ffdc4d332484",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testEmbeddedSpace()",
+              "status": "FAIL",
+              "error": "expected: <true> but was: <false>"
+            },
+            {
+              "test": "GeneratedRegressionTest#testEmptyString()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSingleDigit()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStandardPadding()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStandardSpecialChars()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testUrlSafeChars()",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "started": 6,
+          "failed": 1,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testEmbeddedSpace()]"
+          ],
+          "testSetHash": "9c6f7a4861f39cfc4dbd3f4da98793bf2156f58ce516e3648b1ff002753e4410",
+          "xmlHash": "118f3c9d0a3edfd2922243aab5bbcb38167ad892c32ef21dcbcb4cbc5648bb13",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testEmbeddedSpace()",
+              "status": "FAIL",
+              "error": "expected: <true> but was: <false>"
+            },
+            {
+              "test": "GeneratedRegressionTest#testEmptyString()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSingleDigit()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStandardPadding()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStandardSpecialChars()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testUrlSafeChars()",
+              "status": "PASS"
+            }
+          ]
+        }
+      ],
+      "stable": true
+    },
+    "outcomes": [
+      {
+        "name": "testEmptyString",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testSingleDigit",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testStandardPadding",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testStandardSpecialChars",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testUrlSafeChars",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testEmbeddedSpace",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "FAIL",
+        "status": "REGRESSION",
+        "detail": "expected: <true> but was: <false>"
+      }
+    ]
+  },
+  "draft": {
+    "planId": "ef0439382488c07c9e4107237a3606c41ee598af70227b8eb6c0f046966cce7a",
+    "version": 3,
+    "model": "deepseek-flash",
+    "promptHash": "ec704154992006ba1482bd779938e1539972e45f476bfb6f1d2e14ff65ada72c",
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": false,
+        "usage": {
+          "prompt_tokens": 331,
+          "completion_tokens": 809,
+          "total_tokens": 1140
+        },
+        "requestHash": "ec704154992006ba1482bd779938e1539972e45f476bfb6f1d2e14ff65ada72c",
+        "httpStatus": 200,
+        "durationMs": 3201,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "4ac4b223f2078c836b43c1d5668ea4a28f25599587d7fe9c632bfb0711bcc562",
+        "issues": [
+          "参数类型或范围错误 value"
+        ]
+      },
+      {
+        "round": 2,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 689,
+          "completion_tokens": 522,
+          "total_tokens": 1211
+        },
+        "requestHash": "f43037546c25077f322ccecde923ba7e817035b58ca9be95e1de4a96cd9aa734",
+        "httpStatus": 200,
+        "durationMs": 1735,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "74b491c905f46d249a07f6f2f5537b43a33bb112939c0f33dd5feddf327d34b1",
+        "format": "junit-verify"
+      }
+    ],
+    "traceId": "5af5739aef34e4961f03f3d91797d78d2587d46c06aac0ef5a544769466984d0",
+    "usage": {
+      "prompt_tokens": 1020,
+      "completion_tokens": 1331,
+      "total_tokens": 2351
+    },
+    "profile": {
+      "source": "JUNIT_BUSINESS",
+      "spec": {
+        "type": "org.apache.commons.codec.binary.Base64",
+        "method": "isBase64",
+        "mode": "STATIC",
+        "fields": [
+          {
+            "name": "value",
+            "type": "String",
+            "values": [
+              "",
+              "abc",
+              "Zg==",
+              "+/",
+              "-_=",
+              "A Z",
+              " ",
+              "Zm 9v",
+              "7",
+              "===",
+              "?",
+              "Z@",
+              "A.B",
+              "Z!"
+            ]
+          }
+        ],
+        "args": [
+          "value"
+        ],
+        "beans": [],
+        "returns": "boolean",
+        "requirement": "给定枚举中标准与 URL 安全字母表、空格、补位符和空串均合法。问号、@、点和叹号不合法",
+        "expected": "value != \"?\" && value != \"Z@\" && value != \"A.B\" && value != \"Z!\"",
+        "concept": "检查字符串是否只含允许的编码字符，选择不同字符种类和长度",
+        "count": 6
+      },
+      "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+      "versions": [
+        {
+          "sha": "f883d4f3af1fca1612c1d338975d2437a1179d8e",
+          "hash": "0b402dd79d0b86122a605fbaef51bda6f13ffba74d64b530bf1a9d13d17cc5d4",
+          "tree": "1f8ba78bae76947e5819a5cfb2aeecaf3a1c6f1d",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        },
+        {
+          "sha": "31dd7118552ddc9f2f544bb266eff92f056f7f81",
+          "hash": "cffa3c5f2f287b46071be5f63df598693518daf3b803983ffd8693ef9af81db4",
+          "tree": "5b82fab26736b4a3ede2968821685f72a57be89d",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        }
+      ],
+      "sourceRoot": "src/main/java/",
+      "binding": {
+        "parameters": [
+          "String"
+        ],
+        "bindings": {
+          "0": "slot0"
+        },
+        "slots": [
+          "slot0"
+        ]
+      }
+    },
+    "plan": {
+      "objective": "检查字符串是否只含允许的编码字符，覆盖空串、单字符、标准与URL安全字符、填充和非典型空白等不同字符种类与长度临界点。",
+      "methods": [
+        {
+          "risk": "空字符串是长度下界，用于检查允许字符集合在零长度输入下的边界处理。",
+          "code": "@Test void testEmptyString() { assertEquals(EXPECTED, Subject.call(\"\")); }",
+          "name": "testEmptyString",
+          "args": [
+            ""
+          ]
+        },
+        {
+          "risk": "单字符短长度输入，用于检查在仅有一个字符时是否仍按允许的编码字符集合判定。",
+          "code": "@Test void testSingleDigit() { assertEquals(EXPECTED, Subject.call(\"7\")); }",
+          "name": "testSingleDigit",
+          "args": [
+            "7"
+          ]
+        },
+        {
+          "risk": "带等号填充的标准编码样例，用于检查字母数字与填充符组合的典型有效形态。",
+          "code": "@Test void testStandardPadding() { assertEquals(EXPECTED, Subject.call(\"Zg==\")); }",
+          "name": "testStandardPadding",
+          "args": [
+            "Zg=="
+          ]
+        },
+        {
+          "risk": "标准编码中常见的加号和斜杠组合，用于检查特殊允许字符的连续出现。",
+          "code": "@Test void testStandardSpecialChars() { assertEquals(EXPECTED, Subject.call(\"+/\")); }",
+          "name": "testStandardSpecialChars",
+          "args": [
+            "+/"
+          ]
+        },
+        {
+          "risk": "URL安全编码使用的连字符、下划线和等号组合，用于检查不同编码字符种类及填充符。",
+          "code": "@Test void testUrlSafeChars() { assertEquals(EXPECTED, Subject.call(\"-_=\")); }",
+          "name": "testUrlSafeChars",
+          "args": [
+            "-_="
+          ]
+        },
+        {
+          "risk": "中间含空格的非典型输入，用于检查空白字符是否被排除在允许集合之外。",
+          "code": "@Test void testEmbeddedSpace() { assertEquals(EXPECTED, Subject.call(\"A Z\")); }",
+          "name": "testEmbeddedSpace",
+          "args": [
+            "A Z"
+          ]
+        }
+      ]
+    },
+    "projectId": "codec",
+    "analysisId": "bf8dd883dd523b9f75bf69eda0d8fedeb06bfc3c826a5e6afbb5ef3410d5f83c",
+    "previewId": "b19b6e274052017f9813355f5cea239aed350c3d4a756b397a0616055201d723",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "branches": {
+      "decisions": [],
+      "pairs": [],
+      "skipped": [],
+      "searched": 14,
+      "prior": 0,
+      "projected": 0,
+      "additions": []
+    },
+    "cases": [
+      {
+        "name": "testEmptyString",
+        "risk": "空字符串是长度下界，用于检查允许字符集合在零长度输入下的边界处理。",
+        "args": [
+          ""
+        ],
+        "source": "MODEL",
+        "expected": true
+      },
+      {
+        "name": "testSingleDigit",
+        "risk": "单字符短长度输入，用于检查在仅有一个字符时是否仍按允许的编码字符集合判定。",
+        "args": [
+          "7"
+        ],
+        "source": "MODEL",
+        "expected": true
+      },
+      {
+        "name": "testStandardPadding",
+        "risk": "带等号填充的标准编码样例，用于检查字母数字与填充符组合的典型有效形态。",
+        "args": [
+          "Zg=="
+        ],
+        "source": "MODEL",
+        "expected": true
+      },
+      {
+        "name": "testStandardSpecialChars",
+        "risk": "标准编码中常见的加号和斜杠组合，用于检查特殊允许字符的连续出现。",
+        "args": [
+          "+/"
+        ],
+        "source": "MODEL",
+        "expected": true
+      },
+      {
+        "name": "testUrlSafeChars",
+        "risk": "URL安全编码使用的连字符、下划线和等号组合，用于检查不同编码字符种类及填充符。",
+        "args": [
+          "-_="
+        ],
+        "source": "MODEL",
+        "expected": true
+      },
+      {
+        "name": "testEmbeddedSpace",
+        "risk": "中间含空格的非典型输入，用于检查空白字符是否被排除在允许集合之外。",
+        "args": [
+          "A Z"
+        ],
+        "source": "MODEL",
+        "expected": true
+      }
+    ],
+    "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void testEmptyString() throws Exception {\n        assertEquals(true, org.apache.commons.codec.binary.Base64.isBase64(\"\"));\n    }\n\n    @Test\n    void testSingleDigit() throws Exception {\n        assertEquals(true, org.apache.commons.codec.binary.Base64.isBase64(\"7\"));\n    }\n\n    @Test\n    void testStandardPadding() throws Exception {\n        assertEquals(true, org.apache.commons.codec.binary.Base64.isBase64(\"Zg==\"));\n    }\n\n    @Test\n    void testStandardSpecialChars() throws Exception {\n        assertEquals(true, org.apache.commons.codec.binary.Base64.isBase64(\"+/\"));\n    }\n\n    @Test\n    void testUrlSafeChars() throws Exception {\n        assertEquals(true, org.apache.commons.codec.binary.Base64.isBase64(\"-_=\"));\n    }\n\n    @Test\n    void testEmbeddedSpace() throws Exception {\n        assertEquals(true, org.apache.commons.codec.binary.Base64.isBase64(\"A Z\"));\n    }\n}\n",
+    "codeHash": "6774c550da8ff171eebf63d30b14ffdfa248915c67139d6e8b6d5f0879154065"
+  },
+  "enrollment": {
+    "caseId": "JG-8767997c95e85f6aaa36a3805a644a4261a14e8001a9c9874c309b97db9a3aa4",
+    "version": 1,
+    "duplicate": false,
+    "statuses": [
+      "PASS",
+      "PASS",
+      "PASS",
+      "PASS",
+      "PASS",
+      "REGRESSION"
+    ]
+  },
+  "next": {
+    "planId": "4fbbbcb583953b9b348fc511848445f9ae51611205c35b2795b6a6277e4fa977",
+    "version": 3,
+    "projectId": "codec",
+    "model": "deepseek-flash",
+    "plan": {
+      "objective": "检查字符串是否只含允许的编码字符，覆盖空串、单字符、标准与URL安全字符、填充和非典型空白等不同字符种类与长度临界点。",
+      "methods": [
+        {
+          "risk": "空字符串是长度下界，用于检查允许字符集合在零长度输入下的边界处理。",
+          "code": "@Test void testEmptyString() { assertEquals(EXPECTED, Subject.call(\"\")); }",
+          "name": "testEmptyString",
+          "args": [
+            ""
+          ]
+        },
+        {
+          "risk": "单字符短长度输入，用于检查在仅有一个字符时是否仍按允许的编码字符集合判定。",
+          "code": "@Test void testSingleDigit() { assertEquals(EXPECTED, Subject.call(\"7\")); }",
+          "name": "testSingleDigit",
+          "args": [
+            "7"
+          ]
+        },
+        {
+          "risk": "带等号填充的标准编码样例，用于检查字母数字与填充符组合的典型有效形态。",
+          "code": "@Test void testStandardPadding() { assertEquals(EXPECTED, Subject.call(\"Zg==\")); }",
+          "name": "testStandardPadding",
+          "args": [
+            "Zg=="
+          ]
+        },
+        {
+          "risk": "标准编码中常见的加号和斜杠组合，用于检查特殊允许字符的连续出现。",
+          "code": "@Test void testStandardSpecialChars() { assertEquals(EXPECTED, Subject.call(\"+/\")); }",
+          "name": "testStandardSpecialChars",
+          "args": [
+            "+/"
+          ]
+        },
+        {
+          "risk": "URL安全编码使用的连字符、下划线和等号组合，用于检查不同编码字符种类及填充符。",
+          "code": "@Test void testUrlSafeChars() { assertEquals(EXPECTED, Subject.call(\"-_=\")); }",
+          "name": "testUrlSafeChars",
+          "args": [
+            "-_="
+          ]
+        },
+        {
+          "risk": "中间含空格的非典型输入，用于检查空白字符是否被排除在允许集合之外。",
+          "code": "@Test void testEmbeddedSpace() { assertEquals(EXPECTED, Subject.call(\"A Z\")); }",
+          "name": "testEmbeddedSpace",
+          "args": [
+            "A Z"
+          ]
+        }
+      ]
+    },
+    "profile": {
+      "source": "JUNIT_BUSINESS",
+      "spec": {
+        "type": "org.apache.commons.codec.binary.Base64",
+        "method": "isBase64",
+        "mode": "STATIC",
+        "fields": [
+          {
+            "name": "value",
+            "type": "String",
+            "values": [
+              "",
+              "abc",
+              "Zg==",
+              "+/",
+              "-_=",
+              "A Z",
+              " ",
+              "Zm 9v",
+              "7",
+              "===",
+              "?",
+              "Z@",
+              "A.B",
+              "Z!"
+            ]
+          }
+        ],
+        "args": [
+          "value"
+        ],
+        "beans": [],
+        "returns": "boolean",
+        "requirement": "给定枚举中标准与 URL 安全字母表、空格、补位符和空串均合法。问号、@、点和叹号不合法",
+        "expected": "value != \"?\" && value != \"Z@\" && value != \"A.B\" && value != \"Z!\"",
+        "concept": "检查字符串是否只含允许的编码字符，选择不同字符种类和长度",
+        "count": 6
+      },
+      "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+      "versions": [
+        {
+          "sha": "31dd7118552ddc9f2f544bb266eff92f056f7f81",
+          "hash": "cffa3c5f2f287b46071be5f63df598693518daf3b803983ffd8693ef9af81db4",
+          "tree": "5b82fab26736b4a3ede2968821685f72a57be89d",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        },
+        {
+          "sha": "a352fa135245b1b6ecd0c075a73dfea61b3b4b0a",
+          "hash": "0b402dd79d0b86122a605fbaef51bda6f13ffba74d64b530bf1a9d13d17cc5d4",
+          "tree": "1f8ba78bae76947e5819a5cfb2aeecaf3a1c6f1d",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        }
+      ],
+      "sourceRoot": "src/main/java/",
+      "binding": {
+        "parameters": [
+          "String"
+        ],
+        "bindings": {
+          "0": "slot0"
+        },
+        "slots": [
+          "slot0"
+        ]
+      }
+    },
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "previewId": "91ba5497fc609cd0cc0fcf0c9fc7cc27c5c88ddd188450db9882079608b22eb8",
+    "reuse": {
+      "planId": "ef0439382488c07c9e4107237a3606c41ee598af70227b8eb6c0f046966cce7a",
+      "runId": "bd306bcc9353054f7821533f3d3b57358e007d1b345f35516e0a9cb4056a66f2"
+    },
+    "branches": {
+      "decisions": [],
+      "pairs": [],
+      "skipped": [],
+      "searched": 14,
+      "prior": 0,
+      "projected": 0,
+      "additions": []
+    },
+    "cases": [
+      {
+        "name": "testEmptyString",
+        "risk": "空字符串是长度下界，用于检查允许字符集合在零长度输入下的边界处理。",
+        "args": [
+          ""
+        ],
+        "source": "MODEL",
+        "expected": true
+      },
+      {
+        "name": "testSingleDigit",
+        "risk": "单字符短长度输入，用于检查在仅有一个字符时是否仍按允许的编码字符集合判定。",
+        "args": [
+          "7"
+        ],
+        "source": "MODEL",
+        "expected": true
+      },
+      {
+        "name": "testStandardPadding",
+        "risk": "带等号填充的标准编码样例，用于检查字母数字与填充符组合的典型有效形态。",
+        "args": [
+          "Zg=="
+        ],
+        "source": "MODEL",
+        "expected": true
+      },
+      {
+        "name": "testStandardSpecialChars",
+        "risk": "标准编码中常见的加号和斜杠组合，用于检查特殊允许字符的连续出现。",
+        "args": [
+          "+/"
+        ],
+        "source": "MODEL",
+        "expected": true
+      },
+      {
+        "name": "testUrlSafeChars",
+        "risk": "URL安全编码使用的连字符、下划线和等号组合，用于检查不同编码字符种类及填充符。",
+        "args": [
+          "-_="
+        ],
+        "source": "MODEL",
+        "expected": true
+      },
+      {
+        "name": "testEmbeddedSpace",
+        "risk": "中间含空格的非典型输入，用于检查空白字符是否被排除在允许集合之外。",
+        "args": [
+          "A Z"
+        ],
+        "source": "MODEL",
+        "expected": true
+      }
+    ],
+    "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void testEmptyString() throws Exception {\n        assertEquals(true, org.apache.commons.codec.binary.Base64.isBase64(\"\"));\n    }\n\n    @Test\n    void testSingleDigit() throws Exception {\n        assertEquals(true, org.apache.commons.codec.binary.Base64.isBase64(\"7\"));\n    }\n\n    @Test\n    void testStandardPadding() throws Exception {\n        assertEquals(true, org.apache.commons.codec.binary.Base64.isBase64(\"Zg==\"));\n    }\n\n    @Test\n    void testStandardSpecialChars() throws Exception {\n        assertEquals(true, org.apache.commons.codec.binary.Base64.isBase64(\"+/\"));\n    }\n\n    @Test\n    void testUrlSafeChars() throws Exception {\n        assertEquals(true, org.apache.commons.codec.binary.Base64.isBase64(\"-_=\"));\n    }\n\n    @Test\n    void testEmbeddedSpace() throws Exception {\n        assertEquals(true, org.apache.commons.codec.binary.Base64.isBase64(\"A Z\"));\n    }\n}\n",
+    "codeHash": "6774c550da8ff171eebf63d30b14ffdfa248915c67139d6e8b6d5f0879154065"
+  },
+  "preview": {
+    "profile": {
+      "source": "JUNIT_BUSINESS",
+      "spec": {
+        "type": "org.apache.commons.codec.binary.Base64",
+        "method": "isBase64",
+        "mode": "STATIC",
+        "fields": [
+          {
+            "name": "value",
+            "type": "String",
+            "values": [
+              "",
+              "abc",
+              "Zg==",
+              "+/",
+              "-_=",
+              "A Z",
+              " ",
+              "Zm 9v",
+              "7",
+              "===",
+              "?",
+              "Z@",
+              "A.B",
+              "Z!"
+            ]
+          }
+        ],
+        "args": [
+          "value"
+        ],
+        "beans": [],
+        "returns": "boolean",
+        "requirement": "给定枚举中标准与 URL 安全字母表、空格、补位符和空串均合法。问号、@、点和叹号不合法",
+        "expected": "value != \"?\" && value != \"Z@\" && value != \"A.B\" && value != \"Z!\"",
+        "concept": "检查字符串是否只含允许的编码字符，选择不同字符种类和长度",
+        "count": 6
+      },
+      "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+      "versions": [
+        {
+          "sha": "f883d4f3af1fca1612c1d338975d2437a1179d8e",
+          "hash": "0b402dd79d0b86122a605fbaef51bda6f13ffba74d64b530bf1a9d13d17cc5d4",
+          "tree": "1f8ba78bae76947e5819a5cfb2aeecaf3a1c6f1d",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        },
+        {
+          "sha": "31dd7118552ddc9f2f544bb266eff92f056f7f81",
+          "hash": "cffa3c5f2f287b46071be5f63df598693518daf3b803983ffd8693ef9af81db4",
+          "tree": "5b82fab26736b4a3ede2968821685f72a57be89d",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        }
+      ],
+      "sourceRoot": "src/main/java/",
+      "binding": {
+        "parameters": [
+          "String"
+        ],
+        "bindings": {
+          "0": "slot0"
+        },
+        "slots": [
+          "slot0"
+        ]
+      }
+    },
+    "modelPayload": {
+      "concept": "检查字符串是否只含允许的编码字符，选择不同字符种类和长度",
+      "parameters": [
+        {
+          "name": "value",
+          "type": "String",
+          "values": [
+            "",
+            "abc",
+            "Zg==",
+            "+/",
+            "-_=",
+            "A Z",
+            " ",
+            "Zm 9v",
+            "7",
+            "===",
+            "?",
+            "Z@",
+            "A.B",
+            "Z!"
+          ]
+        }
+      ],
+      "returns": "boolean",
+      "count": 6
+    },
+    "branches": {
+      "decisions": [],
+      "pairs": [],
+      "skipped": [],
+      "searched": 14,
+      "prior": 0,
+      "projected": 0,
+      "additions": []
+    },
+    "previewId": "b19b6e274052017f9813355f5cea239aed350c3d4a756b397a0616055201d723",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3"
+  },
+  "protocol": {
+    "time": "2026-12-17T08:55:48.014Z",
+    "freezeId": "640528a676c8220439169f73a9dd1f2f1258fe8964d9ffd3d0f5fc783f55bee2",
+    "sample": {
+      "url": "https://github.com/apache/commons-codec",
+      "commit": "739b31cfa5e2f28e243c8ffabef7868fd46cfed4",
+      "module": "",
+      "api": "https://commons.apache.org/proper/commons-codec/apidocs/org/apache/commons/codec/binary/Base64.html",
+      "before": "!isBase64(element) && !Character.isWhitespace(element)",
+      "after": "!isBase64(element)",
+      "spec": {
+        "type": "org.apache.commons.codec.binary.Base64",
+        "method": "isBase64",
+        "mode": "STATIC",
+        "fields": [
+          {
+            "name": "value",
+            "type": "String",
+            "values": [
+              "",
+              "abc",
+              "Zg==",
+              "+/",
+              "-_=",
+              "A Z",
+              " ",
+              "Zm 9v",
+              "7",
+              "===",
+              "?",
+              "Z@",
+              "A.B",
+              "Z!"
+            ]
+          }
+        ],
+        "returns": "boolean",
+        "concept": "检查字符串是否只含允许的编码字符，选择不同字符种类和长度",
+        "requirement": "给定枚举中标准与 URL 安全字母表、空格、补位符和空串均合法。问号、@、点和叹号不合法",
+        "expected": "value != \"?\" && value != \"Z@\" && value != \"A.B\" && value != \"Z!\"",
+        "count": 6
+      }
+    },
+    "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+    "tree": "925f43dd51f9108ad18c2b334b6805692b4c7f65",
+    "mutated": "9cfd1e701d926d4e39b746868dfdf64ec6f21a62",
+    "fixed": "a352fa135245b1b6ecd0c075a73dfea61b3b4b0a",
+    "input": {
+      "projectId": "codec",
+      "base": "f883d4f3af1fca1612c1d338975d2437a1179d8e",
+      "target": "31dd7118552ddc9f2f544bb266eff92f056f7f81",
+      "spec": {
+        "type": "org.apache.commons.codec.binary.Base64",
+        "method": "isBase64",
+        "mode": "STATIC",
+        "fields": [
+          {
+            "name": "value",
+            "type": "String",
+            "values": [
+              "",
+              "abc",
+              "Zg==",
+              "+/",
+              "-_=",
+              "A Z",
+              " ",
+              "Zm 9v",
+              "7",
+              "===",
+              "?",
+              "Z@",
+              "A.B",
+              "Z!"
+            ]
+          }
+        ],
+        "returns": "boolean",
+        "concept": "检查字符串是否只含允许的编码字符，选择不同字符种类和长度",
+        "requirement": "给定枚举中标准与 URL 安全字母表、空格、补位符和空串均合法。问号、@、点和叹号不合法",
+        "expected": "value != \"?\" && value != \"Z@\" && value != \"A.B\" && value != \"Z!\"",
+        "count": 6
+      }
+    }
+  },
+  "recommended": {
+    "analysis": {
+      "analysisId": "ca420800efbd1286285427fbc330b019f864bc093c86c532192a516c661f9a25",
+      "projectId": "codec",
+      "baseSha": "31dd7118552ddc9f2f544bb266eff92f056f7f81",
+      "targetSha": "a352fa135245b1b6ecd0c075a73dfea61b3b4b0a",
+      "changes": [
+        {
+          "type": "org.apache.commons.codec.binary.Base64",
+          "kind": "MODIFIED",
+          "before": {
+            "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+            "startLine": 224,
+            "endLine": 1405
+          },
+          "after": {
+            "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+            "startLine": 224,
+            "endLine": 1405
+          },
+          "methods": [
+            {
+              "signature": "isBase64(byte[])",
+              "kind": "MODIFIED",
+              "before": {
+                "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+                "startLine": 823,
+                "endLine": 830
+              },
+              "after": {
+                "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+                "startLine": 823,
+                "endLine": 830
+              }
+            }
+          ]
+        }
+      ],
+      "serviceChanges": [],
+      "files": [
+        {
+          "kind": "MODIFY",
+          "oldPath": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+          "newPath": "src/main/java/org/apache/commons/codec/binary/Base64.java"
+        }
+      ],
+      "unboundTypes": [
+        "org.apache.commons.codec.StringEncoderComparator",
+        "org.apache.commons.codec.binary.Base64.Builder",
+        "org.apache.commons.codec.binary.Base64InputStream",
+        "org.apache.commons.codec.binary.Base64InputStream.Builder",
+        "org.apache.commons.codec.binary.Base64OutputStream",
+        "org.apache.commons.codec.binary.Base64OutputStream.Builder",
+        "org.apache.commons.codec.language.Caverphone2",
+        "org.apache.commons.codec.language.Nysiis",
+        "org.apache.commons.codec.language.RefinedSoundex",
+        "org.apache.commons.codec.language.Soundex",
+        "org.apache.commons.codec.language.SoundexUtils",
+        "org.apache.commons.codec.net.BCodec"
+      ],
+      "diagnostics": {
+        "base": [
+          "Unresolved resource path src/main/java/org/apache/commons/codec/Resources.java:39",
+          "Unresolved call src/main/java/org/apache/commons/codec/digest/Crc16.java:87 table (UnsolvedSymbolException)",
+          "Unresolved call src/main/java/org/apache/commons/codec/language/bm/Rule.java:371 addAll (MethodAmbiguityException)"
+        ],
+        "target": [
+          "Unresolved resource path src/main/java/org/apache/commons/codec/Resources.java:39",
+          "Unresolved call src/main/java/org/apache/commons/codec/digest/Crc16.java:87 table (UnsolvedSymbolException)",
+          "Unresolved call src/main/java/org/apache/commons/codec/language/bm/Rule.java:371 addAll (MethodAmbiguityException)"
+        ],
+        "outsideJavaScope": []
+      },
+      "junitRecommendations": [
+        {
+          "caseId": "JG-8767997c95e85f6aaa36a3805a644a4261a14e8001a9c9874c309b97db9a3aa4",
+          "title": "JUnit · org.apache.commons.codec.binary.Base64.isBase64 · 6 条 · 给定枚举中标准与 URL 安全字母表、空格、补位符和空串均合法。问号、@、点和叹号不合法",
+          "reasons": [
+            {
+              "side": "BASE",
+              "seed": "org.apache.commons.codec.binary.Base64",
+              "affectedType": "org.apache.commons.codec.binary.Base64",
+              "distance": 0,
+              "path": [],
+              "depthLimited": false
+            },
+            {
+              "side": "TARGET",
+              "seed": "org.apache.commons.codec.binary.Base64",
+              "affectedType": "org.apache.commons.codec.binary.Base64",
+              "distance": 0,
+              "path": [],
+              "depthLimited": false
+            }
+          ],
+          "methodPaths": [
+            {
+              "side": "BASE",
+              "changed": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isBase64(byte[])"
+              },
+              "caller": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isArrayByteBase64(byte[])"
+              },
+              "calls": [
+                {
+                  "from": {
+                    "type": "org.apache.commons.codec.binary.Base64",
+                    "signature": "isArrayByteBase64(byte[])"
+                  },
+                  "to": {
+                    "type": "org.apache.commons.codec.binary.Base64",
+                    "signature": "isBase64(byte[])"
+                  },
+                  "kind": "CALL",
+                  "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+                  "line": 787
+                }
+              ]
+            },
+            {
+              "side": "BASE",
+              "changed": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isBase64(byte[])"
+              },
+              "caller": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isBase64(String)"
+              },
+              "calls": [
+                {
+                  "from": {
+                    "type": "org.apache.commons.codec.binary.Base64",
+                    "signature": "isBase64(String)"
+                  },
+                  "to": {
+                    "type": "org.apache.commons.codec.binary.Base64",
+                    "signature": "isBase64(byte[])"
+                  },
+                  "kind": "CALL",
+                  "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+                  "line": 850
+                }
+              ]
+            },
+            {
+              "side": "TARGET",
+              "changed": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isBase64(byte[])"
+              },
+              "caller": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isArrayByteBase64(byte[])"
+              },
+              "calls": [
+                {
+                  "from": {
+                    "type": "org.apache.commons.codec.binary.Base64",
+                    "signature": "isArrayByteBase64(byte[])"
+                  },
+                  "to": {
+                    "type": "org.apache.commons.codec.binary.Base64",
+                    "signature": "isBase64(byte[])"
+                  },
+                  "kind": "CALL",
+                  "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+                  "line": 787
+                }
+              ]
+            },
+            {
+              "side": "TARGET",
+              "changed": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isBase64(byte[])"
+              },
+              "caller": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isBase64(String)"
+              },
+              "calls": [
+                {
+                  "from": {
+                    "type": "org.apache.commons.codec.binary.Base64",
+                    "signature": "isBase64(String)"
+                  },
+                  "to": {
+                    "type": "org.apache.commons.codec.binary.Base64",
+                    "signature": "isBase64(byte[])"
+                  },
+                  "kind": "CALL",
+                  "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+                  "line": 850
+                }
+              ]
+            }
+          ],
+          "available": true,
+          "planId": "ef0439382488c07c9e4107237a3606c41ee598af70227b8eb6c0f046966cce7a",
+          "runId": "bd306bcc9353054f7821533f3d3b57358e007d1b345f35516e0a9cb4056a66f2",
+          "coverage": [
+            {
+              "descriptor": "(B)Z",
+              "covered": 6,
+              "missed": 2,
+              "instructions": 18
+            },
+            {
+              "descriptor": "([B)Z",
+              "covered": 4,
+              "missed": 0,
+              "instructions": 23
+            },
+            {
+              "descriptor": "(Ljava/lang/String;)Z",
+              "covered": 0,
+              "missed": 0,
+              "instructions": 4
+            }
+          ],
+          "method": "isBase64",
+          "type": "org.apache.commons.codec.binary.Base64",
+          "count": 6,
+          "confirmedRegression": true
+        }
+      ]
+    },
+    "draft": {
+      "planId": "b4bfc115040aa21a0b5c8167d0866c553f896c8d816c7b10afb09e58edf95de3",
+      "status": "DRAFT",
+      "analysisId": "ca420800efbd1286285427fbc330b019f864bc093c86c532192a516c661f9a25",
+      "items": [
+        {
+          "caseId": "JG-8767997c95e85f6aaa36a3805a644a4261a14e8001a9c9874c309b97db9a3aa4",
+          "title": "JUnit · org.apache.commons.codec.binary.Base64.isBase64 · 6 条 · 给定枚举中标准与 URL 安全字母表、空格、补位符和空串均合法。问号、@、点和叹号不合法",
+          "revision": 1,
+          "types": [
+            "org.apache.commons.codec.binary.Base64"
+          ],
+          "recommended": true,
+          "selected": true,
+          "reasons": [
+            {
+              "side": "BASE",
+              "seed": "org.apache.commons.codec.binary.Base64",
+              "affectedType": "org.apache.commons.codec.binary.Base64",
+              "distance": 0,
+              "path": [],
+              "depthLimited": false
+            },
+            {
+              "side": "TARGET",
+              "seed": "org.apache.commons.codec.binary.Base64",
+              "affectedType": "org.apache.commons.codec.binary.Base64",
+              "distance": 0,
+              "path": [],
+              "depthLimited": false
+            }
+          ],
+          "methodPaths": [
+            {
+              "side": "BASE",
+              "changed": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isBase64(byte[])"
+              },
+              "caller": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isArrayByteBase64(byte[])"
+              },
+              "calls": [
+                {
+                  "from": {
+                    "type": "org.apache.commons.codec.binary.Base64",
+                    "signature": "isArrayByteBase64(byte[])"
+                  },
+                  "to": {
+                    "type": "org.apache.commons.codec.binary.Base64",
+                    "signature": "isBase64(byte[])"
+                  },
+                  "kind": "CALL",
+                  "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+                  "line": 787
+                }
+              ]
+            },
+            {
+              "side": "BASE",
+              "changed": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isBase64(byte[])"
+              },
+              "caller": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isBase64(String)"
+              },
+              "calls": [
+                {
+                  "from": {
+                    "type": "org.apache.commons.codec.binary.Base64",
+                    "signature": "isBase64(String)"
+                  },
+                  "to": {
+                    "type": "org.apache.commons.codec.binary.Base64",
+                    "signature": "isBase64(byte[])"
+                  },
+                  "kind": "CALL",
+                  "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+                  "line": 850
+                }
+              ]
+            },
+            {
+              "side": "TARGET",
+              "changed": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isBase64(byte[])"
+              },
+              "caller": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isArrayByteBase64(byte[])"
+              },
+              "calls": [
+                {
+                  "from": {
+                    "type": "org.apache.commons.codec.binary.Base64",
+                    "signature": "isArrayByteBase64(byte[])"
+                  },
+                  "to": {
+                    "type": "org.apache.commons.codec.binary.Base64",
+                    "signature": "isBase64(byte[])"
+                  },
+                  "kind": "CALL",
+                  "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+                  "line": 787
+                }
+              ]
+            },
+            {
+              "side": "TARGET",
+              "changed": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isBase64(byte[])"
+              },
+              "caller": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isBase64(String)"
+              },
+              "calls": [
+                {
+                  "from": {
+                    "type": "org.apache.commons.codec.binary.Base64",
+                    "signature": "isBase64(String)"
+                  },
+                  "to": {
+                    "type": "org.apache.commons.codec.binary.Base64",
+                    "signature": "isBase64(byte[])"
+                  },
+                  "kind": "CALL",
+                  "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+                  "line": 850
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "rec": {
+      "caseId": "JG-8767997c95e85f6aaa36a3805a644a4261a14e8001a9c9874c309b97db9a3aa4",
+      "title": "JUnit · org.apache.commons.codec.binary.Base64.isBase64 · 6 条 · 给定枚举中标准与 URL 安全字母表、空格、补位符和空串均合法。问号、@、点和叹号不合法",
+      "reasons": [
+        {
+          "side": "BASE",
+          "seed": "org.apache.commons.codec.binary.Base64",
+          "affectedType": "org.apache.commons.codec.binary.Base64",
+          "distance": 0,
+          "path": [],
+          "depthLimited": false
+        },
+        {
+          "side": "TARGET",
+          "seed": "org.apache.commons.codec.binary.Base64",
+          "affectedType": "org.apache.commons.codec.binary.Base64",
+          "distance": 0,
+          "path": [],
+          "depthLimited": false
+        }
+      ],
+      "methodPaths": [
+        {
+          "side": "BASE",
+          "changed": {
+            "type": "org.apache.commons.codec.binary.Base64",
+            "signature": "isBase64(byte[])"
+          },
+          "caller": {
+            "type": "org.apache.commons.codec.binary.Base64",
+            "signature": "isArrayByteBase64(byte[])"
+          },
+          "calls": [
+            {
+              "from": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isArrayByteBase64(byte[])"
+              },
+              "to": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isBase64(byte[])"
+              },
+              "kind": "CALL",
+              "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+              "line": 787
+            }
+          ]
+        },
+        {
+          "side": "BASE",
+          "changed": {
+            "type": "org.apache.commons.codec.binary.Base64",
+            "signature": "isBase64(byte[])"
+          },
+          "caller": {
+            "type": "org.apache.commons.codec.binary.Base64",
+            "signature": "isBase64(String)"
+          },
+          "calls": [
+            {
+              "from": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isBase64(String)"
+              },
+              "to": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isBase64(byte[])"
+              },
+              "kind": "CALL",
+              "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+              "line": 850
+            }
+          ]
+        },
+        {
+          "side": "TARGET",
+          "changed": {
+            "type": "org.apache.commons.codec.binary.Base64",
+            "signature": "isBase64(byte[])"
+          },
+          "caller": {
+            "type": "org.apache.commons.codec.binary.Base64",
+            "signature": "isArrayByteBase64(byte[])"
+          },
+          "calls": [
+            {
+              "from": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isArrayByteBase64(byte[])"
+              },
+              "to": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isBase64(byte[])"
+              },
+              "kind": "CALL",
+              "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+              "line": 787
+            }
+          ]
+        },
+        {
+          "side": "TARGET",
+          "changed": {
+            "type": "org.apache.commons.codec.binary.Base64",
+            "signature": "isBase64(byte[])"
+          },
+          "caller": {
+            "type": "org.apache.commons.codec.binary.Base64",
+            "signature": "isBase64(String)"
+          },
+          "calls": [
+            {
+              "from": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isBase64(String)"
+              },
+              "to": {
+                "type": "org.apache.commons.codec.binary.Base64",
+                "signature": "isBase64(byte[])"
+              },
+              "kind": "CALL",
+              "path": "src/main/java/org/apache/commons/codec/binary/Base64.java",
+              "line": 850
+            }
+          ]
+        }
+      ],
+      "available": true,
+      "planId": "ef0439382488c07c9e4107237a3606c41ee598af70227b8eb6c0f046966cce7a",
+      "runId": "bd306bcc9353054f7821533f3d3b57358e007d1b345f35516e0a9cb4056a66f2",
+      "coverage": [
+        {
+          "descriptor": "(B)Z",
+          "covered": 6,
+          "missed": 2,
+          "instructions": 18
+        },
+        {
+          "descriptor": "([B)Z",
+          "covered": 4,
+          "missed": 0,
+          "instructions": 23
+        },
+        {
+          "descriptor": "(Ljava/lang/String;)Z",
+          "covered": 0,
+          "missed": 0,
+          "instructions": 4
+        }
+      ],
+      "method": "isBase64",
+      "type": "org.apache.commons.codec.binary.Base64",
+      "count": 6,
+      "confirmedRegression": true
+    }
+  },
+  "replay": {
+    "runId": "6d59a333bc3ee2940dc6eac0e3ecdeb562d774a9daa97104ff81c4d43045a939",
+    "codeHash": "6774c550da8ff171eebf63d30b14ffdfa248915c67139d6e8b6d5f0879154065",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "base": {
+      "sha": "31dd7118552ddc9f2f544bb266eff92f056f7f81",
+      "sourceCount": 90,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": true
+        }
+      ],
+      "classHash": "2dde4de96a493ef828baa1ab1f0bd3290042a70272aedd6a4828ba9a80f5cf01",
+      "compileMs": 1735,
+      "durationMs": 3827,
+      "coverage": [
+        {
+          "descriptor": "(B)Z",
+          "covered": 6,
+          "missed": 2,
+          "instructions": 18
+        },
+        {
+          "descriptor": "([B)Z",
+          "covered": 4,
+          "missed": 0,
+          "instructions": 23
+        },
+        {
+          "descriptor": "(Ljava/lang/String;)Z",
+          "covered": 0,
+          "missed": 0,
+          "instructions": 4
+        }
+      ],
+      "coverageHash": "c8f850aee74b3f940df741c10db6baf95ffd5e414b7ce4b0fe1bd86efa11208e",
+      "rounds": [
+        {
+          "started": 6,
+          "failed": 1,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testEmbeddedSpace()]"
+          ],
+          "testSetHash": "9c6f7a4861f39cfc4dbd3f4da98793bf2156f58ce516e3648b1ff002753e4410",
+          "xmlHash": "26da1bc83b9bdad1e339743222a66bced7ca91a40b5621d71274ed6c3fa3981f",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testEmbeddedSpace()",
+              "status": "FAIL",
+              "error": "expected: <true> but was: <false>"
+            },
+            {
+              "test": "GeneratedRegressionTest#testEmptyString()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSingleDigit()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStandardPadding()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStandardSpecialChars()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testUrlSafeChars()",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "started": 6,
+          "failed": 1,
+          "failedIds": [
+            "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testEmbeddedSpace()]"
+          ],
+          "testSetHash": "9c6f7a4861f39cfc4dbd3f4da98793bf2156f58ce516e3648b1ff002753e4410",
+          "xmlHash": "8455340955ff44d3137c249f5cf6baf4479b6c967ede0fbf650406efef3f389b",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testEmbeddedSpace()",
+              "status": "FAIL",
+              "error": "expected: <true> but was: <false>"
+            },
+            {
+              "test": "GeneratedRegressionTest#testEmptyString()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSingleDigit()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStandardPadding()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStandardSpecialChars()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testUrlSafeChars()",
+              "status": "PASS"
+            }
+          ]
+        }
+      ],
+      "stable": true
+    },
+    "target": {
+      "sha": "a352fa135245b1b6ecd0c075a73dfea61b3b4b0a",
+      "sourceCount": 90,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": true
+        }
+      ],
+      "classHash": "3f9463662baf3d03069784802fac7041ac97a8e13ac483f22b5d6098dde4b103",
+      "compileMs": 1698,
+      "durationMs": 3752,
+      "coverage": [
+        {
+          "descriptor": "(B)Z",
+          "covered": 6,
+          "missed": 2,
+          "instructions": 18
+        },
+        {
+          "descriptor": "([B)Z",
+          "covered": 5,
+          "missed": 1,
+          "instructions": 24
+        },
+        {
+          "descriptor": "(Ljava/lang/String;)Z",
+          "covered": 0,
+          "missed": 0,
+          "instructions": 4
+        }
+      ],
+      "coverageHash": "428ee30832c4b569df063401957e044988bba8ada6b175642610054c0251721c",
+      "rounds": [
+        {
+          "started": 6,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "9c6f7a4861f39cfc4dbd3f4da98793bf2156f58ce516e3648b1ff002753e4410",
+          "xmlHash": "f7e9cae457adf305805f737f2b3743491c33bab8672fc2a45c1dcd8b61fb13bb",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testEmbeddedSpace()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testEmptyString()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSingleDigit()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStandardPadding()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStandardSpecialChars()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testUrlSafeChars()",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "started": 6,
+          "failed": 0,
+          "failedIds": [],
+          "testSetHash": "9c6f7a4861f39cfc4dbd3f4da98793bf2156f58ce516e3648b1ff002753e4410",
+          "xmlHash": "70951c9f217b2f64facfd2372b79c97121d5052aeb58f894c8e031a94ff71580",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testEmbeddedSpace()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testEmptyString()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSingleDigit()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStandardPadding()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testStandardSpecialChars()",
+              "status": "PASS"
+            },
+            {
+              "test": "GeneratedRegressionTest#testUrlSafeChars()",
+              "status": "PASS"
+            }
+          ]
+        }
+      ],
+      "stable": true
+    },
+    "outcomes": [
+      {
+        "name": "testEmptyString",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testSingleDigit",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testStandardPadding",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testStandardSpecialChars",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testUrlSafeChars",
+        "source": "MODEL",
+        "before": "PASS",
+        "after": "PASS",
+        "status": "PASS"
+      },
+      {
+        "name": "testEmbeddedSpace",
+        "source": "MODEL",
+        "before": "FAIL",
+        "after": "PASS",
+        "status": "RECOVERED",
+        "detail": "expected: <true> but was: <false>"
+      }
+    ]
+  },
+  "trace": {
+    "version": 1,
+    "requestId": "e684010a-a5bf-4883-a596-196b021ea7e5",
+    "time": "2026-12-17T08:57:51.315Z",
+    "durationMs": 4938,
+    "provider": "DEEPSEEK",
+    "model": "deepseek-flash",
+    "promptHash": "ec704154992006ba1482bd779938e1539972e45f476bfb6f1d2e14ff65ada72c",
+    "profileHash": "860e95a1e80353d44956bc62c2f6eaa44888e3e0dbca8656d9ae312cbf9ead56",
+    "outcome": "ACCEPTED",
+    "usage": {
+      "prompt_tokens": 1020,
+      "completion_tokens": 1331,
+      "total_tokens": 2351
+    },
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": false,
+        "usage": {
+          "prompt_tokens": 331,
+          "completion_tokens": 809,
+          "total_tokens": 1140
+        },
+        "requestHash": "ec704154992006ba1482bd779938e1539972e45f476bfb6f1d2e14ff65ada72c",
+        "httpStatus": 200,
+        "durationMs": 3201,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "4ac4b223f2078c836b43c1d5668ea4a28f25599587d7fe9c632bfb0711bcc562",
+        "issues": [
+          "参数类型或范围错误 value"
+        ]
+      },
+      {
+        "round": 2,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 689,
+          "completion_tokens": 522,
+          "total_tokens": 1211
+        },
+        "requestHash": "f43037546c25077f322ccecde923ba7e817035b58ca9be95e1de4a96cd9aa734",
+        "httpStatus": 200,
+        "durationMs": 1735,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "74b491c905f46d249a07f6f2f5537b43a33bb112939c0f33dd5feddf327d34b1",
+        "format": "junit-verify"
+      }
+    ],
+    "replies": [
+      "{\"objective\":\"检查字符串是否只含允许的编码字符，覆盖空串、单字符、标准与URL安全字符、填充和非典型空白等不同字符种类与长度临界点。\",\"methods\":[{\"risk\":\"空字符串是长度下界，用于检查允许字符集合在零长度输入下的边界处理。\",\"code\":\"@Test void testEmptyString() { verifyCase(\\\"\\\"); }\"},{\"risk\":\"单字符短长度输入，用于检查在仅有一个字符时是否仍按允许的编码字符集合判定。\",\"code\":\"@Test void testSingleDigit() { verifyCase(\\\"7\\\"); }\"},{\"risk\":\"带等号填充的标准编码样例，用于检查字母数字与填充符组合的典型有效形态。\",\"code\":\"@Test void testStandardPadding() { verifyCase(\\\"Zg==\\\"); }\"},{\"risk\":\"标准编码中常见的加号和斜杠组合，用于检查特殊允许字符的连续出现。\",\"code\":\"@Test void testStandardSpecialChars() { verifyCase(\\\"+/\\\"); }\"},{\"risk\":\"URL安全编码使用的连字符、下划线和等号组合，用于检查不同编码字符种类及填充符。\",\"code\":\"@Test void testUrlSafeChars() { verifyCase(\\\"- _=\\\"); }\"},{\"risk\":\"中间含空格的非典型输入，用于检查空白字符是否被排除在允许集合之外。\",\"code\":\"@Test void testEmbeddedSpace() { verifyCase(\\\"A Z\\\"); }\"}]}",
+      "{\"objective\":\"检查字符串是否只含允许的编码字符，覆盖空串、单字符、标准与URL安全字符、填充和非典型空白等不同字符种类与长度临界点。\",\"methods\":[{\"risk\":\"空字符串是长度下界，用于检查允许字符集合在零长度输入下的边界处理。\",\"code\":\"@Test void testEmptyString() { verifyCase(\\\"\\\"); }\"},{\"risk\":\"单字符短长度输入，用于检查在仅有一个字符时是否仍按允许的编码字符集合判定。\",\"code\":\"@Test void testSingleDigit() { verifyCase(\\\"7\\\"); }\"},{\"risk\":\"带等号填充的标准编码样例，用于检查字母数字与填充符组合的典型有效形态。\",\"code\":\"@Test void testStandardPadding() { verifyCase(\\\"Zg==\\\"); }\"},{\"risk\":\"标准编码中常见的加号和斜杠组合，用于检查特殊允许字符的连续出现。\",\"code\":\"@Test void testStandardSpecialChars() { verifyCase(\\\"+/\\\"); }\"},{\"risk\":\"URL安全编码使用的连字符、下划线和等号组合，用于检查不同编码字符种类及填充符。\",\"code\":\"@Test void testUrlSafeChars() { verifyCase(\\\"-_=\\\"); }\"},{\"risk\":\"中间含空格的非典型输入，用于检查空白字符是否被排除在允许集合之外。\",\"code\":\"@Test void testEmbeddedSpace() { verifyCase(\\\"A Z\\\"); }\"}]}"
+    ],
+    "planHash": "c1f5742589a9bbb6f710f6792105c7ae685fcb0727c739c176bc43f9841b3f8d"
+  },
+  "runRecord": {
+    "planId": "bd306bcc9353054f7821533f3d3b57358e007d1b345f35516e0a9cb4056a66f2",
+    "approvedPlan": "ef0439382488c07c9e4107237a3606c41ee598af70227b8eb6c0f046966cce7a",
+    "time": "2026-12-17T08:59:35.140Z",
+    "result": {
+      "codeHash": "6774c550da8ff171eebf63d30b14ffdfa248915c67139d6e8b6d5f0879154065",
+      "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+      "base": {
+        "sha": "f883d4f3af1fca1612c1d338975d2437a1179d8e",
+        "sourceCount": 90,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "classHash": "3f9463662baf3d03069784802fac7041ac97a8e13ac483f22b5d6098dde4b103",
+        "compileMs": 4521,
+        "durationMs": 9875,
+        "coverage": [
+          {
+            "descriptor": "(B)Z",
+            "covered": 6,
+            "missed": 2,
+            "instructions": 18
+          },
+          {
+            "descriptor": "([B)Z",
+            "covered": 5,
+            "missed": 1,
+            "instructions": 24
+          },
+          {
+            "descriptor": "(Ljava/lang/String;)Z",
+            "covered": 0,
+            "missed": 0,
+            "instructions": 4
+          }
+        ],
+        "coverageHash": "45ced8f55def84da94fd686ac1de86a376d5532ae73305dcd8dc098b0986f358",
+        "rounds": [
+          {
+            "started": 6,
+            "failed": 0,
+            "failedIds": [],
+            "testSetHash": "9c6f7a4861f39cfc4dbd3f4da98793bf2156f58ce516e3648b1ff002753e4410",
+            "xmlHash": "1a1823b5b0a380c15fe5638b327c944ce3cfb37f687c58d9ee17a066c4c00bd7",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testEmbeddedSpace()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testEmptyString()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSingleDigit()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testStandardPadding()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testStandardSpecialChars()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testUrlSafeChars()",
+                "status": "PASS"
+              }
+            ]
+          },
+          {
+            "started": 6,
+            "failed": 0,
+            "failedIds": [],
+            "testSetHash": "9c6f7a4861f39cfc4dbd3f4da98793bf2156f58ce516e3648b1ff002753e4410",
+            "xmlHash": "f1d4bc3bd937e23fd01d2da781f0fcf5e61b22cd65c9ff2d95cabbddff09c385",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testEmbeddedSpace()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testEmptyString()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSingleDigit()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testStandardPadding()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testStandardSpecialChars()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testUrlSafeChars()",
+                "status": "PASS"
+              }
+            ]
+          }
+        ],
+        "stable": true
+      },
+      "target": {
+        "sha": "31dd7118552ddc9f2f544bb266eff92f056f7f81",
+        "sourceCount": 90,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "classHash": "2dde4de96a493ef828baa1ab1f0bd3290042a70272aedd6a4828ba9a80f5cf01",
+        "compileMs": 4368,
+        "durationMs": 9566,
+        "coverage": [
+          {
+            "descriptor": "(B)Z",
+            "covered": 6,
+            "missed": 2,
+            "instructions": 18
+          },
+          {
+            "descriptor": "([B)Z",
+            "covered": 4,
+            "missed": 0,
+            "instructions": 23
+          },
+          {
+            "descriptor": "(Ljava/lang/String;)Z",
+            "covered": 0,
+            "missed": 0,
+            "instructions": 4
+          }
+        ],
+        "coverageHash": "e01bd0777d5adf8dfcecc5f2ea02cb7dc6f57adfeb921f8cd4ef17fbaa4e4c70",
+        "rounds": [
+          {
+            "started": 6,
+            "failed": 1,
+            "failedIds": [
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testEmbeddedSpace()]"
+            ],
+            "testSetHash": "9c6f7a4861f39cfc4dbd3f4da98793bf2156f58ce516e3648b1ff002753e4410",
+            "xmlHash": "6b69829e8854c6c55f3883f4372a318c038c23588712d2555027ffdc4d332484",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testEmbeddedSpace()",
+                "status": "FAIL",
+                "error": "expected: <true> but was: <false>"
+              },
+              {
+                "test": "GeneratedRegressionTest#testEmptyString()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSingleDigit()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testStandardPadding()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testStandardSpecialChars()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testUrlSafeChars()",
+                "status": "PASS"
+              }
+            ]
+          },
+          {
+            "started": 6,
+            "failed": 1,
+            "failedIds": [
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testEmbeddedSpace()]"
+            ],
+            "testSetHash": "9c6f7a4861f39cfc4dbd3f4da98793bf2156f58ce516e3648b1ff002753e4410",
+            "xmlHash": "118f3c9d0a3edfd2922243aab5bbcb38167ad892c32ef21dcbcb4cbc5648bb13",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testEmbeddedSpace()",
+                "status": "FAIL",
+                "error": "expected: <true> but was: <false>"
+              },
+              {
+                "test": "GeneratedRegressionTest#testEmptyString()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSingleDigit()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testStandardPadding()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testStandardSpecialChars()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testUrlSafeChars()",
+                "status": "PASS"
+              }
+            ]
+          }
+        ],
+        "stable": true
+      },
+      "outcomes": [
+        {
+          "name": "testEmptyString",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "testSingleDigit",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "testStandardPadding",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "testStandardSpecialChars",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "testUrlSafeChars",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "testEmbeddedSpace",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "FAIL",
+          "status": "REGRESSION",
+          "detail": "expected: <true> but was: <false>"
+        }
+      ]
+    }
+  },
+  "replayRecord": {
+    "planId": "6d59a333bc3ee2940dc6eac0e3ecdeb562d774a9daa97104ff81c4d43045a939",
+    "approvedPlan": "4fbbbcb583953b9b348fc511848445f9ae51611205c35b2795b6a6277e4fa977",
+    "time": "2026-12-17T14:12:18.271Z",
+    "result": {
+      "codeHash": "6774c550da8ff171eebf63d30b14ffdfa248915c67139d6e8b6d5f0879154065",
+      "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+      "base": {
+        "sha": "31dd7118552ddc9f2f544bb266eff92f056f7f81",
+        "sourceCount": 90,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "classHash": "2dde4de96a493ef828baa1ab1f0bd3290042a70272aedd6a4828ba9a80f5cf01",
+        "compileMs": 1735,
+        "durationMs": 3827,
+        "coverage": [
+          {
+            "descriptor": "(B)Z",
+            "covered": 6,
+            "missed": 2,
+            "instructions": 18
+          },
+          {
+            "descriptor": "([B)Z",
+            "covered": 4,
+            "missed": 0,
+            "instructions": 23
+          },
+          {
+            "descriptor": "(Ljava/lang/String;)Z",
+            "covered": 0,
+            "missed": 0,
+            "instructions": 4
+          }
+        ],
+        "coverageHash": "c8f850aee74b3f940df741c10db6baf95ffd5e414b7ce4b0fe1bd86efa11208e",
+        "rounds": [
+          {
+            "started": 6,
+            "failed": 1,
+            "failedIds": [
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testEmbeddedSpace()]"
+            ],
+            "testSetHash": "9c6f7a4861f39cfc4dbd3f4da98793bf2156f58ce516e3648b1ff002753e4410",
+            "xmlHash": "26da1bc83b9bdad1e339743222a66bced7ca91a40b5621d71274ed6c3fa3981f",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testEmbeddedSpace()",
+                "status": "FAIL",
+                "error": "expected: <true> but was: <false>"
+              },
+              {
+                "test": "GeneratedRegressionTest#testEmptyString()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSingleDigit()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testStandardPadding()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testStandardSpecialChars()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testUrlSafeChars()",
+                "status": "PASS"
+              }
+            ]
+          },
+          {
+            "started": 6,
+            "failed": 1,
+            "failedIds": [
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testEmbeddedSpace()]"
+            ],
+            "testSetHash": "9c6f7a4861f39cfc4dbd3f4da98793bf2156f58ce516e3648b1ff002753e4410",
+            "xmlHash": "8455340955ff44d3137c249f5cf6baf4479b6c967ede0fbf650406efef3f389b",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testEmbeddedSpace()",
+                "status": "FAIL",
+                "error": "expected: <true> but was: <false>"
+              },
+              {
+                "test": "GeneratedRegressionTest#testEmptyString()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSingleDigit()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testStandardPadding()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testStandardSpecialChars()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testUrlSafeChars()",
+                "status": "PASS"
+              }
+            ]
+          }
+        ],
+        "stable": true
+      },
+      "target": {
+        "sha": "a352fa135245b1b6ecd0c075a73dfea61b3b4b0a",
+        "sourceCount": 90,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "classHash": "3f9463662baf3d03069784802fac7041ac97a8e13ac483f22b5d6098dde4b103",
+        "compileMs": 1698,
+        "durationMs": 3752,
+        "coverage": [
+          {
+            "descriptor": "(B)Z",
+            "covered": 6,
+            "missed": 2,
+            "instructions": 18
+          },
+          {
+            "descriptor": "([B)Z",
+            "covered": 5,
+            "missed": 1,
+            "instructions": 24
+          },
+          {
+            "descriptor": "(Ljava/lang/String;)Z",
+            "covered": 0,
+            "missed": 0,
+            "instructions": 4
+          }
+        ],
+        "coverageHash": "428ee30832c4b569df063401957e044988bba8ada6b175642610054c0251721c",
+        "rounds": [
+          {
+            "started": 6,
+            "failed": 0,
+            "failedIds": [],
+            "testSetHash": "9c6f7a4861f39cfc4dbd3f4da98793bf2156f58ce516e3648b1ff002753e4410",
+            "xmlHash": "f7e9cae457adf305805f737f2b3743491c33bab8672fc2a45c1dcd8b61fb13bb",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testEmbeddedSpace()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testEmptyString()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSingleDigit()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testStandardPadding()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testStandardSpecialChars()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testUrlSafeChars()",
+                "status": "PASS"
+              }
+            ]
+          },
+          {
+            "started": 6,
+            "failed": 0,
+            "failedIds": [],
+            "testSetHash": "9c6f7a4861f39cfc4dbd3f4da98793bf2156f58ce516e3648b1ff002753e4410",
+            "xmlHash": "70951c9f217b2f64facfd2372b79c97121d5052aeb58f894c8e031a94ff71580",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testEmbeddedSpace()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testEmptyString()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testSingleDigit()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testStandardPadding()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testStandardSpecialChars()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testUrlSafeChars()",
+                "status": "PASS"
+              }
+            ]
+          }
+        ],
+        "stable": true
+      },
+      "outcomes": [
+        {
+          "name": "testEmptyString",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "testSingleDigit",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "testStandardPadding",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "testStandardSpecialChars",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "testUrlSafeChars",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "testEmbeddedSpace",
+          "source": "MODEL",
+          "before": "FAIL",
+          "after": "PASS",
+          "status": "RECOVERED",
+          "detail": "expected: <true> but was: <false>"
+        }
+      ]
+    }
+  },
+  "binding": {
+    "planId": "8767997c95e85f6aaa36a3805a644a4261a14e8001a9c9874c309b97db9a3aa4",
+    "project": "506daf1aa732291a0c58594d6420957aad4f601ab2a5c270f45c7ea626bdf5d9",
+    "projectId": "codec",
+    "module": "",
+    "type": "org.apache.commons.codec.binary.Base64",
+    "method": "isBase64",
+    "originPlan": "ef0439382488c07c9e4107237a3606c41ee598af70227b8eb6c0f046966cce7a",
+    "runId": "bd306bcc9353054f7821533f3d3b57358e007d1b345f35516e0a9cb4056a66f2",
+    "key": "be48e556091bf0c4d68a86867829c43c10065c99a9b7b53219817072c7288975",
+    "keys": [
+      "0c468251c4cab1f7ba5ab0deb77910f5689a1db59c0b04da9686e2467c541dbd",
+      "2351cbf21cd20b8050ca11a01f83ae79c6c0ae188cf87bc76d36323427d07585",
+      "3ae9bb437a87deaa6c0c1ea11e5a06aa1af569bf269a299db6723c62f79560d1",
+      "58ec076bd73f79e5e15011c4da0e90c7eebe4a446796b6ca1326b6efad06b970",
+      "705db95676bc4ec856375b69136ab4424923edd44c473725f15299c3ad9c29f8",
+      "804cdc16d9252c00959aea85e17114cc426a94302b58afbc7fd55bae7fb03534"
+    ],
+    "codeHash": "6774c550da8ff171eebf63d30b14ffdfa248915c67139d6e8b6d5f0879154065",
+    "coverage": [
+      {
+        "descriptor": "(B)Z",
+        "covered": 6,
+        "missed": 2,
+        "instructions": 18
+      },
+      {
+        "descriptor": "([B)Z",
+        "covered": 4,
+        "missed": 0,
+        "instructions": 23
+      },
+      {
+        "descriptor": "(Ljava/lang/String;)Z",
+        "covered": 0,
+        "missed": 0,
+        "instructions": 4
+      }
+    ],
+    "target": "31dd7118552ddc9f2f544bb266eff92f056f7f81",
+    "confirmedRegression": true
+  },
+  "continuation": {
+    "planId": "d79d154da0a8ff027ca572c5eb79399c51e4f859830b5f396585ceae7f4289b6",
+    "project": "506daf1aa732291a0c58594d6420957aad4f601ab2a5c270f45c7ea626bdf5d9",
+    "projectId": "codec",
+    "module": "",
+    "type": "org.apache.commons.codec.binary.Base64",
+    "method": "isBase64",
+    "originPlan": "4fbbbcb583953b9b348fc511848445f9ae51611205c35b2795b6a6277e4fa977",
+    "runId": "6d59a333bc3ee2940dc6eac0e3ecdeb562d774a9daa97104ff81c4d43045a939",
+    "key": "be48e556091bf0c4d68a86867829c43c10065c99a9b7b53219817072c7288975",
+    "keys": [
+      "0c468251c4cab1f7ba5ab0deb77910f5689a1db59c0b04da9686e2467c541dbd",
+      "2351cbf21cd20b8050ca11a01f83ae79c6c0ae188cf87bc76d36323427d07585",
+      "3ae9bb437a87deaa6c0c1ea11e5a06aa1af569bf269a299db6723c62f79560d1",
+      "58ec076bd73f79e5e15011c4da0e90c7eebe4a446796b6ca1326b6efad06b970",
+      "705db95676bc4ec856375b69136ab4424923edd44c473725f15299c3ad9c29f8",
+      "804cdc16d9252c00959aea85e17114cc426a94302b58afbc7fd55bae7fb03534"
+    ],
+    "codeHash": "6774c550da8ff171eebf63d30b14ffdfa248915c67139d6e8b6d5f0879154065",
+    "coverage": [
+      {
+        "descriptor": "(B)Z",
+        "covered": 6,
+        "missed": 2,
+        "instructions": 18
+      },
+      {
+        "descriptor": "([B)Z",
+        "covered": 5,
+        "missed": 1,
+        "instructions": 24
+      },
+      {
+        "descriptor": "(Ljava/lang/String;)Z",
+        "covered": 0,
+        "missed": 0,
+        "instructions": 4
+      }
+    ],
+    "target": "a352fa135245b1b6ecd0c075a73dfea61b3b4b0a",
+    "confirmedRegression": false,
+    "previous": {
+      "planId": "ef0439382488c07c9e4107237a3606c41ee598af70227b8eb6c0f046966cce7a",
+      "runId": "bd306bcc9353054f7821533f3d3b57358e007d1b345f35516e0a9cb4056a66f2"
+    },
+    "root": "8767997c95e85f6aaa36a3805a644a4261a14e8001a9c9874c309b97db9a3aa4"
+  }
+}

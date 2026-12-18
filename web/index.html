@@ -6,7 +6,9 @@
   <title>运行记录 · 版本回归工作台</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/workspace.css">
+  <link rel="stylesheet" href="/junit-flow.css">
   <script type="module" src="/app.js"></script>
+  <script type="module" src="/business-junit.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -20,6 +22,7 @@
       <nav aria-label="工作台">
         <a href="#history" aria-current="page" data-icon="activity">运行记录</a>
         <button id="generated-open" data-icon="spark">AI 测试档案</button>
+        <button id="bj-start" data-icon="branch">JUnit 回归</button>
         <button id="plans-open" data-icon="history">计划历史</button>
         <button id="catalog-open" data-icon="cases">用例管理</button>
         <button id="experiments" data-icon="chart">实验对比</button>
@@ -30,6 +33,7 @@
   <dialog id="generated" aria-labelledby="generated-title">
     <div class="pair"><h2 id="generated-title">AI 测试档案</h2><button id="generated-close">关闭</button></div>
     <div class="pair archive-tools"><button id="inspect-open" data-icon="search" class="primary">检查项目入口</button><button id="page-start" data-icon="add">新建页面回归</button>
+      <button id="bj-open" data-icon="add">JUnit 业务回归</button>
       <a href="/api/business-study.html" target="_blank" rel="noopener">查看业务实验回放</a></div>
     <div class="archive-fields">
     <label>测试来源<select id="generated-kind">
@@ -41,6 +45,112 @@
     <div class="pair archive-pager"><button id="generated-prev">上一页</button><span id="generated-count"></span><button id="generated-next">下一页</button></div>
     <p role="status" id="generated-status"></p>
     <div id="generated-result"></div>
+  </dialog>
+  <dialog id="bj" aria-labelledby="bj-title">
+    <div class="bj-top">
+      <div class="pair">
+        <h2 id="bj-title">JUnit 回归测试</h2>
+        <button id="bj-close" aria-label="关闭 JUnit 工作台">关闭</button>
+      </div>
+      <nav id="bj-steps" aria-label="JUnit 测试流程"></nav>
+      <p id="bj-status" role="status"></p>
+    </div>
+    <fieldset id="bj-content">
+      <div class="pair bj-history"><span>历史记录</span><select id="bj-history" aria-label="业务测试档案"></select><button id="bj-restore">打开记录</button></div>
+      <section id="bj-range">
+        <h3><span>01</span>选择项目和版本</h3>
+        <div class="bj-grid">
+          <label>登记项目<select id="bj-project"></select></label>
+          <label>Java 模块<select id="bj-module"><option value="">根目录</option></select></label>
+          <label>基线版本<select id="bj-base"></select></label><label>目标版本<select id="bj-target"></select></label>
+        </div>
+        <div class="bj-actions"><button id="bj-scan" class="primary">分析变更并匹配测试</button><small id="bj-range-hint"></small></div>
+      </section>
+      <div id="bj-impact" hidden>
+        <section id="bj-change">
+          <h3><span>02</span>查看变更与影响范围</h3>
+          <div id="bj-summary" class="bj-metrics"></div>
+          <details><summary>变更方法与影响类型</summary><div id="bj-changes"></div></details>
+          <label>选择待测入口<select id="bj-method" aria-label="影响方法"></select></label>
+          <div id="bj-path"></div>
+          <p id="bj-warnings"></p>
+          <details><summary>完整分析记录</summary><pre id="bj-evidence"></pre></details>
+        </section>
+        <section id="bj-matches">
+          <h3><span>03</span>已有测试与缺口</h3>
+          <div id="bj-related"></div>
+          <div class="bj-actions" id="bj-reuse-box"><select id="bj-recommended" aria-label="已入库测试"></select><button id="bj-resume">沿用原判据，生成复用草案</button></div>
+          <p id="bj-missing"></p>
+          <div class="bj-actions"><button id="bj-bind" class="primary">为所选方法准备缺失测试</button></div>
+        </section>
+      </div>
+      <section id="bj-config">
+        <h3><span>04</span>生成缺失测试</h3>
+        <p id="bj-guide">先分析两个版本，选择方法后即可自动填入字段。也可直接导入已有业务规格。</p>
+        <div id="bj-form" hidden></div>
+        <details id="bj-advanced"><summary>高级设置 · 导入或编辑业务规格 JSON</summary>
+          <p>编辑后直接预览，或将配置载入表单继续修改。模块路径应与所选提交一致。</p>
+          <label>业务规格 JSON<textarea id="bj-spec" spellcheck="false" rows="9" maxlength="28000"></textarea></label>
+          <div class="bj-actions"><button id="bj-import">载入表单</button><button id="bj-example">填入 Spring 示例</button></div>
+        </details>
+        <div class="bj-actions"><button id="bj-preview" class="primary">检查规则与分支缺口</button></div>
+        <div id="bj-compose" hidden>
+          <div id="bj-branch-summary"></div>
+          <details><summary id="bj-stats"></summary><pre id="bj-branches"></pre></details>
+          <div class="bj-grid">
+            <label>生成方式<select id="bj-mode"><option value="remote">DeepSeek · AI 生成</option><option value="auto">本地生成 · 分支与边界</option><option value="local">高级 · 本地候选 JSON</option></select></label>
+            <div id="bj-budget"></div>
+          </div>
+          <label id="bj-local" hidden>候选方法<textarea id="bj-candidate" rows="5" maxlength="64000" spellcheck="false"></textarea></label>
+          <div id="bj-remote">
+            <div id="bj-disclosure"></div>
+            <details><summary>查看发给模型的全部业务数据</summary><pre id="bj-payload"></pre></details>
+            <label><input type="checkbox" id="bj-consent">允许发送以上业务概念与字段域给 DeepSeek，最多两次收费调用</label>
+          </div>
+          <button id="bj-draft" class="primary">生成缺失测试</button>
+        </div>
+      </section>
+      <div id="bj-review" hidden>
+        <section id="bj-review-source">
+          <h3><span>05</span>审阅测试与预期依据</h3>
+          <p id="bj-origin"></p>
+          <div id="bj-rule"></div>
+          <div id="bj-scenarios"></div>
+          <button id="bj-add">加入分支补测</button>
+          <details><summary>版本、依赖与完整测试清单</summary><pre id="bj-cases"></pre></details>
+          <div class="pair"><strong>GeneratedRegressionTest.java</strong><button id="bj-download">下载 Java 源码</button></div>
+          <pre id="bj-source"></pre>
+          <label><input type="checkbox" id="bj-approved">已核对独立判据、测试源码和版本</label>
+        </section>
+        <section id="bj-run">
+          <h3><span>06</span>编译、修复与执行</h3>
+          <p>自动预检并尝试修复。若源码或依赖发生变化，将先展示新计划，重新审核后继续。</p>
+          <div id="bj-repair"></div>
+          <details id="bj-diagnostic" hidden><summary>编译记录与修复依据</summary><pre id="bj-log"></pre></details>
+          <label><input type="checkbox" id="bj-trust">信任两个提交的生产代码和所列依赖，授权本机执行。临时目录不提供安全沙箱。</label>
+          <div class="bj-actions">
+            <button class="primary" id="bj-execute">一键编译、修复并执行</button>
+            <button id="bj-check">仅预检与修复</button>
+            <button id="bj-authorize">签发 MCP 单次审批</button>
+          </div>
+          <pre id="bj-ticket" hidden></pre>
+        </section>
+      </div>
+      <div id="bj-output" hidden>
+        <section id="bj-feedback">
+          <h3><span>07</span>覆盖变化与失败原因</h3>
+          <div id="bj-results"></div>
+        </section>
+        <section id="bj-library">
+          <h3><span>08</span>审核入库</h3>
+          <p id="bj-verdict"></p>
+          <label id="bj-keep" hidden><input id="bj-confirm" type="checkbox">已核对业务规则，保留能重现目标回归的失败用例</label>
+          <button class="primary" id="bj-publish">确认将稳定测试入库</button>
+          <p id="bj-saved" role="status"></p>
+          <div class="bj-actions"><label>新目标版本<select id="bj-next"></select></label><button id="bj-reuse">沿用本次测试</button></div>
+        </section>
+      </div>
+    </fieldset>
   </dialog>
   <dialog id="http-flow" aria-labelledby="http-title">
     <div class="pair"><h2 id="http-title">接口双版本回归</h2><button id="http-close">关闭</button></div>

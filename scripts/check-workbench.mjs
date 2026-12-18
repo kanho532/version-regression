@@ -29,7 +29,7 @@ try {
   await selector.selectOption('');
   await page.locator('.references summary').click();
   await page.getByRole('button', { name: '复制测试计划' }).waitFor();
-  for (const width of [320, 390, 820, 960, 1280]) {
+  for (const width of [320, 390, 431, 580, 641, 741, 820, 960, 1041, 1101, 1241, 1280]) {
     await page.setViewportSize({ width, height: 850 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
       [...document.querySelectorAll('.mast nav,.statistics,.references')].every(el => el.scrollWidth <= el.clientWidth)),

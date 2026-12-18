@@ -1,0 +1,366 @@
+{
+  "protocolHash": "27aa74c7bf12be8ea3e7e8918032da68f5aaa5745022c01166aa08c597260339",
+  "protocol": {
+    "projectId": "config",
+    "base": "d88a2b721bda3798a6a934987157498e66da06c5",
+    "target": "7d0079bbe23085341986c9524515b1fddf68f461",
+    "fixed": "84b47c257580605dbbc05f63b866fad060383452",
+    "path": "complete/library/src/main/java/com/example/multimodule/service/MyService.java",
+    "fault": "Convert configured message to uppercase",
+    "inputHash": "f55acbeccd1cd60f1b94ba7ef078a0ab3ce45e531052a05bdcd988ca1b641685",
+    "object": "f632e60d96ca4ccc965633f1a7ac19a523c33d35"
+  },
+  "input": {
+    "projectId": "config",
+    "base": "d88a2b721bda3798a6a934987157498e66da06c5",
+    "target": "7d0079bbe23085341986c9524515b1fddf68f461",
+    "spec": {
+      "module": "complete/library",
+      "type": "com.example.multimodule.service.MyService",
+      "mode": "SPRING",
+      "method": "message",
+      "beans": [
+        {
+          "type": "com.example.multimodule.service.ServiceProperties",
+          "set": [
+            {
+              "property": "message",
+              "value": "welcome"
+            }
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "welcome",
+          "type": "String",
+          "values": [
+            "",
+            " ",
+            "welcome",
+            "Welcome",
+            "A-100",
+            "  padded  ",
+            "Test!"
+          ]
+        }
+      ],
+      "args": [],
+      "returns": "String",
+      "concept": "Return the exact configured welcome message from a settings object",
+      "count": 6,
+      "requirement": "The returned string must preserve the configured text verbatim.",
+      "expected": "welcome"
+    }
+  },
+  "traceId": "f7489453bbafa942a1e9f573150924c437c5db39232524def71bb9093069ef57",
+  "trace": {
+    "version": 1,
+    "requestId": "204195ad-16fc-41af-82ec-1c44b061548c",
+    "time": "2026-12-15T09:03:22.372Z",
+    "durationMs": 8706,
+    "provider": "DEEPSEEK",
+    "model": "deepseek-flash",
+    "promptHash": "1e43663514074b210f5d4e6fc66b33a9e3b1d9ba03a59956fc986d83ac707338",
+    "profileHash": "c09e8686872308be39e2a75e3898ff2b0d135d89ffcdde94443a9899347c0381",
+    "outcome": "ACCEPTED",
+    "usage": {
+      "prompt_tokens": 301,
+      "completion_tokens": 1391,
+      "total_tokens": 1692
+    },
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 301,
+          "completion_tokens": 1391,
+          "total_tokens": 1692
+        },
+        "requestHash": "1e43663514074b210f5d4e6fc66b33a9e3b1d9ba03a59956fc986d83ac707338",
+        "httpStatus": 200,
+        "durationMs": 8702,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "2b8a03fe500116bf25c0760df0a39f9a885f59e0dd517d4b829291292a33f83f",
+        "format": "JSON"
+      }
+    ],
+    "replies": [
+      "{\"objective\":\"返回设置对象中配置的欢迎消息原文，确保不修剪、不改写且区分大小写。\",\"methods\":[{\"risk\":\"空字符串是合法配置，必须原样返回空消息，不能补默认文案或判错。\",\"code\":\"@Test void testEmptyWelcome() { assertEquals(EXPECTED, Subject.call(\\\"\\\")); }\"},{\"risk\":\"仅含空格的欢迎语属于非典型但合法输入，应保留空白而不裁剪或转为空串。\",\"code\":\"@Test void testSingleSpace() { assertEquals(EXPECTED, Subject.call(\\\" \\\")); }\"},{\"risk\":\"小写 welcome 是基础有效枚举，验证返回精确文本且不做首字母大写转换。\",\"code\":\"@Test void testLowercaseWelcome() { assertEquals(EXPECTED, Subject.call(\\\"welcome\\\")); }\"},{\"risk\":\"大写 Welcome 与小写仅大小写不同，验证消息区分大小写并原样返回。\",\"code\":\"@Test void testUppercaseWelcome() { assertEquals(EXPECTED, Subject.call(\\\"Welcome\\\")); }\"},{\"risk\":\"前后带空格的配置值测试空白保留边界，返回结果不得 trim 或规范化。\",\"code\":\"@Test void testPaddedWelcome() { assertEquals(EXPECTED, Subject.call(\\\"  padded  \\\")); }\"},{\"risk\":\"含感叹号的欢迎语代表特殊字符配置，验证原样返回且不转义或过滤标点。\",\"code\":\"@Test void testPunctuationWelcome() { assertEquals(EXPECTED, Subject.call(\\\"Test!\\\")); }\"}]}"
+    ],
+    "planHash": "b477db9cbd842c773cd0c7b6cda2cd4971b885f140dd650aaf9fa749b8149fff"
+  },
+  "control": false,
+  "proposal": {
+    "objective": "返回设置对象中配置的欢迎消息原文，确保不修剪、不改写且区分大小写。",
+    "methods": [
+      {
+        "risk": "空字符串是合法配置，必须原样返回空消息，不能补默认文案或判错。",
+        "code": "@Test void testEmptyWelcome() { assertEquals(EXPECTED, Subject.call(\"\")); }"
+      },
+      {
+        "risk": "仅含空格的欢迎语属于非典型但合法输入，应保留空白而不裁剪或转为空串。",
+        "code": "@Test void testSingleSpace() { assertEquals(EXPECTED, Subject.call(\" \")); }"
+      },
+      {
+        "risk": "小写 welcome 是基础有效枚举，验证返回精确文本且不做首字母大写转换。",
+        "code": "@Test void testLowercaseWelcome() { assertEquals(EXPECTED, Subject.call(\"welcome\")); }"
+      },
+      {
+        "risk": "大写 Welcome 与小写仅大小写不同，验证消息区分大小写并原样返回。",
+        "code": "@Test void testUppercaseWelcome() { assertEquals(EXPECTED, Subject.call(\"Welcome\")); }"
+      },
+      {
+        "risk": "前后带空格的配置值测试空白保留边界，返回结果不得 trim 或规范化。",
+        "code": "@Test void testPaddedWelcome() { assertEquals(EXPECTED, Subject.call(\"  padded  \")); }"
+      },
+      {
+        "risk": "含感叹号的欢迎语代表特殊字符配置，验证原样返回且不转义或过滤标点。",
+        "code": "@Test void testPunctuationWelcome() { assertEquals(EXPECTED, Subject.call(\"Test!\")); }"
+      }
+    ]
+  },
+  "profile": {
+    "source": "JUNIT_BUSINESS",
+    "spec": {
+      "type": "com.example.multimodule.service.MyService",
+      "method": "message",
+      "mode": "SPRING",
+      "module": "complete/library",
+      "fields": [
+        {
+          "name": "welcome",
+          "type": "String",
+          "values": [
+            "",
+            " ",
+            "welcome",
+            "Welcome",
+            "A-100",
+            "  padded  ",
+            "Test!"
+          ]
+        }
+      ],
+      "args": [],
+      "beans": [
+        {
+          "type": "com.example.multimodule.service.ServiceProperties",
+          "create": [],
+          "set": [
+            {
+              "property": "message",
+              "value": "welcome"
+            }
+          ]
+        }
+      ],
+      "returns": "String",
+      "requirement": "The returned string must preserve the configured text verbatim.",
+      "expected": "welcome",
+      "concept": "Return the exact configured welcome message from a settings object",
+      "count": 6
+    },
+    "path": "complete/library/src/main/java/com/example/multimodule/service/MyService.java",
+    "versions": [
+      {
+        "sha": "d88a2b721bda3798a6a934987157498e66da06c5",
+        "hash": "753d430eb2e861149347b50eaf51ba49cd9b28eb4bc0417b8a052681711ca37e",
+        "tree": "e989884c679250388b4e45762cb1ba6e2fb08bbe"
+      },
+      {
+        "sha": "7d0079bbe23085341986c9524515b1fddf68f461",
+        "hash": "d451472437903e1d9f597334d947ae3412f01058bd5cc7aaf6bac8b7bf907e4c",
+        "tree": "38b29e070bd26a40185763254d53185e4e2b5347"
+      }
+    ],
+    "sourceRoot": "complete/library/src/main/java/",
+    "binding": {
+      "parameters": [],
+      "bindings": {},
+      "slots": [
+        "slot0"
+      ]
+    }
+  },
+  "libraryHash": "3de9343e01cd09b74500a97f1eaadfde66bbe50396b4e6b7b7c57563e8ef47d8",
+  "codeHash": "6e4791b19e36418f55be99f6ef7e413ce178112bbd0f3640b35394d62ecb14c5",
+  "cases": [
+    {
+      "name": "testEmptyWelcome",
+      "risk": "空字符串是合法配置，必须原样返回空消息，不能补默认文案或判错。",
+      "args": [
+        ""
+      ],
+      "source": "MODEL",
+      "expected": ""
+    },
+    {
+      "name": "testSingleSpace",
+      "risk": "仅含空格的欢迎语属于非典型但合法输入，应保留空白而不裁剪或转为空串。",
+      "args": [
+        " "
+      ],
+      "source": "MODEL",
+      "expected": " "
+    },
+    {
+      "name": "testLowercaseWelcome",
+      "risk": "小写 welcome 是基础有效枚举，验证返回精确文本且不做首字母大写转换。",
+      "args": [
+        "welcome"
+      ],
+      "source": "MODEL",
+      "expected": "welcome"
+    },
+    {
+      "name": "testUppercaseWelcome",
+      "risk": "大写 Welcome 与小写仅大小写不同，验证消息区分大小写并原样返回。",
+      "args": [
+        "Welcome"
+      ],
+      "source": "MODEL",
+      "expected": "Welcome"
+    },
+    {
+      "name": "testPaddedWelcome",
+      "risk": "前后带空格的配置值测试空白保留边界，返回结果不得 trim 或规范化。",
+      "args": [
+        "  padded  "
+      ],
+      "source": "MODEL",
+      "expected": "  padded  "
+    },
+    {
+      "name": "testPunctuationWelcome",
+      "risk": "含感叹号的欢迎语代表特殊字符配置，验证原样返回且不转义或过滤标点。",
+      "args": [
+        "Test!"
+      ],
+      "source": "MODEL",
+      "expected": "Test!"
+    }
+  ],
+  "search": {
+    "prior": 0,
+    "projected": 0,
+    "evaluated": 0,
+    "skipped": 0,
+    "reasons": [],
+    "additions": []
+  },
+  "records": {
+    "run": {
+      "runId": "4163f57a3c7f11a7b59e874441f2b71a7febf279a21d622ec0cfcd954b4b0f9d",
+      "planId": "62c983a794c3c49ee6e3832c9ed9693fe3c68bb88d79c4609519fdd9584f1dbb",
+      "time": "2026-12-15T09:05:43.708Z",
+      "sides": [
+        {
+          "sha": "d88a2b721bda3798a6a934987157498e66da06c5",
+          "classHash": "381502fcad60775962b286f490b21d65a211daa2973d3a2b18b68e16396bbbd9",
+          "compileMs": 1889,
+          "durationMs": 5913,
+          "coverage": [
+            {
+              "descriptor": "()Ljava/lang/String;",
+              "covered": 0,
+              "missed": 0,
+              "instructions": 0
+            }
+          ],
+          "coverageHash": "ea5c4294a97dab3d0813345d86865eb3a75b64d92dd19bfe803132486f455e3e",
+          "xmlHashes": [
+            "c07a0d2684cae971d4ee232e638c4d35750aa42cf22fca3cf748195a675210c0",
+            "5226d23dd4cf4f0b6193406e2db76bad567b954b7943dd8a01edefeebf3327d8"
+          ],
+          "testSetHash": "5397cf1dd808960a6dcf1409e7a54a3f5ca31a784d6af7fd94599954b9be22d3",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testEmptyWelcome()",
+              "status": "ERROR",
+              "error": "Error creating bean with name 'myService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'com.example.multimodule.service.ServiceProperties' available: expected single matching bean but found 2: service-com.example.multimodule.service.ServiceProperties,fixture0"
+            },
+            {
+              "test": "GeneratedRegressionTest#testLowercaseWelcome()",
+              "status": "ERROR",
+              "error": "Error creating bean with name 'myService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'com.example.multimodule.service.ServiceProperties' available: expected single matching bean but found 2: service-com.example.multimodule.service.ServiceProperties,fixture0"
+            },
+            {
+              "test": "GeneratedRegressionTest#testPaddedWelcome()",
+              "status": "ERROR",
+              "error": "Error creating bean with name 'myService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'com.example.multimodule.service.ServiceProperties' available: expected single matching bean but found 2: service-com.example.multimodule.service.ServiceProperties,fixture0"
+            },
+            {
+              "test": "GeneratedRegressionTest#testPunctuationWelcome()",
+              "status": "ERROR",
+              "error": "Error creating bean with name 'myService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'com.example.multimodule.service.ServiceProperties' available: expected single matching bean but found 2: service-com.example.multimodule.service.ServiceProperties,fixture0"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSingleSpace()",
+              "status": "ERROR",
+              "error": "Error creating bean with name 'myService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'com.example.multimodule.service.ServiceProperties' available: expected single matching bean but found 2: service-com.example.multimodule.service.ServiceProperties,fixture0"
+            },
+            {
+              "test": "GeneratedRegressionTest#testUppercaseWelcome()",
+              "status": "ERROR",
+              "error": "Error creating bean with name 'myService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'com.example.multimodule.service.ServiceProperties' available: expected single matching bean but found 2: service-com.example.multimodule.service.ServiceProperties,fixture0"
+            }
+          ]
+        },
+        {
+          "sha": "7d0079bbe23085341986c9524515b1fddf68f461",
+          "classHash": "ecfde6e2375e66a76f1b76f04c84d5acd9942a6567e4d64130788dfba86fce69",
+          "compileMs": 1894,
+          "durationMs": 6425,
+          "coverage": [
+            {
+              "descriptor": "()Ljava/lang/String;",
+              "covered": 0,
+              "missed": 0,
+              "instructions": 0
+            }
+          ],
+          "coverageHash": "18b441bfa243623f8634ca1b297fbaa9b099d1846d11c197d87a331fba2933d8",
+          "xmlHashes": [
+            "a32ed7fe249b59d5fbd5a2ded98b15f7fac987e92a1a334865c5849ed71c7dc0",
+            "e94321a555450424037e69fc0cd73d6a26efc5b19b35914623eaf45c8200371a"
+          ],
+          "testSetHash": "5397cf1dd808960a6dcf1409e7a54a3f5ca31a784d6af7fd94599954b9be22d3",
+          "rows": [
+            {
+              "test": "GeneratedRegressionTest#testEmptyWelcome()",
+              "status": "ERROR",
+              "error": "Error creating bean with name 'myService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'com.example.multimodule.service.ServiceProperties' available: expected single matching bean but found 2: service-com.example.multimodule.service.ServiceProperties,fixture0"
+            },
+            {
+              "test": "GeneratedRegressionTest#testLowercaseWelcome()",
+              "status": "ERROR",
+              "error": "Error creating bean with name 'myService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'com.example.multimodule.service.ServiceProperties' available: expected single matching bean but found 2: service-com.example.multimodule.service.ServiceProperties,fixture0"
+            },
+            {
+              "test": "GeneratedRegressionTest#testPaddedWelcome()",
+              "status": "ERROR",
+              "error": "Error creating bean with name 'myService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'com.example.multimodule.service.ServiceProperties' available: expected single matching bean but found 2: service-com.example.multimodule.service.ServiceProperties,fixture0"
+            },
+            {
+              "test": "GeneratedRegressionTest#testPunctuationWelcome()",
+              "status": "ERROR",
+              "error": "Error creating bean with name 'myService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'com.example.multimodule.service.ServiceProperties' available: expected single matching bean but found 2: service-com.example.multimodule.service.ServiceProperties,fixture0"
+            },
+            {
+              "test": "GeneratedRegressionTest#testSingleSpace()",
+              "status": "ERROR",
+              "error": "Error creating bean with name 'myService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'com.example.multimodule.service.ServiceProperties' available: expected single matching bean but found 2: service-com.example.multimodule.service.ServiceProperties,fixture0"
+            },
+            {
+              "test": "GeneratedRegressionTest#testUppercaseWelcome()",
+              "status": "ERROR",
+              "error": "Error creating bean with name 'myService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'com.example.multimodule.service.ServiceProperties' available: expected single matching bean but found 2: service-com.example.multimodule.service.ServiceProperties,fixture0"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

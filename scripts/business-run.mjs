@@ -71,7 +71,7 @@ try {
       assert.equal(plan.planId, planId);
       const start = Date.now();
       const result = kind === 'page'
-        ? await runPagePair(browser, files, plan.profile, plan, join(archive, 'page-evidence'))
+        ? await runPagePair(browser, files, plan.profile, plan, join(archive, 'page-evidence'), { frozenStudy: true })
         : await runPair(plan, files, { approve: planId, trustCode: true });
       const elapsed = Date.now() - start;
       const { planId: runId } = new PlanStore(join(archive, kind + '-runs')).save({

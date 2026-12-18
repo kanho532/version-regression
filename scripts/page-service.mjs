@@ -1,4 +1,5 @@
 import { candidateSchema } from './proposal.mjs';
+import { changeGaps, changeHints, supplementChanges } from './change-probes.mjs';
 import { checkTrace } from './plan-trace.mjs';
 import { combinePlan, combinations, inputCoverage, supplement } from './input-coverage.mjs';
 import { isDeepStrictEqual } from 'node:util';
@@ -7,7 +8,7 @@ import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { z } from 'zod';
 import { projects } from './analysis-service.mjs';
-import { root } from './runtime.mjs';
+import { generatedArchive, root } from './runtime.mjs';
 import { PlanStore } from './plans.mjs';
 import { modelInput, generate, recognizePlan } from './contract-planner.mjs';
 import { deepseekConfig } from './deepseek-plan.mjs';
@@ -28,7 +29,7 @@ const draftSchema = z.discriminatedUnion('mode', [
 ]);
 
 function folder(kind) {
-  return join(process.env.VR_GENERATED_ARCHIVE || join(root, '.local'), 'page-' + kind);
+  return join(generatedArchive(), 'page-' + kind);
 }
 
 async function withProfile(scope, use) {
@@ -47,18 +48,24 @@ async function withProfile(scope, use) {
   }
 }
 
-export async function previewPage(input) {
-  const scope = pageScope.parse(input);
-  const profile = await withProfile(scope, ({ profile }) => profile);
+function describePreview(scope, profile) {
   const modelPayload = modelInput(profile);
   const previewId = fingerprint(JSON.stringify({ projectId: scope.projectId, profile, modelPayload }));
   return { previewId, profile, modelPayload, candidateSchema: candidateSchema(profile) };
 }
 
+export async function previewPage(input) {
+  const scope = pageScope.parse(input);
+  return withProfile(scope, ({ profile }) => describePreview(scope, profile));
+}
+
 export async function draftPage(input) {
   const request = draftSchema.parse(input);
   const { mode, projectId, base, target, file, rules } = request;
-  const { previewId, profile } = await previewPage({ projectId, base, target, file, rules });
+  const scope = { projectId, base, target, file, rules };
+  const { previewId, profile, hints } = await withProfile(scope, ({ profile, versions }) => ({
+    ...describePreview(scope, profile), hints: changeHints(profile, versions.map(v => v.html))
+  }));
   if (previewId !== request.previewId) throw Error('范围、控件或规则有变化，请重新预览');
   if (rules?.length !== profile.operations.length) throw Error('规则未匹配可执行表单，请重新预览');
   if (!profile.operations.length) throw Error('没有符合独立规则的表单');
@@ -66,36 +73,29 @@ export async function draftPage(input) {
     ? { version: 1, profile, source: 'CANDIDATE', ...recognizePlan(profile, request.candidate) }
     : await generate(profile, { env: deepseekConfig({ approved: request.allowRemote }), allowRemote: true });
   const saved = new PlanStore(folder('plans')).save({
-    ...draft, projectId, previewId, manifest: pageManifest(draft, profile)
+    ...draft, projectId, previewId, hints, manifest: pageManifest(draft, profile)
   });
   return proposal(saved);
 }
 
 function proposal(saved) {
-  return { combinations: combinations(saved.profile, saved.plan.cases), traceId: saved.traceId, attempts: saved.attempts, sampling: inputCoverage(saved.profile, saved.plan.cases), planId: saved.planId, model: saved.model ?? saved.source,
+  return { changeGaps: changeGaps(saved), combinations: combinations(saved.profile, saved.plan.cases), traceId: saved.traceId, attempts: saved.attempts, sampling: inputCoverage(saved.profile, saved.plan.cases), planId: saved.planId, model: saved.model ?? saved.source,
     usage: saved.usage, objective: saved.plan.objective, manifest: saved.manifest };
 }
 
 export function supplementPage(input) {
-  const { planId, previewId, pair } = z.object({
-    planId: digest, previewId: digest, pair: z.boolean().optional()
+  const { planId, previewId, pair, changes } = z.object({
+    planId: digest, previewId: digest, pair: z.boolean().optional(), changes: z.boolean().optional()
   }).strict().parse(input);
+  if (pair && changes) throw Error('请选择一种补测方式');
   const plans = new PlanStore(folder('plans'));
   const original = plans.read(planId);
   checkTrace(original);
   if (!original.projectId || original.previewId !== previewId) throw Error('计划与页面预览不一致');
   if (!isDeepStrictEqual(original.manifest, pageManifest(original, original.profile))) throw Error('原计划清单不一致');
-  const draft = { ...(pair ? combinePlan(original) : supplement(original)), projectId: original.projectId, previewId };
+  const next = changes ? supplementChanges(original) : pair ? combinePlan(original) : supplement(original);
+  const draft = { ...next, hints: original.hints, projectId: original.projectId, previewId };
   return proposal(plans.save({ ...draft, manifest: pageManifest(draft, draft.profile) }));
-}
-
-function verifySource(planId, runId) {
-  const record = aiArchive.detail({ kind: 'page', planId, runId });
-  if (!record.projectId || record.run.warnings.length ||
-      record.run.rows.some(row => ['UNSTABLE', 'INCONCLUSIVE', 'BASE_DRIFT'].includes(row.change))) {
-    throw Error('来源未登记、证据不全或存在未稳定复现的用例，不能直接复用');
-  }
-  return record.run.rows.map(row => ({ id: row.id, actual: row.target.actual }));
 }
 
 export const reuseSchema = z.object({
@@ -104,7 +104,7 @@ export const reuseSchema = z.object({
 
 export async function reusePage(input) {
   const { planId, runId, target } = reuseSchema.parse(input);
-  const previous = verifySource(planId, runId);
+  const previous = aiArchive.pageSource(planId, runId);
   const plans = new PlanStore(folder('plans'));
   const original = plans.read(planId);
   const { projectId, profile: prior, plan } = original;
@@ -131,10 +131,7 @@ export async function executePage(input) {
   if (approvedPlan !== planId) throw Error('审批摘要和所选计划不一致');
   const snapshot = new PlanStore(folder('plans')).read(planId);
   if (!snapshot.projectId || snapshot.previewId !== previewId) throw Error('审批与页面预览不一致');
-  if (snapshot.reuse) {
-    const { planId: parent, runId, previous } = snapshot.reuse;
-    if (!isDeepStrictEqual(previous, verifySource(parent, runId))) throw Error('历史观察值不一致');
-  }
+  if (snapshot.reuse || snapshot.source === 'REUSED') aiArchive.checkPageReuse(snapshot);
   const [base, target] = snapshot.profile.versions;
   const rules = snapshot.profile.operations.map(op => op.rule);
   const scope = { projectId: snapshot.projectId, base: base.sha, target: target.sha, file: base.file, rules };

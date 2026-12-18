@@ -56,7 +56,9 @@ export function reviewContract(snapshot, profile) {
     traceId: snapshot.traceId, attempts: snapshot.attempts, promptHash: snapshot.promptHash,
     objective: plan.objective, model: snapshot.model, usage: snapshot.usage, cases,
     coverage: { inputSampling: inputCoverage(profile, cases), numericBounds: boundaryCoverage(profile, cases), operations: profile.operations.length, cases: cases.length, skipped: profile.skipped ?? [] },
-    limitations: [profile.operations.some(o => o.exact) ? '仅按契约和绑定的独立规则检查' : '仅检查已声明的响应约束', pair ? '仅比较两个单文件入口，运行时单独校验文件摘要' : '部署版本尚未核实'] };
+    limitations: [profile.operations.every(o => o.exact?.length) ? '仅按契约和绑定的独立规则检查'
+      : '未绑定精确规则的入口只检查响应契约，不能确认业务数值正确',
+      pair ? '仅比较两个单文件入口，运行时单独校验文件摘要' : '部署版本尚未核实'] };
 }
 
 export function freezeContract(draft) {

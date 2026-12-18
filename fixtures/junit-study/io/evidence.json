@@ -1,0 +1,291 @@
+{
+  "protocol": {
+    "base": "290d72eda9152d1e11b79d48453908ff3f6b9897",
+    "head": "2bdbc765b176eff2b1e79bce588bec2965109800",
+    "fixed": "90d5b49f6bbab82041fdbeafece7a576be7d5d9e",
+    "path": "src/main/java/org/apache/commons/io/FilenameUtils.java",
+    "fault": "Omit implicit separator for bare home",
+    "specHash": "88f364ef9f9ec505af21f9546ec86344d146201e45c915509bb23556c0f24503",
+    "object": "811ce9713784fcd5c61a494e615dbc9d28b87327"
+  },
+  "protocolHash": "3b0db9acb9d59e741a3e7a35c7f401dc34a94a17d065a8b25a02e9ed45a8d326",
+  "spec": {
+    "type": "org.apache.commons.io.FilenameUtils",
+    "method": "getPrefixLength",
+    "returns": "int",
+    "count": 6,
+    "concept": "Length of a filesystem path prefix including home, drive and network forms",
+    "fields": [
+      {
+        "name": "path",
+        "type": "String",
+        "values": [
+          "",
+          "a",
+          "/",
+          "~",
+          "~fox",
+          "~fox/log",
+          "~/file",
+          ":bad",
+          "r:folder",
+          "E:/log",
+          "log.txt",
+          "/mnt/x",
+          "//team/log",
+          "///log",
+          "//nas"
+        ]
+      }
+    ],
+    "requirement": "Prefix length under FilenameUtils published path syntax, including implicit home separator",
+    "expected": "path == \"\" ? 0 : path == \"a\" ? 0 : path == \"/\" ? 1 : path == \"~\" ? 2 : path == \"~fox\" ? 5 : path == \"~fox/log\" ? 5 : path == \"~/file\" ? 2 : path == \":bad\" ? -1 : path == \"r:folder\" ? 2 : path == \"E:/log\" ? 3 : path == \"log.txt\" ? 0 : path == \"/mnt/x\" ? 1 : path == \"//team/log\" ? 7 : path == \"///log\" ? -1 : -1"
+  },
+  "requests": [
+    {
+      "traceId": "e9c79e1d35827be0a9e542047506135e5d13bb8f5f02beb5c25020eb3a939986",
+      "time": "2026-12-15T04:16:09.245Z",
+      "durationMs": 10884,
+      "outcome": "PROVIDER_ERROR",
+      "attempts": [
+        {
+          "round": 1,
+          "accepted": false,
+          "usage": {},
+          "requestHash": "e645f6028c5b91aad4a901aa2346dafe0df6202548ab1161beeb670052838894",
+          "durationMs": 10881,
+          "issues": [
+            "模型请求失败、超时或响应无法解析"
+          ]
+        }
+      ],
+      "profileHash": "5a61b2bf92ed28983c348bec811615c44431a63d03ae8ac36f5111e6301b0b85"
+    },
+    {
+      "traceId": "b008428e05a2ac96d841d72bb88197ef083259e3f058911d56c5c157be461784",
+      "time": "2026-12-15T04:17:00.474Z",
+      "durationMs": 3501,
+      "outcome": "ACCEPTED",
+      "attempts": [
+        {
+          "round": 1,
+          "accepted": true,
+          "usage": {
+            "prompt_tokens": 344,
+            "completion_tokens": 833,
+            "total_tokens": 1177
+          },
+          "requestHash": "e645f6028c5b91aad4a901aa2346dafe0df6202548ab1161beeb670052838894",
+          "httpStatus": 200,
+          "durationMs": 3496,
+          "returnedModel": "deepseek-flash",
+          "replyHash": "0ad6c1bda2936cec42d308f0c3e9db17eeff06e3f5aa234dffd96187a1e73536",
+          "format": "JSON"
+        }
+      ],
+      "profileHash": "5a61b2bf92ed28983c348bec811615c44431a63d03ae8ac36f5111e6301b0b85"
+    }
+  ],
+  "model": "deepseek-flash",
+  "proposal": {
+    "objective": "验证文件系统路径前缀长度计算在空路径、根路径、主目录、用户主目录带子路径、盘符前缀及网络双斜杠路径等不同形式下的返回值。",
+    "methods": [
+      {
+        "risk": "空字符串是最小边界，前缀长度通常为0，用于验证空输入不会异常或误计长度。",
+        "code": "@Test void testEmptyPath() { assertEquals(EXPECTED, Subject.call(\"\")); }"
+      },
+      {
+        "risk": "单个斜杠是根路径的最小非空前缀边界，用于验证根目录前缀长度计算。",
+        "code": "@Test void testRootSlash() { assertEquals(EXPECTED, Subject.call(\"/\")); }"
+      },
+      {
+        "risk": "波浪号表示当前用户主目录前缀，用于验证主目录这种业务特例的长度计算。",
+        "code": "@Test void testTildeHome() { assertEquals(EXPECTED, Subject.call(\"~\")); }"
+      },
+      {
+        "risk": "带用户名和子路径的主目录形式覆盖多段前缀组合，验证用户名长度及分隔符计入。",
+        "code": "@Test void testUserHomeSubpath() { assertEquals(EXPECTED, Subject.call(\"~fox/log\")); }"
+      },
+      {
+        "risk": "盘符路径E:/log覆盖Windows盘符前缀形式，验证盘符、冒号和斜杠的组合长度。",
+        "code": "@Test void testDrivePrefix() { assertEquals(EXPECTED, Subject.call(\"E:/log\")); }"
+      },
+      {
+        "risk": "双斜杠开头表示网络路径前缀，验证UNC风格网络位置前缀长度计算。",
+        "code": "@Test void testNetworkPrefix() { assertEquals(EXPECTED, Subject.call(\"//team/log\")); }"
+      }
+    ]
+  },
+  "codeHash": "bd939825d82a3d7acadd37a7fb5e37609f0f68733c7095b19760d931d903ae52",
+  "branches": {
+    "evaluated": 0,
+    "skipped": 35,
+    "prior": 0,
+    "projected": 0,
+    "added": 0
+  },
+  "first": {
+    "runId": "63fc152f8876cd17fc895292356b10c48bb22920f19960ed649612cc070ef3f9",
+    "planId": "fb0c1ec295797fe09adc84b0a2763e491781f35c43418707a679381be1adf6d4",
+    "at": "2026-12-15T04:18:06.315Z",
+    "sides": [
+      {
+        "sha": "290d72eda9152d1e11b79d48453908ff3f6b9897",
+        "files": 253,
+        "compileMs": 3939,
+        "durationMs": 8257,
+        "testSetHash": "f1c58933235dac38ab744b6d1d7f369ab7fe3d9270411ffde356cf9a422029d6",
+        "xmlHashes": [
+          "fa3e6b025f659ba5b40d7d193e57e2fe76282a0af5bbff7fe6d99bc5eb6f0e7b",
+          "a137f4961f64799783a583b10019de276de6aacdc9d9fffe85f549c75b5281a2"
+        ],
+        "rows": [
+          {
+            "test": "GeneratedRegressionTest#testDrivePrefix()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testEmptyPath()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testNetworkPrefix()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testRootSlash()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testTildeHome()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testUserHomeSubpath()",
+            "status": "PASS"
+          }
+        ]
+      },
+      {
+        "sha": "2bdbc765b176eff2b1e79bce588bec2965109800",
+        "files": 253,
+        "compileMs": 5104,
+        "durationMs": 9504,
+        "testSetHash": "f1c58933235dac38ab744b6d1d7f369ab7fe3d9270411ffde356cf9a422029d6",
+        "xmlHashes": [
+          "d40a733c1b9870256b0d5537d43462b063fd4020f6b6320bc4e83338deeaf592",
+          "7867b5f1879c9c71f9f07502d52d7121d3eed414b6f94fdb87f88470aeecbc94"
+        ],
+        "rows": [
+          {
+            "test": "GeneratedRegressionTest#testDrivePrefix()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testEmptyPath()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testNetworkPrefix()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testRootSlash()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testTildeHome()",
+            "status": "FAIL",
+            "error": "expected: <2> but was: <1>"
+          },
+          {
+            "test": "GeneratedRegressionTest#testUserHomeSubpath()",
+            "status": "PASS"
+          }
+        ]
+      }
+    ]
+  },
+  "second": {
+    "runId": "bf11a5a04345eebca98bffeb037990595cd5254a38cb7d30f359d666d03c348c",
+    "planId": "b99b08fd162c00e46e732496a73825c5a43dbafc20a7e2433cd3cd193833663c",
+    "at": "2026-12-15T04:18:32.035Z",
+    "sides": [
+      {
+        "sha": "2bdbc765b176eff2b1e79bce588bec2965109800",
+        "files": 253,
+        "compileMs": 3794,
+        "durationMs": 7566,
+        "testSetHash": "f1c58933235dac38ab744b6d1d7f369ab7fe3d9270411ffde356cf9a422029d6",
+        "xmlHashes": [
+          "4b81f01454eac44691f19d67dc068c0706308abd31e767566ed960dbf1710f96",
+          "868bc2eaca18da834b7956a35eef995c9b1e99f91e5f77c15a8087436808e02b"
+        ],
+        "rows": [
+          {
+            "test": "GeneratedRegressionTest#testDrivePrefix()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testEmptyPath()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testNetworkPrefix()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testRootSlash()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testTildeHome()",
+            "status": "FAIL",
+            "error": "expected: <2> but was: <1>"
+          },
+          {
+            "test": "GeneratedRegressionTest#testUserHomeSubpath()",
+            "status": "PASS"
+          }
+        ]
+      },
+      {
+        "sha": "90d5b49f6bbab82041fdbeafece7a576be7d5d9e",
+        "files": 253,
+        "compileMs": 4164,
+        "durationMs": 8858,
+        "testSetHash": "f1c58933235dac38ab744b6d1d7f369ab7fe3d9270411ffde356cf9a422029d6",
+        "xmlHashes": [
+          "0c62fe2b2fb56192a6c10bd28a6e7b770384c72b525093b43311b2771c3e0814",
+          "4c180b415cf2eaf47ce53e049e408c5dcefb475a8fff6f9ee6e5e52ba2abb0b3"
+        ],
+        "rows": [
+          {
+            "test": "GeneratedRegressionTest#testDrivePrefix()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testEmptyPath()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testNetworkPrefix()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testRootSlash()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testTildeHome()",
+            "status": "PASS"
+          },
+          {
+            "test": "GeneratedRegressionTest#testUserHomeSubpath()",
+            "status": "PASS"
+          }
+        ]
+      }
+    ]
+  }
+}
