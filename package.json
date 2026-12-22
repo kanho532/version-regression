@@ -30,6 +30,7 @@
     "plan": "node scripts/plan-cli.mjs",
     "test:plans": "node scripts/check-plans.mjs",
     "demo:fixture": "node scripts/create-fixture.mjs",
+    "demo:defense": "node scripts/create-defense-demo.mjs",
     "demo:analyze": "node scripts/check-analysis.mjs",
     "demo:browser": "node scripts/verify-browser.mjs",
     "test:agent": "node scripts/check-agent.mjs",
