@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "requestId": "60a8baa3-4be3-415d-a23d-5bd2cec5c677",
+  "time": "2026-12-22T07:55:53.291Z",
+  "durationMs": 3876,
+  "provider": "DEEPSEEK",
+  "model": "deepseek-flash",
+  "promptHash": "d595ec210bc2c803f1909c91a84e69491c694c663f2dbc34d43e2153dc1da090",
+  "profileHash": "ee81916af883448e0013b59d08c9beb7b02f741e92d8e693dca9da6b3a6eaf09",
+  "outcome": "ACCEPTED",
+  "usage": {
+    "prompt_tokens": 1521,
+    "completion_tokens": 577,
+    "total_tokens": 2098
+  },
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 1521,
+        "completion_tokens": 577,
+        "total_tokens": 2098
+      },
+      "requestHash": "d595ec210bc2c803f1909c91a84e69491c694c663f2dbc34d43e2153dc1da090",
+      "httpStatus": 200,
+      "durationMs": 3874,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "a25620a4119a93900e29cd67d4430f6342b6555b99c3b7d83a9c186c2655e245",
+      "format": "java-source"
+    }
+  ],
+  "replies": [
+    "{\"objective\":\"验证 compareTo 在左侧版本低于右侧版本时返回负值，覆盖 isGreaterThan 与 equals 均为假的分支。\",\"methods\":[{\"args\":[\"1.0.0\",\"2.0.0\"],\"risk\":\"该用例触发两版本不等且左侧不大于右侧的路径；BASE 与 TARGET 在最终返回值上相反，能暴露本次变更。\",\"code\":\"@Test void testCompareLess() { assertEquals(EXPECTED, new com.vdurmont.semver4j.Semver(\\\"1.0.0\\\").compareTo(new com.vdurmont.semver4j.Semver(\\\"2.0.0\\\"))); }\"}]}"
+  ],
+  "planHash": "a4cbf345f708600c296a17b5d9a09f605851f79164d8d5b24a8c948c24b40085"
+}

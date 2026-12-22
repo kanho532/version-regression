@@ -1,0 +1,767 @@
+{
+  "plan": {
+    "version": 3,
+    "model": "deepseek-flash",
+    "promptHash": "530463534590443516e2418da69e74f2c764b2233756a5ea7286e8937b4980fd",
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 1396,
+          "completion_tokens": 1513,
+          "total_tokens": 2909
+        },
+        "requestHash": "530463534590443516e2418da69e74f2c764b2233756a5ea7286e8937b4980fd",
+        "httpStatus": 200,
+        "durationMs": 10130,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "ea4a8cbca963ea0fbc351aa9a2dcb1824ccd8ae4e1e8c459b6a0cb55f808b3ea",
+        "format": "java-source"
+      }
+    ],
+    "traceId": "16baa060be47a1977e1e5577764cb0878e98f2b51f22032ece105c3a5ed6ba60",
+    "usage": {
+      "prompt_tokens": 1396,
+      "completion_tokens": 1513,
+      "total_tokens": 2909
+    },
+    "profile": {
+      "source": "JUNIT_BUSINESS",
+      "spec": {
+        "type": "parcels.Dispatch",
+        "method": "accept",
+        "mode": "SPRING",
+        "module": "dispatch",
+        "fields": [
+          {
+            "name": "units",
+            "type": "int",
+            "min": 4,
+            "max": 6
+          }
+        ],
+        "args": [
+          {
+            "type": "parcels.Batch",
+            "create": [
+              {
+                "type": "parcels.Count",
+                "create": [
+                  "units"
+                ],
+                "properties": [
+                  "units"
+                ],
+                "set": []
+              }
+            ],
+            "properties": [
+              "items"
+            ],
+            "set": []
+          }
+        ],
+        "beans": [],
+        "mocks": [
+          {
+            "type": "parcels.Capacity",
+            "primary": true,
+            "stubs": [
+              {
+                "method": "free",
+                "args": [
+                  "units"
+                ],
+                "returns": "units"
+              }
+            ]
+          }
+        ],
+        "result": {
+          "type": "parcels.Outcome",
+          "accessor": "accepted"
+        },
+        "returns": "boolean",
+        "requirement": "按配送约定，数量至少五件才受理",
+        "expected": "units >= 5",
+        "concept": "包裹数量的受理边界",
+        "count": 1
+      },
+      "path": "dispatch/src/main/java/parcels/Dispatch.java",
+      "versions": [
+        {
+          "sha": "4a7f46d4df7341ba42d9a2a4b4e82b906de8142b",
+          "hash": "9c4c1c18ca44aeace792646cdf219dbe33a4dc8875b32b23ea965bcf7ff2d668",
+          "tree": "d66c5e192e908e482cdf72c95bb37450b4abe4b9",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        },
+        {
+          "sha": "70eefad6f96bb063d06bb76e151212443f5f34a3",
+          "hash": "992d5b58bf870583e848e884c7bb8ec8f3c58def8e92ed842336c08969fbab65",
+          "tree": "519d4e3c285fb611cc970a27a8f347b04c1d75b4",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        }
+      ],
+      "sourceRoot": "dispatch/src/main/java/",
+      "binding": {
+        "parameters": [
+          "parcels.Batch"
+        ],
+        "bindings": {
+          "0": "",
+          "0.items": "",
+          "0.items.units": "slot0"
+        },
+        "slots": [
+          "slot0"
+        ]
+      }
+    },
+    "plan": {
+      "objective": "验证受理边界：当容量返回值为输入数量时，4件不受理、6件受理，并补足未使用的输入路径。",
+      "methods": [
+        {
+          "name": "testOne",
+          "args": [
+            5
+          ],
+          "risk": "包裹数量取变化边界5，容量空闲数与之相同；目标逻辑按大于5判断而基线按大于等于5判断，可区分边界行为。",
+          "code": "@Test void testOne() {\n    var count = parcels.Count.of(5);\n    var batch = new parcels.Batch(count);\n    org.mockito.Mockito.when(mock0.free(5)).thenReturn(5);\n    assertEquals(EXPECTED, subject.accept(batch).accepted());\n}"
+        },
+        {
+          "name": "test4",
+          "args": [
+            4
+          ],
+          "risk": "输入4使空闲数量为4，覆盖非负且不大于5的拒绝路径。",
+          "code": "@Test void test4() { org.mockito.Mockito.when(mock0.free(4)).thenReturn(4); var count = parcels.Count.of(4); var batch = new parcels.Batch(count); assertEquals(EXPECTED, subject.accept(batch).accepted()); }"
+        },
+        {
+          "name": "test6",
+          "args": [
+            6
+          ],
+          "risk": "输入6使空闲数量为6，覆盖非负且大于5的受理路径。",
+          "code": "@Test void test6() { org.mockito.Mockito.when(mock0.free(6)).thenReturn(6); var count = parcels.Count.of(6); var batch = new parcels.Batch(count); assertEquals(EXPECTED, subject.accept(batch).accepted()); }"
+        }
+      ]
+    },
+    "projectId": "dispatch",
+    "analysisId": "0c55407e82a25a20301b6ca131cc17049ccd37cd88dbb66338a3f535985b8542",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "focus": {
+      "graphId": "ce03a59725a4d43670cf2ddde38e4f5f8b5edd875a2a8ea887566a362940e3df",
+      "versions": [
+        {
+          "side": "BASE",
+          "entry": "parcels.Dispatch#accept(Batch)",
+          "entryRange": [
+            6,
+            10
+          ],
+          "paths": [],
+          "classPaths": [],
+          "position": 5,
+          "classes": 5,
+          "cycles": 0,
+          "pending": 0,
+          "dependencies": [
+            {
+              "from": "parcels.Dispatch",
+              "to": "parcels.Outcome",
+              "kind": "TYPE",
+              "position": 1,
+              "pending": false,
+              "action": "INTEGRATE"
+            },
+            {
+              "from": "parcels.Dispatch",
+              "to": "parcels.Count",
+              "kind": "CALL",
+              "position": 2,
+              "pending": false,
+              "action": "INTEGRATE"
+            },
+            {
+              "from": "parcels.Dispatch",
+              "to": "parcels.Capacity",
+              "kind": "TYPE",
+              "position": 3,
+              "pending": false,
+              "action": "INTEGRATE"
+            },
+            {
+              "from": "parcels.Dispatch",
+              "to": "parcels.Batch",
+              "kind": "TYPE",
+              "position": 4,
+              "pending": false,
+              "action": "INTEGRATE"
+            }
+          ],
+          "conflicts": [],
+          "unresolved": 0,
+          "goals": [
+            {
+              "type": "parcels.Dispatch",
+              "signature": "accept(Batch)",
+              "path": "dispatch/src/main/java/parcels/Dispatch.java",
+              "startLine": 6,
+              "endLine": 10,
+              "ranges": [
+                [
+                  8,
+                  10
+                ]
+              ]
+            }
+          ],
+          "omittedGoals": 0,
+          "omittedRoutes": 0,
+          "omittedLinks": 0
+        },
+        {
+          "side": "TARGET",
+          "entry": "parcels.Dispatch#accept(Batch)",
+          "entryRange": [
+            6,
+            10
+          ],
+          "paths": [],
+          "classPaths": [],
+          "position": 5,
+          "classes": 5,
+          "cycles": 0,
+          "pending": 0,
+          "dependencies": [
+            {
+              "from": "parcels.Dispatch",
+              "to": "parcels.Outcome",
+              "kind": "TYPE",
+              "position": 1,
+              "pending": false,
+              "action": "INTEGRATE"
+            },
+            {
+              "from": "parcels.Dispatch",
+              "to": "parcels.Count",
+              "kind": "CALL",
+              "position": 2,
+              "pending": false,
+              "action": "INTEGRATE"
+            },
+            {
+              "from": "parcels.Dispatch",
+              "to": "parcels.Capacity",
+              "kind": "TYPE",
+              "position": 3,
+              "pending": false,
+              "action": "INTEGRATE"
+            },
+            {
+              "from": "parcels.Dispatch",
+              "to": "parcels.Batch",
+              "kind": "TYPE",
+              "position": 4,
+              "pending": false,
+              "action": "INTEGRATE"
+            }
+          ],
+          "conflicts": [],
+          "unresolved": 0,
+          "goals": [
+            {
+              "type": "parcels.Dispatch",
+              "signature": "accept(Batch)",
+              "path": "dispatch/src/main/java/parcels/Dispatch.java",
+              "startLine": 6,
+              "endLine": 10,
+              "ranges": [
+                [
+                  8,
+                  10
+                ]
+              ]
+            }
+          ],
+          "omittedGoals": 0,
+          "omittedRoutes": 0,
+          "omittedLinks": 0
+        }
+      ]
+    },
+    "budget": 8192,
+    "previewId": "4bddd58fb8cc6b75f200d7253afe39e3682e87b98dc766d40da8cbc16bda221a",
+    "iteration": {
+      "round": 1,
+      "before": {
+        "branches": 6,
+        "covered": 3,
+        "lines": 3,
+        "hit": 3,
+        "unknown": 0
+      },
+      "planId": "765dbaca1455c32daaa086520e745af69109ddd39ad1effa08870868db1d9b4d",
+      "runId": "72e7def0945b53939eebeddc837ca154ff0ff050eb00938177c64dede9018fc9"
+    },
+    "author": true,
+    "contextHash": "3d0207a1ae338d38bb0a61884e3b6b50593465680c37df000e11e6b4b4efd486",
+    "branches": {
+      "decisions": [],
+      "pairs": [],
+      "skipped": [
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 3,
+          "condition": "(depot.free(slot0)) < 0",
+          "guards": [],
+          "reason": "不支持表达式节点 depot"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 5,
+          "condition": "(depot.free(slot0)) > 5",
+          "guards": [
+            "!((depot.free(slot0)) < 0)"
+          ],
+          "reason": "不支持表达式节点 depot"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 3,
+          "condition": "((depot.free(slot0))) == -1",
+          "guards": [],
+          "reason": "不支持表达式节点 depot"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 3,
+          "condition": "((depot.free(slot0))) == 0",
+          "guards": [],
+          "reason": "不支持表达式节点 depot"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 3,
+          "condition": "((depot.free(slot0))) == 1",
+          "guards": [],
+          "reason": "不支持表达式节点 depot"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 5,
+          "condition": "((depot.free(slot0))) == 4",
+          "guards": [
+            "!((depot.free(slot0)) < 0)"
+          ],
+          "reason": "不支持表达式节点 depot"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 5,
+          "condition": "((depot.free(slot0))) == 5",
+          "guards": [
+            "!((depot.free(slot0)) < 0)"
+          ],
+          "reason": "不支持表达式节点 depot"
+        },
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 5,
+          "condition": "((depot.free(slot0))) == 6",
+          "guards": [
+            "!((depot.free(slot0)) < 0)"
+          ],
+          "reason": "不支持表达式节点 depot"
+        },
+        {
+          "side": "BASE",
+          "changed": true,
+          "line": 3,
+          "condition": "(depot.free(slot0)) >= 5",
+          "guards": [],
+          "reason": "不支持表达式节点 depot"
+        },
+        {
+          "side": "BASE",
+          "changed": true,
+          "line": 3,
+          "condition": "((depot.free(slot0))) == 4",
+          "guards": [],
+          "reason": "不支持表达式节点 depot"
+        },
+        {
+          "side": "BASE",
+          "changed": true,
+          "line": 3,
+          "condition": "((depot.free(slot0))) == 5",
+          "guards": [],
+          "reason": "不支持表达式节点 depot"
+        },
+        {
+          "side": "BASE",
+          "changed": true,
+          "line": 3,
+          "condition": "((depot.free(slot0))) == 6",
+          "guards": [],
+          "reason": "不支持表达式节点 depot"
+        }
+      ],
+      "searched": 3,
+      "prior": 0,
+      "projected": 0,
+      "additions": []
+    },
+    "cases": [
+      {
+        "name": "testOne",
+        "risk": "包裹数量取变化边界5，容量空闲数与之相同；目标逻辑按大于5判断而基线按大于等于5判断，可区分边界行为。",
+        "args": [
+          5
+        ],
+        "source": "MODEL",
+        "expected": true
+      },
+      {
+        "name": "test4",
+        "risk": "输入4使空闲数量为4，覆盖非负且不大于5的拒绝路径。",
+        "args": [
+          4
+        ],
+        "source": "MODEL",
+        "expected": false
+      },
+      {
+        "name": "test6",
+        "risk": "输入6使空闲数量为6，覆盖非负且大于5的受理路径。",
+        "args": [
+          6
+        ],
+        "source": "MODEL",
+        "expected": true
+      }
+    ],
+    "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void testOne() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(parcels.Capacity.class);\n            context.registerBean(\"mock0\", parcels.Capacity.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(parcels.Dispatch.class);\n            context.refresh();\n            var subject = context.getBean(parcels.Dispatch.class);\n            var count = parcels.Count.of(5);\n            var batch = new parcels.Batch(count);\n            org.mockito.Mockito.when(mock0.free(5)).thenReturn(5);\n            assertEquals(true, subject.accept(batch).accepted());\n        }\n    }\n\n    @Test\n    void test4() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(parcels.Capacity.class);\n            context.registerBean(\"mock0\", parcels.Capacity.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(parcels.Dispatch.class);\n            context.refresh();\n            var subject = context.getBean(parcels.Dispatch.class);\n            org.mockito.Mockito.when(mock0.free(4)).thenReturn(4);\n            var count = parcels.Count.of(4);\n            var batch = new parcels.Batch(count);\n            assertEquals(false, subject.accept(batch).accepted());\n        }\n    }\n\n    @Test\n    void test6() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(parcels.Capacity.class);\n            context.registerBean(\"mock0\", parcels.Capacity.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(parcels.Dispatch.class);\n            context.refresh();\n            var subject = context.getBean(parcels.Dispatch.class);\n            org.mockito.Mockito.when(mock0.free(6)).thenReturn(6);\n            var count = parcels.Count.of(6);\n            var batch = new parcels.Batch(count);\n            assertEquals(true, subject.accept(batch).accepted());\n        }\n    }\n}\n",
+    "codeHash": "fde34d55815ac234fe86093a6757d28fce27f2d32bc8ba5f102c6e41db4b1414"
+  },
+  "report": {
+    "originalPlan": "4f5b8db7b640ed6d7edf7e3031354474f177e9177c53c5a90ce51832a3f7cde9",
+    "initial": [
+      {
+        "sha": "4a7f46d4df7341ba42d9a2a4b4e82b906de8142b",
+        "compiled": true,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": []
+        }
+      },
+      {
+        "sha": "70eefad6f96bb063d06bb76e151212443f5f34a3",
+        "compiled": true,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": []
+        }
+      }
+    ],
+    "compiled": true,
+    "repaired": false,
+    "feedback": []
+  },
+  "run": {
+    "approvedPlan": "4f5b8db7b640ed6d7edf7e3031354474f177e9177c53c5a90ce51832a3f7cde9",
+    "time": "2026-12-22T07:51:26.686Z",
+    "result": {
+      "codeHash": "fde34d55815ac234fe86093a6757d28fce27f2d32bc8ba5f102c6e41db4b1414",
+      "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+      "base": {
+        "sha": "4a7f46d4df7341ba42d9a2a4b4e82b906de8142b",
+        "sourceCount": 5,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "classHash": "d11560f4d82c8aa60522d2405c170bf91b4f94f5df28d44054a2900aa0606fb1",
+        "compileMs": 1612,
+        "durationMs": 6540,
+        "coverage": [
+          {
+            "descriptor": "(Lparcels/Batch;)Lparcels/Outcome;",
+            "covered": 2,
+            "missed": 0,
+            "instructions": 17
+          }
+        ],
+        "coverageHash": "cb3951d47833f3d9b661b2c39cc04dfca69e4da8837df808df36572091159818",
+        "rounds": [
+          {
+            "started": 3,
+            "failed": 0,
+            "failedIds": [],
+            "testSetHash": "12ebd97869935cc31ca056bafd10c501967788f4fd897d4ab7bbbe588dda47f8",
+            "xmlHash": "116837d00eddbf03986dcfd8ce574e001ae24c178be11ccc4536dd7728284fb2",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#test4()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#test6()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testOne()",
+                "status": "PASS"
+              }
+            ]
+          },
+          {
+            "started": 3,
+            "failed": 0,
+            "failedIds": [],
+            "testSetHash": "12ebd97869935cc31ca056bafd10c501967788f4fd897d4ab7bbbe588dda47f8",
+            "xmlHash": "05361274f99d9639f85caeb84ef62371790c2e7540bf7416dfd0ffece13ea5d2",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#test4()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#test6()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testOne()",
+                "status": "PASS"
+              }
+            ]
+          }
+        ],
+        "changes": {
+          "rows": [
+            {
+              "type": "parcels.Dispatch",
+              "signature": "accept(Batch)",
+              "path": "dispatch/src/main/java/parcels/Dispatch.java",
+              "available": true,
+              "hit": 1,
+              "total": 1,
+              "ambiguous": 0,
+              "lines": [
+                {
+                  "line": 9,
+                  "covered": 10,
+                  "missed": 0,
+                  "branchesCovered": 2,
+                  "branchesMissed": 0
+                }
+              ],
+              "status": "HIT"
+            }
+          ],
+          "hit": 1,
+          "total": 1,
+          "omitted": 0,
+          "status": "HIT"
+        },
+        "stable": true
+      },
+      "target": {
+        "sha": "70eefad6f96bb063d06bb76e151212443f5f34a3",
+        "sourceCount": 5,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "classHash": "84a8b536aea4eb40ce8f10de2b833192fd7c422667f79e00b77e472b78596fd6",
+        "compileMs": 1662,
+        "durationMs": 7194,
+        "coverage": [
+          {
+            "descriptor": "(Lparcels/Batch;)Lparcels/Outcome;",
+            "covered": 3,
+            "missed": 1,
+            "instructions": 19
+          }
+        ],
+        "coverageHash": "c610b58811d7f94366edf68d2201f05066817c0867afa4ad609470fa3dd52b6e",
+        "rounds": [
+          {
+            "started": 3,
+            "failed": 1,
+            "failedIds": [
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testOne()]"
+            ],
+            "testSetHash": "12ebd97869935cc31ca056bafd10c501967788f4fd897d4ab7bbbe588dda47f8",
+            "xmlHash": "3569b9718928c5f8ca3fde8e4a8635817313dec0863e365b2cc0e14307db47a9",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#test4()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#test6()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testOne()",
+                "status": "FAIL",
+                "error": "expected: <true> but was: <false>"
+              }
+            ]
+          },
+          {
+            "started": 3,
+            "failed": 1,
+            "failedIds": [
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testOne()]"
+            ],
+            "testSetHash": "12ebd97869935cc31ca056bafd10c501967788f4fd897d4ab7bbbe588dda47f8",
+            "xmlHash": "5aad048612cc5f4114e8eabc0056057c9bf674b4716366a97ea80ddf9ac93533",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#test4()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#test6()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testOne()",
+                "status": "FAIL",
+                "error": "expected: <true> but was: <false>"
+              }
+            ]
+          }
+        ],
+        "changes": {
+          "rows": [
+            {
+              "type": "parcels.Dispatch",
+              "signature": "accept(Batch)",
+              "path": "dispatch/src/main/java/parcels/Dispatch.java",
+              "available": true,
+              "hit": 2,
+              "total": 2,
+              "ambiguous": 0,
+              "lines": [
+                {
+                  "line": 8,
+                  "covered": 2,
+                  "missed": 5,
+                  "branchesCovered": 1,
+                  "branchesMissed": 1
+                },
+                {
+                  "line": 9,
+                  "covered": 10,
+                  "missed": 0,
+                  "branchesCovered": 2,
+                  "branchesMissed": 0
+                }
+              ],
+              "status": "HIT"
+            }
+          ],
+          "hit": 2,
+          "total": 2,
+          "omitted": 0,
+          "status": "HIT"
+        },
+        "stable": true
+      },
+      "outcomes": [
+        {
+          "name": "testOne",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "FAIL",
+          "status": "REGRESSION",
+          "detail": "expected: <true> but was: <false>"
+        },
+        {
+          "name": "test4",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        },
+        {
+          "name": "test6",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        }
+      ],
+      "changeVerdict": {
+        "side": "target",
+        "verified": true,
+        "status": "HIT"
+      },
+      "progress": {
+        "round": 1,
+        "totals": {
+          "branches": 6,
+          "covered": 5,
+          "lines": 3,
+          "hit": 3,
+          "unknown": 0
+        },
+        "gaps": [
+          {
+            "side": "target",
+            "type": "parcels.Dispatch",
+            "method": "accept(Batch)",
+            "line": 8,
+            "hit": true,
+            "covered": 1,
+            "missed": 1
+          }
+        ],
+        "delta": {
+          "branches": 2,
+          "lines": 0
+        },
+        "count": 0,
+        "stop": "输入域或用例预算已耗尽"
+      }
+    }
+  }
+}

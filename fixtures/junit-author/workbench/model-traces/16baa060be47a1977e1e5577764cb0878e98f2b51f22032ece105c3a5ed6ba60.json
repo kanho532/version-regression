@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "requestId": "a7d1a5df-3757-4640-855e-8a1deeb67392",
+  "time": "2026-12-22T07:50:50.089Z",
+  "durationMs": 10132,
+  "provider": "DEEPSEEK",
+  "model": "deepseek-flash",
+  "promptHash": "530463534590443516e2418da69e74f2c764b2233756a5ea7286e8937b4980fd",
+  "profileHash": "53693821937668bf314a4cd43fa9601b7d40d01fbeb70aac0e6e608643296269",
+  "outcome": "ACCEPTED",
+  "usage": {
+    "prompt_tokens": 1396,
+    "completion_tokens": 1513,
+    "total_tokens": 2909
+  },
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 1396,
+        "completion_tokens": 1513,
+        "total_tokens": 2909
+      },
+      "requestHash": "530463534590443516e2418da69e74f2c764b2233756a5ea7286e8937b4980fd",
+      "httpStatus": 200,
+      "durationMs": 10130,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "ea4a8cbca963ea0fbc351aa9a2dcb1824ccd8ae4e1e8c459b6a0cb55f808b3ea",
+      "format": "java-source"
+    }
+  ],
+  "replies": [
+    "{\"objective\":\"验证受理边界：当容量返回值为输入数量时，4件不受理、6件受理，并补足未使用的输入路径。\",\"methods\":[{\"args\":[4],\"risk\":\"输入4使空闲数量为4，覆盖非负且不大于5的拒绝路径。\",\"code\":\"@Test void test4() { org.mockito.Mockito.when(mock0.free(4)).thenReturn(4); var count = parcels.Count.of(4); var batch = new parcels.Batch(count); assertEquals(EXPECTED, subject.accept(batch).accepted()); }\"},{\"args\":[6],\"risk\":\"输入6使空闲数量为6，覆盖非负且大于5的受理路径。\",\"code\":\"@Test void test6() { org.mockito.Mockito.when(mock0.free(6)).thenReturn(6); var count = parcels.Count.of(6); var batch = new parcels.Batch(count); assertEquals(EXPECTED, subject.accept(batch).accepted()); }\"}]}"
+  ],
+  "planHash": "143619499b132916e067b96132c1e84324b60838d05979fd9eb2fbe13717f7b4"
+}

@@ -46,7 +46,8 @@ for (const [action, description] of Object.entries({
   result: '读取双版本 JUnit 运行与覆盖率',
   reuse: '根据稳定运行生成下一版本待审草案，保持测试源码与独立规则'
 })) {
-  const schema = action === 'draft' ? businessSchemas.draft.options[0] : businessSchemas[action];
+  const schema = action === 'draft' ? businessSchemas.draft.options[0] :
+    action === 'preflight' ? businessSchemas.review : businessSchemas[action];
   registerTool(action + '_business_junit', description, schema.shape, args => businessWorker(action, args),
     !['draft','supplement','preflight','authorized','reuse'].includes(action));
 }

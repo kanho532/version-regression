@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "requestId": "7f3bd5a4-f297-483e-89f6-b9665ed5b415",
+  "time": "2026-12-22T07:50:06.267Z",
+  "durationMs": 9484,
+  "provider": "DEEPSEEK",
+  "model": "deepseek-flash",
+  "promptHash": "4a2ccb53e75e1135f828494f9ce272973ff3e172752cd2bb02a3691d6057b2b8",
+  "profileHash": "53693821937668bf314a4cd43fa9601b7d40d01fbeb70aac0e6e608643296269",
+  "outcome": "ACCEPTED",
+  "usage": {
+    "prompt_tokens": 1268,
+    "completion_tokens": 1427,
+    "total_tokens": 2695
+  },
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 1268,
+        "completion_tokens": 1427,
+        "total_tokens": 2695
+      },
+      "requestHash": "4a2ccb53e75e1135f828494f9ce272973ff3e172752cd2bb02a3691d6057b2b8",
+      "httpStatus": 200,
+      "durationMs": 9480,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "e1ee76d61eba910d4101047fa1c516b8ffac3fa478606eaf6c72b488035accd3",
+      "format": "java-source"
+    }
+  ],
+  "replies": [
+    "{\"objective\":\"验证受理逻辑在边界包裹数量5时的返回结果，覆盖容量查询返回值等于5且未触发负值分支的路径。\",\"methods\":[{\"args\":[5],\"risk\":\"包裹数量取变化边界5，容量空闲数与之相同；目标逻辑按大于5判断而基线按大于等于5判断，可区分边界行为。\",\"code\":\"@Test void testOne() {\\n    var count = parcels.Count.of(5);\\n    var batch = new parcels.Batch(count);\\n    org.mockito.Mockito.when(mock0.free(5)).thenReturn(5);\\n    assertEquals(EXPECTED, subject.accept(batch).accepted());\\n}\"}]}"
+  ],
+  "planHash": "ac09184086900f4090216f3bc207d48813a2fa7b40d864ee2de1d6c3790e64a3"
+}

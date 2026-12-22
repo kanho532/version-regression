@@ -172,7 +172,7 @@ function literal(value, type) {
   return JSON.stringify(value) + (type === 'long' ? 'L' : '');
 }
 
-function render(spec, c, draft) {
+export function render(spec, c, draft, authored) {
   const lines = ['    @Test', '    void ' + c.name + '() throws Exception {'];
   const spring = spec.mode === 'SPRING';
   const emit = text => lines.push((spring ? '            ' : '        ') + text);
@@ -206,7 +206,7 @@ function render(spec, c, draft) {
     for (const [i,mock] of (spec.mocks ?? []).entries()) {
       const ref = 'mock' + i;
       emit('var ' + ref + ' = org.mockito.Mockito.mock(' + mock.type + '.class);');
-      for (const stub of mock.stubs) emit('org.mockito.Mockito.when(' + ref + '.' + stub.method +
+      if (!authored) for (const stub of mock.stubs) emit('org.mockito.Mockito.when(' + ref + '.' + stub.method +
         '(' + stub.args.map(build).join(', ') + ')).thenReturn(' + build(stub.returns) + ');');
       emit('context.registerBean("' + (mock.name ?? ref) + '", ' + mock.type + '.class, () -> ' + ref +
         ', d -> d.setPrimary(' + mock.primary + '));');
@@ -215,10 +215,13 @@ function render(spec, c, draft) {
     emit('context.refresh();');
     emit('var subject = context.getBean(' + spec.type + '.class);');
     target = 'subject';
-  } else if (spec.receiver) target = build(spec.receiver);
-  const call = target + '.' + spec.method + '(' + spec.args.map(build).join(', ') + ')' +
-    (spec.result ? '.' + spec.result.accessor + '()' : '');
-  emit('assertEquals(' + literal(c.expected, spec.returns) + ', ' + call + ');');
+  } else if (spec.receiver && !authored) target = build(spec.receiver);
+  if (authored) authored.forEach(emit);
+  else {
+    const call = target + '.' + spec.method + '(' + spec.args.map(build).join(', ') + ')' +
+      (spec.result ? '.' + spec.result.accessor + '()' : '');
+    emit('assertEquals(' + literal(c.expected, spec.returns) + ', ' + call + ');');
+  }
   if (spring) lines.push('        }');
   lines.push('    }');
   return lines.join('\n');

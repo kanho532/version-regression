@@ -62,7 +62,7 @@ const guidance = [
   '覆盖合理边界、内部取值、不同条件组合和业务特例。objective、risk 各 1 到 240 字。'
 ].join('\n');
 
-function validateArgs(fields, args) {
+export function validateArgs(fields, args) {
   if (args.length !== fields.length) throw Error('参数数量不符');
   fields.forEach((f, i) => {
     const v = args[i];

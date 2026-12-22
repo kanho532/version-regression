@@ -1,0 +1,332 @@
+{
+  "version": 3,
+  "model": "deepseek-flash",
+  "promptHash": "edac0e722617f4ef30c114c620d0a910f909dc08d783d06caf61ab22b425f893",
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 1328,
+        "completion_tokens": 384,
+        "total_tokens": 1712
+      },
+      "requestHash": "edac0e722617f4ef30c114c620d0a910f909dc08d783d06caf61ab22b425f893",
+      "httpStatus": 200,
+      "durationMs": 3039,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "5633fb476b77ddeb64e5b206a81698b1d15a1b1b97b27c773927e0f3c6c0db6f",
+      "format": "java-source"
+    }
+  ],
+  "traceId": "a48eff9e95c67dc39238e4ae7ebd6c9ced85afa8bf27f8befa9def48449d487d",
+  "usage": {
+    "prompt_tokens": 1328,
+    "completion_tokens": 384,
+    "total_tokens": 1712
+  },
+  "profile": {
+    "source": "JUNIT_BUSINESS",
+    "spec": {
+      "type": "routing.Quote",
+      "method": "calculate",
+      "mode": "SPRING",
+      "fields": [
+        {
+          "name": "distance",
+          "type": "int",
+          "min": 10,
+          "max": 20
+        }
+      ],
+      "args": [
+        {
+          "type": "routing.Route",
+          "create": [
+            {
+              "type": "routing.Span",
+              "create": [
+                "distance"
+              ],
+              "properties": [
+                "distance"
+              ],
+              "set": []
+            }
+          ],
+          "properties": [
+            "span"
+          ],
+          "set": []
+        }
+      ],
+      "beans": [],
+      "mocks": [
+        {
+          "type": "routing.Price",
+          "primary": true,
+          "stubs": [
+            {
+              "method": "rate",
+              "args": [
+                "distance"
+              ],
+              "returns": "distance"
+            }
+          ]
+        }
+      ],
+      "returns": "int",
+      "requirement": "independent rule",
+      "expected": "distance >= 15 ? 5 : 1",
+      "concept": "距离收费",
+      "count": 1
+    },
+    "path": "src/main/java/routing/Quote.java",
+    "versions": [
+      {
+        "sha": "7931f1bccc2df309d701ef0950641b6fd783e48d",
+        "hash": "bf15f2d389ea6b7e8fa14d0077a5057b3a0c7adcd595451c68d9c353ce60fce9",
+        "tree": "8e5331c051362ae510ba0424edaa353d22d18b63",
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": []
+        }
+      },
+      {
+        "sha": "a819c3c9c457b8b589b96f170a89b52c74e6a09d",
+        "hash": "392ffefcb3c56cca85de0fc5c821f69fc395249ee9b9e679746d33821010ca02",
+        "tree": "037c8635181486ef6618f61f84ed2f89fd1a5bdc",
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": []
+        }
+      }
+    ],
+    "sourceRoot": "src/main/java/",
+    "binding": {
+      "parameters": [
+        "routing.Route"
+      ],
+      "bindings": {
+        "0": "",
+        "0.span": "",
+        "0.span.distance": "slot0"
+      },
+      "slots": [
+        "slot0"
+      ]
+    }
+  },
+  "plan": {
+    "objective": "验证 routing.Quote.calculate 在距离为 10 时通过注入的 Price 桩返回收费结果",
+    "methods": [
+      {
+        "name": "testCost10",
+        "args": [
+          10
+        ],
+        "risk": "距离 10 未触发 15 的边界分支，基线与目标版本均返回 1；此用例主要修复 Span 工厂调用并验证桩与计算链路。",
+        "code": "@Test void testCost10() { var s = routing.Span.from(10); var route = new routing.Route(s); org.mockito.Mockito.when(mock0.rate(10)).thenReturn(10); assertEquals(EXPECTED, subject.calculate(route)); }"
+      }
+    ]
+  },
+  "projectId": "routing",
+  "analysisId": "45be4de05a8f5910df68ebc1962e545f6e98e6752cffefc5406a867f8852ae5d",
+  "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+  "focus": {
+    "graphId": "97ad66b9d281dad12cfc51e31077bf91e6051f71e504a7714501f17248014cc8",
+    "versions": [
+      {
+        "side": "BASE",
+        "entry": "routing.Quote#calculate(Route)",
+        "entryRange": [
+          5,
+          9
+        ],
+        "paths": [],
+        "classPaths": [],
+        "position": 4,
+        "classes": 4,
+        "cycles": 0,
+        "pending": 0,
+        "dependencies": [
+          {
+            "from": "routing.Quote",
+            "to": "routing.Span",
+            "kind": "CALL",
+            "position": 1,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "routing.Quote",
+            "to": "routing.Route",
+            "kind": "TYPE",
+            "position": 2,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "routing.Quote",
+            "to": "routing.Price",
+            "kind": "TYPE",
+            "position": 3,
+            "pending": false,
+            "action": "INTEGRATE"
+          }
+        ],
+        "conflicts": [],
+        "unresolved": 0,
+        "goals": [
+          {
+            "type": "routing.Quote",
+            "signature": "calculate(Route)",
+            "path": "src/main/java/routing/Quote.java",
+            "startLine": 5,
+            "endLine": 9,
+            "ranges": [
+              [
+                7,
+                8
+              ]
+            ]
+          }
+        ],
+        "omittedGoals": 0,
+        "omittedRoutes": 0,
+        "omittedLinks": 0
+      },
+      {
+        "side": "TARGET",
+        "entry": "routing.Quote#calculate(Route)",
+        "entryRange": [
+          5,
+          9
+        ],
+        "paths": [],
+        "classPaths": [],
+        "position": 4,
+        "classes": 4,
+        "cycles": 0,
+        "pending": 0,
+        "dependencies": [
+          {
+            "from": "routing.Quote",
+            "to": "routing.Span",
+            "kind": "CALL",
+            "position": 1,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "routing.Quote",
+            "to": "routing.Route",
+            "kind": "TYPE",
+            "position": 2,
+            "pending": false,
+            "action": "INTEGRATE"
+          },
+          {
+            "from": "routing.Quote",
+            "to": "routing.Price",
+            "kind": "TYPE",
+            "position": 3,
+            "pending": false,
+            "action": "INTEGRATE"
+          }
+        ],
+        "conflicts": [],
+        "unresolved": 0,
+        "goals": [
+          {
+            "type": "routing.Quote",
+            "signature": "calculate(Route)",
+            "path": "src/main/java/routing/Quote.java",
+            "startLine": 5,
+            "endLine": 9,
+            "ranges": [
+              [
+                7,
+                8
+              ]
+            ]
+          }
+        ],
+        "omittedGoals": 0,
+        "omittedRoutes": 0,
+        "omittedLinks": 0
+      }
+    ]
+  },
+  "budget": 8192,
+  "previewId": "b990fcc433cb184fe1fd5a6ab9d6aaa5a5bcdceeff3fe62a55e8922c62612251",
+  "author": true,
+  "contextHash": "f57f667636ea13ec99a21cbc50fa5e3b8741f88fc08c90d4591652e78744caf9",
+  "repairOf": "60e84b58fba22ca3534ceb03fc028d411e26e4750efeeffdd558dc0a3819bfab",
+  "branches": {
+    "decisions": [],
+    "pairs": [],
+    "skipped": [
+      {
+        "side": "TARGET",
+        "changed": true,
+        "line": 3,
+        "condition": "(price.rate(slot0)) > 15",
+        "guards": [],
+        "reason": "不支持表达式节点 price"
+      },
+      {
+        "side": "TARGET",
+        "changed": false,
+        "line": 3,
+        "condition": "((price.rate(slot0))) == 14",
+        "guards": [],
+        "reason": "不支持表达式节点 price"
+      },
+      {
+        "side": "TARGET",
+        "changed": false,
+        "line": 3,
+        "condition": "((price.rate(slot0))) == 15",
+        "guards": [],
+        "reason": "不支持表达式节点 price"
+      },
+      {
+        "side": "TARGET",
+        "changed": false,
+        "line": 3,
+        "condition": "((price.rate(slot0))) == 16",
+        "guards": [],
+        "reason": "不支持表达式节点 price"
+      },
+      {
+        "side": "BASE",
+        "changed": true,
+        "line": 3,
+        "condition": "(price.rate(slot0)) >= 15",
+        "guards": [],
+        "reason": "不支持表达式节点 price"
+      }
+    ],
+    "searched": 11,
+    "prior": 0,
+    "projected": 0,
+    "additions": []
+  },
+  "cases": [
+    {
+      "name": "testCost10",
+      "risk": "距离 10 未触发 15 的边界分支，基线与目标版本均返回 1；此用例主要修复 Span 工厂调用并验证桩与计算链路。",
+      "args": [
+        10
+      ],
+      "source": "MODEL",
+      "expected": 1
+    }
+  ],
+  "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void testCost10() throws Exception {\n        try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {\n            var mock0 = org.mockito.Mockito.mock(routing.Price.class);\n            context.registerBean(\"mock0\", routing.Price.class, () -> mock0, d -> d.setPrimary(true));\n            context.register(routing.Quote.class);\n            context.refresh();\n            var subject = context.getBean(routing.Quote.class);\n            var s = routing.Span.from(10);\n            var route = new routing.Route(s);\n            org.mockito.Mockito.when(mock0.rate(10)).thenReturn(10);\n            assertEquals(1, subject.calculate(route));\n        }\n    }\n}\n",
+  "codeHash": "c0a7d08d45277313a340833f4693a4eaa9d3f1d1aaebb47a50b9d3061079d775"
+}

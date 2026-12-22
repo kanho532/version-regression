@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "requestId": "7af50610-9876-49b3-8606-dd819e81a223",
+  "time": "2026-12-22T07:57:16.736Z",
+  "durationMs": 5280,
+  "provider": "DEEPSEEK",
+  "model": "deepseek-flash",
+  "promptHash": "d0346f35eeb74fb0d64735f7e712579469346907932ea72d85b6f0aec53cd27a",
+  "profileHash": "ee81916af883448e0013b59d08c9beb7b02f741e92d8e693dca9da6b3a6eaf09",
+  "outcome": "ACCEPTED",
+  "usage": {
+    "prompt_tokens": 1643,
+    "completion_tokens": 800,
+    "total_tokens": 2443
+  },
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 1643,
+        "completion_tokens": 800,
+        "total_tokens": 2443
+      },
+      "requestHash": "d0346f35eeb74fb0d64735f7e712579469346907932ea72d85b6f0aec53cd27a",
+      "httpStatus": 200,
+      "durationMs": 5278,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "fb7b51afc827e81cbafa5a09ce2e946f7c48f4f92b01eff36d68a4351d15c752",
+      "format": "java-source"
+    }
+  ],
+  "replies": [
+    "{\n  \"objective\": \"扩展 Semver.compareTo 对大小关系与相等路径的覆盖：补充左值大于右值以及左右相等的输入，并规避既有左小右大的用例。\",\n  \"methods\": [\n    {\n      \"args\": [\"3.0.0\", \"1.0.0\"],\n      \"risk\": \"该输入使 receiver 大于参数，触发 isGreaterThan 分支；同时两版本均有效且主版本不同，便于区分变更前后的返回方向。\",\n      \"code\": \"@Test void testCompareGreater() { assertEquals(EXPECTED, new com.vdurmont.semver4j.Semver(\\\"3.0.0\\\").compareTo(new com.vdurmont.semver4j.Semver(\\\"1.0.0\\\"))); }\"\n    },\n    {\n      \"args\": [\"2.0.0\", \"2.0.0\"],\n      \"risk\": \"该输入使 isGreaterThan 为假并进入 equals 分支，覆盖相等路径；两版本完全相同，避免版本差异干扰相等判断。\",\n      \"code\": \"@Test void testCompareEqual() { assertEquals(EXPECTED, new com.vdurmont.semver4j.Semver(\\\"2.0.0\\\").compareTo(new com.vdurmont.semver4j.Semver(\\\"2.0.0\\\"))); }\"\n    }\n  ]\n}"
+  ],
+  "planHash": "c435f8c50ab8cc130a7ae8fb8c648586b6d6749bdb741d7f77ddccd3eba3be49"
+}

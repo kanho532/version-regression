@@ -1,0 +1,114 @@
+{
+  "freezeId": "59cfc249ab962eb4a86f0e6b789b051f780cd52e1042a55cf1fd494aa772544d",
+  "setup": {
+    "projectId": "semver4j",
+    "base": "830a62739e4bca1be53720d0e7fc1ae7ec1c3de4",
+    "target": "576908825e8c991972244af093e628940eb7ecd6",
+    "budget": 8192,
+    "spec": {
+      "type": "com.vdurmont.semver4j.Semver",
+      "method": "compareTo",
+      "mode": "INSTANCE",
+      "receiver": {
+        "type": "com.vdurmont.semver4j.Semver",
+        "create": [
+          "left"
+        ]
+      },
+      "args": [
+        {
+          "type": "com.vdurmont.semver4j.Semver",
+          "create": [
+            "right"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "left",
+          "type": "String",
+          "values": [
+            "1.0.0",
+            "2.0.0",
+            "3.0.0"
+          ]
+        },
+        {
+          "name": "right",
+          "type": "String",
+          "values": [
+            "1.0.0",
+            "2.0.0",
+            "3.0.0"
+          ]
+        }
+      ],
+      "returns": "int",
+      "concept": "Compare two semantic release versions by precedence",
+      "expected": "left == right ? 0 : left < right ? -1 : 1",
+      "requirement": "Comparable order on releases with one-digit major and identical minor and patch. Require normalized -1/0/1 for this study.",
+      "count": 1
+    }
+  },
+  "blobs": [
+    "f40ed8d440a93da737fa38a2592df3908a2a77b9",
+    "818e9cbddb93086fc6c6692d441511500fc85ee1"
+  ],
+  "path": "src/main/java/com/vdurmont/semver4j/Semver.java",
+  "input": {
+    "projectId": "semver4j",
+    "base": "830a62739e4bca1be53720d0e7fc1ae7ec1c3de4",
+    "target": "576908825e8c991972244af093e628940eb7ecd6",
+    "analysisId": "b93255d52b78086eb907b1383a8f4951237931bb2e8dfe62b95e2aec7a6590ef",
+    "spec": {
+      "type": "com.vdurmont.semver4j.Semver",
+      "method": "compareTo",
+      "mode": "INSTANCE",
+      "receiver": {
+        "type": "com.vdurmont.semver4j.Semver",
+        "create": [
+          "left"
+        ]
+      },
+      "args": [
+        {
+          "type": "com.vdurmont.semver4j.Semver",
+          "create": [
+            "right"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "left",
+          "type": "String",
+          "values": [
+            "1.0.0",
+            "2.0.0",
+            "3.0.0"
+          ]
+        },
+        {
+          "name": "right",
+          "type": "String",
+          "values": [
+            "1.0.0",
+            "2.0.0",
+            "3.0.0"
+          ]
+        }
+      ],
+      "returns": "int",
+      "concept": "Compare two semantic release versions by precedence",
+      "expected": "left == right ? 0 : left < right ? -1 : 1",
+      "requirement": "Comparable order on releases with one-digit major and identical minor and patch. Require normalized -1/0/1 for this study.",
+      "count": 1
+    },
+    "budget": 8192,
+    "author": true,
+    "graphId": "d232baa6897a654415281e4c38274f47cd766770458a94e85897f372abf792a4"
+  },
+  "previewId": "a3481e450f4f886b38389af7521cbf62ffbf6e7e36c2f771d6e8d5b4324dbe4d",
+  "bytes": 3171,
+  "payloadHash": "ee631f591c050f3f62325ca3da63f50aabb71b1f5207db8b35f3255829095655"
+}

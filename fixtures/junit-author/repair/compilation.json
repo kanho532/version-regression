@@ -1,0 +1,96 @@
+{
+  "originalPlan": "60e84b58fba22ca3534ceb03fc028d411e26e4750efeeffdd558dc0a3819bfab",
+  "initial": [
+    {
+      "sha": "7931f1bccc2df309d701ef0950641b6fd783e48d",
+      "compiled": false,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": false,
+          "diagnostics": "GeneratedRegressionTest.java:13:33: compiler.err.cant.resolve.location.args: kindname.method, unavailable, , int, (compiler.misc.location: kindname.class, routing.Span, null)\r\n1 error\r\n"
+        }
+      ],
+      "build": {
+        "modules": [],
+        "jars": [],
+        "warnings": []
+      }
+    },
+    {
+      "sha": "a819c3c9c457b8b589b96f170a89b52c74e6a09d",
+      "compiled": false,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": false,
+          "diagnostics": "GeneratedRegressionTest.java:13:33: compiler.err.cant.resolve.location.args: kindname.method, unavailable, , int, (compiler.misc.location: kindname.class, routing.Span, null)\r\n1 error\r\n"
+        }
+      ],
+      "build": {
+        "modules": [],
+        "jars": [],
+        "warnings": []
+      }
+    }
+  ],
+  "compiled": true,
+  "repaired": true,
+  "feedback": [
+    {
+      "traceId": "a48eff9e95c67dc39238e4ae7ebd6c9ced85afa8bf27f8befa9def48449d487d",
+      "errors": [
+        [
+          "GeneratedRegressionTest.java:13:33: compiler.err.cant.resolve.location.args: kindname.method, unavailable, , int, (compiler.misc.location: kindname.class, routing.Span, null)"
+        ],
+        [
+          "GeneratedRegressionTest.java:13:33: compiler.err.cant.resolve.location.args: kindname.method, unavailable, , int, (compiler.misc.location: kindname.class, routing.Span, null)"
+        ]
+      ],
+      "bytes": 2826,
+      "usage": {
+        "prompt_tokens": 1328,
+        "completion_tokens": 384,
+        "total_tokens": 1712
+      },
+      "codeHash": "c0a7d08d45277313a340833f4693a4eaa9d3f1d1aaebb47a50b9d3061079d775",
+      "compiled": [
+        true,
+        true
+      ]
+    }
+  ],
+  "retry": [
+    {
+      "sha": "7931f1bccc2df309d701ef0950641b6fd783e48d",
+      "compiled": true,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": true
+        }
+      ],
+      "build": {
+        "modules": [],
+        "jars": [],
+        "warnings": []
+      }
+    },
+    {
+      "sha": "a819c3c9c457b8b589b96f170a89b52c74e6a09d",
+      "compiled": true,
+      "attempts": [
+        {
+          "phase": "LOCKED",
+          "ok": true
+        }
+      ],
+      "build": {
+        "modules": [],
+        "jars": [],
+        "warnings": []
+      }
+    }
+  ],
+  "repairedPlan": "61d17c40364157bb6988b47d68238f126c633b324c0d7e109d074c32569759ac"
+}

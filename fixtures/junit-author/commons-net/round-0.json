@@ -1,0 +1,574 @@
+{
+  "plan": {
+    "version": 3,
+    "model": "deepseek-flash",
+    "promptHash": "18feb7e6e62a1f4fb4424ff7d3903a2c0e57ce7ef4afb77c32c6d20edffe5eba",
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 1422,
+          "completion_tokens": 951,
+          "total_tokens": 2373
+        },
+        "requestHash": "18feb7e6e62a1f4fb4424ff7d3903a2c0e57ce7ef4afb77c32c6d20edffe5eba",
+        "httpStatus": 200,
+        "durationMs": 6121,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "0a636bb762ab7cb3e23aa1c3db278350ece05c72d4266edf29b000035cf51ca5",
+        "format": "java-source"
+      }
+    ],
+    "traceId": "d7f2ff3aa6c1c42c4aebd300d213f804e78f0e94f56f55c5d7193330d4991599",
+    "usage": {
+      "prompt_tokens": 1422,
+      "completion_tokens": 951,
+      "total_tokens": 2373
+    },
+    "profile": {
+      "source": "JUNIT_BUSINESS",
+      "spec": {
+        "type": "org.apache.commons.net.ftp.FTPFile",
+        "method": "toFormattedString",
+        "mode": "INSTANCE",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "int",
+            "min": 0,
+            "max": 0
+          },
+          {
+            "name": "owner",
+            "type": "String",
+            "values": [
+              "albatros",
+              "dolphins"
+            ]
+          },
+          {
+            "name": "group",
+            "type": "String",
+            "values": [
+              "checkers",
+              "botanist"
+            ]
+          },
+          {
+            "name": "size",
+            "type": "long",
+            "min": 1,
+            "max": 9
+          },
+          {
+            "name": "file",
+            "type": "String",
+            "values": [
+              "a.txt",
+              "list.md"
+            ]
+          }
+        ],
+        "args": [],
+        "receiver": {
+          "type": "org.apache.commons.net.ftp.FTPFile",
+          "create": [],
+          "set": [
+            {
+              "property": "type",
+              "value": "kind"
+            },
+            {
+              "property": "user",
+              "value": "owner"
+            },
+            {
+              "property": "group",
+              "value": "group"
+            },
+            {
+              "property": "size",
+              "value": "size"
+            },
+            {
+              "property": "name",
+              "value": "file"
+            }
+          ]
+        },
+        "beans": [],
+        "returns": "String",
+        "requirement": "Unix long listing puts owner before group. Regular file without permissions or timestamp, zero links, eight-character identifiers, one-digit size. Fixed widths 4,8,8,8.",
+        "expected": "\"----------    0 \" + owner + \" \" + group + \"        \" + size + \" \" + file",
+        "concept": "Unix style regular file listing with distinct owner and group names",
+        "count": 2
+      },
+      "path": "src/main/java/org/apache/commons/net/ftp/FTPFile.java",
+      "versions": [
+        {
+          "sha": "e68628bb255ff74b33ae19a37e17058806d9592a",
+          "hash": "5b548ec29996c4c485bd766372b460bc6f24063c8f618e1d1658dedfafe38cf0",
+          "tree": "7ad996f4dd7be4d7b08185af1f5ddc136d496a1a",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        },
+        {
+          "sha": "752a551c95abe091bd69a4c68c8f9d900e5e3b67",
+          "hash": "0bc6fd02235ca9e28b74960b8ff05e23461a3bd93f02035bc01caaf5afc934c3",
+          "tree": "db5c1279b77ef6ae2f157898b1670cee13c1505d",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        }
+      ],
+      "sourceRoot": "src/main/java/",
+      "binding": {
+        "parameters": [],
+        "bindings": {
+          "self": "",
+          "self.type": "slot0",
+          "self.user": "slot1",
+          "self.group": "slot2",
+          "self.size": "slot3",
+          "self.name": "slot4"
+        },
+        "slots": [
+          "slot0",
+          "slot1",
+          "slot2",
+          "slot3",
+          "slot4"
+        ]
+      }
+    },
+    "plan": {
+      "objective": "验证 Unix 风格文件列表中用户名与组名的格式化顺序变更，并覆盖不同所有者、组、大小和文件名。",
+      "methods": [
+        {
+          "name": "testOne",
+          "args": [
+            0,
+            "albatros",
+            "checkers",
+            1,
+            "a.txt"
+          ],
+          "risk": "触发用户与组顺序交换，并使用最小文件大小与短文件名边界。",
+          "code": "@Test void testOne() { var arg = new org.apache.commons.net.ftp.FTPFile(); arg.setType(0); arg.setUser(\"albatros\"); arg.setGroup(\"checkers\"); arg.setSize(1L); arg.setName(\"a.txt\"); assertEquals(EXPECTED, arg.toFormattedString()); }"
+        },
+        {
+          "name": "testTwo",
+          "args": [
+            0,
+            "dolphins",
+            "botanist",
+            9,
+            "list.md"
+          ],
+          "risk": "覆盖另一组不同用户名与组名、较大文件大小及不同文件名路径。",
+          "code": "@Test void testTwo() { var arg = new org.apache.commons.net.ftp.FTPFile(); arg.setType(0); arg.setUser(\"dolphins\"); arg.setGroup(\"botanist\"); arg.setSize(9L); arg.setName(\"list.md\"); assertEquals(EXPECTED, arg.toFormattedString()); }"
+        }
+      ]
+    },
+    "author": true,
+    "projectId": "commons-net",
+    "analysisId": "2b97f13ba4d24bc994718b2b06049679f431421dfa2ede5fed6c5a056b9e60b1",
+    "focus": {
+      "graphId": "6efab5543a85ab21cd38237adf0c203bce8ba9a7895ef5e4423701087a380cf7",
+      "versions": [
+        {
+          "side": "BASE",
+          "entry": "org.apache.commons.net.ftp.FTPFile#toFormattedString()",
+          "entryRange": [
+            389,
+            410
+          ],
+          "paths": [],
+          "classPaths": [],
+          "position": 82,
+          "classes": 202,
+          "cycles": 7,
+          "pending": 27,
+          "dependencies": [],
+          "conflicts": [],
+          "unresolved": 55,
+          "goals": [
+            {
+              "type": "org.apache.commons.net.ftp.FTPFile",
+              "signature": "toFormattedString()",
+              "path": "src/main/java/org/apache/commons/net/ftp/FTPFile.java",
+              "startLine": 389,
+              "endLine": 410,
+              "ranges": [
+                [
+                  398,
+                  399
+                ]
+              ]
+            }
+          ],
+          "omittedGoals": 0,
+          "omittedRoutes": 0,
+          "omittedLinks": 0
+        },
+        {
+          "side": "TARGET",
+          "entry": "org.apache.commons.net.ftp.FTPFile#toFormattedString()",
+          "entryRange": [
+            389,
+            410
+          ],
+          "paths": [],
+          "classPaths": [],
+          "position": 82,
+          "classes": 202,
+          "cycles": 7,
+          "pending": 27,
+          "dependencies": [],
+          "conflicts": [],
+          "unresolved": 55,
+          "goals": [
+            {
+              "type": "org.apache.commons.net.ftp.FTPFile",
+              "signature": "toFormattedString()",
+              "path": "src/main/java/org/apache/commons/net/ftp/FTPFile.java",
+              "startLine": 389,
+              "endLine": 410,
+              "ranges": [
+                [
+                  398,
+                  399
+                ]
+              ]
+            }
+          ],
+          "omittedGoals": 0,
+          "omittedRoutes": 0,
+          "omittedLinks": 0
+        }
+      ]
+    },
+    "budget": 8192,
+    "contextHash": "ee63896553e01670e625522ee2e378e4507580cabd143eaa5db5783d57ef27e7",
+    "previewId": "44e0fbc906a5e541e56fd9924e886f2c44a7312bfdd4c66066caf3dd542060e6",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "branches": {
+      "decisions": [],
+      "pairs": [],
+      "skipped": [
+        {
+          "side": "TARGET",
+          "changed": false,
+          "line": 12,
+          "condition": "((_date)) != null",
+          "guards": [],
+          "reason": "不支持表达式节点 _date"
+        }
+      ],
+      "searched": 72,
+      "prior": 0,
+      "projected": 0,
+      "additions": []
+    },
+    "cases": [
+      {
+        "name": "testOne",
+        "risk": "触发用户与组顺序交换，并使用最小文件大小与短文件名边界。",
+        "args": [
+          0,
+          "albatros",
+          "checkers",
+          1,
+          "a.txt"
+        ],
+        "source": "MODEL",
+        "expected": "----------    0 albatros checkers        1 a.txt"
+      },
+      {
+        "name": "testTwo",
+        "risk": "覆盖另一组不同用户名与组名、较大文件大小及不同文件名路径。",
+        "args": [
+          0,
+          "dolphins",
+          "botanist",
+          9,
+          "list.md"
+        ],
+        "source": "MODEL",
+        "expected": "----------    0 dolphins botanist        9 list.md"
+      }
+    ],
+    "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void testOne() throws Exception {\n        var arg = new org.apache.commons.net.ftp.FTPFile();\n        arg.setType(0);\n        arg.setUser(\"albatros\");\n        arg.setGroup(\"checkers\");\n        arg.setSize(1L);\n        arg.setName(\"a.txt\");\n        assertEquals(\"----------    0 albatros checkers        1 a.txt\", arg.toFormattedString());\n    }\n\n    @Test\n    void testTwo() throws Exception {\n        var arg = new org.apache.commons.net.ftp.FTPFile();\n        arg.setType(0);\n        arg.setUser(\"dolphins\");\n        arg.setGroup(\"botanist\");\n        arg.setSize(9L);\n        arg.setName(\"list.md\");\n        assertEquals(\"----------    0 dolphins botanist        9 list.md\", arg.toFormattedString());\n    }\n}\n",
+    "codeHash": "dadb97a9a0f329d0cb1c81c8f277c6f874d96c52b16bdb033e66137cd7fe6bc3"
+  },
+  "report": {
+    "originalPlan": "62579c31c156e1386a3d101f1bb3f7df77924a609eee9d3712dadda62e1c7094",
+    "initial": [
+      {
+        "sha": "e68628bb255ff74b33ae19a37e17058806d9592a",
+        "compiled": true,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": []
+        }
+      },
+      {
+        "sha": "752a551c95abe091bd69a4c68c8f9d900e5e3b67",
+        "compiled": true,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": []
+        }
+      }
+    ],
+    "compiled": true,
+    "repaired": false,
+    "feedback": []
+  },
+  "run": {
+    "approvedPlan": "62579c31c156e1386a3d101f1bb3f7df77924a609eee9d3712dadda62e1c7094",
+    "time": "2026-12-22T07:57:55.897Z",
+    "result": {
+      "codeHash": "dadb97a9a0f329d0cb1c81c8f277c6f874d96c52b16bdb033e66137cd7fe6bc3",
+      "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+      "base": {
+        "sha": "e68628bb255ff74b33ae19a37e17058806d9592a",
+        "sourceCount": 207,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "classHash": "531ab3b16eea06dc1549e954424ec765e9852a1ccb421ba39e8311f8a9b361b6",
+        "compileMs": 2155,
+        "durationMs": 5316,
+        "coverage": [
+          {
+            "descriptor": "()Ljava/lang/String;",
+            "covered": 1,
+            "missed": 1,
+            "instructions": 91
+          }
+        ],
+        "coverageHash": "736c739a1a93acbe1b694278e5d0d7a13621a5e518927d215408b4110bffd2f9",
+        "rounds": [
+          {
+            "started": 2,
+            "failed": 2,
+            "failedIds": [
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testOne()]",
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testTwo()]"
+            ],
+            "testSetHash": "6950b0f68652320b9a80fd8e0c937002f18a31d48362236e86de58c0a5cdd8b7",
+            "xmlHash": "d3c0c20ae271fd693613b73f576d2c165290b62ac1c06e31ad7f81057b3e0896",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testOne()",
+                "status": "FAIL",
+                "error": "expected: <----------    0 albatros checkers        1 a.txt> but was: <----------    0 checkers albatros        1 a.txt>"
+              },
+              {
+                "test": "GeneratedRegressionTest#testTwo()",
+                "status": "FAIL",
+                "error": "expected: <----------    0 dolphins botanist        9 list.md> but was: <----------    0 botanist dolphins        9 list.md>"
+              }
+            ]
+          },
+          {
+            "started": 2,
+            "failed": 2,
+            "failedIds": [
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testOne()]",
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testTwo()]"
+            ],
+            "testSetHash": "6950b0f68652320b9a80fd8e0c937002f18a31d48362236e86de58c0a5cdd8b7",
+            "xmlHash": "971933f3aec3443531d27eb7a79aa33ca66aeb06fd79a9a5ace83ed25377c186",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testOne()",
+                "status": "FAIL",
+                "error": "expected: <----------    0 albatros checkers        1 a.txt> but was: <----------    0 checkers albatros        1 a.txt>"
+              },
+              {
+                "test": "GeneratedRegressionTest#testTwo()",
+                "status": "FAIL",
+                "error": "expected: <----------    0 dolphins botanist        9 list.md> but was: <----------    0 botanist dolphins        9 list.md>"
+              }
+            ]
+          }
+        ],
+        "changes": {
+          "rows": [
+            {
+              "type": "org.apache.commons.net.ftp.FTPFile",
+              "signature": "toFormattedString()",
+              "path": "src/main/java/org/apache/commons/net/ftp/FTPFile.java",
+              "available": true,
+              "hit": 1,
+              "total": 1,
+              "ambiguous": 0,
+              "lines": [
+                {
+                  "line": 398,
+                  "covered": 16,
+                  "missed": 0,
+                  "branchesCovered": 0,
+                  "branchesMissed": 0
+                }
+              ],
+              "status": "HIT"
+            }
+          ],
+          "hit": 1,
+          "total": 1,
+          "omitted": 0,
+          "status": "HIT"
+        },
+        "stable": true
+      },
+      "target": {
+        "sha": "752a551c95abe091bd69a4c68c8f9d900e5e3b67",
+        "sourceCount": 207,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "classHash": "45a24b22f0ad7bdede23dccfa7967cbd1e63eeeb07c28db11de3f624ef63a060",
+        "compileMs": 2193,
+        "durationMs": 5495,
+        "coverage": [
+          {
+            "descriptor": "()Ljava/lang/String;",
+            "covered": 1,
+            "missed": 1,
+            "instructions": 91
+          }
+        ],
+        "coverageHash": "4a6a9576e2ca2bab3c736c36dd2acb86c3879fcd3d4a87f6a10b69f7b08540f4",
+        "rounds": [
+          {
+            "started": 2,
+            "failed": 0,
+            "failedIds": [],
+            "testSetHash": "6950b0f68652320b9a80fd8e0c937002f18a31d48362236e86de58c0a5cdd8b7",
+            "xmlHash": "1df97880897f201875dd88293db3f6a0e42197e8c7c00ba718192f3325449c4a",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testOne()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testTwo()",
+                "status": "PASS"
+              }
+            ]
+          },
+          {
+            "started": 2,
+            "failed": 0,
+            "failedIds": [],
+            "testSetHash": "6950b0f68652320b9a80fd8e0c937002f18a31d48362236e86de58c0a5cdd8b7",
+            "xmlHash": "5ea35654beb027c8d0228c807f84c559533aa9c87464bb677d11e2cddf57171f",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testOne()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testTwo()",
+                "status": "PASS"
+              }
+            ]
+          }
+        ],
+        "changes": {
+          "rows": [
+            {
+              "type": "org.apache.commons.net.ftp.FTPFile",
+              "signature": "toFormattedString()",
+              "path": "src/main/java/org/apache/commons/net/ftp/FTPFile.java",
+              "available": true,
+              "hit": 1,
+              "total": 1,
+              "ambiguous": 0,
+              "lines": [
+                {
+                  "line": 398,
+                  "covered": 16,
+                  "missed": 0,
+                  "branchesCovered": 0,
+                  "branchesMissed": 0
+                }
+              ],
+              "status": "HIT"
+            }
+          ],
+          "hit": 1,
+          "total": 1,
+          "omitted": 0,
+          "status": "HIT"
+        },
+        "stable": true
+      },
+      "outcomes": [
+        {
+          "name": "testOne",
+          "source": "MODEL",
+          "before": "FAIL",
+          "after": "PASS",
+          "status": "RECOVERED",
+          "detail": "expected: <----------    0 albatros checkers        1 a.txt> but was: <----------    0 checkers albatros        1 a.txt>"
+        },
+        {
+          "name": "testTwo",
+          "source": "MODEL",
+          "before": "FAIL",
+          "after": "PASS",
+          "status": "RECOVERED",
+          "detail": "expected: <----------    0 dolphins botanist        9 list.md> but was: <----------    0 botanist dolphins        9 list.md>"
+        }
+      ],
+      "changeVerdict": {
+        "side": "target",
+        "verified": true,
+        "status": "HIT"
+      },
+      "progress": {
+        "round": 0,
+        "totals": {
+          "branches": 0,
+          "covered": 0,
+          "lines": 2,
+          "hit": 2,
+          "unknown": 0
+        },
+        "gaps": [],
+        "count": 2,
+        "stop": "已无可测的变更缺口"
+      }
+    }
+  }
+}

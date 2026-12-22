@@ -113,6 +113,60 @@ try {
   assert.match(await el('status').textContent(),/只有 3 种输入组合/);
   await field('生成条数（1–12）').fill('3');
   await screenshot('editor');
+  await el('author').check();
+  assert.equal(await el('context').inputValue(),'8192');
+  if(process.argv.includes('--author-live')) {
+    assert.ok(live,'--author-live requires --allow-remote');
+    await field('生成条数（1–12）').fill('1');
+    await click('preview');
+    const source=JSON.parse(await el('payload').textContent());
+    assert.equal(source.task,'AUTHOR');
+    assert.equal(source.java.mode,'SPRING');
+    assert.ok(!source.expected&&!source.requirement);
+    await el('consent').check();
+    await el('code-consent').check();
+    await click('draft',150000);
+    const execute=async()=>{
+      assert.match(await el('source').textContent(),/Mockito.when/);
+      assert.match(await el('source').textContent(),/subject.accept/);
+      await el('fix').check();
+      await click('check',320000);
+      assert.ok(!await el('approved').isChecked());
+      await el('approved').check();
+      await el('trust').check();
+      await click('execute',240000);
+      assert.ok(await el('iteration').isVisible());
+      console.log(await el('progress').textContent(),await el('gaps').textContent());
+    };
+    await execute();
+    assert.ok(await el('extend').isDisabled());
+    await el('send-gaps').check();
+    await click('extend',160000);
+    assert.ok(!await el('approved').isChecked()&&await el('output').isHidden());
+    await execute();
+    assert.equal(await el('scenarios').locator('.bj-scenario').count(),3);
+    assert.match(await el('results').textContent(),/REGRESSION/);
+    assert.ok(await el('more').isHidden());
+    assert.deepEqual(errors,[]);
+    await screenshot('measured');
+    writeJson(join(dir,'verified-author-ui.json'),{base,target,live,calls});
+    console.log('Verified live author workbench');
+  } else {
+    await checkStandardFlow();
+  }
+} catch(error) {
+  await screenshot('error');
+  console.error('Status:',await el('status').textContent(),calls);
+  throw error;
+} finally {
+  await browser.close();
+  server.close();
+}
+
+async function checkStandardFlow(){
+  await click('preview');
+  assert.equal(JSON.parse(await el('payload').textContent()).task,'AUTHOR');
+  await el('author').uncheck();
   await choose('context','4096');
   await click('preview');
   const enriched=JSON.parse(await el('payload').textContent());
@@ -191,11 +245,4 @@ try {
   assert.deepEqual(errors,[]);
   console.log('Verified form-only flow, repair consent, execution, enrollment, reuse and invalidation',live?'DeepSeek':'offline');
   writeJson(join(dir,'verified-ui.json'),{base,target,fixed,live,calls});
-} catch(error) {
-  await screenshot('error');
-  console.error('Status:',await el('status').textContent(),calls);
-  throw error;
-} finally {
-  await browser.close();
-  server.close();
 }

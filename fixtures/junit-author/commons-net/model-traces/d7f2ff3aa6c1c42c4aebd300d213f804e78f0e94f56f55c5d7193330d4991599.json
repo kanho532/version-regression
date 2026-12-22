@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "requestId": "3d9a30e9-08fe-4925-ae90-977dcf7a0f2f",
+  "time": "2026-12-22T07:57:04.073Z",
+  "durationMs": 6126,
+  "provider": "DEEPSEEK",
+  "model": "deepseek-flash",
+  "promptHash": "18feb7e6e62a1f4fb4424ff7d3903a2c0e57ce7ef4afb77c32c6d20edffe5eba",
+  "profileHash": "fa461ccd74f5e2870e8ea5a43107bb2e0993aff85c778f908c6cda5331a8b143",
+  "outcome": "ACCEPTED",
+  "usage": {
+    "prompt_tokens": 1422,
+    "completion_tokens": 951,
+    "total_tokens": 2373
+  },
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 1422,
+        "completion_tokens": 951,
+        "total_tokens": 2373
+      },
+      "requestHash": "18feb7e6e62a1f4fb4424ff7d3903a2c0e57ce7ef4afb77c32c6d20edffe5eba",
+      "httpStatus": 200,
+      "durationMs": 6121,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "0a636bb762ab7cb3e23aa1c3db278350ece05c72d4266edf29b000035cf51ca5",
+      "format": "java-source"
+    }
+  ],
+  "replies": [
+    "{\"objective\":\"验证 Unix 风格文件列表中用户名与组名的格式化顺序变更，并覆盖不同所有者、组、大小和文件名。\",\"methods\":[{\"args\":[0,\"albatros\",\"checkers\",1,\"a.txt\"],\"risk\":\"触发用户与组顺序交换，并使用最小文件大小与短文件名边界。\",\"code\":\"@Test void testOne() { var arg = new org.apache.commons.net.ftp.FTPFile(); arg.setType(0); arg.setUser(\\\"albatros\\\"); arg.setGroup(\\\"checkers\\\"); arg.setSize(1L); arg.setName(\\\"a.txt\\\"); assertEquals(EXPECTED, arg.toFormattedString()); }\"},{\"args\":[0,\"dolphins\",\"botanist\",9,\"list.md\"],\"risk\":\"覆盖另一组不同用户名与组名、较大文件大小及不同文件名路径。\",\"code\":\"@Test void testTwo() { var arg = new org.apache.commons.net.ftp.FTPFile(); arg.setType(0); arg.setUser(\\\"dolphins\\\"); arg.setGroup(\\\"botanist\\\"); arg.setSize(9L); arg.setName(\\\"list.md\\\"); assertEquals(EXPECTED, arg.toFormattedString()); }\"}]}"
+  ],
+  "planHash": "a21f061efd22acf0a9b21b4a5a41ad557f1e2db09ffc47ebcb46ca394384f43c"
+}

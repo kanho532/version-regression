@@ -94,6 +94,8 @@
           <div class="bj-actions"><button id="bj-import">载入表单</button><button id="bj-example">填入 Spring 示例</button></div>
         </details>
         <div id="bj-graph-options" class="bj-unit" hidden>
+            <label><input type="checkbox" id="bj-author">AI 直接编写 Java 测试方法</label>
+            <small>模型设计输入、对象构造、Mock 和调用。独立预期由本机计算。执行后可按实际变更分支补测。</small>
           <label>AI 输入范围<select id="bj-context">
             <option value="">仅主题、字段域、返回类型和条数</option>
             <option value="4096">变更源码与依赖 · 4 KiB</option>
@@ -139,6 +141,7 @@
           <p>自动预检并尝试修复。若源码或依赖发生变化，将先展示新计划，重新审核后继续。</p>
           <div id="bj-repair"></div>
           <details id="bj-diagnostic" hidden><summary>编译记录与修复依据</summary><pre id="bj-log"></pre></details>
+          <label id="bj-fix-label" hidden><input type="checkbox" id="bj-fix">编译失败时允许把原上下文、模型方法和过滤后的 javac 诊断发给 DeepSeek，最多两次收费修复。新源码需重新审核。</label>
           <label><input type="checkbox" id="bj-trust">信任两个提交的生产代码和所列依赖，授权本机执行。临时目录不提供安全沙箱。</label>
           <div class="bj-actions">
             <button class="primary" id="bj-execute">一键编译、修复并执行</button>
@@ -152,6 +155,14 @@
         <section id="bj-feedback">
           <h3><span>07</span>覆盖变化与失败原因</h3>
           <div id="bj-results"></div>
+            <div id="bj-iteration" class="bj-unit" hidden>
+              <strong id="bj-progress"></strong>
+              <div id="bj-gaps"></div>
+              <div id="bj-more">
+                <label><input type="checkbox" id="bj-send-gaps">允许向 DeepSeek 发送原上下文、已有输入和变更行缺口，含格式纠正最多两次收费调用。追加方法需重新审核和执行。</label>
+                <button id="bj-extend" class="primary" disabled>按实测缺口补测</button>
+              </div>
+            </div>
         </section>
         <section id="bj-library">
           <h3><span>08</span>审核入库</h3>

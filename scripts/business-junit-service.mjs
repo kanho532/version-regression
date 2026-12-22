@@ -19,15 +19,19 @@ import { fingerprint } from './plan-format.mjs';
 import { businessScope, previewBusiness, generateBusiness, freezeBusiness, recognizeBusiness } from './business-junit-design.mjs';
 import { libraryHash } from './junit-libraries.mjs';
 import { executeBusiness } from './business-junit-run.mjs';
+import { freezeSource, recognizeSource } from './junit-author.mjs';
+import { author, authorPreview, extendSource, progress, sourcePreflight } from './junit-feedback.mjs';
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
 const sha = z.string().regex(/^[a-f0-9]{40}$/);
 const scope = z.object({ projectId: z.string().regex(/^[\w-]+$/), base: sha, target: sha, analysisId: digest.optional(),
-  graphId:digest.optional(), budget:z.number().int().min(2048).max(16384).optional(), spec: z.object({}).passthrough() }).strict();
+  graphId:digest.optional(), budget:z.number().int().min(2048).max(16384).optional(), author:z.literal(true).optional(),
+  spec: z.object({}).passthrough() }).strict();
 const selected = z.object({ planId: digest }).strict();
 export const businessSchemas = {
   suggestions: z.object({ analysisId: digest }).strict(),
-  preflight: selected,
+  preflight: selected.extend({allowFeedback:z.literal(true).optional()}),
+  extend: selected.extend({runId:digest,allowRemote:z.literal(true),allowCode:z.literal(true)}),
   compilation: z.object({ compilationId: digest }).strict(),
   promotion: selected.extend({ runId: digest }),
   publish: selected.extend({ runId: digest, approvedPlan: digest, catalogToken: digest, confirmRegression: z.boolean().optional() }),
@@ -45,8 +49,9 @@ export const businessSchemas = {
 const schemas = businessSchemas;
 const store = kind => new PlanStore(join(generatedArchive(), 'business-junit-' + kind));
 const hash = value => fingerprint(JSON.stringify(value));
-async function load({ projectId, base, target, spec, analysisId, graphId, budget, build=false }) {
-  if((graphId&&!analysisId)||(budget&&!graphId))throw Error('源码上下文需要匹配的版本分析和调用图');
+async function load({ projectId, base, target, spec, analysisId, graphId, budget, author:sourceMode, build=false }) {
+  if(sourceMode&&!budget)throw Error('AI 源码模式需要选择变更源码预算');
+  if((graphId&&!analysisId)||(budget&&!graphId&&!(sourceMode&&build&&analysisId)))throw Error('源码上下文需要匹配的版本分析和调用图');
   const project = (await projects()).find(p => p.id === projectId);
   if (!project) throw Error('需要已登记的 Git 项目');
   const repo = resolve(root, project.repo);
@@ -63,7 +68,8 @@ async function load({ projectId, base, target, spec, analysisId, graphId, budget
     }
   }
   pair.repo=repo;
-  const preview=budget?previewBusiness(pair):undefined;
+  let preview=budget?previewBusiness(pair):undefined;
+  if(sourceMode)preview=authorPreview(pair,preview);
   const previewId = hash({ projectId, analysisId, profile: pair.profile, libraryHash, focus:pair.focus,
     budget, payload:preview?.modelPayload });
   return { ...pair, preview, previewId };
@@ -120,10 +126,12 @@ export async function handleBusiness(action, input) {
     if (data.previewId !== previewId) throw Error('项目或规则变化，请重新预览');
     if(data.allowRemote&&data.budget&&!data.allowCode) throw Error('发送源码片段和依赖信息需要单独授权');
     const payload=pair.preview?.modelPayload;
-    const draft = data.allowRemote
+    if(data.author&&!data.allowRemote)throw Error('AI 源码模式需要授权模型调用');
+    const draft = data.author ? await author(pair) : data.allowRemote
       ? await generateBusiness(profile, { allowRemote: true, env: deepseekConfig({ approved: true }) },payload)
       : { profile, ...recognizeBusiness(profile, data.candidate) };
-    return plans.save(freezeBusiness({ ...draft, version: 3, projectId: data.projectId, analysisId: data.analysisId,
+    const freeze=data.author?freezeSource:freezeBusiness;
+    return plans.save(freeze({ ...draft, author:data.author, version: 3, projectId: data.projectId, analysisId: data.analysisId,
       focus:pair.focus,budget:pair.budget,contextHash:payload&&data.allowRemote?hash(payload):undefined,previewId, libraryHash }, inventories));
   }
   const snapshot = plans.read(data.planId);
@@ -131,20 +139,27 @@ export async function handleBusiness(action, input) {
   const [base, target] = profile.versions.map(v => v.sha);
   origin(snapshot, plans, runs);
   const pair = await load({ projectId, base, target, spec: profile.spec, analysisId: snapshot.analysisId,
-    graphId:snapshot.focus?.graphId,budget:snapshot.budget });
+    graphId:snapshot.focus?.graphId,budget:snapshot.budget,author:snapshot.author });
   if(!isDeepStrictEqual(pair.focus,snapshot.focus))throw Error('变更范围与已审核记录不匹配');
   if (pair.previewId !== snapshot.previewId || !isDeepStrictEqual(pair.profile, profile) || snapshot.libraryHash !== libraryHash)
     throw Error('归档与当前源码或依赖不一致');
-  const parsed = recognizeJUnit(profile, JSON.stringify({ objective: plan.objective,
+  const parsed = snapshot.author ? recognizeSource({...profile,spec:{...profile.spec,count:plan.methods.length}},
+    JSON.stringify({objective:plan.objective,methods:plan.methods.map(({code,risk,args})=>({code,risk,args}))})).plan :
+    recognizeJUnit(profile, JSON.stringify({ objective: plan.objective,
     methods: plan.methods.map(({ code, risk }) => ({ code, risk })) })).plan;
-  const rebuilt = freezeBusiness({ version: snapshot.version, adapters: snapshot.adapters, profile, plan: parsed, model }, pair.inventories, !!snapshot.parentPlanId,
+  const freeze=snapshot.author?freezeSource:freezeBusiness;
+  const rebuilt = freeze({ version: snapshot.version, adapters: snapshot.adapters, profile, plan: parsed, model }, pair.inventories, !!snapshot.parentPlanId,
     snapshot.reuse ? snapshot.cases.slice(parsed.methods.length) : undefined);
   for (const k of ['plan', 'branches', 'cases', 'code', 'codeHash']) {
     if (!isDeepStrictEqual(rebuilt[k], snapshot[k])) throw Error('重新生成的审核内容发生变化 ' + k);
   }
   if (snapshot.recoveredJars) classpath({jars:snapshot.recoveredJars});
   if (action === 'review') return snapshot;
-  if (action === 'preflight') return preflight(pair, snapshot);
+  if (action === 'preflight') return snapshot.author?sourcePreflight(pair,snapshot,data.allowFeedback):preflight(pair, snapshot);
+  if (action === 'extend') {
+    if(!snapshot.author)throw Error('需要 AI 源码计划');
+    return extendSource(pair,snapshot,data.runId);
+  }
   if (action === 'promotion') {
     const record = runs.read(data.runId);
     if (record.approvedPlan !== snapshot.planId) throw Error('运行与计划不匹配');
@@ -154,13 +169,14 @@ export async function handleBusiness(action, input) {
   if (action === 'reuse') {
     const range={projectId,base:target,target:data.target};
     const analysisId=data.analysisId??(snapshot.focus?(await analyzeVersions({...range,module:profile.spec.module})).analysisId:undefined);
-    const next = await load({ ...range, spec: profile.spec, analysisId,graphId:data.graphId,build:!!snapshot.focus });
+    const sourceOptions=snapshot.author?{author:true,budget:snapshot.budget}:{};
+    const next = await load({ ...range, spec: profile.spec, analysisId,graphId:data.graphId,build:!!snapshot.focus,...sourceOptions });
     for (const jar of snapshot.recoveredJars ?? []) {
       const prefix=jar.gav.slice(0,jar.gav.lastIndexOf(':')+1);
       if (next.profile.versions.some(v=>v.build.jars.some(j=>j.gav.startsWith(prefix) && j.sha256!==jar.sha256)))
         throw Error('补齐的依赖与新版本冲突，请重新生成并审核');
     }
-    const reused = freezeBusiness({ version: 3, projectId, model, plan, adapters: snapshot.adapters, profile: next.profile, libraryHash,
+    const reused = freeze({ version: 3, projectId, model, plan, ...sourceOptions, adapters: snapshot.adapters, profile: next.profile, libraryHash,
       recoveredJars: snapshot.recoveredJars,
       analysisId,focus:next.focus,previewId: next.previewId, reuse: { planId: data.planId, runId: data.runId } },
     next.inventories, false, snapshot.cases.slice(plan.methods.length));
@@ -168,6 +184,7 @@ export async function handleBusiness(action, input) {
     return plans.save(reused);
   }
   if (action === 'supplement') {
+    if(snapshot.author)throw Error('AI 源码计划请在执行后按实测缺口补测');
     const { planId, cases, branches, code, codeHash, ...draft } = snapshot;
     if (snapshot.reuse || snapshot.parentPlanId || !branches.additions.length) throw Error('当前计划没有可用补测');
     return plans.save(freezeBusiness({ ...draft, parentPlanId: planId }, pair.inventories, true));
@@ -181,6 +198,7 @@ export async function handleBusiness(action, input) {
   }
   if (action === 'export') return { name: 'GeneratedRegressionTest.java', code: snapshot.code, codeHash: snapshot.codeHash };
   const result = executeBusiness(pair.repo, snapshot, data);
+  if(snapshot.author)result.progress=progress(snapshot,result);
   if (snapshot.reuse && !isDeepStrictEqual(runs.read(snapshot.reuse.runId).result.target.rounds[0].rows, result.base.rounds[0].rows))
     throw Error('复用基线结果变化，请重新检查');
   const record = runs.save({ approvedPlan: snapshot.planId, time: new Date().toISOString(), result });

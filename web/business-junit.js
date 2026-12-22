@@ -59,6 +59,8 @@ function action(id,message,fn,event='click') {
 }
 function controls() {
   const mode=el('mode').value;
+  el('mode').disabled=!!preview?.author;
+  el('extend').disabled=!runId||!el('send-gaps').checked;
   el('local').hidden=mode!=='local';
   el('remote').hidden=mode!=='remote';
   el('draft').disabled=!preview||mode==='remote'&&(!el('consent').checked||preview.budget&&!el('code-consent').checked);
@@ -74,6 +76,8 @@ function controls() {
   el('scan').disabled=!el('base').value||!el('target').value||el('base').value===el('target').value;
 }
 function clearRun() {
+  el('send-gaps').checked=false;
+  el('iteration').hidden=true;
   runId=catalogToken=undefined;
   eligible=false;
   el('confirm').checked=false;
@@ -81,6 +85,7 @@ function clearRun() {
   el('saved').textContent='';
 }
 function invalidate(reviewOnly=false) {
+  el('fix').checked=false;
   plan=checkedPlan=undefined;
   clearRun();
   el('review').hidden=el('diagnostic').hidden=el('ticket').hidden=true;
@@ -98,6 +103,7 @@ function invalidate(reviewOnly=false) {
   step(4,false);
 }
 function clearForm() {
+  el('author').checked=false;
   el('context').value='';
   el('graph-options').hidden=true;
   advanced=false;
@@ -204,6 +210,7 @@ window.addEventListener('junit-analysis',({detail})=>task('检查影响范围与
 el('close').onclick=()=>dialog.close();
 dialog.oncancel=e=>{if(busy)e.preventDefault();};
 dialog.onclose=()=>{
+  el('fix').checked=el('send-gaps').checked=false;
   el('trust').checked=el('approved').checked=el('consent').checked=el('code-consent').checked=false;
   el('ticket').textContent='';
 };
@@ -212,6 +219,11 @@ for(const id of ['base','target']) action(id,'读取模块…',async()=>{resetRa
 el('module').onchange=resetRange;
 for(const id of ['consent','code-consent','approved','trust','confirm','next']) el(id).onchange=controls;
 el('context').onchange=()=>invalidate();
+el('author').onchange=()=>{
+  if(el('author').checked&&!el('context').value)el('context').value='8192';
+  invalidate();
+};
+el('send-gaps').onchange=controls;
 action('scan','正在分析双版本变更与现有测试…',async()=>{
   const {analysis}=await request('analyze',{...scope(),module:el('module').value,depth:3});
   await inspect(analysis.analysisId);
@@ -254,8 +266,9 @@ action('preview','正在检查独立规则和双版本分支…',async()=>{
   invalidate();
   const spec=getSpec();
   const input={...scope(),analysisId:impact?.analysisId,graphId:impact?.graphId,
-    budget:Number(el('context').value)||undefined,spec};
+    budget:Number(el('context').value)||undefined,author:impact&&el('author').checked||undefined,spec};
   const data=await request('preview',input);
+  if(data.author)el('mode').value='remote';
   preview={...data,input};
   showPreview(data);
   el('compose').hidden=false;
@@ -266,15 +279,17 @@ action('preview','正在检查独立规则和双版本分支…',async()=>{
 function review(p) {
   invalidate(true);
   plan=p;
+  el('fix-label').hidden=!p.author||!!p.reuse;
   el('review').hidden=false;
   el('origin').textContent=[p.projectId,p.profile.spec.mode,p.model||'本地候选',p.cases.length+' 条',
     p.reuse?'复用':p.repairOf?'已修复':p.parentPlanId?'已补测':'原始计划',p.planId.slice(0,12)].join(' · ');
   if(p.recoveredJars?.length)el('origin').textContent+=' · 审核新增本地依赖 '+p.recoveredJars.map(j=>j.gav).join('，');
   el('source').textContent=p.code;
+  if(p.author)el('origin').textContent+=' · AI 直接编写 Java · 补测 '+(p.iteration?.round??0)+' 轮';
   el('cases').textContent=pretty({planId:p.planId,versions:p.profile.versions,recoveredJars:p.recoveredJars,repairOf:p.repairOf,
     objective:p.plan.objective,cases:p.cases,usage:p.usage});
   const count=p.branches.additions.length;
-  el('add').hidden=!count||!!p.parentPlanId||!!p.reuse;
+  el('add').hidden=!!p.author||!count||!!p.parentPlanId||!!p.reuse;
   el('add').textContent='加入 '+count+' 条分支补测';
   showReview(p);
   if(preview)showPreview({...preview,branches:p.branches});
@@ -327,7 +342,9 @@ action('download','核对源码…',async()=>{
 });
 async function preflight() {
   const original=plan.planId;
-  const report=await request('preflight',{planId:original});
+  const allowFeedback=plan.author&&!plan.reuse&&el('fix').checked||undefined;
+  el('fix').checked=false;
+  const report=await request('preflight',{planId:original,allowFeedback});
   if(report.originalPlan!==original)throw Error('编译记录与计划不一致');
   if(report.repaired) {
     review(await request('review',{planId:report.repairedPlan}));
@@ -361,6 +378,22 @@ async function results(result,id) {
   runId=id;
   el('output').hidden=false;
   eligible=showResults(result,plan);
+  if(result.progress){
+    const {round,totals:t,gaps,delta,count,stop}=result.progress;
+    el('iteration').hidden=false;
+    el('progress').textContent='第 '+round+' 轮 · 双版本变更分支 '+t.covered+'/'+t.branches+
+      ' · 变更行 '+t.hit+'/'+t.lines+(delta?' · 较上轮增加 '+delta.branches+' 个分支、'+delta.lines+' 行':'')+
+      (t.unknown?' · 无法判定 '+t.unknown+' 项':'');
+    el('gaps').replaceChildren(...gaps.slice(0,12).map(g=>{
+      const p=document.createElement('p');
+      p.textContent=(g.side==='target'?'目标':'基线')+' · '+g.type+'#'+g.method+' · 第 '+g.line+' 行 · '+
+        (g.missed?'未命中 '+g.missed+' 个分支':'未执行');
+      return p;
+    }));
+    if(stop)el('gaps').append(document.createTextNode(stop));
+    el('more').hidden=!!stop;
+    el('extend').textContent='按实测缺口补测 '+count+' 条';
+  }
   el('keep').hidden=!result.outcomes.some(o=>o.status==='REGRESSION');
   if(el('next').value===el('target').value) {
     const other=[...el('next').options].find(o=>o.value!==el('target').value);
@@ -372,6 +405,12 @@ async function results(result,id) {
   el('saved').textContent='用例目录版本 '+promotion.version;
   status('已保存执行记录 '+id.slice(0,12));
 }
+action('extend','按实测分支缺口追加测试…',async()=>{
+  if(!el('send-gaps').checked)throw Error('请先确认本次外发范围');
+  el('send-gaps').checked=false;
+  review(await request('extend',{planId:plan.planId,runId,allowRemote:true,allowCode:true}));
+  await history();
+});
 action('reuse','核对复用判据…',async()=>{
   const next=await request('reuse',{planId:plan.planId,runId,target:el('next').value,confirmRules:true});
   await restore(next);

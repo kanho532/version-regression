@@ -1,0 +1,176 @@
+{
+  "freezeId": "59cfc249ab962eb4a86f0e6b789b051f780cd52e1042a55cf1fd494aa772544d",
+  "setup": {
+    "projectId": "commons-net",
+    "base": "e68628bb255ff74b33ae19a37e17058806d9592a",
+    "target": "752a551c95abe091bd69a4c68c8f9d900e5e3b67",
+    "budget": 8192,
+    "spec": {
+      "type": "org.apache.commons.net.ftp.FTPFile",
+      "method": "toFormattedString",
+      "mode": "INSTANCE",
+      "receiver": {
+        "type": "org.apache.commons.net.ftp.FTPFile",
+        "create": [],
+        "set": [
+          {
+            "property": "type",
+            "value": "kind"
+          },
+          {
+            "property": "user",
+            "value": "owner"
+          },
+          {
+            "property": "group",
+            "value": "group"
+          },
+          {
+            "property": "size",
+            "value": "size"
+          },
+          {
+            "property": "name",
+            "value": "file"
+          }
+        ]
+      },
+      "args": [],
+      "fields": [
+        {
+          "name": "kind",
+          "type": "int",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "name": "owner",
+          "type": "String",
+          "values": [
+            "albatros",
+            "dolphins"
+          ]
+        },
+        {
+          "name": "group",
+          "type": "String",
+          "values": [
+            "checkers",
+            "botanist"
+          ]
+        },
+        {
+          "name": "size",
+          "type": "long",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "file",
+          "type": "String",
+          "values": [
+            "a.txt",
+            "list.md"
+          ]
+        }
+      ],
+      "returns": "String",
+      "concept": "Unix style regular file listing with distinct owner and group names",
+      "expected": "\"----------    0 \" + owner + \" \" + group + \"        \" + size + \" \" + file",
+      "requirement": "Unix long listing puts owner before group. Regular file without permissions or timestamp, zero links, eight-character identifiers, one-digit size. Fixed widths 4,8,8,8.",
+      "count": 2
+    }
+  },
+  "blobs": [
+    "7c9c582356e0cc028203011f9e32b375136fc2ba",
+    "2c15c36e330a796d7e929db72446096c8f5ec062"
+  ],
+  "path": "src/main/java/org/apache/commons/net/ftp/FTPFile.java",
+  "input": {
+    "projectId": "commons-net",
+    "base": "e68628bb255ff74b33ae19a37e17058806d9592a",
+    "target": "752a551c95abe091bd69a4c68c8f9d900e5e3b67",
+    "analysisId": "2b97f13ba4d24bc994718b2b06049679f431421dfa2ede5fed6c5a056b9e60b1",
+    "spec": {
+      "type": "org.apache.commons.net.ftp.FTPFile",
+      "method": "toFormattedString",
+      "mode": "INSTANCE",
+      "receiver": {
+        "type": "org.apache.commons.net.ftp.FTPFile",
+        "create": [],
+        "set": [
+          {
+            "property": "type",
+            "value": "kind"
+          },
+          {
+            "property": "user",
+            "value": "owner"
+          },
+          {
+            "property": "group",
+            "value": "group"
+          },
+          {
+            "property": "size",
+            "value": "size"
+          },
+          {
+            "property": "name",
+            "value": "file"
+          }
+        ]
+      },
+      "args": [],
+      "fields": [
+        {
+          "name": "kind",
+          "type": "int",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "name": "owner",
+          "type": "String",
+          "values": [
+            "albatros",
+            "dolphins"
+          ]
+        },
+        {
+          "name": "group",
+          "type": "String",
+          "values": [
+            "checkers",
+            "botanist"
+          ]
+        },
+        {
+          "name": "size",
+          "type": "long",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "file",
+          "type": "String",
+          "values": [
+            "a.txt",
+            "list.md"
+          ]
+        }
+      ],
+      "returns": "String",
+      "concept": "Unix style regular file listing with distinct owner and group names",
+      "expected": "\"----------    0 \" + owner + \" \" + group + \"        \" + size + \" \" + file",
+      "requirement": "Unix long listing puts owner before group. Regular file without permissions or timestamp, zero links, eight-character identifiers, one-digit size. Fixed widths 4,8,8,8.",
+      "count": 2
+    },
+    "budget": 8192,
+    "author": true,
+    "graphId": "6efab5543a85ab21cd38237adf0c203bce8ba9a7895ef5e4423701087a380cf7"
+  },
+  "previewId": "44e0fbc906a5e541e56fd9924e886f2c44a7312bfdd4c66066caf3dd542060e6",
+  "bytes": 3303,
+  "payloadHash": "ee63896553e01670e625522ee2e378e4507580cabd143eaa5db5783d57ef27e7"
+}

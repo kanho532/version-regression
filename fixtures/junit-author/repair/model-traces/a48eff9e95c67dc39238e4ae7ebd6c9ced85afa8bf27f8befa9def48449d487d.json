@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "requestId": "dc931716-5a2e-413f-9f12-3aa4983fa1cd",
+  "time": "2026-12-22T07:52:30.117Z",
+  "durationMs": 3040,
+  "provider": "DEEPSEEK",
+  "model": "deepseek-flash",
+  "promptHash": "edac0e722617f4ef30c114c620d0a910f909dc08d783d06caf61ab22b425f893",
+  "profileHash": "d98f6aa70d7fb54f2831fb411901546d92fa661146f65f9dcbdf6bcd88ecaea2",
+  "outcome": "ACCEPTED",
+  "usage": {
+    "prompt_tokens": 1328,
+    "completion_tokens": 384,
+    "total_tokens": 1712
+  },
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 1328,
+        "completion_tokens": 384,
+        "total_tokens": 1712
+      },
+      "requestHash": "edac0e722617f4ef30c114c620d0a910f909dc08d783d06caf61ab22b425f893",
+      "httpStatus": 200,
+      "durationMs": 3039,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "5633fb476b77ddeb64e5b206a81698b1d15a1b1b97b27c773927e0f3c6c0db6f",
+      "format": "java-source"
+    }
+  ],
+  "replies": [
+    "{\"objective\":\"验证 routing.Quote.calculate 在距离为 10 时通过注入的 Price 桩返回收费结果\",\"methods\":[{\"args\":[10],\"risk\":\"距离 10 未触发 15 的边界分支，基线与目标版本均返回 1；此用例主要修复 Span 工厂调用并验证桩与计算链路。\",\"code\":\"@Test void testCost10() { var s = routing.Span.from(10); var route = new routing.Route(s); org.mockito.Mockito.when(mock0.rate(10)).thenReturn(10); assertEquals(EXPECTED, subject.calculate(route)); }\"}]}"
+  ],
+  "planHash": "d17e55bb0a90cabde318af95e31d1a3937ec4abf3135782e03d3184898ee2a4e"
+}

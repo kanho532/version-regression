@@ -1,0 +1,692 @@
+{
+  "plan": {
+    "version": 3,
+    "model": "deepseek-flash",
+    "promptHash": "d0346f35eeb74fb0d64735f7e712579469346907932ea72d85b6f0aec53cd27a",
+    "attempts": [
+      {
+        "round": 1,
+        "accepted": true,
+        "usage": {
+          "prompt_tokens": 1643,
+          "completion_tokens": 800,
+          "total_tokens": 2443
+        },
+        "requestHash": "d0346f35eeb74fb0d64735f7e712579469346907932ea72d85b6f0aec53cd27a",
+        "httpStatus": 200,
+        "durationMs": 5278,
+        "returnedModel": "deepseek-flash",
+        "replyHash": "fb7b51afc827e81cbafa5a09ce2e946f7c48f4f92b01eff36d68a4351d15c752",
+        "format": "java-source"
+      }
+    ],
+    "traceId": "30e32973ee7838a0a5d8f012e338e8eb30085bbfc85c315c9e12467fdbc96d38",
+    "usage": {
+      "prompt_tokens": 1643,
+      "completion_tokens": 800,
+      "total_tokens": 2443
+    },
+    "profile": {
+      "source": "JUNIT_BUSINESS",
+      "spec": {
+        "type": "com.vdurmont.semver4j.Semver",
+        "method": "compareTo",
+        "mode": "INSTANCE",
+        "fields": [
+          {
+            "name": "left",
+            "type": "String",
+            "values": [
+              "1.0.0",
+              "2.0.0",
+              "3.0.0"
+            ]
+          },
+          {
+            "name": "right",
+            "type": "String",
+            "values": [
+              "1.0.0",
+              "2.0.0",
+              "3.0.0"
+            ]
+          }
+        ],
+        "args": [
+          {
+            "type": "com.vdurmont.semver4j.Semver",
+            "create": [
+              "right"
+            ],
+            "set": []
+          }
+        ],
+        "receiver": {
+          "type": "com.vdurmont.semver4j.Semver",
+          "create": [
+            "left"
+          ],
+          "set": []
+        },
+        "beans": [],
+        "returns": "int",
+        "requirement": "Comparable order on releases with one-digit major and identical minor and patch. Require normalized -1/0/1 for this study.",
+        "expected": "left == right ? 0 : left < right ? -1 : 1",
+        "concept": "Compare two semantic release versions by precedence",
+        "count": 1
+      },
+      "path": "src/main/java/com/vdurmont/semver4j/Semver.java",
+      "versions": [
+        {
+          "sha": "830a62739e4bca1be53720d0e7fc1ae7ec1c3de4",
+          "hash": "b43c202723fc6164fca828aea2ed82622ce72f558d664e42e13c8464d7eb8074",
+          "tree": "3f2688f9821d5b853e65989ee948d2dcf4bb4768",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        },
+        {
+          "sha": "576908825e8c991972244af093e628940eb7ecd6",
+          "hash": "19cbcfc51931369c9a2865c779e6f56a3e8754d70b3c0424ef704c9fcdd26929",
+          "tree": "ba534acc8968e7e9adaacca6d90095cb19fd93c3",
+          "build": {
+            "modules": [],
+            "jars": [],
+            "warnings": []
+          }
+        }
+      ],
+      "sourceRoot": "src/main/java/",
+      "binding": {
+        "parameters": [
+          "com.vdurmont.semver4j.Semver"
+        ],
+        "bindings": {
+          "0": "",
+          "self": ""
+        },
+        "slots": [
+          "slot0",
+          "slot1"
+        ]
+      }
+    },
+    "plan": {
+      "objective": "扩展 Semver.compareTo 对大小关系与相等路径的覆盖：补充左值大于右值以及左右相等的输入，并规避既有左小右大的用例。",
+      "methods": [
+        {
+          "name": "testCompareLess",
+          "args": [
+            "1.0.0",
+            "2.0.0"
+          ],
+          "risk": "该用例触发两版本不等且左侧不大于右侧的路径；BASE 与 TARGET 在最终返回值上相反，能暴露本次变更。",
+          "code": "@Test void testCompareLess() { assertEquals(EXPECTED, new com.vdurmont.semver4j.Semver(\"1.0.0\").compareTo(new com.vdurmont.semver4j.Semver(\"2.0.0\"))); }"
+        },
+        {
+          "name": "testCompareGreater",
+          "args": [
+            "3.0.0",
+            "1.0.0"
+          ],
+          "risk": "该输入使 receiver 大于参数，触发 isGreaterThan 分支；同时两版本均有效且主版本不同，便于区分变更前后的返回方向。",
+          "code": "@Test void testCompareGreater() { assertEquals(EXPECTED, new com.vdurmont.semver4j.Semver(\"3.0.0\").compareTo(new com.vdurmont.semver4j.Semver(\"1.0.0\"))); }"
+        },
+        {
+          "name": "testCompareEqual",
+          "args": [
+            "2.0.0",
+            "2.0.0"
+          ],
+          "risk": "该输入使 isGreaterThan 为假并进入 equals 分支，覆盖相等路径；两版本完全相同，避免版本差异干扰相等判断。",
+          "code": "@Test void testCompareEqual() { assertEquals(EXPECTED, new com.vdurmont.semver4j.Semver(\"2.0.0\").compareTo(new com.vdurmont.semver4j.Semver(\"2.0.0\"))); }"
+        }
+      ]
+    },
+    "projectId": "semver4j",
+    "analysisId": "b93255d52b78086eb907b1383a8f4951237931bb2e8dfe62b95e2aec7a6590ef",
+    "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+    "focus": {
+      "graphId": "d232baa6897a654415281e4c38274f47cd766770458a94e85897f372abf792a4",
+      "versions": [
+        {
+          "side": "BASE",
+          "entry": "com.vdurmont.semver4j.Semver#compareTo(Semver)",
+          "entryRange": [
+            397,
+            401
+          ],
+          "paths": [],
+          "classPaths": [],
+          "position": 9,
+          "classes": 11,
+          "cycles": 1,
+          "pending": 1,
+          "dependencies": [
+            {
+              "from": "com.vdurmont.semver4j.Semver",
+              "to": "com.vdurmont.semver4j.Requirement",
+              "kind": "TYPE",
+              "position": 11,
+              "pending": true,
+              "action": "MOCK_CANDIDATE"
+            },
+            {
+              "from": "com.vdurmont.semver4j.Semver",
+              "to": "com.vdurmont.semver4j.SemverException",
+              "kind": "TYPE",
+              "position": 4,
+              "pending": false,
+              "action": "INTEGRATE"
+            },
+            {
+              "from": "com.vdurmont.semver4j.Semver",
+              "to": "com.vdurmont.semver4j.Semver.VersionDiff",
+              "kind": "TYPE",
+              "position": 5,
+              "pending": false,
+              "action": "INTEGRATE"
+            },
+            {
+              "from": "com.vdurmont.semver4j.Semver",
+              "to": "com.vdurmont.semver4j.Semver.SemverType",
+              "kind": "TYPE",
+              "position": 6,
+              "pending": false,
+              "action": "INTEGRATE"
+            }
+          ],
+          "conflicts": [],
+          "unresolved": 0,
+          "goals": [
+            {
+              "type": "com.vdurmont.semver4j.Semver",
+              "signature": "compareTo(Semver)",
+              "path": "src/main/java/com/vdurmont/semver4j/Semver.java",
+              "startLine": 397,
+              "endLine": 401,
+              "ranges": [
+                [
+                  398,
+                  399
+                ],
+                [
+                  400,
+                  401
+                ]
+              ]
+            }
+          ],
+          "omittedGoals": 0,
+          "omittedRoutes": 0,
+          "omittedLinks": 0
+        },
+        {
+          "side": "TARGET",
+          "entry": "com.vdurmont.semver4j.Semver#compareTo(Semver)",
+          "entryRange": [
+            397,
+            401
+          ],
+          "paths": [],
+          "classPaths": [],
+          "position": 9,
+          "classes": 11,
+          "cycles": 1,
+          "pending": 1,
+          "dependencies": [
+            {
+              "from": "com.vdurmont.semver4j.Semver",
+              "to": "com.vdurmont.semver4j.Requirement",
+              "kind": "TYPE",
+              "position": 11,
+              "pending": true,
+              "action": "MOCK_CANDIDATE"
+            },
+            {
+              "from": "com.vdurmont.semver4j.Semver",
+              "to": "com.vdurmont.semver4j.SemverException",
+              "kind": "TYPE",
+              "position": 4,
+              "pending": false,
+              "action": "INTEGRATE"
+            },
+            {
+              "from": "com.vdurmont.semver4j.Semver",
+              "to": "com.vdurmont.semver4j.Semver.VersionDiff",
+              "kind": "TYPE",
+              "position": 5,
+              "pending": false,
+              "action": "INTEGRATE"
+            },
+            {
+              "from": "com.vdurmont.semver4j.Semver",
+              "to": "com.vdurmont.semver4j.Semver.SemverType",
+              "kind": "TYPE",
+              "position": 6,
+              "pending": false,
+              "action": "INTEGRATE"
+            }
+          ],
+          "conflicts": [],
+          "unresolved": 0,
+          "goals": [
+            {
+              "type": "com.vdurmont.semver4j.Semver",
+              "signature": "compareTo(Semver)",
+              "path": "src/main/java/com/vdurmont/semver4j/Semver.java",
+              "startLine": 397,
+              "endLine": 401,
+              "ranges": [
+                [
+                  398,
+                  399
+                ],
+                [
+                  400,
+                  401
+                ]
+              ]
+            }
+          ],
+          "omittedGoals": 0,
+          "omittedRoutes": 0,
+          "omittedLinks": 0
+        }
+      ]
+    },
+    "budget": 8192,
+    "previewId": "a3481e450f4f886b38389af7521cbf62ffbf6e7e36c2f771d6e8d5b4324dbe4d",
+    "iteration": {
+      "round": 1,
+      "before": {
+        "branches": 4,
+        "covered": 2,
+        "lines": 4,
+        "hit": 4,
+        "unknown": 0
+      },
+      "planId": "e736d711d6a19d0e08e7b2ac577342df41d6ff2c4cff2152c5598ea78e029e7e",
+      "runId": "97aea42efb9d843c0699fcf517ce5a9e7a3139828359ba415e40d09a9ab3dd90"
+    },
+    "author": true,
+    "contextHash": "6727f80f5b292fbd8837406b623f052b1f55093c6fd988375fea0580823f06b3",
+    "branches": {
+      "decisions": [],
+      "pairs": [],
+      "skipped": [
+        {
+          "side": "TARGET",
+          "changed": true,
+          "line": 2,
+          "condition": "this.isGreaterThan(version)",
+          "guards": [],
+          "reason": "不支持表达式节点 version"
+        },
+        {
+          "side": "TARGET",
+          "changed": false,
+          "line": 4,
+          "condition": "this.equals(version)",
+          "guards": [
+            "!(this.isGreaterThan(version))"
+          ],
+          "reason": "不支持表达式节点 version"
+        },
+        {
+          "side": "BASE",
+          "changed": true,
+          "line": 2,
+          "condition": "this.isGreaterThan(version)",
+          "guards": [],
+          "reason": "不支持表达式节点 version"
+        }
+      ],
+      "searched": 9,
+      "prior": 0,
+      "projected": 0,
+      "additions": []
+    },
+    "cases": [
+      {
+        "name": "testCompareLess",
+        "risk": "该用例触发两版本不等且左侧不大于右侧的路径；BASE 与 TARGET 在最终返回值上相反，能暴露本次变更。",
+        "args": [
+          "1.0.0",
+          "2.0.0"
+        ],
+        "source": "MODEL",
+        "expected": -1
+      },
+      {
+        "name": "testCompareGreater",
+        "risk": "该输入使 receiver 大于参数，触发 isGreaterThan 分支；同时两版本均有效且主版本不同，便于区分变更前后的返回方向。",
+        "args": [
+          "3.0.0",
+          "1.0.0"
+        ],
+        "source": "MODEL",
+        "expected": 1
+      },
+      {
+        "name": "testCompareEqual",
+        "risk": "该输入使 isGreaterThan 为假并进入 equals 分支，覆盖相等路径；两版本完全相同，避免版本差异干扰相等判断。",
+        "args": [
+          "2.0.0",
+          "2.0.0"
+        ],
+        "source": "MODEL",
+        "expected": 0
+      }
+    ],
+    "code": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\npublic class GeneratedRegressionTest {\n    @Test\n    void testCompareLess() throws Exception {\n        assertEquals(-1, new com.vdurmont.semver4j.Semver(\"1.0.0\").compareTo(new com.vdurmont.semver4j.Semver(\"2.0.0\")));\n    }\n\n    @Test\n    void testCompareGreater() throws Exception {\n        assertEquals(1, new com.vdurmont.semver4j.Semver(\"3.0.0\").compareTo(new com.vdurmont.semver4j.Semver(\"1.0.0\")));\n    }\n\n    @Test\n    void testCompareEqual() throws Exception {\n        assertEquals(0, new com.vdurmont.semver4j.Semver(\"2.0.0\").compareTo(new com.vdurmont.semver4j.Semver(\"2.0.0\")));\n    }\n}\n",
+    "codeHash": "cd2da3d0ec7a8fa69c989319fde204c093865ccc1f566f7b6b4085bdaa275c82"
+  },
+  "report": {
+    "originalPlan": "1a50ef1d4825c9d76ae27fb13eee0cbe58593e539e03c0acb95c126341db025e",
+    "initial": [
+      {
+        "sha": "830a62739e4bca1be53720d0e7fc1ae7ec1c3de4",
+        "compiled": true,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": []
+        }
+      },
+      {
+        "sha": "576908825e8c991972244af093e628940eb7ecd6",
+        "compiled": true,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "build": {
+          "modules": [],
+          "jars": [],
+          "warnings": []
+        }
+      }
+    ],
+    "compiled": true,
+    "repaired": false,
+    "feedback": []
+  },
+  "run": {
+    "approvedPlan": "1a50ef1d4825c9d76ae27fb13eee0cbe58593e539e03c0acb95c126341db025e",
+    "time": "2026-12-22T07:58:03.320Z",
+    "result": {
+      "codeHash": "cd2da3d0ec7a8fa69c989319fde204c093865ccc1f566f7b6b4085bdaa275c82",
+      "libraryHash": "05d0164072b550ea426483e6cff52be2a4c2b86d16582b77ccbca650021dade3",
+      "base": {
+        "sha": "830a62739e4bca1be53720d0e7fc1ae7ec1c3de4",
+        "sourceCount": 5,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "classHash": "59e9d8729b7c4c7fe3f6d3ac889a9e59023c625c6e1136417cf4d5a72f8e4587",
+        "compileMs": 2389,
+        "durationMs": 6096,
+        "coverage": [
+          {
+            "descriptor": "(Lcom/vdurmont/semver4j/Semver;)I",
+            "covered": 4,
+            "missed": 0,
+            "instructions": 14
+          }
+        ],
+        "coverageHash": "26dab777273d84118ea32536aa1f1aca402f96c29509d1e8a9dc39056cf6d0bf",
+        "rounds": [
+          {
+            "started": 3,
+            "failed": 2,
+            "failedIds": [
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testCompareGreater()]",
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testCompareLess()]"
+            ],
+            "testSetHash": "ade0bb1866ed25782d6fb0895729547949ac1ec4c9ce8bfc173091351e113f8b",
+            "xmlHash": "fb5e54809be0f497f59c6fbee159399bc19a0173644da779111651ccaad2330f",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testCompareEqual()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testCompareGreater()",
+                "status": "FAIL",
+                "error": "expected: <1> but was: <-1>"
+              },
+              {
+                "test": "GeneratedRegressionTest#testCompareLess()",
+                "status": "FAIL",
+                "error": "expected: <-1> but was: <1>"
+              }
+            ]
+          },
+          {
+            "started": 3,
+            "failed": 2,
+            "failedIds": [
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testCompareGreater()]",
+              "[engine:junit-jupiter]/[class:GeneratedRegressionTest]/[method:testCompareLess()]"
+            ],
+            "testSetHash": "ade0bb1866ed25782d6fb0895729547949ac1ec4c9ce8bfc173091351e113f8b",
+            "xmlHash": "f2d9b38de13f7edf857ce6e3a829921b278908c6c79e2ea0b1efccff6f6fd62a",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testCompareEqual()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testCompareGreater()",
+                "status": "FAIL",
+                "error": "expected: <1> but was: <-1>"
+              },
+              {
+                "test": "GeneratedRegressionTest#testCompareLess()",
+                "status": "FAIL",
+                "error": "expected: <-1> but was: <1>"
+              }
+            ]
+          }
+        ],
+        "changes": {
+          "rows": [
+            {
+              "type": "com.vdurmont.semver4j.Semver",
+              "signature": "compareTo(Semver)",
+              "path": "src/main/java/com/vdurmont/semver4j/Semver.java",
+              "available": true,
+              "hit": 2,
+              "total": 2,
+              "ambiguous": 0,
+              "lines": [
+                {
+                  "line": 398,
+                  "covered": 6,
+                  "missed": 0,
+                  "branchesCovered": 2,
+                  "branchesMissed": 0
+                },
+                {
+                  "line": 400,
+                  "covered": 2,
+                  "missed": 0,
+                  "branchesCovered": 0,
+                  "branchesMissed": 0
+                }
+              ],
+              "status": "HIT"
+            }
+          ],
+          "hit": 2,
+          "total": 2,
+          "omitted": 0,
+          "status": "HIT"
+        },
+        "stable": true
+      },
+      "target": {
+        "sha": "576908825e8c991972244af093e628940eb7ecd6",
+        "sourceCount": 5,
+        "attempts": [
+          {
+            "phase": "LOCKED",
+            "ok": true
+          }
+        ],
+        "classHash": "f2fc825979f22a145adb5ca3a6f52a916169864c74c4300f976150e27abb89ba",
+        "compileMs": 2065,
+        "durationMs": 5015,
+        "coverage": [
+          {
+            "descriptor": "(Lcom/vdurmont/semver4j/Semver;)I",
+            "covered": 4,
+            "missed": 0,
+            "instructions": 14
+          }
+        ],
+        "coverageHash": "672fdec68ccd8a0008b0b3d71b252307d7727a7ea13068d869623b56e5ff7036",
+        "rounds": [
+          {
+            "started": 3,
+            "failed": 0,
+            "failedIds": [],
+            "testSetHash": "ade0bb1866ed25782d6fb0895729547949ac1ec4c9ce8bfc173091351e113f8b",
+            "xmlHash": "95013efc0636ec1bff3acda5e57e9a516d99c1f180d565575d4970fe54e3492a",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testCompareEqual()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testCompareGreater()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testCompareLess()",
+                "status": "PASS"
+              }
+            ]
+          },
+          {
+            "started": 3,
+            "failed": 0,
+            "failedIds": [],
+            "testSetHash": "ade0bb1866ed25782d6fb0895729547949ac1ec4c9ce8bfc173091351e113f8b",
+            "xmlHash": "6ce8c3aaf833d3edcdfef62108faaa8287dec60d4a24a15a6807a9dbc3a977b1",
+            "rows": [
+              {
+                "test": "GeneratedRegressionTest#testCompareEqual()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testCompareGreater()",
+                "status": "PASS"
+              },
+              {
+                "test": "GeneratedRegressionTest#testCompareLess()",
+                "status": "PASS"
+              }
+            ]
+          }
+        ],
+        "changes": {
+          "rows": [
+            {
+              "type": "com.vdurmont.semver4j.Semver",
+              "signature": "compareTo(Semver)",
+              "path": "src/main/java/com/vdurmont/semver4j/Semver.java",
+              "available": true,
+              "hit": 2,
+              "total": 2,
+              "ambiguous": 0,
+              "lines": [
+                {
+                  "line": 398,
+                  "covered": 6,
+                  "missed": 0,
+                  "branchesCovered": 2,
+                  "branchesMissed": 0
+                },
+                {
+                  "line": 400,
+                  "covered": 2,
+                  "missed": 0,
+                  "branchesCovered": 0,
+                  "branchesMissed": 0
+                }
+              ],
+              "status": "HIT"
+            }
+          ],
+          "hit": 2,
+          "total": 2,
+          "omitted": 0,
+          "status": "HIT"
+        },
+        "stable": true
+      },
+      "outcomes": [
+        {
+          "name": "testCompareLess",
+          "source": "MODEL",
+          "before": "FAIL",
+          "after": "PASS",
+          "status": "RECOVERED",
+          "detail": "expected: <-1> but was: <1>"
+        },
+        {
+          "name": "testCompareGreater",
+          "source": "MODEL",
+          "before": "FAIL",
+          "after": "PASS",
+          "status": "RECOVERED",
+          "detail": "expected: <1> but was: <-1>"
+        },
+        {
+          "name": "testCompareEqual",
+          "source": "MODEL",
+          "before": "PASS",
+          "after": "PASS",
+          "status": "PASS"
+        }
+      ],
+      "changeVerdict": {
+        "side": "target",
+        "verified": true,
+        "status": "HIT"
+      },
+      "progress": {
+        "round": 1,
+        "totals": {
+          "branches": 4,
+          "covered": 4,
+          "lines": 4,
+          "hit": 4,
+          "unknown": 0
+        },
+        "gaps": [],
+        "delta": {
+          "branches": 2,
+          "lines": 0
+        },
+        "count": 2,
+        "stop": "已无可测的变更缺口"
+      }
+    }
+  }
+}

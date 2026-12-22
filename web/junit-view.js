@@ -86,7 +86,8 @@ export function showPreview(data) {
   const {spec}=data.profile,b=data.branches;
   graphView(el('graph'),data.focus);
   el('code-label').hidden=!data.budget;
-  el('billing').textContent=data.budget?'允许向 DeepSeek 发送本次数据，一次收费调用':
+  el('billing').textContent=data.author?'允许向 DeepSeek 发送预览内容，格式校验失败时反馈错误，最多两次收费调用':
+    data.budget?'允许向 DeepSeek 发送本次数据，一次收费调用':
     '允许发送以上业务概念与字段域给 DeepSeek，最多两次收费调用';
   el('stats').textContent='分支详情 · 搜索 '+b.searched+' 组输入，跳过 '+b.skipped.length+' 项';
   el('branches').textContent=JSON.stringify({binding:data.profile.binding,branches:b},null,2);
@@ -121,6 +122,9 @@ export function showReview(p) {
 export function showDiagnostics(report) {
   const box=el('repair');
   box.replaceChildren();
+  for(const [i,f] of (report.feedback??[]).entries())
+    box.append(node('p','AI 修复 '+(i+1)+' · '+f.bytes+' 字节 · '+(f.compiled?.every(Boolean)?'双侧通过':'未通过')));
+  if(report.stop)box.append(node('p',report.stop,'bj-warn'));
   if(report.repaired) {
     box.append(node('strong','修复后编译通过，请重新审核'));
     for(const a of report.adapters??[]) box.append(node('p','构造方式改为 '+a.type+'.'+a.name+'，参数 '+a.arity+' 个'));
