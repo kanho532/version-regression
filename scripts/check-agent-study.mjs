@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { freezeId } from './freeze-junit-lifecycle.mjs';
+import { freezeId } from './verify-agent.mjs';
 import { root, git } from './runtime.mjs';
 import { readTrace } from './plan-trace.mjs';
 import { fingerprint, readProposal } from './plan-format.mjs';

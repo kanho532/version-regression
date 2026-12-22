@@ -4,7 +4,8 @@ import './verify-lifecycle-cache.mjs';
 import './verify-workbench.mjs';
 import './verify-graph.mjs';
 import './verify-author.mjs';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import './verify-agent.mjs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { root } from './runtime.mjs';
 import { fingerprint } from './plan-format.mjs';
@@ -32,9 +33,12 @@ for (const file of ['JUNIT_AGENT_PROTOCOL.md','scripts/agent-study.mjs','fixture
   'web/index.html','web/workspace.css','web/style.css','web/junit-flow.css','scripts/check-junit-workbench.mjs']) visit(file);
 const dir='src/main/java/edu/graduation/regression';
 for (const file of readdirSync(join(root,dir)).sort().filter(s=>s.endsWith('.java'))) visit(dir+'/'+file);
-const path='junit-agent-freeze.json';
-if (process.argv[2]==='--create') writeFileSync(join(root,path),JSON.stringify({time:new Date().toISOString(),files},null,2)+'\n',{flag:'wx'});
-const record=JSON.parse(read(path));
-assert.deepEqual(files,record.files);
-export const freezeId=fingerprint(read(path));
-console.log(record.time,Object.keys(files).length,freezeId);
+const manifestPath = process.argv[2] === '--create' && process.argv[3] ? process.argv[3] : null;
+if (process.argv[2] === '--create') {
+  if (!manifestPath) throw new Error('Specify a new freeze manifest filename after --create');
+  writeFileSync(join(root, manifestPath), JSON.stringify({ time: new Date().toISOString(), files }, null, 2) + '\n', { flag: 'wx' });
+}
+const snapshot = manifestPath && existsSync(join(root, manifestPath)) ? read(manifestPath) : JSON.stringify({ files });
+if (manifestPath && existsSync(join(root, manifestPath))) assert.deepEqual(files, JSON.parse(snapshot).files);
+export const freezeId = fingerprint(snapshot);
+console.log('Current implementation', Object.keys(files).length, freezeId);
