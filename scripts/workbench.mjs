@@ -5,6 +5,7 @@ import { projectEvidence } from './project-evidence.mjs';
 import { studyReport } from './study-report.mjs';
 import { previewPage, draftPage, supplementPage, executePage, reusePage } from './page-service.mjs';
 import { aiArchive } from './ai-archive.mjs';
+import { listModelLogs, readModelLog } from './model-log.mjs';
 import { testCode } from './test-code.mjs';
 import { browserReplay } from './browser-replay.mjs';
 import { portablePresentation } from './portable.mjs';
@@ -160,6 +161,8 @@ const assets = new Map([
   ['/', ['index.html', 'text/html']],
   ['/app.js', ['app.js', 'text/javascript']],
   ['/style.css', ['style.css', 'text/css']],
+  ['/api-log', ['api-log.html', 'text/html']],
+  ['/api-log.js', ['api-log.js', 'text/javascript']],
 ]);
 
 export function workbench({ reportsOnly = false } = {}) {
@@ -197,6 +200,10 @@ export function workbench({ reportsOnly = false } = {}) {
         response.setHeader('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'none'");
         response.setHeader('Content-Type', 'text/html; charset=utf-8');
         response.end(studyReport());
+      } else if (url.pathname === '/api/model-logs') {
+        response.end(JSON.stringify(listModelLogs(Object.fromEntries(url.searchParams))));
+      } else if (url.pathname === '/api/model-log') {
+        response.end(JSON.stringify(readModelLog(Object.fromEntries(url.searchParams))));
       } else if (url.pathname === '/api/generated') {
         response.end(JSON.stringify(aiArchive.list(Object.fromEntries(url.searchParams))));
       } else if (url.pathname === '/api/generated/detail') {

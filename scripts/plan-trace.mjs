@@ -9,7 +9,7 @@ import { generatedArchive } from './runtime.mjs';
 const digest = value => fingerprint(JSON.stringify(value));
 const directory = folder => join(folder ?? generatedArchive(), 'model-traces');
 
-export function saveTrace({ model, provider, promptHash, profile, attempts, replies, usage, outcome, plan, started }) {
+export function saveTrace({ model, provider, promptHash, profile, attempts, replies, usage, outcome, plan, started, request }) {
   const trace = {
     version: 1, requestId: randomUUID(), time: new Date(started).toISOString(), durationMs: Date.now() - started,
     provider, model, promptHash, profileHash: digest(profile), outcome, usage, attempts, replies,
@@ -19,6 +19,13 @@ export function saveTrace({ model, provider, promptHash, profile, attempts, repl
   const dir = directory();
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, traceId + '.json'), JSON.stringify(trace, null, 2), { flag: 'wx', mode: 0o600 });
+  if (request) {
+    try {
+      writeFileSync(join(dir, traceId + '.request.json'), JSON.stringify(request, null, 2), { flag: 'wx', mode: 0o600 });
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+    }
+  }
   return traceId;
 }
 

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API 发送与返回日志 · 版本回归工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/workspace.css">
+  <script type="module" src="/api-log.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="mast">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="11" fill="currentColor"/>
+          <path d="M11 12v12M12 22c0-6 13-2 13-10" fill="none" stroke="white" stroke-width="2.4"/>
+          <g fill="currentColor" stroke="white" stroke-width="2.4"><circle cx="11" cy="10" r="3.1"/><circle cx="11" cy="26" r="3.1"/></g>
+          <path d="m20 10 3.3 3.3L29 7.5" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <strong>API 发送与返回日志</strong>
+      </div>
+      <nav aria-label="日志导航">
+        <a href="/">← 返回工作台</a>
+        <button id="log-refresh" type="button">刷新记录</button>
+      </nav>
+    </div>
+  </header>
+  <main class="log-layout">
+    <aside id="history" class="log-sidebar">
+      <div class="history-heading">
+        <h1>模型请求记录 <small id="log-total">0</small></h1>
+      </div>
+      <div class="log-filters">
+        <input id="log-search" type="search" placeholder="搜索模型、traceId 或返回片段" aria-label="搜索 API 日志">
+        <select id="log-source" aria-label="按归档来源筛选"><option value="">全部来源</option></select>
+        <div class="log-filter-row">
+          <select id="log-provider" aria-label="按提供方筛选">
+            <option value="">全部提供方</option>
+            <option value="DEEPSEEK">DEEPSEEK</option>
+            <option value="LOOPBACK">LOOPBACK</option>
+            <option value="CUSTOM_HTTPS">CUSTOM_HTTPS</option>
+          </select>
+          <select id="log-outcome" aria-label="按结果筛选">
+            <option value="">全部结果</option>
+            <option value="ACCEPTED">已通过校验</option>
+            <option value="REJECTED">校验拒绝</option>
+            <option value="PROVIDER_ERROR">接口异常</option>
+          </select>
+        </div>
+      </div>
+      <p id="log-status" role="status"></p>
+      <div id="log-list" class="log-list"></div>
+    </aside>
+    <article id="log-detail" class="log-detail" aria-live="polite">
+      <div class="empty">
+        <h2>选择左侧任意一条 API 记录</h2>
+        <p>查看发送给模型的完整 Prompt / Payload、模型返回的原始 JSON 与提取的测试代码、Token 消耗及校验结果。</p>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

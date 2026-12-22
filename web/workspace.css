@@ -326,4 +326,39 @@ dialog [role=status]:empty { display:none }
   .metric { padding-left:5px }
   .overview-heading h2 svg { display:none }
 }
+.log-layout { grid-template-columns:clamp(310px,26vw,380px) minmax(0,1fr) }
+.log-filters { display:flex; flex-direction:column; gap:8px; margin:0 16px 12px }
+.log-filters input,.log-filters select { width:100%; margin:0; font-size:13px; height:36px; padding:6px 10px }
+.log-filter-row { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+.log-list { display:flex; flex-direction:column; gap:6px; max-height:calc(100dvh - 300px); overflow:auto; padding:0 10px 8px }
+.log-item { text-align:left; width:100%; background:white; border:1px solid var(--line); border-radius:10px; padding:10px 12px }
+.log-item:hover { background:var(--wash); border-color:#c9ccf5 }
+.log-item[aria-current=true] { background:var(--tint); border-color:var(--accent) }
+.log-item code { font-size:13px; font-weight:650; color:var(--ink) }
+.log-item-meta { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:5px; font-size:12px; color:var(--quiet) }
+.log-item-sub { font-size:11px; color:#7a879e; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.log-tag-full { background:#e4f7ee; color:var(--green); padding:1px 7px; border-radius:999px; font-weight:600 }
+.log-tag-lite { background:#eff2f8; color:#5d6a82; padding:1px 7px; border-radius:999px }
+.log-empty-note { padding:14px; font-size:13px }
+.log-ids { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px }
+.log-ids code { font-size:12px; background:var(--wash); border:1px solid var(--line); border-radius:6px; padding:3px 8px; color:#4b5871; overflow-wrap:anywhere }
+.log-round h3 { margin:0; font-size:16px }
+.log-issues { background:#fff3ef; border:1px solid #ffcbbb; color:var(--red); padding:9px 12px; border-radius:8px; font-size:13px; margin:10px 0 0 }
+.log-split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; margin-top:14px }
+.log-pane { background:var(--wash); border:1px solid var(--line); border-radius:12px; padding:14px; min-width:0 }
+.log-pane-req { border-top:3px solid var(--accent) }
+.log-pane-res { border-top:3px solid var(--green) }
+.log-pane h4 { margin:0; font-size:14px; color:var(--ink) }
+.log-copy { font-size:12px; padding:4px 10px }
+.log-endpoint { font:12px/1.5 Consolas,monospace; color:var(--accent-text); background:var(--tint); border-radius:6px; padding:5px 9px; margin:10px 0; overflow-wrap:anywhere }
+.log-msg { margin-top:10px }
+.log-role { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em; border-radius:6px; padding:2px 8px; margin-bottom:6px }
+.role-system { background:#ede9fe; color:#5b21b6 }
+.role-user { background:#dbeafe; color:#1d4ed8 }
+.role-assistant { background:#dcfce7; color:#15803d }
+.log-pre { background:white; border:1px solid var(--line); border-radius:8px; padding:12px; font-size:12.5px; line-height:1.55; max-height:460px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; margin:8px 0 0 }
+.log-code { background:#151f33; color:#e6ecfb; border:1px solid #263554; border-radius:8px; padding:14px; font-size:12.5px; line-height:1.55; max-height:420px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; margin:8px 0 0 }
+.log-note { font-size:13px; color:#5c6982; background:white; border:1px dashed #cfd6e6; border-radius:8px; padding:12px; margin-top:10px }
+@media(max-width:1040px) { .log-split { grid-template-columns:minmax(0,1fr) } }
+@media(max-width:810px) { .log-layout { grid-template-columns:minmax(0,1fr) } .log-list { max-height:280px } }
 @media(prefers-reduced-motion:reduce) { * { transition:none!important } }

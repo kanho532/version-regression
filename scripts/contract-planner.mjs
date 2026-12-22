@@ -47,11 +47,12 @@ export async function requestPlan(profile, { guidance, payload, recognize }, { e
   if (env.VR_PLAN_KEY) headers.Authorization = 'Bearer ' + env.VR_PLAN_KEY;
   const deepseek = url.href === 'https://api.deepseek.com/chat/completions';
   const messages = [{ role: 'system', content: guidance }, { role: 'user', content }];
-  const attempts = [], replies = [], usage = {}, started = Date.now();
+  const attempts = [], replies = [], sentRequests = [], usage = {}, started = Date.now();
   const provider = deepseek ? 'DEEPSEEK' : local ? 'LOOPBACK' : 'CUSTOM_HTTPS';
   const promptHash = fingerprint(JSON.stringify(messages));
   const save = (outcome, plan) => saveTrace({
-    model, provider, promptHash, profile, attempts, replies, usage, outcome, plan, started
+    model, provider, promptHash, profile, attempts, replies, usage, outcome, plan, started,
+    request: { endpoint: url.origin + url.pathname, model, rounds: sentRequests }
   });
   const fail = (message, outcome) => {
     const traceId = save(outcome);
@@ -65,11 +66,13 @@ export async function requestPlan(profile, { guidance, payload, recognize }, { e
     const attempt = { round: round + 1, accepted: false, usage: {}, requestHash: fingerprint(JSON.stringify(messages)) };
     attempts.push(attempt);
     replies.push(null);
+    const bodyObj = { model, stream: false, ...(deepseek && { response_format: { type: 'json_object' } }), messages: structuredClone(messages) };
+    sentRequests.push({ round: round + 1, requestHash: attempt.requestHash, body: bodyObj });
     let data;
     try {
       const result = await fetch(url, {
         method: 'POST', headers, redirect: 'error', signal: AbortSignal.timeout(90000),
-        body: JSON.stringify({ model, stream: false, ...(deepseek && { response_format: { type: 'json_object' } }), messages })
+        body: JSON.stringify(bodyObj)
       });
       attempt.httpStatus = result.status;
       if (!result.ok) throw Error();
