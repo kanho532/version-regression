@@ -103,7 +103,8 @@ function round(repo,sha,module,plan,focus,measure){
     const report=join(cwd,'target/surefire-reports/TEST-'+type+'.xml');
     if(!existsSync(report))return {sha,pomHash,error:'未找到生成测试的 Surefire 报告',kind:'NO_REPORT'};
     const raw=readFileSync(report,'utf8');
-    const rows=parseReport(raw).sort((a,b)=>a.test.localeCompare(b.test));
+    // JUnit 5 Surefire appends injected parameter types such as method(Path) to testcase@name.
+    const rows=parseReport(raw).map(r=>({...r,test:r.test.replace(/\([^)]*\)$/,'')})).sort((a,b)=>a.test.localeCompare(b.test));
     const expected=plan.names.map(n=>type+'#'+n).sort();
     if(!isDeepStrictEqual(rows.map(r=>r.test).sort(),expected))throw Error('Surefire 名单与已审核测试不一致');
     const result={sha,pomHash,rows,reportHash:fingerprint(raw)};
