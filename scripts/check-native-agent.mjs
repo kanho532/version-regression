@@ -41,9 +41,12 @@ await assert.rejects(agentAction('draft',{analysisId,scopeId:'a'.repeat(64),allo
 await assert.rejects(generateFile({repo,base,issue:'blind',changes:[]}),/盲测/);
 await assert.rejects(generateFile({repo,base,issue:'blind',feedback:{}}),/盲测/);
 const code='package pricing;\nimport org.junit.jupiter.api.*;\nimport static org.junit.jupiter.api.Assertions.*;\npublic class AgentRegressionTest {\n @Test void freeAtThree(){assertEquals(0,new Shipping().charge(new Order(java.util.List.of(1,2,3))));}\n}\n';
-assert.throws(()=>checkFile(code.replace('assertEquals','fake')));
+assert.throws(()=>checkFile(code.replace('assertEquals','fake')),/assertion/);
 assert.throws(()=>checkFile(code.replace('@Test','@Disabled @Test')));
 assert.throws(()=>checkFile(code+' class Other {}'));
+assert.throws(()=>checkFile(code.replace('freeAtThree()','freeAtThree(int x)')),/Unsupported parameter/);
+const tempDirCode='package pricing;\nimport java.nio.file.Path;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.io.TempDir;\nimport static org.junit.jupiter.api.Assertions.*;\npublic class AgentRegressionTest {\n @Test void usesTempDir(@TempDir Path dir){check(dir);}\n private void check(Path dir){assertNotNull(dir);}\n}\n';
+assert.deepEqual(checkFile(tempDirCode).names,['usesTempDir']);
 const plan={code,...checkFile(code)};
 writeJson(join(repo,'input.json'),{analysisId,base,target,plan});
 const result=nativeRun(repo,analysis,plan);
@@ -51,4 +54,9 @@ console.log(result.base.error,result.target.error,result.outcomes,result.coverag
 assert.equal(result.outcomes[0]?.status,'REGRESSION');
 assert.equal(result.coverage.covered,2);
 assert.equal(result.coverage.branches,4);
+const brokenPlan={code:code.replace('.charge(','.missing('),...checkFile(code.replace('.charge(','.missing('))};
+const brokenResult=nativeRun(repo,analysis,brokenPlan);
+assert.equal(brokenResult.base.kind,'TEST_COMPILE');
+assert.equal(brokenResult.outcomes.length,1);
+assert.equal(brokenResult.outcomes[0].status,'INCONCLUSIVE');
 writeJson(join(repo,'run.json'),result);

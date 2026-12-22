@@ -74,13 +74,23 @@ export async function runPlan({ requestId, planId, targetSha }) {
   }
   if (unsupported.length) throw new Error('Unsupported order fixture case: ' + unsupported[0].caseId);
   mkdirSync(directory, { recursive: true });
+  const claimPayload = JSON.stringify({ planId, targetSha, pid: process.pid });
   const temporary = join(directory, 'claim-' + randomUUID());
-  writeFileSync(temporary, JSON.stringify({ planId, targetSha, pid: process.pid }), { flag: 'wx' });
+  writeFileSync(temporary, claimPayload, { flag: 'wx' });
   try {
     linkSync(temporary, claim);
   } catch (error) {
     if (error.code === 'EEXIST') return existing();
-    throw error;
+    if (['EPERM', 'EXDEV', 'ENOTSUP', 'ENOSYS'].includes(error.code)) {
+      try {
+        writeFileSync(claim, claimPayload, { flag: 'wx' });
+      } catch (fallback) {
+        if (fallback.code === 'EEXIST') return existing();
+        throw fallback;
+      }
+    } else {
+      throw error;
+    }
   } finally {
     unlinkSync(temporary);
   }

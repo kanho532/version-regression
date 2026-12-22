@@ -4,11 +4,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.ast.body.MethodDeclaration;
+import com.github.javaparser.ast.body.Parameter;
 import com.github.javaparser.ast.expr.MethodCallExpr;
+import com.github.javaparser.ast.expr.NormalAnnotationExpr;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Single-commit graph. An issue reproduction never needs a second revision. */
 public final class AgentIndex {
@@ -49,13 +53,51 @@ public final class AgentIndex {
         var names = tests.stream().map(MethodDeclaration::getNameAsString).toList();
         if (tests.isEmpty() || tests.size() > 20 || names.stream().distinct().count() != tests.size())
             throw new IllegalArgumentException("Expected 1-20 distinct JUnit tests");
+        var byName = new LinkedHashMap<String, List<MethodDeclaration>>();
+        for (var method : type.getMethods()) {
+            byName.computeIfAbsent(method.getNameAsString(), k -> new java.util.ArrayList<>()).add(method);
+        }
         for (var m : tests) {
-            if (!m.getParameters().isEmpty() || !m.getType().isVoidType() || m.getBody().isEmpty()
-                    || m.findAll(MethodCallExpr.class).stream().noneMatch(c ->
-                    c.getNameAsString().matches("assert\\w+|verify|fail|should")))
+            if (!m.getType().isVoidType() || m.getBody().isEmpty()) {
+                throw new IllegalArgumentException("Test method must be void with a body: " + m.getNameAsString());
+            }
+            for (var p : m.getParameters()) {
+                if (!allowedParameter(p)) {
+                    throw new IllegalArgumentException("Unsupported parameter " + p.getTypeAsString()
+                            + " in test method " + m.getNameAsString() + " (only @TempDir, TestInfo, TestReporter are allowed)");
+                }
+            }
+            if (!hasAssertion(m, byName, new HashSet<>())) {
                 throw new IllegalArgumentException("Expected explicit assertion or verification in " + m.getNameAsString());
+            }
         }
         return new Test(unit.getPackageDeclaration().map(p -> p.getNameAsString()).orElse(""), names);
+    }
+
+    private static boolean allowedParameter(Parameter p) {
+        if (p.getAnnotations().stream().anyMatch(a -> a.getNameAsString().matches("(.+\\.)?TempDir"))) {
+            return true;
+        }
+        return p.getTypeAsString().matches("(.+\\.)?(TestInfo|TestReporter)");
+    }
+
+    private static boolean hasAssertion(MethodDeclaration method, Map<String, List<MethodDeclaration>> byName, Set<String> seen) {
+        if (!seen.add(method.getNameAsString() + "/" + method.getParameters().size())) return false;
+        boolean expectedAnnotation = method.getAnnotations().stream()
+                .filter(a -> a instanceof NormalAnnotationExpr && a.getNameAsString().matches("(.+\\.)?Test"))
+                .map(NormalAnnotationExpr.class::cast)
+                .anyMatch(a -> a.getPairs().stream().anyMatch(pair -> pair.getNameAsString().equals("expected")));
+        if (expectedAnnotation) return true;
+        for (var call : method.findAll(MethodCallExpr.class)) {
+            var name = call.getNameAsString();
+            if (name.matches("assert\\w+|verify|fail|should")) return true;
+            if (call.getScope().isEmpty() || call.getScope().get().isThisExpr()) {
+                for (var helper : byName.getOrDefault(name, List.of())) {
+                    if (hasAssertion(helper, byName, seen)) return true;
+                }
+            }
+        }
+        return false;
     }
 
     public static void main(String[] args) throws Exception {

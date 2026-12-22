@@ -58,7 +58,7 @@ export function agentPanel({el,action,request,status,impact}){
     el('agent-coverage').textContent='双版本变更行 '+c.hit+'/'+c.total+' · 分支 '+c.covered+'/'+c.branches+
       ' · 未判定 '+c.unknown+(run.delta?' · 比上轮多 '+run.delta.lines+' 行、'+run.delta.branches+' 个分支':'');
     const lines=[base,target].map((v,i)=>(i?'目标':'基线')+' · '+(v.error||v.coverageError||(v.stable?'两次结果一致':'结果不稳定')));
-    for(const o of outcomes)lines.push(o.test+' · '+o.before+' → '+(o.after??'未知')+' · '+o.status+' '+(o.detail??''));
+    for(const o of outcomes)lines.push(o.test+' · '+(o.before??'未知')+' → '+(o.after??'未知')+' · '+o.status+' '+(o.detail??''));
     if(run.stop)lines.push(run.stop);
     el('agent-report').textContent=lines.join('\n');
     el('agent-misses').textContent=pretty(c.gaps);

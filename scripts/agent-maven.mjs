@@ -10,8 +10,18 @@ import { changeCoverage } from './change-coverage.mjs';
 import { checkFile } from './java-agent.mjs';
 import { fingerprint } from './plan-format.mjs';
 
-const home=join(root,'.local/tools/apache-maven-3.9.11');
+const bundledMaven=join(root,'.local/tools/apache-maven-3.9.11');
 const cache=join(root,'.local/m2');
+function mavenHome(){
+  const candidates=[bundledMaven,process.env.MAVEN_HOME,process.env.M2_HOME].filter(Boolean);
+  for(const dir of (process.env.PATH||process.env.Path||'').split(process.platform==='win32'?';':':')){
+    if(!dir)continue;
+    if(existsSync(join(dir,'mvn.cmd'))||existsSync(join(dir,'mvn')))candidates.push(resolve(dir,'..'));
+  }
+  const found=candidates.find(dir=>existsSync(join(dir,'boot'))&&existsSync(join(dir,'bin/m2.conf')));
+  if(!found)throw Error('未找到可用的 Maven 目录，请安装至 .local/tools/apache-maven-3.9.11 或配置 MAVEN_HOME / PATH');
+  return found;
+}
 const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>
   /^(Path|SystemRoot|JAVA_HOME|TEMP|TMP|LANG|COMSPEC|PATHEXT)$/i.test(k)));
 
@@ -62,6 +72,7 @@ export function changeGoals(analysis,side){
 }
 
 function round(repo,sha,module,plan,focus,measure){
+  const home=mavenHome();
   const parent=realpathSync(tmpdir()),dir=mkdtempSync(join(parent,'vr-maven-'));
   const cwd=join(dir,module);
   const lib=libraries();
@@ -75,12 +86,14 @@ function round(repo,sha,module,plan,focus,measure){
     writeFileSync(source,plan.code,{flag:'wx'});
     const agent=join(cwd,'vr-agent.jar');
     if(measure)copyFileSync(lib.agent,agent,1);
+    const agentArg='-javaagent:'+agent+'=destfile=vr-hits.exec';
+    const argLine=/\s/.test(agentArg)?'"'+agentArg+'"':agentArg;
     const args=['-Dfile.encoding=UTF-8','-Duser.language=en','-Dmaven.home='+home,
       '-Dmaven.multiModuleProjectDirectory='+dir,'-Dclassworlds.conf='+join(home,'bin/m2.conf'),
       '-cp',join(home,'boot','*'),'org.codehaus.plexus.classworlds.launcher.Launcher',
       '--offline','--batch-mode','--no-transfer-progress','-Dmaven.repo.local='+cache,
       ...(module?['-pl',module,'-am']:[]),'-Dtest='+type,'-Dsurefire.failIfNoSpecifiedTests=false',
-      '-Dmaven.test.failure.ignore=true',...(measure?['-DargLine="-javaagent:'+agent+'=destfile=vr-hits.exec"']:[]),'test'];
+      '-Dmaven.test.failure.ignore=true',...(measure?['-DargLine='+argLine]:[]),'test'];
     try{run(java,args,opts);}
     catch(e){
       const log=String(e.stdout||e.stderr||e.message).replaceAll(dir,'<project>').replaceAll(root,'<app>');
@@ -127,12 +140,15 @@ export function nativeRun(repo,analysis,plan){
     first.stable=!second.error&&isDeepStrictEqual(first.rows,second.rows);
   }
   const {base,target}=sides;
-  const outcomes=(base.rows??[]).map(({test,status:before,error})=>{
-    const next=target.rows?.find(r=>r.test===test),after=next?.status;
+  const type=(plan.packageName?plan.packageName+'.':'')+'AgentRegressionTest';
+  const expected=plan.names.map(n=>type+'#'+n).sort();
+  const outcomes=expected.map(test=>{
+    const prev=base.rows?.find(r=>r.test===test),next=target.rows?.find(r=>r.test===test);
+    const before=prev?.status,after=next?.status;
     const status=!base.stable||!target.stable?'INCONCLUSIVE':
       !['PASS','FAIL','ERROR'].includes(before)||!['PASS','FAIL','ERROR'].includes(after)?'INCONCLUSIVE':
       before==='PASS'?(after==='PASS'?'PASS':'REGRESSION'):after==='PASS'?'RECOVERED':'BOTH_FAIL';
-    return {test,before,after,status,detail:next?.error??error};
+    return {test,before,after,status,detail:next?.error??prev?.error??target.error??base.error};
   });
   const gaps=[];
   let hit=0,total=0,branches=0,covered=0,unknown=0;

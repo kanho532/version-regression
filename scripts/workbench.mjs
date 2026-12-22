@@ -163,7 +163,7 @@ const assets = new Map([
 ]);
 
 export function workbench({ reportsOnly = false } = {}) {
-  return createServer(async (request, response) => {
+  const server = createServer(async (request, response) => {
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'; base-uri 'none'");
@@ -353,6 +353,9 @@ export function workbench({ reportsOnly = false } = {}) {
       response.writeHead(400).end(JSON.stringify({ error: error.message }));
     }
   });
+  // Long-running Maven and Agent actions can exceed Node's default 5-minute requestTimeout.
+  server.requestTimeout = 0;
+  return server;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

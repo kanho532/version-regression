@@ -24,13 +24,24 @@ export class PlanStore {
   save(snapshot) {
     const planId = digest(snapshot);
     const file = join(this.directory, planId + '.json');
+    const content = JSON.stringify(snapshot, null, 2);
     const temporary = join(this.directory, randomUUID() + '.tmp');
-    writeFileSync(temporary, JSON.stringify(snapshot, null, 2), { flag: 'wx' });
+    writeFileSync(temporary, content, { flag: 'wx' });
     try {
       // Publish only a complete snapshot. Concurrent identical requests share the same ID.
       linkSync(temporary, file);
     } catch (error) {
-      if (error.code !== 'EEXIST') throw error;
+      if (error.code === 'EEXIST') {
+        // Already published by another concurrent writer.
+      } else if (['EPERM', 'EXDEV', 'ENOTSUP', 'ENOSYS'].includes(error.code)) {
+        try {
+          writeFileSync(file, content, { flag: 'wx' });
+        } catch (fallback) {
+          if (fallback.code !== 'EEXIST') throw fallback;
+        }
+      } else {
+        throw error;
+      }
     } finally {
       unlinkSync(temporary);
     }
