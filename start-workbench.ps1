@@ -104,11 +104,11 @@ if (($Mode -eq 'all') -or ($Mode -eq 'demo-only')) {
   Write-Host "正在准备独立 Git 测试项目: $demoDir ..." -ForegroundColor Yellow
   node scripts/create-defense-demo.mjs $demoDir
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-  Write-Host '已生成并登记独立测试项目 defense-billing（含 v1.0-baseline / v1.1-buggy / v1.2-fixed）。' -ForegroundColor Green
+  Write-Host '独立测试项目 defense-billing 已就绪。已有仓库保留原提交和工作区。' -ForegroundColor Green
 
   if ($Mode -eq 'demo-only') {
     Write-Host ''
-    Write-Host '正在使用离线 Maven 运行测试项目自带单元测试（当前位于 v1.2-fixed）...' -ForegroundColor Yellow
+    Write-Host '正在使用 Maven 运行演示仓库当前工作区的单元测试...' -ForegroundColor Yellow
     $mvnCmd = Get-Command mvn.cmd -ErrorAction SilentlyContinue
     if (-not $mvnCmd) { $mvnCmd = Get-Command mvn -ErrorAction SilentlyContinue }
     if (-not $mvnCmd) { Write-Error '未找到 Maven，无法运行测试项目。' }

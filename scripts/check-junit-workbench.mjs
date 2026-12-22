@@ -68,6 +68,10 @@ async function checkLayout(){
   }),'mobile overflow');
 }
 try {
+  await page.goto('http://127.0.0.1:'+server.address().port+'/ai-review');
+  await page.waitForSelector('#ar-module option[value="dispatch"]',{state:'attached'});
+  assert.equal(await page.locator('#ar-module').inputValue(),'dispatch');
+  assert.match(await page.locator('#ar-hint').textContent(),/1 个包含生产源码变更/);
   await page.goto('http://127.0.0.1:'+server.address().port);
   await click('start');
   await el('advanced').locator('summary').click();

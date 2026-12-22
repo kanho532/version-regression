@@ -18,9 +18,10 @@ const edit = z.object({
   types: z.array(z.string().trim().max(500).regex(/^[\p{L}_$][\p{L}\p{N}_$]*(?:\.[\p{L}_$][\p{L}\p{N}_$]*)*$/u)).nonempty()
 }).strict();
 
+export const projectKey = project => digest([project.id, resolve(root, project.repo), resolve(root, project.catalog)]);
+
 function location(project) {
-  const key = digest([project.id, resolve(root, project.repo), resolve(root, project.catalog)]);
-  return join(root, '.local', 'catalogs', key);
+  return join(root, '.local', 'catalogs', projectKey(project));
 }
 
 export async function readCatalog(project) {

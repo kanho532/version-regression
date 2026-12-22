@@ -58,7 +58,7 @@ async function task(message,fn) {
 function action(id,message,fn,event='click') {
   el(id).addEventListener(event,()=>task(message,fn));
 }
-const agent=agentPanel({el,action,request,status,impact:()=>impact});
+const agent=agentPanel({el,action,request,status,impact:()=>impact,task});
 function controls() {
   agent.enabled();
   const mode=el('mode').value;

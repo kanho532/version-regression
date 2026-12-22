@@ -4,7 +4,9 @@ import { execFile } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
 import { projects } from './analysis-service.mjs';
-import { root, git, generatedArchive } from './runtime.mjs';
+import { root, git } from './runtime.mjs';
+import { agentStore as store, agentRecommendations, publishAgent, reuseAgent } from './agent-catalog.mjs';
+import { readCatalog } from './catalog.mjs';
 import { PlanStore } from './plans.mjs';
 import { fingerprint } from './plan-format.mjs';
 import { generateFile } from './java-agent.mjs';
@@ -17,12 +19,13 @@ export const agentSchemas={
   preview:z.object({analysisId:digest}).strict(),
   draft:z.object({analysisId:digest,scopeId:digest,issue:z.string().trim().min(1).max(3000),...remote}).strict(),
   execute:z.object({planId:digest,approvedCode:digest,trustBuild:z.literal(true)}).strict(),
+  publish:z.object({planId:digest,runId:digest,approvedCode:digest,catalogToken:digest,confirmRegression:z.boolean()}).strict(),
+  reuse:z.object({analysisId:digest,scopeId:digest,caseId:z.string().regex(/^JA-[a-f0-9]{64}$/),confirmRules:z.literal(true)}).strict(),
   improve:z.object({planId:digest,runId:digest,...remote}).strict(),
   review:z.object({planId:digest}).strict(),
   result:z.object({runId:digest}).strict()
 };
 const schemas=agentSchemas;
-const store=kind=>new PlanStore(join(generatedArchive(),'java-agent-'+kind));
 
 function listPlans({analysisId,limit=50}={}){
   const planStore=store('plans'),runStore=store('runs');
@@ -74,7 +77,7 @@ async function context(analysisId){
   const view={analysisId,projectId:project.id,base,target,module,framework,changes,
     pomHashes:poms.map(p=>fingerprint(p)),sourceRoot:prefix+'src/main/java/'};
   const scopeId=fingerprint(JSON.stringify(view));
-  return {repo,analysis,view:{...view,scopeId}};
+  return {repo,project,analysis,view:{...view,scopeId}};
 }
 
 function feedback(plan,run){
@@ -99,9 +102,14 @@ export async function agentAction(action,raw,options){
   if(action==='result')return store('runs').read(input.runId);
   const prior=input.planId?store('plans').read(input.planId):undefined;
   if(action==='review')return prior;
-  const {repo,analysis,view}=await context(prior?.analysisId??input.analysisId);
-  if(action==='preview')return view;
+  const {repo,project,analysis,view}=await context(prior?.analysisId??input.analysisId);
+  if(action==='preview'){
+    const {catalog,token:catalogToken}=await readCatalog(project);
+    return {...view,catalogToken,recommended:agentRecommendations(project,analysis,catalog)};
+  }
   if(view.scopeId!==(prior?.scopeId??input.scopeId))throw Error('版本或构建已改变，请重新检查');
+  if(action==='publish')return publishAgent(project,prior,input);
+  if(action==='reuse')return reuseAgent(project,analysis,view,input.caseId);
   if(action==='execute'){
     if(input.approvedCode!==prior.codeHash)throw Error('需要审核当前测试文件');
     const result=nativeRun(repo,analysis,prior);

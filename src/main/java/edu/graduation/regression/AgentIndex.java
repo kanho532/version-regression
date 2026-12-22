@@ -5,8 +5,11 @@ import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.Parameter;
+import com.github.javaparser.ast.expr.LambdaExpr;
 import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.NormalAnnotationExpr;
+import com.github.javaparser.symbolsolver.JavaSymbolSolver;
+import com.github.javaparser.symbolsolver.resolution.typesolvers.ReflectionTypeSolver;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -37,6 +40,7 @@ public final class AgentIndex {
     // This checks the shape of the test, not the safety of executing third-party Java.
     private static Test check(String code) {
         var parser = new JavaParser(new ParserConfiguration()
+                .setSymbolResolver(new JavaSymbolSolver(new ReflectionTypeSolver()))
                 .setLanguageLevel(ParserConfiguration.LanguageLevel.BLEEDING_EDGE));
         var parsed = parser.parse(code);
         if (!parsed.isSuccessful()) throw new IllegalArgumentException("Invalid Java: " + parsed.getProblems().getFirst().getMessage());
@@ -75,27 +79,46 @@ public final class AgentIndex {
     }
 
     private static boolean allowedParameter(Parameter p) {
+        if (p.isVarArgs()) return false;
         if (p.getAnnotations().stream().anyMatch(a -> a.getNameAsString().matches("(.+\\.)?TempDir"))) {
-            return true;
+            return p.getTypeAsString().matches("(java\\.nio\\.file\\.)?Path|(java\\.io\\.)?File");
         }
-        return p.getTypeAsString().matches("(.+\\.)?(TestInfo|TestReporter)");
+        return p.getTypeAsString().matches("(org\\.junit\\.jupiter\\.api\\.)?(TestInfo|TestReporter)");
     }
 
-    private static boolean hasAssertion(MethodDeclaration method, Map<String, List<MethodDeclaration>> byName, Set<String> seen) {
-        if (!seen.add(method.getNameAsString() + "/" + method.getParameters().size())) return false;
+    private static MethodDeclaration helperFor(MethodCallExpr call, List<MethodDeclaration> methods) {
+        int count = call.getArguments().size();
+        var candidates = methods.stream().filter(m -> m.getParameters().size() == count ||
+                (m.getParameters().getLast().map(Parameter::isVarArgs).orElse(false)
+                        && count >= m.getParameters().size() - 1)).toList();
+        if (candidates.size() == 1) return candidates.getFirst();
+        if (candidates.isEmpty()) return null;
+        // Project classes may be absent during generation. Never credit an arbitrary overload.
+        try {
+            return call.resolve().toAst(MethodDeclaration.class).filter(candidates::contains).orElse(null);
+        } catch (RuntimeException unresolved) {
+            return null;
+        }
+    }
+
+    private static boolean hasAssertion(MethodDeclaration method, Map<String, List<MethodDeclaration>> byName,
+                                        Set<MethodDeclaration> seen) {
+        if (!seen.add(method)) return false;
         boolean expectedAnnotation = method.getAnnotations().stream()
                 .filter(a -> a instanceof NormalAnnotationExpr && a.getNameAsString().matches("(.+\\.)?Test"))
                 .map(NormalAnnotationExpr.class::cast)
                 .anyMatch(a -> a.getPairs().stream().anyMatch(pair -> pair.getNameAsString().equals("expected")));
         if (expectedAnnotation) return true;
-        for (var call : method.findAll(MethodCallExpr.class)) {
+        for (var call : method.getBody().orElseThrow().findAll(MethodCallExpr.class)) {
+            if (call.findAncestor(MethodDeclaration.class).orElse(null) != method
+                    || call.findAncestor(LambdaExpr.class).isPresent()) continue;
             var name = call.getNameAsString();
-            if (name.matches("assert\\w+|verify|fail|should")) return true;
-            if (call.getScope().isEmpty() || call.getScope().get().isThisExpr()) {
-                for (var helper : byName.getOrDefault(name, List.of())) {
-                    if (hasAssertion(helper, byName, seen)) return true;
-                }
-            }
+            boolean local = call.getScope().isEmpty() || call.getScope().get().isThisExpr()
+                    || call.getScope().get().toString().equals("AgentRegressionTest");
+            if (local && byName.containsKey(name)) {
+                var helper = helperFor(call, byName.get(name));
+                if (helper != null && helper.getBody().isPresent() && hasAssertion(helper, byName, seen)) return true;
+            } else if (name.matches("assert\\w+|verify|fail|should")) return true;
         }
         return false;
     }

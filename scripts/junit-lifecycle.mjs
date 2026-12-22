@@ -2,7 +2,8 @@ import { join, resolve } from 'node:path';
 import { readdirSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { PlanStore } from './plans.mjs';
-import { appendCases, readCatalog } from './catalog.mjs';
+import { appendCases, readCatalog, projectKey } from './catalog.mjs';
+import { agentRecommendations } from './agent-catalog.mjs';
 import { fingerprint } from './plan-format.mjs';
 import { root, generatedArchive, java, run } from './runtime.mjs';
 import { libraryHash } from './junit-libraries.mjs';
@@ -11,7 +12,6 @@ import { changeVerdict } from './change-coverage.mjs';
 
 const digest = obj => fingerprint(JSON.stringify(obj));
 export const businessStore = kind => new PlanStore(join(generatedArchive(), 'business-junit-' + kind));
-const projectKey = project => digest([project.id, resolve(root, project.repo), resolve(root, project.catalog)]);
 const analysisStore = () => new PlanStore(join(root, '.local/analyses'));
 const scalar = new Set(['int', 'long', 'String', 'boolean']);
 
@@ -194,7 +194,7 @@ function continuations(prior, links) {
 // Generated rows deliberately carry no fictitious junit binding: the .java
 // lives in the reviewed archive, not in the project's src/test tree.
 export function recommendations(project, analysis, catalog) {
-  const rows = [];
+  const rows = agentRecommendations(project, analysis, catalog);
   for (const rec of analysis.recommendations) {
     if (!/^JG-[a-f0-9]{64}$/.test(rec.caseId)) continue;
     const item = { caseId: rec.caseId, title: rec.title, reasons: rec.reasons, methodPaths: rec.methodPaths };

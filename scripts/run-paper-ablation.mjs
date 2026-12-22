@@ -1,5 +1,6 @@
 import { join } from 'node:path';
-import { mkdirSync, writeFileSync, readFileSync, copyFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, copyFileSync, existsSync } from 'node:fs';
+import { readTrace } from './plan-trace.mjs';
 import { root, git, run, writeJson } from './runtime.mjs';
 import { generateFile, sourceIndex, checkFile, maxBytes, maxRequests } from './java-agent.mjs';
 import { requestPlan } from './contract-planner.mjs';
@@ -252,6 +253,29 @@ async function generateNoGraph(c, baseSha) {
   throw Error('未生成测试');
 }
 
+function traceIds(folder) {
+  const traces = join(folder, 'model-traces');
+  return existsSync(traces) ? readdirSync(traces).filter(f => /^[a-f0-9]{64}\.json$/.test(f))
+    .map(f => f.slice(0, -5)) : [];
+}
+
+// Failed requests count too. Older failed candidates only saved the error,
+// so recover their attempts from the dedicated case/mode archive.
+function usageFor(c, mode, cand) {
+  const reused = !!cand.file?.reused;
+  let folder = join(dir(c), 'archive-' + mode);
+  if (reused) folder = c.set === 'Codec' ? join(root, '.local/d4j-codec-blind', key(c), 'archive')
+    : join(fixtures, key(c));
+  const steps = cand.file?.steps;
+  const ids = steps?.length ? steps.map(s => s.traceId) : cand.traceIds ?? traceIds(folder);
+  assert.equal(new Set(ids).size, ids.length, '重复的模型记录');
+  if (cand.file || cand.generationError?.includes('本机模型记录')) assert.ok(ids.length, '缺少模型记录 ' + key(c));
+  const attempts = ids.flatMap(id => readTrace(id, folder).attempts);
+  const unknownTokens = attempts.filter(a => !Number.isSafeInteger(a.usage?.total_tokens)).length;
+  const tokens = attempts.reduce((sum, a) => sum + (a.usage?.total_tokens ?? 0), 0);
+  return { requests: attempts.length, tokens, unknownTokens, reused };
+}
+
 function loadReusedFull(c) {
   if (c.reuseFullTrace) {
     const cand = JSON.parse(readFileSync(c.reuseFullTrace, 'utf8'));
@@ -262,14 +286,11 @@ function loadReusedFull(c) {
   if (c.reuseFullReply) {
     const trace = JSON.parse(readFileSync(c.reuseFullReply, 'utf8'));
     const { draft } = readProposal(trace.replies.at(-1));
-    // Sum tokens from all traces in Cli-39/model-traces
-    const allFiles = run('cmd', ['/c', 'dir', '/b', c.reuseFullDir]).trim().split(/\r?\n/).filter(s => s.endsWith('.json'));
-    let tokens = 0;
-    for (const name of allFiles) {
-      const t = JSON.parse(readFileSync(join(c.reuseFullDir, name), 'utf8'));
-      tokens += t.usage?.total_tokens ?? 0;
-    }
-    return { ...checkFile(draft.code), code: draft.code, reason: draft.reason, steps: [], tokens, requests: allFiles.length, reused: true };
+    const folder = join(c.reuseFullDir, '..');
+    const steps = traceIds(folder).map(traceId => ({ traceId, ...readTrace(traceId, folder) }))
+      .sort((a, b) => a.time.localeCompare(b.time)).map(({ traceId, usage }) => ({ traceId, usage }));
+    const tokens = steps.reduce((n, s) => n + (s.usage?.total_tokens ?? 0), 0);
+    return { ...checkFile(draft.code), code: draft.code, reason: draft.reason, steps, tokens, requests: steps.length, reused: true };
   }
   return null;
 }
@@ -300,6 +321,7 @@ if (phase === 'prepare') {
         continue;
       }
       process.env.VR_GENERATED_ARCHIVE = join(dir(c), 'archive-' + mode);
+      const earlier = new Set(traceIds(process.env.VR_GENERATED_ARCHIVE));
       const base = JSON.parse(readFileSync(join(dir(c), 'base.json'), 'utf8'));
       const out = { id: key(c), report: c.report, mode, base };
       try {
@@ -319,6 +341,7 @@ if (phase === 'prepare') {
         console.log('OK', mode, key(c), 'req=' + out.file.requests, 'tok=' + out.file.tokens, 'tests=' + out.file.names.length);
       } catch (e) {
         out.generationError = e.message;
+        out.traceIds = traceIds(process.env.VR_GENERATED_ARCHIVE).filter(id => !earlier.has(id));
         console.log('ERR', mode, key(c), e.message.slice(0, 140));
       }
       writeJson(outFile, out);
@@ -327,27 +350,32 @@ if (phase === 'prepare') {
 } else if (phase === 'score') {
   const table = [];
   for (const c of cases) {
+    const modes = ['oneshot', 'nograph', 'full'];
     const local = repo(c);
     const base = JSON.parse(readFileSync(join(dir(c), 'base.json'), 'utf8')).sha;
-    if (git(local, 'rev-parse', 'HEAD').trim() === base) {
-      writeJson(join(dir(c), 'fixed.json'), materialize(c, c.fixed));
-    }
-    const fixed = JSON.parse(readFileSync(join(dir(c), 'fixed.json'), 'utf8')).sha;
-    process.env.REGRESSION_PROJECTS = join(dir(c), 'projects.json');
-    writeJson(process.env.REGRESSION_PROJECTS, [{ id: key(c), repo: local, catalog: 'fixtures/empty-catalog.json' }]);
-    const { analysisId } = await analyzeVersions({ projectId: key(c), base, target: fixed });
-    const { analysis } = new PlanStore(join(root, '.local/analyses')).read(analysisId);
-
-    for (const mode of ['oneshot', 'nograph', 'full']) {
-      const cand = JSON.parse(readFileSync(join(dir(c), `cand-${mode}.json`), 'utf8'));
-      const scoreFile = join(dir(c), `score-${mode}.json`);
-      if (existsSync(scoreFile)) {
-        table.push(JSON.parse(readFileSync(scoreFile, 'utf8')));
-        continue;
+    const entries = modes.map(mode => {
+      const cand = JSON.parse(readFileSync(join(dir(c), 'cand-' + mode + '.json'), 'utf8'));
+      assert.ok(cand.id === key(c) && cand.mode === mode && cand.base.sha === base, '候选与题目或版本不符');
+      return { mode, cand, scoreFile: join(dir(c), 'score-' + mode + '.json'), usage: usageFor(c, mode, cand) };
+    });
+    let analysis;
+    if (entries.some(e => e.cand.file && !existsSync(e.scoreFile))) {
+      if (git(local, 'rev-parse', 'HEAD').trim() === base) {
+        writeJson(join(dir(c), 'fixed.json'), materialize(c, c.fixed));
       }
+      const fixed = JSON.parse(readFileSync(join(dir(c), 'fixed.json'), 'utf8')).sha;
+      process.env.REGRESSION_PROJECTS = join(dir(c), 'projects.json');
+      writeJson(process.env.REGRESSION_PROJECTS, [{ id: key(c), repo: local, catalog: 'fixtures/empty-catalog.json' }]);
+      const { analysisId } = await analyzeVersions({ projectId: key(c), base, target: fixed });
+      analysis = new PlanStore(join(root, '.local/analyses')).read(analysisId).analysis;
+    }
+    for (const {mode, cand, scoreFile, usage} of entries) {
       let row;
-      if (!cand.file) {
-        row = { id: key(c), report: c.report, mode, valid: false, compiled: false, stable: false, resolved: false, requests: 0, tokens: 0, reason: cand.generationError };
+      if (existsSync(scoreFile)) {
+        row = JSON.parse(readFileSync(scoreFile, 'utf8'));
+        assert.ok(row.id === key(c) && row.mode === mode && row.valid === !!cand.file, '评分与候选不符');
+      } else if (!cand.file) {
+        row = { id: key(c), report: c.report, mode, valid: false, compiled: false, stable: false, resolved: false, reason: cand.generationError };
       } else {
         const res = nativeRun(local, analysis, cand.file);
         const compiled = !res.base.error && !res.target.error;
@@ -356,14 +384,16 @@ if (phase === 'prepare') {
         row = {
           id: key(c), report: c.report, mode,
           valid: true, compiled, stable, resolved,
-          requests: cand.file.requests, tokens: cand.file.tokens,
           outcomes: res.outcomes.map(o => o.status),
           coverage: { hit: res.coverage.hit, total: res.coverage.total, covered: res.coverage.covered, branches: res.coverage.branches },
           baseErr: res.base.kind || undefined,
           targetErr: res.target.kind || undefined
         };
       }
-      writeJson(scoreFile, row);
+      Object.assign(row, usage);
+      if (!existsSync(scoreFile) || readFileSync(scoreFile, 'utf8') !== JSON.stringify(row, null, 2) + '\n') {
+        writeJson(scoreFile, row);
+      }
       table.push(row);
       console.log('SCORED', mode.padEnd(7), key(c).padEnd(8), 'valid=' + row.valid, 'comp=' + row.compiled, 'F2P=' + row.resolved, 'req=' + row.requests, 'tok=' + row.tokens);
     }
@@ -377,7 +407,9 @@ if (phase === 'prepare') {
     const resolved = rows.filter(r => r.resolved).length;
     const totalReq = rows.reduce((n, r) => n + (r.requests || 0), 0);
     const totalTok = rows.reduce((n, r) => n + (r.tokens || 0), 0);
-    console.log(`${mode.padEnd(8)} | Valid ${valid}/10 | Compiled ${compiled}/10 | F2P ${resolved}/10 | Reqs ${totalReq} | Tokens ${totalTok}`);
+    const missing = rows.reduce((n, r) => n + r.unknownTokens, 0);
+    console.log(mode, 'valid', valid, 'compiled', compiled, 'F2P', resolved, 'requests', totalReq,
+      'known tokens', totalTok, 'missing usage', missing, 'reused', rows.filter(r => r.reused).length);
   }
 } else {
   throw Error('Usage: prepare | generate [mode] | score');

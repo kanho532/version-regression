@@ -1,15 +1,53 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { dirname, join, resolve } from 'node:path';
 import { git, root, writeJson } from './runtime.mjs';
 
 const targetDir = process.argv[2]
   ? resolve(process.argv[2])
   : join(root, '.local', 'defense-billing');
 
-if (existsSync(targetDir)) {
-  rmSync(targetDir, { recursive: true, force: true });
+const catalogPath = join(targetDir, 'catalog.json');
+const registryPath = process.env.REGRESSION_PROJECTS || join(root, '.local', 'projects.json');
+const readJson = file => JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+const registry = existsSync(registryPath) ? readJson(registryPath) : [];
+if (!Array.isArray(registry) || registry.some(p => !p?.id || !p.repo || !p.catalog)) {
+  throw Error('项目登记文件无效，已停止，原文件保留');
 }
-mkdirSync(targetDir, { recursive: true });
+const registered = registry.find(p => p.id === 'defense-billing');
+if (registered && (resolve(root, registered.repo) !== targetDir || resolve(root, registered.catalog) !== catalogPath)) {
+  throw Error('defense-billing 已登记到其他位置，已保留原登记和目录。请用选项 2 启动工作台。');
+}
+
+function registerDemo() {
+  const commits = {};
+  for (const tag of ['v1.0-baseline', 'v1.1-buggy', 'v1.2-fixed']) {
+    commits[tag] = git(targetDir, 'rev-parse', '--verify', 'refs/tags/' + tag + '^{commit}').trim();
+  }
+  if (!registered) {
+    mkdirSync(dirname(registryPath), { recursive: true });
+    const temp = registryPath + '.' + randomUUID() + '.tmp';
+    writeFileSync(temp, JSON.stringify([...registry, {
+      id: 'defense-billing', repo: targetDir, catalog: catalogPath
+    }], null, 2) + '\n', { flag: 'wx' });
+    renameSync(temp, registryPath);
+  }
+  console.log(JSON.stringify({ projectId: 'defense-billing', repo: targetDir, catalog: catalogPath, commits }, null, 2));
+}
+
+if (existsSync(targetDir)) {
+  if (!existsSync(join(targetDir, '.git')) || !existsSync(join(targetDir, 'pom.xml')) ||
+      !existsSync(catalogPath) || !Array.isArray(readJson(catalogPath).cases)) {
+    throw Error('目录已存在且不是完整的演示仓库，已保留所有文件。请检查 ' + targetDir);
+  }
+} else {
+  mkdirSync(dirname(targetDir), { recursive: true });
+  mkdirSync(targetDir);
+  generateDemo();
+}
+registerDemo();
+
+function generateDemo() {
 git(targetDir, 'init', '-q');
 
 // 复用离线可构建的统一 Maven + JUnit 5.11.4 + Surefire 3.2.5 POM，确保答辩现场断网也能跑 Maven
@@ -213,9 +251,7 @@ function commit(message, tag) {
   git(targetDir, 'add', '-A');
   git(targetDir, '-c', 'user.name=DefenseDemo', '-c', 'user.email=demo@example.invalid',
     '-c', 'commit.gpgsign=false', 'commit', '-qm', message);
-  const sha = git(targetDir, 'rev-parse', 'HEAD').trim();
-  if (tag) git(targetDir, 'tag', tag);
-  return sha;
+  git(targetDir, 'tag', tag);
 }
 
 // === Commit 1: v1.0-baseline ===
@@ -226,7 +262,7 @@ writeFileSync(join(mainDir, 'RoundingPolicy.java'), roundingBaseline);
 writeFileSync(join(mainDir, 'DiscountEngine.java'), discountBaseline);
 writeFileSync(join(testDir, 'BillingFacadeTest.java'), existingTests);
 writeFileSync(join(testDir, 'TaxCalculatorTest.java'), taxTests);
-const baseSha = commit('v1.0: initial billing facade with tier discount, coupon floor and HALF_UP rounding', 'v1.0-baseline');
+commit('v1.0: initial billing facade with tier discount, coupon floor and HALF_UP rounding', 'v1.0-baseline');
 
 // === Commit 2: v1.1-buggy（重构性能优化时引入两个极隐蔽漏洞） ===
 // 隐蔽漏洞 1：RoundingPolicy 为减少 BigDecimal 分配改用整数除法，丢掉了 +5000 四舍五入，导致 .5 分临界金额少收 1 分
@@ -272,7 +308,7 @@ public class DiscountEngine {
 
 writeFileSync(join(mainDir, 'RoundingPolicy.java'), roundingBuggy);
 writeFileSync(join(mainDir, 'DiscountEngine.java'), discountBuggy);
-const buggySha = commit('v1.1: optimize rounding arithmetic and refactor discount floor check', 'v1.1-buggy');
+commit('v1.1: optimize rounding arithmetic and refactor discount floor check', 'v1.1-buggy');
 
 // === Commit 3: v1.2-fixed（修复上述两个隐蔽漏洞） ===
 const roundingFixed = `package billing;
@@ -287,10 +323,9 @@ public class RoundingPolicy {
 
 writeFileSync(join(mainDir, 'RoundingPolicy.java'), roundingFixed);
 writeFileSync(join(mainDir, 'DiscountEngine.java'), discountBaseline);
-const fixedSha = commit('v1.2: restore HALF_UP rounding and enforce 50% minimum payable floor after coupon', 'v1.2-fixed');
+commit('v1.2: restore HALF_UP rounding and enforce 50% minimum payable floor after coupon', 'v1.2-fixed');
 
 // 写入配套用例目录，供“新建分析 / 推荐计划 / 计划历史”模块直接使用
-const catalogPath = join(targetDir, 'catalog.json');
 writeJson(catalogPath, {
   cases: [
     {
@@ -317,27 +352,4 @@ writeJson(catalogPath, {
   ]
 });
 
-// 自动登记到 .local/projects.json（不覆盖其他已登记项目）
-const registryPath = process.env.REGRESSION_PROJECTS || join(root, '.local', 'projects.json');
-let registry = [];
-if (existsSync(registryPath)) {
-  try { registry = JSON.parse(readFileSync(registryPath, 'utf8')); } catch { registry = []; }
 }
-registry = registry.filter(item => item.id !== 'defense-billing');
-registry.push({
-  id: 'defense-billing',
-  repo: targetDir,
-  catalog: catalogPath
-});
-writeJson(registryPath, registry);
-
-console.log(JSON.stringify({
-  projectId: 'defense-billing',
-  repo: targetDir,
-  catalog: catalogPath,
-  commits: {
-    'v1.0-baseline': baseSha,
-    'v1.1-buggy': buggySha,
-    'v1.2-fixed': fixedSha
-  }
-}, null, 2));

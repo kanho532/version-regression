@@ -1,3 +1,5 @@
+import { agentLibrary } from './java-agent.js';
+
 const el = id => document.getElementById('ar-' + id);
 const pretty = value => JSON.stringify(value, null, 2);
 const statusLabel = { REGRESSION: '新增回归', RECOVERED: '失败转通过', PASS: '双侧通过', BOTH_FAIL: '双侧失败', INCONCLUSIVE: '无法判定' };
@@ -9,6 +11,9 @@ let analysisId = '';
 let view;
 let plan;
 let run;
+const library = agentLibrary({el, api: (op, data) => api('/api/business-junit/agent/' + op, data),
+  task: runTask, status: setStatus, state: () => ({view, plan, run}),
+  restore: async p => { el('issue').value = p.issue; showPlan(p); await refreshHistory(); }});
 
 function mk(tag, text, cls) {
   const node = document.createElement(tag);
@@ -76,6 +81,7 @@ function resetStages(clearScope = true) {
 
 function showScope(v) {
   view = v;
+  library.scope(v);
   el('scope-card').hidden = false;
   el('scope-bar').textContent = [
     v.projectId,
@@ -102,7 +108,7 @@ function showPlan(p) {
   resetStages(false);
   plan = p;
   el('review-card').hidden = false;
-  el('summary').textContent = '第 ' + p.round + ' 轮 · ' + p.names.length + ' 条测试 · ' +
+  el('summary').textContent = (p.reuse ? '复用原测试' : '第 ' + p.round + ' 轮') + ' · ' + p.names.length + ' 条测试 · ' +
     p.steps.length + ' 次模型请求 · 累计拉取 ' + p.readBytes + ' 字节源码';
   el('reason').textContent = p.reason;
   el('calls').textContent = pretty(p.steps);
@@ -113,6 +119,7 @@ function showPlan(p) {
 
 function showRun(record) {
   run = record;
+  library.result(record);
   const { base, target, coverage: c, outcomes } = run.result;
   el('result-card').hidden = false;
   el('coverage').textContent = '双版本变更行 ' + c.hit + '/' + c.total + ' · 分支 ' + c.covered + '/' + c.branches +
@@ -186,11 +193,13 @@ async function loadModules() {
   if (!projectId || !target) return;
   try {
     const params = new URLSearchParams({ projectId, revision: target, ...(base && { base }) });
-    const rows = await api('/api/modules?' + params);
+    const { modules } = await api('/api/modules?' + params);
+    const rows = modules.filter(m => m.javaFiles || m.base?.javaFiles);
     for (const row of rows.filter(m => m.module)) {
       el('module').add(new Option(row.module + ' · 变更 ' + row.production.total, row.module));
     }
     const changed = rows.filter(m => m.production.total > 0);
+    if (changed.length === 1) el('module').value = changed[0].module;
     el('hint').textContent = rows.length + ' 个 Java 模块 · ' + changed.length + ' 个包含生产源码变更';
   } catch (error) {
     el('hint').textContent = '模块读取提示：' + error.message;
@@ -225,6 +234,7 @@ for (const id of ['send', 'approve', 'again']) el(id).onchange = syncControls;
 el('issue').oninput = () => { if (plan) resetStages(false); syncControls(); };
 
 el('fill-demo').onclick = () => {
+  resetStages(false);
   el('issue').value = demoPrompt;
   syncControls();
 };

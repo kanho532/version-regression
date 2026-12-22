@@ -114,6 +114,7 @@
             <div id="bj-agent-input" class="ai-stage" hidden>
               <div class="ai-stage-title"><span>审查关口 1</span>核对双版本范围与外发边界</div>
               <p id="bj-agent-scope" class="ai-scope-bar"></p>
+              <div id="bj-agent-matches" class="bj-actions" hidden></div>
               <details><summary>展开核对两个提交与变更方法清单</summary><pre id="bj-agent-details"></pre></details>
               <label>测试目的或问题描述<textarea id="bj-agent-issue" maxlength="3000" rows="3" placeholder="说明触发条件与预期行为，也可以指出要验证的业务入口"></textarea></label>
               <label class="review-gate"><input type="checkbox" id="bj-agent-send"><strong>外发范围审查：</strong>允许向 DeepSeek 发送描述、变更信息及所选模块两版生产源码的按需片段（每轮最多 6 次请求，查询结果累计最多 48 KB）。</label>
@@ -135,6 +136,7 @@
               <div class="ai-stage-title"><span>审查关口 3</span>双版本实测结果与覆盖缺口</div>
               <h4 id="bj-agent-coverage"></h4>
               <div id="bj-agent-cards" class="ai-outcome-grid"></div>
+              <div id="bj-agent-library"></div>
               <details open><summary>原始双版本运行明细</summary><pre id="bj-agent-report"></pre></details>
               <details><summary>查看实际未命中的变更行与分支位置</summary><pre id="bj-agent-misses"></pre></details>
               <div id="bj-agent-next">

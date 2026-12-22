@@ -1,10 +1,72 @@
 // Render untrusted model text and Maven messages as text only.
-export function agentPanel({el,action,request,status,impact}){
+// Both entry points use the same catalog and require a fresh execution review.
+export function agentLibrary({el, api, task, status, state, restore}) {
+  const make = (tag, text) => {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    return node;
+  };
+  const choices = make('select');
+  choices.setAttribute('aria-label', '可复用的 Agent 测试');
+  const reuse = make('button', '确认原规则仍适用，复用并审阅');
+  const save = make('button', '确认整组测试入库');
+  reuse.type = save.type = 'button';
+  const confirm = make('input');
+  confirm.type = 'checkbox';
+  const label = make('label');
+  label.append(confirm, '已核对业务规则，确认保留目标版本中失败的测试');
+  const note = make('p');
+  const matches = el('matches'), library = el('library');
+  matches.append(choices, reuse);
+  library.append(label, save, note);
+  confirm.onchange = () => { save.disabled = !label.hidden && !confirm.checked; };
+  function scope(view) {
+    const options = view.recommended.filter(r => r.available);
+    choices.replaceChildren(...options.map(r => new Option(r.title, r.caseId)));
+    matches.hidden = !options.length;
+  }
+  function result(record) {
+    const {base, target, outcomes} = record.result;
+    const hit = (target.changes?.rows.length ? target : base).changes?.hit;
+    const eligible = base.stable && target.stable && base.changes && target.changes && hit &&
+      outcomes.every(o => ['PASS','REGRESSION','RECOVERED'].includes(o.status) &&
+        [o.before, o.after].every(s => ['PASS','FAIL'].includes(s)));
+    confirm.checked = false;
+    label.hidden = !eligible || !outcomes.some(o => o.status === 'REGRESSION');
+    save.hidden = !eligible;
+    save.textContent = state().plan.reuse ? '确认续存本次复测' : '确认整组测试入库';
+    confirm.onchange();
+    note.textContent = eligible ? '按实测命中的变更类关联整份测试。下次请以本次目标版本为基线分析。'
+      : '入库需要双侧稳定复测、变更行命中，且无运行异常、跳过或双侧失败。';
+  }
+  reuse.onclick = () => task('正在核对原测试与本次基线…', async () => {
+    const {analysisId, scopeId} = state().view;
+    const draft = await api('reuse', { analysisId, scopeId, caseId: choices.value, confirmRules: true });
+    await restore(draft);
+    status('已复用原测试源码，请重新审阅并授权本次双版本执行。');
+  });
+  save.onclick = () => task('正在核对执行证据并入库…', async () => {
+    const {view, plan, run} = state();
+    const saved = await api('publish', { planId: plan.planId, runId: run.runId, approvedCode: plan.codeHash,
+      catalogToken: view.catalogToken, confirmRegression: confirm.checked });
+    note.textContent = (saved.duplicate ? '已入库，无需重复保存' : saved.continued ? '已续存' : '已入库') +
+      ' · ' + saved.caseId.slice(0, 15) + ' · 目录版本 ' + saved.version;
+    save.disabled = true;
+    label.hidden = true;
+    status(note.textContent);
+  });
+  return {scope, result};
+}
+
+export function agentPanel({el,action,request,status,impact,task}){
   let view,plan,run;
   const api=(op,input)=>request('agent/'+op,input);
+  const library=agentLibrary({el:id=>el('agent-'+id), api, task, status,
+    state:()=>({view,plan,run}), restore:async p=>{el('agent-issue').value=p.issue;show(p);await refresh();}});
   const pretty=value=>JSON.stringify(value,null,2);
   function showScope(v){
     view=v;
+    library.scope(v);
     el('agent-scope').textContent=[view.projectId,view.base.slice(0,9)+' → '+view.target.slice(0,9),
       view.sourceRoot,view.framework.join(' / ')].join(' · ');
     el('agent-input').hidden=false;
@@ -14,6 +76,7 @@ export function agentPanel({el,action,request,status,impact}){
   const statusTone={REGRESSION:'fail',RECOVERED:'good',PASS:'good',BOTH_FAIL:'warn',INCONCLUSIVE:'muted'};
   function showRun(record){
     run=record;
+    library.result(record);
     const {base,target,coverage:c,outcomes}=run.result;
     el('agent-result').hidden=false;
     el('agent-coverage').textContent='双版本变更行 '+c.hit+'/'+c.total+' · 分支 '+c.covered+'/'+c.branches+
@@ -82,7 +145,7 @@ export function agentPanel({el,action,request,status,impact}){
     el('agent-java').textContent=p.code;
     el('agent-reason').textContent=p.reason;
     el('agent-calls').textContent=pretty(p.steps);
-    el('agent-summary').textContent='第 '+p.round+' 轮 · '+p.names.length+' 个测试 · '+p.steps.length+
+    el('agent-summary').textContent=(p.reuse?'复用原测试':'第 '+p.round+' 轮')+' · '+p.names.length+' 个测试 · '+p.steps.length+
       ' 次模型请求 · '+p.readBytes+' 字节查询结果';
     el('agent-review').scrollIntoView({block:'start'});
     status('请检查测试文件和两侧 POM，确认后执行。');
