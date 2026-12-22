@@ -1,5 +1,5 @@
 ﻿param(
-  [ValidateSet('', 'workbench', 'demo', 'reports')]
+  [ValidateSet('', 'all', 'workbench', 'demo-only', 'demo', 'reports')]
   [string]$Mode = '',
   [int]$Port = 4173,
   [switch]$Check,
@@ -48,28 +48,31 @@ if (-not $env:PLAYWRIGHT_CHANNEL) {
 # 3. 交互式模式选择（命令行未传 -Mode 时显示）
 if (-not $Mode) {
   Write-Host ''
-  Write-Host '================================================' -ForegroundColor Cyan
-  Write-Host '   版本回归分析与 AI 审查工作台 · 一键启动' -ForegroundColor Cyan
-  Write-Host '================================================' -ForegroundColor Cyan
-  Write-Host '  [1] 启动分析台（完整工作台：变更分析 + AI 审查 + API 日志）'
-  Write-Host '  [2] 启动测试项目演示（在独立目录生成 3 版本 Git 测试项目并启动分析台）'
-  Write-Host '  [3] 启动离线只读演示台（答辩备用，无需 Java / Maven / 网络）'
+  Write-Host '======================================================' -ForegroundColor Cyan
+  Write-Host '     版本回归分析与 AI 审查工作台 · 一键启动' -ForegroundColor Cyan
+  Write-Host '======================================================' -ForegroundColor Cyan
+  Write-Host '  [1] 一键全开（准备测试项目 + 启动分析台，1+2 合并，推荐）' -ForegroundColor Green
+  Write-Host '  [2] 仅启动分析台（变更分析 + AI 审查 + API 日志）'
+  Write-Host '  [3] 仅准备并运行测试项目（生成独立 Git 测试项目 defense-billing 并跑 Maven 测试）'
+  Write-Host '  [4] 启动离线只读演示台（答辩备用，无需 Java / Maven / 网络）'
   Write-Host '  [0] 退出'
   Write-Host ''
-  $choice = Read-Host '请输入选项编号 (默认 1)'
+  $choice = Read-Host '请输入选项编号 (直接回车默认 1)'
   switch ($choice.Trim()) {
-    ''  { $Mode = 'workbench' }
-    '1' { $Mode = 'workbench' }
-    '2' { $Mode = 'demo' }
-    '3' { $Mode = 'reports' }
+    ''  { $Mode = 'all' }
+    '1' { $Mode = 'all' }
+    '2' { $Mode = 'workbench' }
+    '3' { $Mode = 'demo-only' }
+    '4' { $Mode = 'reports' }
     '0' { exit 0 }
     default {
-      Write-Host '无效选项，请输入 1、2、3 或 0。' -ForegroundColor Red
+      Write-Host '无效选项，请输入 1、2、3、4 或 0。' -ForegroundColor Red
       exit 1
     }
   }
 }
 
+if ($Mode -eq 'demo') { $Mode = 'all' }
 $Reports = ($Mode -eq 'reports')
 
 # 4. 检查依赖与 Java 分析器 JAR
@@ -80,7 +83,7 @@ if (-not (Test-Path (Join-Path $Root 'node_modules'))) {
 }
 
 $jarPath = Join-Path $Root 'target\version-regression.jar'
-if ((-not $Reports) -and (-not (Test-Path $jarPath))) {
+if ((-not $Reports) -and ($Mode -ne 'demo-only') -and (-not (Test-Path $jarPath))) {
   Write-Host '未检测到 target\version-regression.jar，正在打包 Java 分析器...' -ForegroundColor Yellow
   $mvnCmd = Get-Command mvn.cmd -ErrorAction SilentlyContinue
   if (-not $mvnCmd) { $mvnCmd = Get-Command mvn -ErrorAction SilentlyContinue }
@@ -94,15 +97,37 @@ if ((-not $Reports) -and (-not (Test-Path $jarPath))) {
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-# 5. 模式 2：在主项目外独立目录生成 3 版本 Git 测试项目（defense-billing）并登记
-if ($Mode -eq 'demo') {
+# 5. 准备独立 Git 测试项目（all / demo-only）
+if (($Mode -eq 'all') -or ($Mode -eq 'demo-only')) {
   $demoDir = Join-Path (Split-Path -Parent $Root) 'defense-billing'
   Write-Host ''
   Write-Host "正在准备独立 Git 测试项目: $demoDir ..." -ForegroundColor Yellow
   node scripts/create-defense-demo.mjs $demoDir
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-  Write-Host ''
   Write-Host '已生成并登记独立测试项目 defense-billing（含 v1.0-baseline / v1.1-buggy / v1.2-fixed）。' -ForegroundColor Green
+
+  if ($Mode -eq 'demo-only') {
+    Write-Host ''
+    Write-Host '正在使用离线 Maven 运行测试项目自带单元测试（当前位于 v1.2-fixed）...' -ForegroundColor Yellow
+    $mvnCmd = Get-Command mvn.cmd -ErrorAction SilentlyContinue
+    if (-not $mvnCmd) { $mvnCmd = Get-Command mvn -ErrorAction SilentlyContinue }
+    if (-not $mvnCmd) { Write-Error '未找到 Maven，无法运行测试项目。' }
+    $m2 = Join-Path $Root '.local\m2'
+    Push-Location $demoDir
+    try {
+      if (Test-Path $m2) {
+        & $mvnCmd.Source -B -o "-Dmaven.repo.local=$m2" test
+      } else {
+        & $mvnCmd.Source -B test
+      }
+      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    } finally {
+      Pop-Location
+    }
+    Write-Host ''
+    Write-Host "测试项目已就绪: $demoDir" -ForegroundColor Green
+    exit 0
+  }
   Write-Host '在工作台点击「启动 AI JUnit 审查」-> 选择项目 defense-billing 即可对比版本差别。' -ForegroundColor Green
   Write-Host ''
 }
@@ -122,8 +147,8 @@ if ($Check) {
 $env:PORT = "$Port"
 $modeText = switch ($Mode) {
   'reports' { '离线只读演示台' }
-  'demo'    { '测试项目演示 + 完整分析台' }
-  default   { '完整分析台（含 AI 审查）' }
+  'all'     { '一键全开（测试项目 + 完整分析台）' }
+  default   { '仅分析台（含 AI 审查）' }
 }
 $hasKey = [bool]$env:DEEPSEEK_API_KEY
 Write-Host ("启动模式: {0} | DeepSeek API: {1}" -f $modeText, $(if ($hasKey) { '已配置' } else { '未配置（仅本地功能）' })) -ForegroundColor Green
