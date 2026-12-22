@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 自主审查工作台 · 版本回归</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/workspace.css">
+  <link rel="stylesheet" href="/junit-flow.css">
+  <script type="module" src="/ai-review.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="mast">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="11" fill="currentColor"/>
+          <path d="M11 12v12M12 22c0-6 13-2 13-10" fill="none" stroke="white" stroke-width="2.4"/>
+          <g fill="currentColor" stroke="white" stroke-width="2.4"><circle cx="11" cy="10" r="3.1"/><circle cx="11" cy="26" r="3.1"/></g>
+          <path d="m20 10 3.3 3.3L29 7.5" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <strong>AI 自主审查工作台</strong>
+      </div>
+      <nav aria-label="AI 审查导航">
+        <a href="/">← 返回主工作台</a>
+        <a href="/api-log" target="_blank" rel="noopener">API 发送与返回日志 ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="review-page" id="ar-root">
+    <div class="review-banner">
+      <div>
+        <span class="ai-pill">零表单 · 自主查源码 · 双版本实测</span>
+        <h1>AI 自主审查（JUnit Agent）</h1>
+        <p>只需选择两个 Git 版本并用大白话描述想验证的业务行为。Agent 会自主查询类依赖、调用图与生产源码并编写完整 JUnit 测试，经你审阅源码并授权后，在双版本原生 Maven 环境中实测对比。</p>
+      </div>
+      <p id="ar-status" class="review-status" role="status">请选择项目与两个 Git 版本，开始分析。</p>
+    </div>
+
+    <fieldset id="ar-fieldset" class="review-stack">
+      <!-- 第 1 步：选项目与版本 -->
+      <section class="review-card">
+        <div class="review-card-head">
+          <h2><span>01</span>选择 Git 项目与对比版本</h2>
+          <button id="ar-scan" type="button" class="primary">分析版本变更并检查 Maven</button>
+        </div>
+        <div class="review-grid">
+          <label>已登记项目<select id="ar-project"></select></label>
+          <label>Java 模块<select id="ar-module"><option value="">根目录</option></select></label>
+          <label>基线版本（旧版）<select id="ar-base"></select></label>
+          <label>目标版本（新版）<select id="ar-target"></select></label>
+        </div>
+        <small id="ar-hint" class="review-hint"></small>
+      </section>
+
+      <!-- 变更摘要与历史恢复 -->
+      <section id="ar-scope-card" class="review-card" hidden>
+        <div class="review-card-head">
+          <h2><span>02</span>变更范围与问题描述</h2>
+          <div class="pair review-history" id="ar-history-box" hidden>
+            <select id="ar-history" aria-label="历史 Agent 记录"></select>
+            <button id="ar-restore" type="button">恢复历史记录</button>
+          </div>
+        </div>
+        <p id="ar-scope-bar" class="ai-scope-bar"></p>
+        <div id="ar-change-list" class="review-chips"></div>
+        <details class="review-details">
+          <summary>展开查看完整变更方法与 Maven 摘要</summary>
+          <pre id="ar-details"></pre>
+        </details>
+
+        <div class="review-prompt-head">
+          <label for="ar-issue"><strong>用大白话描述测试目的或业务规则</strong>（无需填公式或对象构造）</label>
+          <button id="ar-fill-demo" type="button" hidden>填入 defense-billing 示例描述</button>
+        </div>
+        <textarea id="ar-issue" maxlength="3000" rows="3" placeholder="例如：满 3 件折后金额应四舍五入精确到分；叠加大额优惠券后实付不得低于原价 50%。"></textarea>
+
+        <label class="review-gate">
+          <input type="checkbox" id="ar-send">
+          <span><strong>审查关口 1 · 外发范围确认：</strong>允许向 DeepSeek 发送上方描述、变更信息及所选模块两版生产源码的按需片段（每轮最多 6 次请求，查询累计最多 48 KB）。</span>
+        </label>
+        <div class="review-actions">
+          <button id="ar-generate" type="button" class="primary" disabled>让 DeepSeek Agent 自主编写测试</button>
+        </div>
+      </section>
+
+      <!-- 第 3 步：人工审阅源码与安全授权 -->
+      <section id="ar-review-card" class="review-card" hidden>
+        <div class="review-card-head">
+          <h2><span>03</span>人工审阅 AI 源码与安全授权</h2>
+          <div class="pair">
+            <a class="download" href="/api-log" target="_blank" rel="noopener">查看 API 发送/返回 ↗</a>
+            <button id="ar-download" type="button">下载 AgentRegressionTest.java</button>
+          </div>
+        </div>
+        <p id="ar-summary" class="review-summary"></p>
+        <p id="ar-reason" class="ai-reason-box"></p>
+        <details class="review-details">
+          <summary>审查 Agent 自主查询路径、请求次数与模型记录编号</summary>
+          <pre id="ar-calls"></pre>
+        </details>
+        <pre id="ar-java" class="ai-code-view"></pre>
+
+        <label class="review-gate">
+          <input type="checkbox" id="ar-approve">
+          <span><strong>审查关口 2 · 代码与执行安全授权：</strong>已逐行审阅上方测试源码，信任两个提交与构建配置，授权在本机隔离临时副本中执行离线 Maven。</span>
+        </label>
+        <div class="review-actions">
+          <button id="ar-execute" type="button" class="primary" disabled>双版本原生 Maven 编译与实测</button>
+        </div>
+      </section>
+
+      <!-- 第 4 步：双版本实测结果与迭代改进 -->
+      <section id="ar-result-card" class="review-card" hidden>
+        <div class="review-card-head">
+          <h2><span>04</span>双版本实测结论与覆盖缺口</h2>
+        </div>
+        <p id="ar-coverage" class="review-summary"></p>
+        <div id="ar-cards" class="ai-outcome-grid"></div>
+        <details class="review-details" open>
+          <summary>原始双版本运行明细</summary>
+          <pre id="ar-report"></pre>
+        </details>
+        <details class="review-details">
+          <summary>查看未命中的变更行与分支位置</summary>
+          <pre id="ar-misses"></pre>
+        </details>
+        <div id="ar-next" hidden>
+          <label class="review-gate">
+            <input type="checkbox" id="ar-again">
+            <span><strong>审查关口 3 · 迭代反馈确认：</strong>允许继续按相同范围发送测试源码、编译诊断或未覆盖缺口，生成的新源码须重新审阅。</span>
+          </label>
+          <div class="review-actions">
+            <button id="ar-improve" type="button" class="primary" disabled>继续改进</button>
+          </div>
+        </div>
+      </section>
+    </fieldset>
+  </main>
+</body>
+</html>

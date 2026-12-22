@@ -163,6 +163,8 @@ const assets = new Map([
   ['/style.css', ['style.css', 'text/css']],
   ['/api-log', ['api-log.html', 'text/html']],
   ['/api-log.js', ['api-log.js', 'text/javascript']],
+  ['/ai-review', ['ai-review.html', 'text/html']],
+  ['/ai-review.js', ['ai-review.js', 'text/javascript']],
 ]);
 
 export function workbench({ reportsOnly = false } = {}) {
