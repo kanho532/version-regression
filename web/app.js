@@ -3,7 +3,7 @@ import { connectArchive } from './generated.js';
 import { renderReplay, renderBenchmarks, element, strategies, percent } from './experiment-views.js';
 import { compareIntegration } from './integration-diff.js';
 const byId = id => document.getElementById(id);
-const names = { PASS: '通过', FAIL: '断言失败', ERROR: '执行错误', INCOMPLETE: '不完整',
+const names = { PASS: '通过', FAIL: '结果不符', ERROR: '运行异常', INCOMPLETE: '不完整',
   LEGACY: '早期归档', MISSING: '无结果', SKIPPED: '跳过', NOT_SELECTED: '未入选',
   BASE: '基线版本', TARGET: '目标版本', COMPARISON: '对照版本', UNKNOWN: '未标记版本' };
 decorate();
@@ -277,7 +277,7 @@ function scheduleReplay(data) {
     const message = !valid ? missing : before === null ? '未发现' : '原计划第 ' + before + ' 位 → 排序后第 ' + after + ' 位';
     block.append(element('p', label + '　' + message));
   }
-  first('首个断言失败', data.complete, data.originalFirstFailure, data.scheduledFirstFailure, '目标结果不完整');
+  first('首个结果不符', data.complete, data.originalFirstFailure, data.scheduledFirstFailure, '目标结果不完整');
   first('首个新增失败', data.comparable, data.originalFirstNewFailure, data.scheduledFirstNewFailure, '基线与目标结果无法完整比较');
   if (!data.complete) return block;
   const label = element('label', '模拟执行用例数');
@@ -297,7 +297,7 @@ function scheduleReplay(data) {
       const selected = order.slice(0, count);
       const failures = selected.filter(row => row.failed);
       const added = failures.filter(row => row.newFailure);
-      const title = (index ? '排序后' : '原计划') + '　断言失败 ' + failures.length +
+      const title = (index ? '排序后' : '原计划') + '　结果不符 ' + failures.length +
         (data.comparable ? '，其中新增 ' + added.length : '');
       output.append(element('p', title), element('small', selected.map(row => row.caseId +
         (row.newFailure ? '（新增失败）' : row.failed ? '（失败）' : '')).join(' → ')));

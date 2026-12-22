@@ -80,7 +80,7 @@ try {
     const rows = page.locator('#isolated-preview li');
     await rows.first().waitFor();
     assert.equal(await rows.count(), 3);
-    assert.match(await rows.allTextContents().then(lines => lines.join(' ')), /TC-ROUND　断言失败　变更行 2\/2/);
+    assert.match(await rows.allTextContents().then(lines => lines.join(' ')), /TC-ROUND　结果不符　变更行 2\/2/);
     const imported = page.waitForResponse(r => r.url() === url + '/api/isolated' && !r.request().postDataJSON().preview);
     await click('确认导入逐用例报告');
     const result = await (await imported).json();
@@ -96,9 +96,9 @@ try {
     const replay = page.locator('#detail .schedule-replay');
     await replay.getByText('首个新增失败　原计划第 2 位 → 排序后第 1 位').waitFor();
     const counts = replay.locator('[aria-live] p');
-    assert.deepEqual(await counts.allTextContents(), ['原计划　断言失败 0，其中新增 0', '排序后　断言失败 1，其中新增 1']);
+    assert.deepEqual(await counts.allTextContents(), ['原计划　结果不符 0，其中新增 0', '排序后　结果不符 1，其中新增 1']);
     await replay.getByRole('slider', { name: '模拟执行用例数' }).press('ArrowRight');
-    assert.deepEqual(await counts.allTextContents(), ['原计划　断言失败 1，其中新增 1', '排序后　断言失败 1，其中新增 1']);
+    assert.deepEqual(await counts.allTextContents(), ['原计划　结果不符 1，其中新增 1', '排序后　结果不符 1，其中新增 1']);
     assert.equal(await replay.evaluate(node => node.scrollWidth <= node.clientWidth), true);
     const partial = (await imported).request().postDataJSON();
     partial.executionId = randomUUID();
@@ -114,7 +114,7 @@ try {
     await page.getByLabel('查找运行').fill(incomplete.runId);
     await page.locator('#detail').getByText('运行编号　' + incomplete.runId).waitFor();
     await page.locator('#detail .schedule summary').click();
-    await replay.getByText(/首个断言失败.*目标结果不完整/).waitFor();
+    await replay.getByText(/首个结果不符.*目标结果不完整/).waitFor();
     assert.equal(await replay.getByRole('slider').count(), 0);
     console.log('Verified isolated target import', result.runId);
   }
