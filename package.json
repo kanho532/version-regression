@@ -13,6 +13,7 @@
     "test:junit-workbench": "node scripts/check-junit-workbench.mjs",
     "test:junit-graph": "node scripts/check-change-context.mjs",
     "test:junit-author": "node scripts/check-junit-author.mjs",
+    "test:junit-agent": "node scripts/check-native-agent.mjs",
     "test:junit-freeze": "node scripts/freeze-junit-lifecycle.mjs",
     "test:junit-study": "node scripts/check-lifecycle-study.mjs",
     "test:junit-cache": "node scripts/check-cache-resolution.mjs",

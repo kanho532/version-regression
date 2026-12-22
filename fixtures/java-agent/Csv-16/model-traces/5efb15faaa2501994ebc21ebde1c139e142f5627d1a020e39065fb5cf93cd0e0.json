@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "requestId": "df4cfa18-6483-4d1e-a7f3-04716553cf9c",
+  "time": "2026-12-22T08:27:46.750Z",
+  "durationMs": 7721,
+  "provider": "DEEPSEEK",
+  "model": "deepseek-flash",
+  "promptHash": "7340e5d9a50096da0eb76f330c23ab32e83ef989cfc93d5f38647b63d3c6a2e0",
+  "profileHash": "e0281cc54b98f0db62449a0c3cca7d085973ec8a5e64a18a6017bbff3ce76bab",
+  "outcome": "ACCEPTED",
+  "usage": {
+    "prompt_tokens": 5168,
+    "completion_tokens": 1190,
+    "total_tokens": 6358
+  },
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 5168,
+        "completion_tokens": 1190,
+        "total_tokens": 6358
+      },
+      "requestHash": "7340e5d9a50096da0eb76f330c23ab32e83ef989cfc93d5f38647b63d3c6a2e0",
+      "httpStatus": 200,
+      "durationMs": 7018,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "a00a41fe0b358191103fe74ed1118a1c3aedc39d6406002976e634d3a9165f14",
+      "format": "agent-file"
+    }
+  ],
+  "replies": [
+    "{\"reason\":\"该测试复现问题：第一个迭代器调用 hasNext() 预读并缓存首条记录后，重新获取迭代器应仍从头返回该记录；若实现把预读记录吞掉，第二个迭代器会返回下一行，断言失败，符合 issue 契约。\",\"code\":\"package org.apache.commons.csv;\\n\\nimport java.util.Iterator;\\n\\nimport org.junit.jupiter.api.Test;\\n\\nimport static org.junit.jupiter.api.Assertions.assertEquals;\\nimport static org.junit.jupiter.api.Assertions.assertTrue;\\n\\npublic class AgentRegressionTest {\\n\\n    @Test\\n    public void peekWithHasNextDoesNotConsumeRecordForFreshIterator() throws Exception {\\n        final CSVParser parser = CSVParser.parse(\\\"a,b\\\\nc,d\\\\n\\\", CSVFormat.DEFAULT);\\n\\n        final Iterator<CSVRecord> firstIterator = parser.iterator();\\n        assertTrue(firstIterator.hasNext(), \\\"first iterator should see the first record\\\");\\n\\n        final Iterator<CSVRecord> secondIterator = parser.iterator();\\n        assertTrue(secondIterator.hasNext(), \\\"fresh iterator should still see the first record\\\");\\n\\n        final CSVRecord record = secondIterator.next();\\n        assertEquals(\\\"a\\\", record.get(0), \\\"fresh iterator must not lose the peeked record\\\");\\n        assertEquals(\\\"b\\\", record.get(1));\\n    }\\n}\\n\"}"
+  ],
+  "planHash": "a00a41fe0b358191103fe74ed1118a1c3aedc39d6406002976e634d3a9165f14"
+}

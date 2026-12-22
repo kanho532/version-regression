@@ -1,0 +1,167 @@
+{
+  "seal": "2b499853a032dffde3aedf68a2226bdbcd283a654f3094e41bed6e5155846360",
+  "fixed": {
+    "sha": "737929c3ab9bd65cbc2869c66fce03f72c6d6052",
+    "tree": "8f7efd1b2463ebc8a52f7cb8fe3cb2740d36f6ec"
+  },
+  "analysisId": "792fb3728b14306467c2953fef27724c3160bdb6bfad6957fd6ff558ed218e42",
+  "result": {
+    "codeHash": "8e9ec63ec1e338a2e5a5a0fd32aa731e49f022e25b1e3ba8f4894bda2ad9031d",
+    "base": {
+      "sha": "6042f78e263c040c6a36c5c094f90995895ae67e",
+      "pomHash": "8caf07cc02675452cffe3a28a7b4aeeeee5f76aa4268ff47cfc6ab6834002167",
+      "rows": [
+        {
+          "test": "org.apache.commons.csv.AgentRegressionTest#excelDoesNotQuoteFirstJapaneseField",
+          "status": "FAIL",
+          "error": "expected: <あ,い,う\n> but was: <\"あ\",い,う>"
+        }
+      ],
+      "reportHash": "70da8f3cab4fea5264f75dc5275d0f840431e336499c469b9fead846118772a2",
+      "coverageHash": "9d27b740cda7084ea9033652347875c89392837278b28ea047ba0f2c323a1e4a",
+      "changes": {
+        "rows": [
+          {
+            "type": "org.apache.commons.csv.CSVFormat",
+            "signature": "printAndQuote(Object, CharSequence, int, int, Appendable, boolean)",
+            "path": "src/main/java/org/apache/commons/csv/CSVFormat.java",
+            "available": true,
+            "hit": 3,
+            "total": 3,
+            "ambiguous": 0,
+            "lines": [
+              {
+                "line": 1190,
+                "covered": 20,
+                "missed": 0,
+                "branchesCovered": 8,
+                "branchesMissed": 6
+              },
+              {
+                "line": 1191,
+                "covered": 3,
+                "missed": 0,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              },
+              {
+                "line": 1192,
+                "covered": 3,
+                "missed": 0,
+                "branchesCovered": 1,
+                "branchesMissed": 1
+              }
+            ],
+            "status": "HIT"
+          }
+        ],
+        "hit": 3,
+        "total": 3,
+        "omitted": 0,
+        "status": "HIT"
+      },
+      "repeat": {
+        "rows": [
+          {
+            "test": "org.apache.commons.csv.AgentRegressionTest#excelDoesNotQuoteFirstJapaneseField",
+            "status": "FAIL",
+            "error": "expected: <あ,い,う\n> but was: <\"あ\",い,う>"
+          }
+        ],
+        "reportHash": "6645083c7727e9ade77fd8edc7c916ae80b7a22a26d883c516f18a320718bbde"
+      },
+      "stable": true
+    },
+    "target": {
+      "sha": "737929c3ab9bd65cbc2869c66fce03f72c6d6052",
+      "pomHash": "8caf07cc02675452cffe3a28a7b4aeeeee5f76aa4268ff47cfc6ab6834002167",
+      "rows": [
+        {
+          "test": "org.apache.commons.csv.AgentRegressionTest#excelDoesNotQuoteFirstJapaneseField",
+          "status": "FAIL",
+          "error": "expected: <あ,い,う\n> but was: <あ,い,う>"
+        }
+      ],
+      "reportHash": "16468185eca01deed71ec82c701393c2f9d73ec984c3ab44c88d7fbb83b4c68c",
+      "coverageHash": "3bdd45d1918fd6b42f2f94b5460e0296d3f17746f1d02d0d7231af837d569e8e",
+      "changes": {
+        "rows": [
+          {
+            "type": "org.apache.commons.csv.CSVFormat",
+            "signature": "printAndQuote(Object, CharSequence, int, int, Appendable, boolean)",
+            "path": "src/main/java/org/apache/commons/csv/CSVFormat.java",
+            "available": true,
+            "hit": 1,
+            "total": 1,
+            "ambiguous": 0,
+            "lines": [
+              {
+                "line": 1189,
+                "covered": 3,
+                "missed": 0,
+                "branchesCovered": 1,
+                "branchesMissed": 1
+              }
+            ],
+            "status": "HIT"
+          }
+        ],
+        "hit": 1,
+        "total": 1,
+        "omitted": 0,
+        "status": "HIT"
+      },
+      "repeat": {
+        "rows": [
+          {
+            "test": "org.apache.commons.csv.AgentRegressionTest#excelDoesNotQuoteFirstJapaneseField",
+            "status": "FAIL",
+            "error": "expected: <あ,い,う\n> but was: <あ,い,う>"
+          }
+        ],
+        "reportHash": "3faa42298e341368a032a6cb4c89344cb53c8c07dfb5fe966c3a1a2ae2ced5fd"
+      },
+      "stable": true
+    },
+    "outcomes": [
+      {
+        "test": "org.apache.commons.csv.AgentRegressionTest#excelDoesNotQuoteFirstJapaneseField",
+        "before": "FAIL",
+        "after": "FAIL",
+        "status": "BOTH_FAIL",
+        "detail": "expected: <あ,い,う\n> but was: <あ,い,う>"
+      }
+    ],
+    "coverage": {
+      "hit": 4,
+      "total": 4,
+      "covered": 10,
+      "branches": 18,
+      "unknown": 0,
+      "gaps": [
+        {
+          "side": "base",
+          "type": "org.apache.commons.csv.CSVFormat",
+          "method": "printAndQuote(Object, CharSequence, int, int, Appendable, boolean)",
+          "line": 1190,
+          "missed": 6
+        },
+        {
+          "side": "base",
+          "type": "org.apache.commons.csv.CSVFormat",
+          "method": "printAndQuote(Object, CharSequence, int, int, Appendable, boolean)",
+          "line": 1192,
+          "missed": 1
+        },
+        {
+          "side": "target",
+          "type": "org.apache.commons.csv.CSVFormat",
+          "method": "printAndQuote(Object, CharSequence, int, int, Appendable, boolean)",
+          "line": 1189,
+          "missed": 1
+        }
+      ]
+    }
+  },
+  "resolved": false
+}

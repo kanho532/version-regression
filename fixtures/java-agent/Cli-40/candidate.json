@@ -1,0 +1,217 @@
+{
+  "freezeId": "2515d28c1e5c486ce8872fb0ec33b4d2f2540fc8d912dcf68cc03fe40d54d948",
+  "id": "Cli-40",
+  "base": {
+    "sha": "f133f45026d85802d593900593259893f1b9ead7",
+    "tree": "b30d231c31473994ce9528c9819fa32975e26991"
+  },
+  "file": {
+    "packageName": "org.apache.commons.cli",
+    "names": [
+      "createValueWithUnsupportedClassShouldThrowParseException"
+    ],
+    "codeHash": "02c82d0521ccec26c5ddbd5ef23fb2636450341249c7590229dc55bc954d6949",
+    "code": "package org.apache.commons.cli;\n\nimport static org.junit.jupiter.api.Assertions.assertThrows;\n\nimport org.junit.jupiter.api.Test;\n\npublic class AgentRegressionTest {\n\n    @Test\n    public void createValueWithUnsupportedClassShouldThrowParseException() {\n        assertThrows(ParseException.class, () -> TypeHandler.createValue(\"42\", Integer.class));\n    }\n}\n",
+    "reason": "TypeHandler.createValue(String, Class) 的 Javadoc 明确声明转换失败时抛出 ParseException，但实现中不支持的类分支直接返回 null。使用非 PatternOptionBuilder 支持类型的 Integer.class 调用 createValue 应触发 ParseException；当前实现会返回 null，断言将失败，从而复现缺陷。",
+    "steps": [
+      {
+        "traceId": "b8335bf63f113ec6a6dee46b43f9c58dee484971485ab508741612a036020b11",
+        "usage": {
+          "prompt_tokens": 691,
+          "completion_tokens": 74,
+          "total_tokens": 765
+        },
+        "bytes": 1400,
+        "promptHash": "307ab2ced9a36f92ae6d9848d41f32c1785782ae07e0078f34a06dbdd8a7f1ba",
+        "queries": [
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "TypeHandler",
+            "method": "createValue"
+          },
+          {
+            "side": "base",
+            "tool": "graph",
+            "type": "TypeHandler",
+            "method": "createValue"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "TypeHandler"
+          }
+        ],
+        "observations": [
+          {
+            "hash": "d1b82d4a813d100db2d63ba41b71c5e3d45ef2852d8ae2a60501ee7d39b95bd1",
+            "bytes": 340
+          },
+          {
+            "hash": "e17446ec501d426798732ddd2c60cc6501d3576b9feeb66e9dd0a868c42f078a",
+            "bytes": 2856
+          },
+          {
+            "hash": "0e629e54eeecea44b8bd6b4176f72b2865e9a5928dd3d8bcba178f244de813b1",
+            "bytes": 3020
+          }
+        ]
+      },
+      {
+        "traceId": "94f2c87a968d7cb29f7c4f3c84165927867da2959e56b2c738435571a22199b8",
+        "usage": {
+          "prompt_tokens": 2295,
+          "completion_tokens": 66,
+          "total_tokens": 2361
+        },
+        "bytes": 7618,
+        "promptHash": "104f0e695124469b02e561c8bdd794a66c997a71a2faba6ddc5e7a864d5c800f",
+        "queries": [
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "TypeHandler",
+            "method": "createValue",
+            "line": 60
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "TypeHandler",
+            "method": "createValue",
+            "line": 100
+          }
+        ],
+        "observations": [
+          {
+            "hash": "c1b054b0c7073904c7c52b1fde2da3aea556810d8ba3699d0cda8506abc1b0b0",
+            "bytes": 192
+          },
+          {
+            "hash": "978547aef0b645e89138a03a0347113e3a2f380fbae6e0247f260c3e953c6ae9",
+            "bytes": 194
+          }
+        ]
+      },
+      {
+        "traceId": "5aacba433ed442665de21035feec4ef16f3b7f7da81d1a22183af1b8e982412c",
+        "usage": {
+          "prompt_tokens": 2405,
+          "completion_tokens": 318,
+          "total_tokens": 2723
+        },
+        "bytes": 8006,
+        "promptHash": "15c170e421b7e7228474df0901abe0bfe6395dae2e35f5f870b9fcd9cd8cd842",
+        "queries": [
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "TypeHandler",
+            "line": 70
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "TypeHandler",
+            "line": 100
+          }
+        ],
+        "observations": [
+          {
+            "hash": "ea179fb5bdf2ee1f1ffad07e82c5c133dd592291b26a4348958dd88146debc4d",
+            "bytes": 2361
+          },
+          {
+            "hash": "3aa7946bbccf732fe6aa1c185153c5cda32053cfd546e89e48b83e0e61fbf35a",
+            "bytes": 2300
+          }
+        ]
+      },
+      {
+        "traceId": "56b59e15b503128b2f6cc99359c04e4494231e304499a43bf12c6f99f089b775",
+        "usage": {
+          "prompt_tokens": 3580,
+          "completion_tokens": 632,
+          "total_tokens": 4212
+        },
+        "bytes": 12669,
+        "promptHash": "5757671a1fe5b2731475bc2bb81f618d2de76d3dc9a95e9bd14a6e5b2e0a4550",
+        "queries": [
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "PatternOptionBuilder"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "TypeHandler",
+            "line": 144
+          }
+        ],
+        "observations": [
+          {
+            "hash": "7f5efc714bdbdeadf3cce58842b66284ac67a0ef587931526a58d6b88d0eb813",
+            "bytes": 2879
+          },
+          {
+            "hash": "0242895741bb69c950922f2b55ff94c128dcd9a888e7a362c6086dcb24e4fd67",
+            "bytes": 2369
+          }
+        ]
+      },
+      {
+        "traceId": "7f00fd1baebc60b41f3d3ffc70f7b2391ab84da28bbdaa63491b9eece4c71a70",
+        "usage": {
+          "prompt_tokens": 5004,
+          "completion_tokens": 735,
+          "total_tokens": 5739
+        },
+        "bytes": 17919,
+        "promptHash": "565df523271eaa72b2e7e3381278c8419a12d5d98d2cd06bb9249a9e2305c3b2",
+        "queries": [
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "TypeHandler",
+            "method": "createValue",
+            "line": 80
+          },
+          {
+            "side": "base",
+            "tool": "graph",
+            "type": "ParseException"
+          }
+        ],
+        "observations": [
+          {
+            "hash": "9b9d70801149a189576c942197e488f8926d5a3bc5af18441390530ec6fd3348",
+            "bytes": 192
+          },
+          {
+            "hash": "dc7507d0688cdcc0b587bdddec6027aa9d4a0ebb371319754ef972049b846db3",
+            "bytes": 1721
+          }
+        ]
+      },
+      {
+        "traceId": "788c723fd6a1c150080f92844014ce8d20fdee79c8c7c2b9e862f08f1d154af7",
+        "usage": {
+          "prompt_tokens": 5511,
+          "completion_tokens": 356,
+          "total_tokens": 5867
+        },
+        "bytes": 19833,
+        "promptHash": "56ff20590df703314ce9a79be319011688f231d0871952b3b5271ea70e590164"
+      }
+    ],
+    "model": "deepseek-flash",
+    "profile": {
+      "source": "JAVA_AGENT",
+      "base": "f133f45026d85802d593900593259893f1b9ead7",
+      "module": "",
+      "context": "4501857779deb91e410f8444bf8ce643fefa2b218e1160dafadcdae6252181e9"
+    },
+    "readBytes": 18424
+  }
+}

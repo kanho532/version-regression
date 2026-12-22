@@ -1,0 +1,40 @@
+{
+  "code": "package pricing;\nimport org.junit.jupiter.api.*;\nimport static org.junit.jupiter.api.Assertions.*;\npublic class AgentRegressionTest {\n @Test void freeAtThree(){assertEquals(0,new Shipping().charge(new Order(java.util.List.of(1,2,3))));}\n}\n",
+  "text": "基线 · 两次结果一致\n目标 · 两次结果一致\npricing.AgentRegressionTest#freeAtThree · PASS → FAIL · REGRESSION expected: <0> but was: <9>",
+  "coverage": "双版本变更行 2/2 · 分支 2/4 · 未判定 0",
+  "steps": [
+    {
+      "traceId": "9d63a59f2d0c91662030c068d0575a6157b6418b3fbcc3439fe5942137018f6d",
+      "bytes": 524,
+      "promptHash": "1745e322ecacc2d03f07d6e110c044e1d345824c5f486ee09ea72b8e35646163",
+      "queries": [
+        {
+          "side": "base",
+          "tool": "graph",
+          "type": "Shipping"
+        },
+        {
+          "side": "target",
+          "tool": "source",
+          "type": "Rates",
+          "method": "cost"
+        }
+      ],
+      "observations": [
+        {
+          "hash": "2802958ca5ad46e1cce39aee5177ae3f287073816c75f31b4b7c011747e8f99f",
+          "bytes": 404
+        },
+        {
+          "hash": "ba4a4eb755a8f478b8a559812436100042df10deb34579a53f55699b58313df0",
+          "bytes": 209
+        }
+      ]
+    },
+    {
+      "traceId": "e2690b03776209256e6ace38f8a2b1d92f84933bff0bc62c5abd36b233c2bea2",
+      "bytes": 1138,
+      "promptHash": "b1d954fa02259e50e39c6923ddba3db873a1480ea427b5b07fd685a3bee401bd"
+    }
+  ]
+}

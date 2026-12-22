@@ -1,0 +1,230 @@
+{
+  "freezeId": "2515d28c1e5c486ce8872fb0ec33b4d2f2540fc8d912dcf68cc03fe40d54d948",
+  "id": "Csv-16",
+  "base": {
+    "sha": "a9666c96fb716cf134bed18f766cd6bec80c0c3d",
+    "tree": "c301ca58b5cb2179409ce9b60267360b2944a2f7"
+  },
+  "file": {
+    "packageName": "org.apache.commons.csv",
+    "names": [
+      "peekWithHasNextDoesNotConsumeRecordForFreshIterator"
+    ],
+    "codeHash": "c098c355b142f7d3db8643c8b8bcea50c8408952970ca9deea755b6e148ade6e",
+    "code": "package org.apache.commons.csv;\n\nimport java.util.Iterator;\n\nimport org.junit.jupiter.api.Test;\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\npublic class AgentRegressionTest {\n\n    @Test\n    public void peekWithHasNextDoesNotConsumeRecordForFreshIterator() throws Exception {\n        final CSVParser parser = CSVParser.parse(\"a,b\\nc,d\\n\", CSVFormat.DEFAULT);\n\n        final Iterator<CSVRecord> firstIterator = parser.iterator();\n        assertTrue(firstIterator.hasNext(), \"first iterator should see the first record\");\n\n        final Iterator<CSVRecord> secondIterator = parser.iterator();\n        assertTrue(secondIterator.hasNext(), \"fresh iterator should still see the first record\");\n\n        final CSVRecord record = secondIterator.next();\n        assertEquals(\"a\", record.get(0), \"fresh iterator must not lose the peeked record\");\n        assertEquals(\"b\", record.get(1));\n    }\n}\n",
+    "reason": "该测试复现问题：第一个迭代器调用 hasNext() 预读并缓存首条记录后，重新获取迭代器应仍从头返回该记录；若实现把预读记录吞掉，第二个迭代器会返回下一行，断言失败，符合 issue 契约。",
+    "steps": [
+      {
+        "traceId": "8664dc162d50be7495641b824645d773b4e6503c77fc3c8c1faf1970df7ce72a",
+        "usage": {
+          "prompt_tokens": 554,
+          "completion_tokens": 259,
+          "total_tokens": 813
+        },
+        "bytes": 810,
+        "promptHash": "322fa0e75c1603b087d03ffb902d7cbbdb83b6c1555940bf7b2346bf737ddf27",
+        "queries": [
+          {
+            "side": "base",
+            "tool": "graph",
+            "type": "CSVParser"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVParser",
+            "method": "hasNext"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVParser",
+            "method": "iterator"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVParser",
+            "method": "getCurrentLineNumber"
+          }
+        ],
+        "observations": [
+          {
+            "hash": "7110eb0c5f1274ad62ca7a607ba4a3dfe8cf7216fb03d13a6f604e3270c573f1",
+            "bytes": 4040
+          },
+          {
+            "hash": "14b881de04d892e512f26704bc0bad577af4f08af35695354b48cb9e2abad7b4",
+            "bytes": 581
+          },
+          {
+            "hash": "5b877c20771ea706b77ed5bf643290351f1486001a9aae0b117f26100013e220",
+            "bytes": 1876
+          },
+          {
+            "hash": "a886366dd3128214bed8725539b6f7a573cbdbb8edfa6bd43a5f91bb22dbb7bc",
+            "bytes": 287
+          }
+        ]
+      },
+      {
+        "traceId": "aa6dccb5b7b0d20b57a1a239799f4298119718cd6e398639d399744065f235f3",
+        "usage": {
+          "prompt_tokens": 2348,
+          "completion_tokens": 145,
+          "total_tokens": 2493
+        },
+        "bytes": 7597,
+        "promptHash": "6f6d1cce8227cb2204ee41b22962f5c892e3b029c49a9b0983e214c29e79c749",
+        "queries": [
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVParser",
+            "method": "nextRecord"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVParser",
+            "method": "getRecords"
+          }
+        ],
+        "observations": [
+          {
+            "hash": "c4dbc1d8cf88ecf8e8de6f8c6271fedeeef7106090c0cb69d98d934368255d4e",
+            "bytes": 2049
+          },
+          {
+            "hash": "3cfdd10ea9a970e72ab9b2350e1c488ca233b8e9e753a2fd840b3f4bd13cefd6",
+            "bytes": 450
+          }
+        ]
+      },
+      {
+        "traceId": "5c3c298ca3241390e452b4bf8338671714c0f70a00cc2f00a4b7ce05468369e1",
+        "usage": {
+          "prompt_tokens": 2928,
+          "completion_tokens": 622,
+          "total_tokens": 3550
+        },
+        "bytes": 10098,
+        "promptHash": "165f9dac71e20e94dc5fc67b98ae3de68ff157e04d25ff97451b8eb4520251ac",
+        "queries": [
+          {
+            "side": "base",
+            "tool": "graph",
+            "type": "CSVFormat",
+            "method": "parse"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVParser",
+            "method": "parse(String, CSVFormat)"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVParser",
+            "method": "parse(Reader, CSVFormat)"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVParser",
+            "method": "getRecordNumber"
+          }
+        ],
+        "observations": [
+          {
+            "hash": "a4229772e16e4a9679e99ab25becfad01d5c508509659d6e99f0dce67ebcec6f",
+            "bytes": 1687
+          },
+          {
+            "hash": "64ead145b1cb1157dfccfbe3643ba77125ff674f8c3a9777d3179373f318e0f3",
+            "bytes": 464
+          },
+          {
+            "hash": "ea1b8602ca8281d640b1a327249fe4b4de26bf829673e7db4888a94721c158d9",
+            "bytes": 346
+          },
+          {
+            "hash": "5728345314c071d0754f8fb706cd10e9604dddb5d58d433d9a05da7cb17347fd",
+            "bytes": 261
+          }
+        ]
+      },
+      {
+        "traceId": "a6680bd0b3534ab51c5769df8a8ab34ff038db3fcdbdf45357a8bb899b39f57d",
+        "usage": {
+          "prompt_tokens": 3690,
+          "completion_tokens": 292,
+          "total_tokens": 3982
+        },
+        "bytes": 12860,
+        "promptHash": "464293a9166456c6d83fa0734313aa8630de16f8277043df916d0f3103ece7a4",
+        "queries": [
+          {
+            "side": "base",
+            "tool": "graph",
+            "type": "CSVFormat"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVFormat",
+            "method": "DEFAULT"
+          },
+          {
+            "side": "base",
+            "tool": "graph",
+            "type": "CSVRecord"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVParser",
+            "method": "<init>(Reader, CSVFormat)"
+          }
+        ],
+        "observations": [
+          {
+            "hash": "692d88cde2d8f52c926cb4e036b9a2119d473b6fbcbe5e1ee6addbd6b510ab37",
+            "bytes": 5414
+          },
+          {
+            "hash": "2986c2f960d521f4e14254e51790e92b6c711616c45e3ecc78e531b8bd2ed5f9",
+            "bytes": 1494
+          },
+          {
+            "hash": "509781d91af13083dea090c8fcecd8b5b9700683ad6016643379d5c570d79d8b",
+            "bytes": 2260
+          },
+          {
+            "hash": "5a160b7636b318e5c0f100ae78be39f8ff87c7af319a833395c2b06eb3181b4c",
+            "bytes": 324
+          }
+        ]
+      },
+      {
+        "traceId": "5efb15faaa2501994ebc21ebde1c139e142f5627d1a020e39065fb5cf93cd0e0",
+        "usage": {
+          "prompt_tokens": 5168,
+          "completion_tokens": 1190,
+          "total_tokens": 6358
+        },
+        "bytes": 18315,
+        "promptHash": "7340e5d9a50096da0eb76f330c23ab32e83ef989cfc93d5f38647b63d3c6a2e0"
+      }
+    ],
+    "model": "deepseek-flash",
+    "profile": {
+      "source": "JAVA_AGENT",
+      "base": "a9666c96fb716cf134bed18f766cd6bec80c0c3d",
+      "module": "",
+      "context": "9d78bea074d1035a7e412f7c8eb687f483707208fdcd6046ffbdf2d81fa956a7"
+    },
+    "readBytes": 21533
+  }
+}

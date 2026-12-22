@@ -1,0 +1,424 @@
+{
+  "seal": "2b499853a032dffde3aedf68a2226bdbcd283a654f3094e41bed6e5155846360",
+  "fixed": {
+    "sha": "828ea959970503442a651f3a646398f4c2b56d4d",
+    "tree": "70bac6241341a36a131a7bb8a82561ad617dc923"
+  },
+  "analysisId": "b0c6932a345824348e73dbc4920f789b9fc391e2aac50028b42d9835a706d9b8",
+  "result": {
+    "codeHash": "c098c355b142f7d3db8643c8b8bcea50c8408952970ca9deea755b6e148ade6e",
+    "base": {
+      "sha": "a9666c96fb716cf134bed18f766cd6bec80c0c3d",
+      "pomHash": "8caf07cc02675452cffe3a28a7b4aeeeee5f76aa4268ff47cfc6ab6834002167",
+      "rows": [
+        {
+          "test": "org.apache.commons.csv.AgentRegressionTest#peekWithHasNextDoesNotConsumeRecordForFreshIterator",
+          "status": "FAIL",
+          "error": "fresh iterator must not lose the peeked record ==> expected: <a> but was: <c>"
+        }
+      ],
+      "reportHash": "48032a5706adadfe8cc648bd9cb87e996a8fc90a68093c8cb635fc1ff389bb6f",
+      "coverageHash": "cbb7cebc5dc03444275059a06aa6ed5720d9d5bcda49807014b4b294f55a8713",
+      "changes": {
+        "rows": [
+          {
+            "type": "org.apache.commons.csv.CSVParser",
+            "signature": "iterator()",
+            "path": "src/main/java/org/apache/commons/csv/CSVParser.java",
+            "available": true,
+            "hit": 11,
+            "total": 20,
+            "ambiguous": 0,
+            "lines": [
+              {
+                "line": 522,
+                "covered": 11,
+                "missed": 0,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              },
+              {
+                "line": 527,
+                "covered": 4,
+                "missed": 0,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              },
+              {
+                "line": 528,
+                "covered": 0,
+                "missed": 1,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              },
+              {
+                "line": 529,
+                "covered": 0,
+                "missed": 3,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              },
+              {
+                "line": 530,
+                "covered": 0,
+                "missed": 8,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              },
+              {
+                "line": 536,
+                "covered": 4,
+                "missed": 0,
+                "branchesCovered": 1,
+                "branchesMissed": 1
+              },
+              {
+                "line": 537,
+                "covered": 0,
+                "missed": 2,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              },
+              {
+                "line": 539,
+                "covered": 3,
+                "missed": 0,
+                "branchesCovered": 1,
+                "branchesMissed": 1
+              },
+              {
+                "line": 540,
+                "covered": 4,
+                "missed": 0,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              },
+              {
+                "line": 543,
+                "covered": 6,
+                "missed": 1,
+                "branchesCovered": 1,
+                "branchesMissed": 1
+              },
+              {
+                "line": 548,
+                "covered": 4,
+                "missed": 0,
+                "branchesCovered": 1,
+                "branchesMissed": 1
+              },
+              {
+                "line": 549,
+                "covered": 0,
+                "missed": 5,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              },
+              {
+                "line": 551,
+                "covered": 3,
+                "missed": 0,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              },
+              {
+                "line": 552,
+                "covered": 3,
+                "missed": 0,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              },
+              {
+                "line": 554,
+                "covered": 2,
+                "missed": 0,
+                "branchesCovered": 1,
+                "branchesMissed": 1
+              },
+              {
+                "line": 556,
+                "covered": 0,
+                "missed": 3,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              },
+              {
+                "line": 557,
+                "covered": 0,
+                "missed": 2,
+                "branchesCovered": 0,
+                "branchesMissed": 2
+              },
+              {
+                "line": 558,
+                "covered": 0,
+                "missed": 5,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              },
+              {
+                "line": 562,
+                "covered": 2,
+                "missed": 0,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              },
+              {
+                "line": 567,
+                "covered": 0,
+                "missed": 4,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              }
+            ],
+            "status": "PARTIAL"
+          }
+        ],
+        "hit": 11,
+        "total": 20,
+        "omitted": 0,
+        "status": "PARTIAL"
+      },
+      "repeat": {
+        "rows": [
+          {
+            "test": "org.apache.commons.csv.AgentRegressionTest#peekWithHasNextDoesNotConsumeRecordForFreshIterator",
+            "status": "FAIL",
+            "error": "fresh iterator must not lose the peeked record ==> expected: <a> but was: <c>"
+          }
+        ],
+        "reportHash": "e3d95ba169a2d1c3e01dcaa64ccf81b5292703bf1abc1e52b3644d7c589c73a5"
+      },
+      "stable": true
+    },
+    "target": {
+      "sha": "828ea959970503442a651f3a646398f4c2b56d4d",
+      "pomHash": "8caf07cc02675452cffe3a28a7b4aeeeee5f76aa4268ff47cfc6ab6834002167",
+      "rows": [
+        {
+          "test": "org.apache.commons.csv.AgentRegressionTest#peekWithHasNextDoesNotConsumeRecordForFreshIterator",
+          "status": "PASS"
+        }
+      ],
+      "reportHash": "be02f5cacfb18f35d73092f65ca0ce6d38822c345a045130994b040567a96e3a",
+      "coverageHash": "b26a52a7df3137b6c3e8e9ffea9101d1bd4cbd7d699faa4c016679c843b9b424",
+      "changes": {
+        "rows": [
+          {
+            "type": "org.apache.commons.csv.CSVParser",
+            "signature": "<init>(Reader, CSVFormat, long, long)",
+            "path": "src/main/java/org/apache/commons/csv/CSVParser.java",
+            "available": true,
+            "hit": 1,
+            "total": 1,
+            "ambiguous": 0,
+            "lines": [
+              {
+                "line": 358,
+                "covered": 6,
+                "missed": 0,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              }
+            ],
+            "status": "HIT"
+          },
+          {
+            "type": "org.apache.commons.csv.CSVParser",
+            "signature": "iterator()",
+            "path": "src/main/java/org/apache/commons/csv/CSVParser.java",
+            "available": true,
+            "hit": 1,
+            "total": 1,
+            "ambiguous": 0,
+            "lines": [
+              {
+                "line": 525,
+                "covered": 3,
+                "missed": 0,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              }
+            ],
+            "status": "HIT"
+          },
+          {
+            "type": "org.apache.commons.csv.CSVParser.CSVRecordIterator",
+            "signature": "getNextRecord()",
+            "path": "src/main/java/org/apache/commons/csv/CSVParser.java",
+            "available": false,
+            "hit": 0,
+            "total": 0,
+            "ambiguous": 0,
+            "lines": [],
+            "status": "NOT_COMPILED"
+          },
+          {
+            "type": "org.apache.commons.csv.CSVParser.CSVRecordIterator",
+            "signature": "hasNext()",
+            "path": "src/main/java/org/apache/commons/csv/CSVParser.java",
+            "available": false,
+            "hit": 0,
+            "total": 0,
+            "ambiguous": 0,
+            "lines": [],
+            "status": "NOT_COMPILED"
+          },
+          {
+            "type": "org.apache.commons.csv.CSVParser.CSVRecordIterator",
+            "signature": "next()",
+            "path": "src/main/java/org/apache/commons/csv/CSVParser.java",
+            "available": false,
+            "hit": 0,
+            "total": 0,
+            "ambiguous": 0,
+            "lines": [],
+            "status": "NOT_COMPILED"
+          },
+          {
+            "type": "org.apache.commons.csv.CSVParser.CSVRecordIterator",
+            "signature": "remove()",
+            "path": "src/main/java/org/apache/commons/csv/CSVParser.java",
+            "available": false,
+            "hit": 0,
+            "total": 0,
+            "ambiguous": 0,
+            "lines": [],
+            "status": "NOT_COMPILED"
+          }
+        ],
+        "hit": 2,
+        "total": 2,
+        "omitted": 0,
+        "status": "PARTIAL"
+      },
+      "repeat": {
+        "rows": [
+          {
+            "test": "org.apache.commons.csv.AgentRegressionTest#peekWithHasNextDoesNotConsumeRecordForFreshIterator",
+            "status": "PASS"
+          }
+        ],
+        "reportHash": "9d98469adf664b6985f973661ae3e1a49704139a9e168c64c5c40d027318810c"
+      },
+      "stable": true
+    },
+    "outcomes": [
+      {
+        "test": "org.apache.commons.csv.AgentRegressionTest#peekWithHasNextDoesNotConsumeRecordForFreshIterator",
+        "before": "FAIL",
+        "after": "PASS",
+        "status": "RECOVERED",
+        "detail": "fresh iterator must not lose the peeked record ==> expected: <a> but was: <c>"
+      }
+    ],
+    "coverage": {
+      "hit": 13,
+      "total": 22,
+      "covered": 5,
+      "branches": 12,
+      "unknown": 4,
+      "gaps": [
+        {
+          "side": "base",
+          "type": "org.apache.commons.csv.CSVParser",
+          "method": "iterator()",
+          "line": 528,
+          "missed": 0
+        },
+        {
+          "side": "base",
+          "type": "org.apache.commons.csv.CSVParser",
+          "method": "iterator()",
+          "line": 529,
+          "missed": 0
+        },
+        {
+          "side": "base",
+          "type": "org.apache.commons.csv.CSVParser",
+          "method": "iterator()",
+          "line": 530,
+          "missed": 0
+        },
+        {
+          "side": "base",
+          "type": "org.apache.commons.csv.CSVParser",
+          "method": "iterator()",
+          "line": 536,
+          "missed": 1
+        },
+        {
+          "side": "base",
+          "type": "org.apache.commons.csv.CSVParser",
+          "method": "iterator()",
+          "line": 537,
+          "missed": 0
+        },
+        {
+          "side": "base",
+          "type": "org.apache.commons.csv.CSVParser",
+          "method": "iterator()",
+          "line": 539,
+          "missed": 1
+        },
+        {
+          "side": "base",
+          "type": "org.apache.commons.csv.CSVParser",
+          "method": "iterator()",
+          "line": 543,
+          "missed": 1
+        },
+        {
+          "side": "base",
+          "type": "org.apache.commons.csv.CSVParser",
+          "method": "iterator()",
+          "line": 548,
+          "missed": 1
+        },
+        {
+          "side": "base",
+          "type": "org.apache.commons.csv.CSVParser",
+          "method": "iterator()",
+          "line": 549,
+          "missed": 0
+        },
+        {
+          "side": "base",
+          "type": "org.apache.commons.csv.CSVParser",
+          "method": "iterator()",
+          "line": 554,
+          "missed": 1
+        },
+        {
+          "side": "base",
+          "type": "org.apache.commons.csv.CSVParser",
+          "method": "iterator()",
+          "line": 556,
+          "missed": 0
+        },
+        {
+          "side": "base",
+          "type": "org.apache.commons.csv.CSVParser",
+          "method": "iterator()",
+          "line": 557,
+          "missed": 2
+        },
+        {
+          "side": "base",
+          "type": "org.apache.commons.csv.CSVParser",
+          "method": "iterator()",
+          "line": 558,
+          "missed": 0
+        },
+        {
+          "side": "base",
+          "type": "org.apache.commons.csv.CSVParser",
+          "method": "iterator()",
+          "line": 567,
+          "missed": 0
+        }
+      ]
+    }
+  },
+  "resolved": true
+}

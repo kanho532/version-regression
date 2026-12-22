@@ -1,0 +1,199 @@
+{
+  "freezeId": "2515d28c1e5c486ce8872fb0ec33b4d2f2540fc8d912dcf68cc03fe40d54d948",
+  "id": "Csv-15",
+  "base": {
+    "sha": "6042f78e263c040c6a36c5c094f90995895ae67e",
+    "tree": "8e8dc17d06aa522477e5ee307a002118ea4a78c0"
+  },
+  "file": {
+    "packageName": "org.apache.commons.csv",
+    "names": [
+      "excelDoesNotQuoteFirstJapaneseField"
+    ],
+    "codeHash": "8e9ec63ec1e338a2e5a5a0fd32aa731e49f022e25b1e3ba8f4894bda2ad9031d",
+    "code": "package org.apache.commons.csv;\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\nimport org.junit.jupiter.api.Test;\n\nclass AgentRegressionTest {\n\n    @Test\n    void excelDoesNotQuoteFirstJapaneseField() throws Exception {\n        String formatted = CSVFormat.EXCEL.format(\"あ\", \"い\", \"う\");\n        assertEquals(\"あ,い,う\\r\\n\", formatted);\n    }\n}\n",
+    "reason": "CSVFormat.EXCEL 使用 QuoteMode.MINIMAL；在 MINIMAL 模式下，当 newRecord 为 true 且首字符大于 0x7E 时会强制加引号，因此首字段「あ」被错误包裹。按 Excel 行为，普通日文字段不应仅因非 ASCII 首字符而加引号，预期直接输出 あ,い,う。",
+    "steps": [
+      {
+        "traceId": "2d91096d62fb1fe496089d1b0698aaa7c83cada37baf2969a4c5a67dd5c2b788",
+        "usage": {
+          "prompt_tokens": 567,
+          "completion_tokens": 165,
+          "total_tokens": 732
+        },
+        "bytes": 868,
+        "promptHash": "0d1e77f5592df8a5e7f23ab74a521a485bbd52594db8268071bc3143d8eecba7",
+        "queries": [
+          {
+            "side": "base",
+            "tool": "graph",
+            "type": "CSVFormat",
+            "method": "printRecord"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVFormat",
+            "method": "printRecord"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVPrinter",
+            "method": "printRecord"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVFormat",
+            "method": "EXCEL"
+          }
+        ],
+        "observations": [
+          {
+            "hash": "5a25cfd41364e186a3afdba1b3fa43f3f647b54ff5e5ef8bccd77d1edf11a299",
+            "bytes": 2122
+          },
+          {
+            "hash": "f5e57fb443ba54440b54047bf89c4b8b43929e4fc9d59433107ecd917bad55dd",
+            "bytes": 413
+          },
+          {
+            "hash": "8c5535fb55d3822e973eb8643822c22c750213b67426736c9f7f705aec6881d3",
+            "bytes": 366
+          },
+          {
+            "hash": "1905e3d141f179343ddae26ab7ab04430fe1650ebc805f42426bf29284e3af64",
+            "bytes": 1484
+          }
+        ]
+      },
+      {
+        "traceId": "d51dbea1e7c7af489f761b72f436b15139531811d4367b3274b4b5f3812d3d45",
+        "usage": {
+          "prompt_tokens": 1767,
+          "completion_tokens": 255,
+          "total_tokens": 2022
+        },
+        "bytes": 5256,
+        "promptHash": "7a575e7812ed70dfd0e24b0aaa91d56ca7ed0639057f484523ec8b17f3ece157",
+        "queries": [
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVFormat",
+            "method": "print"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVFormat",
+            "method": "printAndQuote"
+          },
+          {
+            "side": "base",
+            "tool": "graph",
+            "type": "CSVFormat",
+            "method": "print"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVFormat",
+            "method": "<init>"
+          }
+        ],
+        "observations": [
+          {
+            "hash": "156f6915fa3be4fcb3366f8e7d8e7d204aeaecf4d6a89fb77daae7439082b21b",
+            "bytes": 295
+          },
+          {
+            "hash": "fd10f7fc1c2856178095cbce7fde6dca62994644418a4a832ebe352d0cc6b1db",
+            "bytes": 3251
+          },
+          {
+            "hash": "fac8a9eee2cdb17758e500a9817b2fe5a0ac9c6ce09a1257012075fe5d74cad8",
+            "bytes": 3504
+          },
+          {
+            "hash": "68a5c43d449712de1704230c5d3c004232c0015ffc85612035e9c6ecf1bad715",
+            "bytes": 1646
+          }
+        ]
+      },
+      {
+        "traceId": "fe46f4154cd6917da1844308596a7d420076a78ce7f3f038601bbc5a249d0182",
+        "usage": {
+          "prompt_tokens": 3944,
+          "completion_tokens": 1910,
+          "total_tokens": 5854
+        },
+        "bytes": 13956,
+        "promptHash": "fa0d6b0c330867454df0c9617a730ce4b1bede587befe3fe103ea115b1cf3ff5",
+        "queries": [
+          {
+            "side": "base",
+            "tool": "graph",
+            "type": "CSVFormat",
+            "method": "print(Object, Appendable, boolean)"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVFormat",
+            "method": "print(Object, Appendable, boolean)"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVFormat",
+            "method": "print(Object, CharSequence, int, int, Appendable, boolean)"
+          },
+          {
+            "side": "base",
+            "tool": "source",
+            "type": "CSVFormat",
+            "method": "printAndQuote"
+          }
+        ],
+        "observations": [
+          {
+            "hash": "89a5977f6e73102869e13df099fcd005f6a4ac0bd3b0aae6c2d560cc3a0ca97e",
+            "bytes": 2432
+          },
+          {
+            "hash": "b17f5f34f1a73a9cb7b0562c4cea20c673b220a3beed69cb363f412b3da5a0db",
+            "bytes": 1208
+          },
+          {
+            "hash": "48cd665b1b4b28aba48620ddf3702015fc3dafb70b8cb82f9cef277c0bcde911",
+            "bytes": 932
+          },
+          {
+            "hash": "fd10f7fc1c2856178095cbce7fde6dca62994644418a4a832ebe352d0cc6b1db",
+            "bytes": 3251
+          }
+        ]
+      },
+      {
+        "traceId": "e5f8c6454962130c2eb53c5d9e979e6cfa762ea82ffed8280dc5032b78ca934f",
+        "usage": {
+          "prompt_tokens": 5296,
+          "completion_tokens": 890,
+          "total_tokens": 6186
+        },
+        "bytes": 19660,
+        "promptHash": "770d7b6b3effe2ea30e9213668d826b29b8eebb382bec8b143cc8f0b67c647d4"
+      }
+    ],
+    "model": "deepseek-flash",
+    "profile": {
+      "source": "JAVA_AGENT",
+      "base": "6042f78e263c040c6a36c5c094f90995895ae67e",
+      "module": "",
+      "context": "42afd8beafeef39a1957a8d682652fd26d981808e8a6aaf718e89505f4f75959"
+    },
+    "readBytes": 20904
+  }
+}

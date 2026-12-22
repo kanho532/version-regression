@@ -3,6 +3,7 @@ import './verify-lifecycle-v3.mjs';
 import './verify-lifecycle-cache.mjs';
 import './verify-workbench.mjs';
 import './verify-graph.mjs';
+import './verify-author.mjs';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { root } from './runtime.mjs';
@@ -20,7 +21,9 @@ function visit(path) {
       if (m.source?.value?.startsWith('.')) visit(posix.join(posix.dirname(path),m.source.value));
   }
 }
-for (const file of ['JUNIT_AUTHOR_PROTOCOL.md','scripts/author-study.mjs','scripts/check-junit-author.mjs',
+for (const file of ['JUNIT_AGENT_PROTOCOL.md','scripts/agent-study.mjs','fixtures/java-agent/pom.xml',
+  'fixtures/java-agent/cases.json','scripts/check-native-agent.mjs','scripts/check-agent-ui.mjs',
+  'JUNIT_AUTHOR_PROTOCOL.md','scripts/author-study.mjs','scripts/check-junit-author.mjs',
   'JUNIT_CACHE_PROTOCOL.md','JUNIT_LIFECYCLE_PROTOCOL.md','pom.xml','package.json','package-lock.json',
   'scripts/freeze-junit-lifecycle.mjs','scripts/junit-libraries.json','scripts/agent.mjs','scripts/workbench.mjs',
   'scripts/check-junit-lifecycle.mjs','scripts/check-junit-interfaces.mjs','scripts/CacheIndex.java',
@@ -29,7 +32,7 @@ for (const file of ['JUNIT_AUTHOR_PROTOCOL.md','scripts/author-study.mjs','scrip
   'web/index.html','web/workspace.css','web/style.css','web/junit-flow.css','scripts/check-junit-workbench.mjs']) visit(file);
 const dir='src/main/java/edu/graduation/regression';
 for (const file of readdirSync(join(root,dir)).sort().filter(s=>s.endsWith('.java'))) visit(dir+'/'+file);
-const path='junit-author-freeze.json';
+const path='junit-agent-freeze.json';
 if (process.argv[2]==='--create') writeFileSync(join(root,path),JSON.stringify({time:new Date().toISOString(),files},null,2)+'\n',{flag:'wx'});
 const record=JSON.parse(read(path));
 assert.deepEqual(files,record.files);

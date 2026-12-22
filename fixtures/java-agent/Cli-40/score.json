@@ -1,0 +1,129 @@
+{
+  "seal": "2b499853a032dffde3aedf68a2226bdbcd283a654f3094e41bed6e5155846360",
+  "fixed": {
+    "sha": "c351d7d38179addc35a1a0383e129290078a6cc7",
+    "tree": "7cee53b4de172889f03bd0830a60f105336be22e"
+  },
+  "analysisId": "1a3429d572606e8b2d49f69342a21ec184e3f153a5c6d9e1ab8e240bf24c03e5",
+  "result": {
+    "codeHash": "02c82d0521ccec26c5ddbd5ef23fb2636450341249c7590229dc55bc954d6949",
+    "base": {
+      "sha": "f133f45026d85802d593900593259893f1b9ead7",
+      "pomHash": "8caf07cc02675452cffe3a28a7b4aeeeee5f76aa4268ff47cfc6ab6834002167",
+      "rows": [
+        {
+          "test": "org.apache.commons.cli.AgentRegressionTest#createValueWithUnsupportedClassShouldThrowParseException",
+          "status": "FAIL",
+          "error": "Expected org.apache.commons.cli.ParseException to be thrown, but nothing was thrown."
+        }
+      ],
+      "reportHash": "9a12258e536e818707a0f354508b037380744c67ca15030ec9905ea5f2893c76",
+      "coverageHash": "9087c703e9a8b17003a266aff1614932144e781993a3b78958708dafecd7ebca",
+      "changes": {
+        "rows": [
+          {
+            "type": "org.apache.commons.cli.TypeHandler",
+            "signature": "createValue(String, Class<T>)",
+            "path": "src/main/java/org/apache/commons/cli/TypeHandler.java",
+            "available": true,
+            "hit": 1,
+            "total": 1,
+            "ambiguous": 0,
+            "lines": [
+              {
+                "line": 103,
+                "covered": 2,
+                "missed": 0,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              }
+            ],
+            "status": "HIT"
+          }
+        ],
+        "hit": 1,
+        "total": 1,
+        "omitted": 0,
+        "status": "HIT"
+      },
+      "repeat": {
+        "rows": [
+          {
+            "test": "org.apache.commons.cli.AgentRegressionTest#createValueWithUnsupportedClassShouldThrowParseException",
+            "status": "FAIL",
+            "error": "Expected org.apache.commons.cli.ParseException to be thrown, but nothing was thrown."
+          }
+        ],
+        "reportHash": "7c8932a47e15dc28477444eb02fcf05d6b1a6553424e3f4da2e4762760b68660"
+      },
+      "stable": true
+    },
+    "target": {
+      "sha": "c351d7d38179addc35a1a0383e129290078a6cc7",
+      "pomHash": "8caf07cc02675452cffe3a28a7b4aeeeee5f76aa4268ff47cfc6ab6834002167",
+      "rows": [
+        {
+          "test": "org.apache.commons.cli.AgentRegressionTest#createValueWithUnsupportedClassShouldThrowParseException",
+          "status": "PASS"
+        }
+      ],
+      "reportHash": "a86a3c194f4b50cf5d4533410a6786e12a8a967405d85c98ece9b7c03ddb2e82",
+      "coverageHash": "29c198c1dd6344a92aeaf2d1c3c2122fcc8ee017ff67d3092e4a9eed8e644364",
+      "changes": {
+        "rows": [
+          {
+            "type": "org.apache.commons.cli.TypeHandler",
+            "signature": "createValue(String, Class<T>)",
+            "path": "src/main/java/org/apache/commons/cli/TypeHandler.java",
+            "available": true,
+            "hit": 1,
+            "total": 1,
+            "ambiguous": 0,
+            "lines": [
+              {
+                "line": 103,
+                "covered": 7,
+                "missed": 0,
+                "branchesCovered": 0,
+                "branchesMissed": 0
+              }
+            ],
+            "status": "HIT"
+          }
+        ],
+        "hit": 1,
+        "total": 1,
+        "omitted": 0,
+        "status": "HIT"
+      },
+      "repeat": {
+        "rows": [
+          {
+            "test": "org.apache.commons.cli.AgentRegressionTest#createValueWithUnsupportedClassShouldThrowParseException",
+            "status": "PASS"
+          }
+        ],
+        "reportHash": "384899f1af18dbed7ade4a9f17383dac2bd258d09f00d92cfbdd1215d4c80bb9"
+      },
+      "stable": true
+    },
+    "outcomes": [
+      {
+        "test": "org.apache.commons.cli.AgentRegressionTest#createValueWithUnsupportedClassShouldThrowParseException",
+        "before": "FAIL",
+        "after": "PASS",
+        "status": "RECOVERED",
+        "detail": "Expected org.apache.commons.cli.ParseException to be thrown, but nothing was thrown."
+      }
+    ],
+    "coverage": {
+      "hit": 2,
+      "total": 2,
+      "covered": 0,
+      "branches": 0,
+      "unknown": 0,
+      "gaps": []
+    }
+  },
+  "resolved": true
+}

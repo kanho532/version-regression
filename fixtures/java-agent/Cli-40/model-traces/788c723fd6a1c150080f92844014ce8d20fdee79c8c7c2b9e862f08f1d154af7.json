@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "requestId": "e45a30d2-942c-41c2-b02b-c2fa201a1e62",
+  "time": "2026-12-22T08:28:51.517Z",
+  "durationMs": 3226,
+  "provider": "DEEPSEEK",
+  "model": "deepseek-flash",
+  "promptHash": "56ff20590df703314ce9a79be319011688f231d0871952b3b5271ea70e590164",
+  "profileHash": "254aa76b357a07005d402eae7e124020e6aa5f9a7a27e3882b2be944c7a4f360",
+  "outcome": "ACCEPTED",
+  "usage": {
+    "prompt_tokens": 5511,
+    "completion_tokens": 356,
+    "total_tokens": 5867
+  },
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 5511,
+        "completion_tokens": 356,
+        "total_tokens": 5867
+      },
+      "requestHash": "56ff20590df703314ce9a79be319011688f231d0871952b3b5271ea70e590164",
+      "httpStatus": 200,
+      "durationMs": 2528,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "b14328f91cfb769357e0d91483878aa9e3249e448740b6a8cb3cacb0809bcedb",
+      "format": "agent-file"
+    }
+  ],
+  "replies": [
+    "{\"reason\":\"TypeHandler.createValue(String, Class) 的 Javadoc 明确声明转换失败时抛出 ParseException，但实现中不支持的类分支直接返回 null。使用非 PatternOptionBuilder 支持类型的 Integer.class 调用 createValue 应触发 ParseException；当前实现会返回 null，断言将失败，从而复现缺陷。\",\"code\":\"package org.apache.commons.cli;\\n\\nimport static org.junit.jupiter.api.Assertions.assertThrows;\\n\\nimport org.junit.jupiter.api.Test;\\n\\npublic class AgentRegressionTest {\\n\\n    @Test\\n    public void createValueWithUnsupportedClassShouldThrowParseException() {\\n        assertThrows(ParseException.class, () -> TypeHandler.createValue(\\\"42\\\", Integer.class));\\n    }\\n}\\n\"}"
+  ],
+  "planHash": "b14328f91cfb769357e0d91483878aa9e3249e448740b6a8cb3cacb0809bcedb"
+}

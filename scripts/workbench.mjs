@@ -1,4 +1,5 @@
 import { businessWorker } from './business-junit-service.mjs';
+import { agentWorker } from './agent-service.mjs';
 import { reuseHttp, previewHttp, draftHttp, reviewHttp, readHttpSources, reviseHttp, authorizeHttp, executeHttp } from './http-service.mjs';
 import { projectEvidence } from './project-evidence.mjs';
 import { studyReport } from './study-report.mjs';
@@ -41,6 +42,7 @@ async function post(path, request) {
     if (body.length > (['/api/surefire', '/api/schedule', '/api/isolated'].includes(path) ? 12000000 : 100000)) throw new Error('请求过大');
   }
   const input = JSON.parse(body);
+  if(path.startsWith('/api/business-junit/agent/'))return agentWorker(path.slice('/api/business-junit/agent/'.length),input);
   if (path.startsWith('/api/business-junit/')) return businessWorker(path.slice('/api/business-junit/'.length), input);
   if (path === '/api/http/preview') return previewHttp(input);
   if (path === '/api/http/draft') return draftHttp(input);
@@ -148,6 +150,7 @@ const assets = new Map([
   ['/page-flow.js', ['page-flow.js', 'text/javascript']],
   ['/generated.js', ['generated.js', 'text/javascript']],
   ['/business-junit.js', ['business-junit.js', 'text/javascript']],
+  ['/java-agent.js', ['java-agent.js', 'text/javascript']],
   ['/junit-editor.js', ['junit-editor.js', 'text/javascript']],
   ['/junit-view.js', ['junit-view.js', 'text/javascript']],
   ['/junit-flow.css', ['junit-flow.css', 'text/css']],

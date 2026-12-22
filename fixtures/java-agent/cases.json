@@ -1,0 +1,34 @@
+[
+  {
+    "set": "Csv",
+    "id": 15,
+    "report": "CSV-219",
+    "base": "e76c4d809cf2b39a9d7fe831b63e60891fe47f55",
+    "fixed": "8b3de71fd99d0fa07cb6a3a35b583bbb170aab66",
+    "issue": "CSVFormat.EXCEL quotes the first field when a record contains ordinary Japanese, Chinese or Korean letters. Excel writes the three Japanese fields あ, い and う as a comma-separated record without those extra quotes."
+  },
+  {
+    "set": "Csv",
+    "id": 16,
+    "report": "CSV-224",
+    "base": "33f662b219b439af5134de4553a1bb9485136999",
+    "fixed": "f368f64fa7f9acdcc01084f676e8b9c2b86f946e",
+    "issue": "CSVParser can lose a row if callers obtain a fresh iterator after peeking with hasNext(). Peeking must not consume a record that the next iterator should return."
+  },
+  {
+    "set": "Cli",
+    "id": 39,
+    "report": "CLI-274",
+    "base": "70a392756c713f404fed0e3ddd48aa18ce20485f",
+    "fixed": "0b453953fa5f55cf2e8fd034d4d55972deb7647a",
+    "issue": "When a command line option requests a FileInputStream, getParsedOptionValue returns a File and never checks whether the file exists. The caller expects the requested stream type for an existing file. Use a disposable temporary file if necessary."
+  },
+  {
+    "set": "Cli",
+    "id": 40,
+    "report": "CLI-282",
+    "base": "e400f9256a2af526e9a06b9d5d2965965109a8db",
+    "fixed": "b0024d482050a08efc36c3cabee37c0af0e57a10",
+    "issue": "When createValue on TypeHandler receives a class that it cannot convert to, it silently returns null. The documented conversion failure should yield ParseException."
+  }
+]

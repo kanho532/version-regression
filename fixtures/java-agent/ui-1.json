@@ -1,0 +1,40 @@
+{
+  "code": "package pricing;\nimport org.junit.jupiter.api.*;\nimport static org.junit.jupiter.api.Assertions.*;\npublic class AgentRegressionTest {\n @Test void freeAtThree(){assertEquals(0,new Shipping().charge(new Order(java.util.List.of(1,2,3))));}\n @Test void one(){assertEquals(9,new Shipping().charge(new Order(java.util.List.of(1))));}\n @Test void four(){assertEquals(0,new Shipping().charge(new Order(java.util.List.of(1,2,3,4))));}\n}",
+  "text": "基线 · 两次结果一致\n目标 · 两次结果一致\npricing.AgentRegressionTest#four · PASS → PASS · PASS \npricing.AgentRegressionTest#freeAtThree · PASS → FAIL · REGRESSION expected: <0> but was: <9>\npricing.AgentRegressionTest#one · PASS → PASS · PASS \n没有可处理的稳定覆盖缺口",
+  "coverage": "双版本变更行 2/2 · 分支 4/4 · 未判定 0 · 比上轮多 0 行、2 个分支",
+  "steps": [
+    {
+      "traceId": "11d8cf840f38ec9b245dfbe99740d7d194ac604cc807894411d1bf1fe4674a54",
+      "bytes": 1015,
+      "promptHash": "43e94b1e1cc3a9e5d99e79efb81ccc84631542902702a354b1f511aa3e0fa7cc",
+      "queries": [
+        {
+          "side": "base",
+          "tool": "graph",
+          "type": "Shipping"
+        },
+        {
+          "side": "target",
+          "tool": "source",
+          "type": "Rates",
+          "method": "cost"
+        }
+      ],
+      "observations": [
+        {
+          "hash": "2802958ca5ad46e1cce39aee5177ae3f287073816c75f31b4b7c011747e8f99f",
+          "bytes": 404
+        },
+        {
+          "hash": "ba4a4eb755a8f478b8a559812436100042df10deb34579a53f55699b58313df0",
+          "bytes": 209
+        }
+      ]
+    },
+    {
+      "traceId": "5e24979493d1fbffa1c89a8d41fee4f1ff3080f83c4791006713949e0fdd1d17",
+      "bytes": 1629,
+      "promptHash": "15791081021dbbcff4c2775c0935b497a842acccd8f56cb2a6d29926a57765c4"
+    }
+  ]
+}

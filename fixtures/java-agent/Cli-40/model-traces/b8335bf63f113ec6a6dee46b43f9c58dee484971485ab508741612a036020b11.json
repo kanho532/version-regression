@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "requestId": "91f6a1b5-473d-4ee9-b806-4b9a102dc354",
+  "time": "2026-12-22T08:28:37.865Z",
+  "durationMs": 666,
+  "provider": "DEEPSEEK",
+  "model": "deepseek-flash",
+  "promptHash": "307ab2ced9a36f92ae6d9848d41f32c1785782ae07e0078f34a06dbdd8a7f1ba",
+  "profileHash": "254aa76b357a07005d402eae7e124020e6aa5f9a7a27e3882b2be944c7a4f360",
+  "outcome": "ACCEPTED",
+  "usage": {
+    "prompt_tokens": 691,
+    "completion_tokens": 74,
+    "total_tokens": 765
+  },
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 691,
+        "completion_tokens": 74,
+        "total_tokens": 765
+      },
+      "requestHash": "307ab2ced9a36f92ae6d9848d41f32c1785782ae07e0078f34a06dbdd8a7f1ba",
+      "httpStatus": 200,
+      "durationMs": 666,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "9d76d9905854de0fb5accfcfa44d591973bd11921c0848e7ade44b68befbabe4",
+      "format": "agent-file"
+    }
+  ],
+  "replies": [
+    "{\"queries\":[{\"tool\":\"source\",\"type\":\"TypeHandler\",\"method\":\"createValue\"},{\"tool\":\"graph\",\"type\":\"TypeHandler\",\"method\":\"createValue\"},{\"tool\":\"source\",\"type\":\"TypeHandler\"}]}"
+  ],
+  "planHash": "c734aead5c8a77436bfb2e5c5649698b62e6dc4675a784dc4f92c55177c21c1e"
+}

@@ -82,6 +82,34 @@
           <div class="bj-actions" id="bj-reuse-box"><select id="bj-recommended" aria-label="已入库测试"></select><button id="bj-resume">沿用原判据，生成复用草案</button></div>
           <p id="bj-missing"></p>
           <div class="bj-actions"><button id="bj-bind" class="primary">为所选方法准备缺失测试</button></div>
+          <div class="bj-unit">
+            <h4>Agent · 完整 JUnit 文件</h4>
+            <p>从问题描述开始，自动查找类、构造器与调用关系。无需填写下方业务规格。</p>
+            <button id="bj-agent-preview">检查 Maven 项目</button>
+            <div id="bj-agent-input" hidden>
+              <p id="bj-agent-scope"></p>
+              <details><summary>两个提交与变更方法</summary><pre id="bj-agent-details"></pre></details>
+              <label>测试目的或问题描述<textarea id="bj-agent-issue" maxlength="3000" rows="3" placeholder="说明触发条件与预期行为，也可以指出要验证的业务入口"></textarea></label>
+              <label><input type="checkbox" id="bj-agent-send">允许向 DeepSeek 发送描述、变更信息及所选模块两版生产源码的按需片段。每轮最多 6 次收费请求，查询结果合计最多 48 KB。请先确认整个模块允许外发。</label>
+              <button class="primary" id="bj-agent-generate" disabled>让 Agent 编写测试</button>
+            </div>
+            <div id="bj-agent-review" hidden>
+              <h4 id="bj-agent-summary"></h4><p id="bj-agent-reason"></p>
+              <details><summary>查询路径、请求量与记录编号</summary><pre id="bj-agent-calls"></pre></details>
+              <pre id="bj-agent-java"></pre>
+              <button id="bj-agent-download">下载完整 Java 文件</button>
+              <label><input type="checkbox" id="bj-agent-approve">已审核源码，信任两个提交、构建插件和依赖，允许在本机临时副本中运行 Maven。离线构建仍可执行任意项目代码，临时目录不提供安全隔离。</label>
+              <button id="bj-agent-execute" class="primary" disabled>双版本 Maven 编译与执行</button>
+            </div>
+            <div id="bj-agent-result" hidden>
+              <h4 id="bj-agent-coverage"></h4><pre id="bj-agent-report"></pre>
+              <details><summary>查看实际未命中的位置</summary><pre id="bj-agent-misses"></pre></details>
+              <div id="bj-agent-next">
+                <label><input type="checkbox" id="bj-agent-again">允许继续按相同范围查询并发送测试文件、编译诊断或覆盖缺口，最多 6 次收费请求。新文件须重新审核。</label>
+                <button id="bj-agent-improve" disabled>继续改进</button>
+              </div>
+            </div>
+          </div>
         </section>
       </div>
       <section id="bj-config">

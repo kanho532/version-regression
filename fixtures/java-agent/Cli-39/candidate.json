@@ -1,0 +1,9 @@
+{
+  "freezeId": "2515d28c1e5c486ce8872fb0ec33b4d2f2540fc8d912dcf68cc03fe40d54d948",
+  "id": "Cli-39",
+  "base": {
+    "sha": "7e1173abc30939dc5a95b91dd11642f399cdfe8a",
+    "tree": "50302c94decdd7f3b9c92f98c09f17b4484eeb47"
+  },
+  "generationError": "计划未通过校验，已停止。Exception in thread \"main\" java.lang.IllegalArgumentException: Expected explicit assertion or verification in getParsedOptionValueReturnsFileInputStreamForExistingFile\r（本机模型记录 8ee5dad9e98210b316acf72027e4b9b789965b34dfb1f5366da6c48e7cc34434）"
+}

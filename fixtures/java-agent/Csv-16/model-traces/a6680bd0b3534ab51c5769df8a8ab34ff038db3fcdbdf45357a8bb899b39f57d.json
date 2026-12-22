@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "requestId": "52ef878b-1f1c-4dd7-8e2b-62e408dcc75c",
+  "time": "2026-12-22T08:27:44.620Z",
+  "durationMs": 2028,
+  "provider": "DEEPSEEK",
+  "model": "deepseek-flash",
+  "promptHash": "464293a9166456c6d83fa0734313aa8630de16f8277043df916d0f3103ece7a4",
+  "profileHash": "e0281cc54b98f0db62449a0c3cca7d085973ec8a5e64a18a6017bbff3ce76bab",
+  "outcome": "ACCEPTED",
+  "usage": {
+    "prompt_tokens": 3690,
+    "completion_tokens": 292,
+    "total_tokens": 3982
+  },
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 3690,
+        "completion_tokens": 292,
+        "total_tokens": 3982
+      },
+      "requestHash": "464293a9166456c6d83fa0734313aa8630de16f8277043df916d0f3103ece7a4",
+      "httpStatus": 200,
+      "durationMs": 2028,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "4c9a778ee4c5e74a71d6b534d4ee537def205743382747b4d685972ff94e1ca0",
+      "format": "agent-file"
+    }
+  ],
+  "replies": [
+    "{\"queries\":[{\"tool\":\"graph\",\"side\":\"base\",\"type\":\"CSVFormat\"},{\"tool\":\"source\",\"type\":\"CSVFormat\",\"method\":\"DEFAULT\"},{\"tool\":\"graph\",\"side\":\"base\",\"type\":\"CSVRecord\"},{\"tool\":\"source\",\"type\":\"CSVParser\",\"method\":\"<init>(Reader, CSVFormat)\"}]}"
+  ],
+  "planHash": "5b427a30ceba797b576b0140335941ef3e1826f6a7fd00856cf4f0198f9391a7"
+}

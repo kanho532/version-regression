@@ -1,4 +1,5 @@
 import { createEditor } from './junit-editor.js';
+import { agentPanel } from './java-agent.js';
 import { showImpact, showMatches, showReview, showPreview, showDiagnostics, showResults, localCandidate } from './junit-view.js';
 
 const el = name => document.getElementById('bj-' + name);
@@ -57,7 +58,9 @@ async function task(message,fn) {
 function action(id,message,fn,event='click') {
   el(id).addEventListener(event,()=>task(message,fn));
 }
+const agent=agentPanel({el,action,request,status,impact:()=>impact});
 function controls() {
+  agent.enabled();
   const mode=el('mode').value;
   el('mode').disabled=!!preview?.author;
   el('extend').disabled=!runId||!el('send-gaps').checked;
@@ -114,6 +117,7 @@ function clearForm() {
   invalidate();
 }
 function resetRange() {
+  agent.reset();
   impact=undefined;
   el('impact').hidden=true;
   clearForm();
@@ -210,6 +214,7 @@ window.addEventListener('junit-analysis',({detail})=>task('检查影响范围与
 el('close').onclick=()=>dialog.close();
 dialog.oncancel=e=>{if(busy)e.preventDefault();};
 dialog.onclose=()=>{
+  agent.reset();
   el('fix').checked=el('send-gaps').checked=false;
   el('trust').checked=el('approved').checked=el('consent').checked=el('code-consent').checked=false;
   el('ticket').textContent='';

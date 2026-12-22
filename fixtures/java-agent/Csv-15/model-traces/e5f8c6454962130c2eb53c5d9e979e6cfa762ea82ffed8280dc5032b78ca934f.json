@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "requestId": "20524a7b-9670-4dc7-8d98-42870f2a828b",
+  "time": "2026-12-22T08:27:25.521Z",
+  "durationMs": 6571,
+  "provider": "DEEPSEEK",
+  "model": "deepseek-flash",
+  "promptHash": "770d7b6b3effe2ea30e9213668d826b29b8eebb382bec8b143cc8f0b67c647d4",
+  "profileHash": "6109088bd5f54d5ea8759af519322487dda4757a7e5da1867e15c93e99830903",
+  "outcome": "ACCEPTED",
+  "usage": {
+    "prompt_tokens": 5296,
+    "completion_tokens": 890,
+    "total_tokens": 6186
+  },
+  "attempts": [
+    {
+      "round": 1,
+      "accepted": true,
+      "usage": {
+        "prompt_tokens": 5296,
+        "completion_tokens": 890,
+        "total_tokens": 6186
+      },
+      "requestHash": "770d7b6b3effe2ea30e9213668d826b29b8eebb382bec8b143cc8f0b67c647d4",
+      "httpStatus": 200,
+      "durationMs": 5823,
+      "returnedModel": "deepseek-flash",
+      "replyHash": "8fbef58b5556acd46f3704c5e9b82048276152a626d6cc208c0b0706b0bb9423",
+      "format": "agent-file"
+    }
+  ],
+  "replies": [
+    "{\"reason\":\"CSVFormat.EXCEL 使用 QuoteMode.MINIMAL；在 MINIMAL 模式下，当 newRecord 为 true 且首字符大于 0x7E 时会强制加引号，因此首字段「あ」被错误包裹。按 Excel 行为，普通日文字段不应仅因非 ASCII 首字符而加引号，预期直接输出 あ,い,う。\",\"code\":\"package org.apache.commons.csv;\\n\\nimport static org.junit.jupiter.api.Assertions.assertEquals;\\n\\nimport org.junit.jupiter.api.Test;\\n\\nclass AgentRegressionTest {\\n\\n    @Test\\n    void excelDoesNotQuoteFirstJapaneseField() throws Exception {\\n        String formatted = CSVFormat.EXCEL.format(\\\"あ\\\", \\\"い\\\", \\\"う\\\");\\n        assertEquals(\\\"あ,い,う\\\\r\\\\n\\\", formatted);\\n    }\\n}\\n\"}"
+  ],
+  "planHash": "8fbef58b5556acd46f3704c5e9b82048276152a626d6cc208c0b0706b0bb9423"
+}
