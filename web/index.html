@@ -21,8 +21,8 @@
       </svg><strong>版本回归工作台</strong></div>
       <nav aria-label="工作台">
         <a href="#history" aria-current="page" data-icon="activity">运行记录</a>
-        <button id="generated-open" data-icon="spark">AI 测试档案</button>
-        <button id="bj-start" data-icon="branch">JUnit 回归</button>
+        <button id="bj-start" class="nav-ai" data-icon="spark">AI JUnit 审查</button>
+        <button id="generated-open" class="nav-ai" data-icon="branch">AI 测试档案</button>
         <button id="plans-open" data-icon="history">计划历史</button>
         <button id="catalog-open" data-icon="cases">用例管理</button>
         <button id="experiments" data-icon="chart">实验对比</button>
@@ -30,6 +30,24 @@
       <button id="new" data-icon="add">新建分析</button>
     </div>
   </header>
+  <section class="ai-hub" aria-label="AI 变更审查中心">
+    <div class="ai-hub-main">
+      <div class="ai-hub-kicker">AI 变更驱动测试 · 人工审查闭环</div>
+      <h2>面向版本演化的 AI 测试生成与审查中心</h2>
+      <p>静态变更图谱锁定影响边界，AI 按需查询源码生成测试；经人工审阅源码与外发授权后，双版本实测留证并按实测覆盖缺口持续补测。</p>
+      <ol class="ai-hub-steps" aria-label="AI 审查流程">
+        <li><span>1</span>双版本变更分析</li>
+        <li><span>2</span>AI 规划与写测</li>
+        <li><span>3</span>人工审阅与授权</li>
+        <li><span>4</span>双版本实测与补测</li>
+      </ol>
+    </div>
+    <div class="ai-hub-actions">
+      <button type="button" class="primary ai-hub-primary" data-trigger="bj-start" data-icon="spark">启动 AI JUnit 审查</button>
+      <button type="button" data-trigger="generated-open" data-icon="search">AI 测试档案与入口扫描</button>
+      <a class="ai-hub-link" href="/api/business-study.html" target="_blank" rel="noopener">查看 AI 回归对照实验 ↗</a>
+    </div>
+  </section>
   <dialog id="generated" aria-labelledby="generated-title">
     <div class="pair"><h2 id="generated-title">AI 测试档案</h2><button id="generated-close">关闭</button></div>
     <div class="pair archive-tools"><button id="inspect-open" data-icon="search" class="primary">检查项目入口</button><button id="page-start" data-icon="add">新建页面回归</button>
@@ -82,32 +100,45 @@
           <div class="bj-actions" id="bj-reuse-box"><select id="bj-recommended" aria-label="已入库测试"></select><button id="bj-resume">沿用原判据，生成复用草案</button></div>
           <p id="bj-missing"></p>
           <div class="bj-actions"><button id="bj-bind" class="primary">为所选方法准备缺失测试</button></div>
-          <div class="bj-unit">
-            <h4>Agent · 完整 JUnit 文件</h4>
-            <p>从问题描述开始，自动查找类、构造器与调用关系。无需填写下方业务规格。</p>
-            <div class="pair" id="bj-agent-history-box" hidden><select id="bj-agent-history" aria-label="Agent 历史记录"></select><button id="bj-agent-restore">恢复记录</button></div>
-            <button id="bj-agent-preview">检查 Maven 项目</button>
-            <div id="bj-agent-input" hidden>
-              <p id="bj-agent-scope"></p>
-              <details><summary>两个提交与变更方法</summary><pre id="bj-agent-details"></pre></details>
+          <div class="bj-unit ai-agent-card">
+            <div class="ai-agent-head">
+              <div>
+                <span class="ai-pill">AI 自主审查模式 · 推荐</span>
+                <h4>Agent · 完整 JUnit 文件生成与双版本审查</h4>
+              </div>
+              <button id="bj-agent-preview" class="primary">检查 Maven 项目</button>
+            </div>
+            <p>从问题描述出发，Agent 自动查询类依赖、调用图与生产源码并编写完整测试文件，无需填写下方业务规格。每次外发与本机执行均须人工审查放行。</p>
+            <div class="pair ai-agent-history" id="bj-agent-history-box" hidden><span>历史 Agent 记录</span><select id="bj-agent-history" aria-label="Agent 历史记录"></select><button id="bj-agent-restore">恢复记录</button></div>
+            <div id="bj-agent-input" class="ai-stage" hidden>
+              <div class="ai-stage-title"><span>审查关口 1</span>核对双版本范围与外发边界</div>
+              <p id="bj-agent-scope" class="ai-scope-bar"></p>
+              <details><summary>展开核对两个提交与变更方法清单</summary><pre id="bj-agent-details"></pre></details>
               <label>测试目的或问题描述<textarea id="bj-agent-issue" maxlength="3000" rows="3" placeholder="说明触发条件与预期行为，也可以指出要验证的业务入口"></textarea></label>
-              <label><input type="checkbox" id="bj-agent-send">允许向 DeepSeek 发送描述、变更信息及所选模块两版生产源码的按需片段。每轮最多 6 次收费请求，查询结果合计最多 48 KB。请先确认整个模块允许外发。</label>
+              <label class="review-gate"><input type="checkbox" id="bj-agent-send"><strong>外发范围审查：</strong>允许向 DeepSeek 发送描述、变更信息及所选模块两版生产源码的按需片段（每轮最多 6 次请求，查询结果累计最多 48 KB）。</label>
               <button class="primary" id="bj-agent-generate" disabled>让 Agent 编写测试</button>
             </div>
-            <div id="bj-agent-review" hidden>
-              <h4 id="bj-agent-summary"></h4><p id="bj-agent-reason"></p>
-              <details><summary>查询路径、请求量与记录编号</summary><pre id="bj-agent-calls"></pre></details>
-              <pre id="bj-agent-java"></pre>
-              <button id="bj-agent-download">下载完整 Java 文件</button>
-              <label><input type="checkbox" id="bj-agent-approve">已审核源码，信任两个提交、构建插件和依赖，允许在本机临时副本中运行 Maven。离线构建仍可执行任意项目代码，临时目录不提供安全隔离。</label>
+            <div id="bj-agent-review" class="ai-stage" hidden>
+              <div class="ai-stage-title"><span>审查关口 2</span>人工审阅 AI 源码、查询轨迹与断言依据</div>
+              <div class="ai-code-bar">
+                <h4 id="bj-agent-summary"></h4>
+                <button id="bj-agent-download">下载完整 Java 文件</button>
+              </div>
+              <p id="bj-agent-reason" class="ai-reason-box"></p>
+              <details><summary>审查查询路径、请求量与模型记录编号</summary><pre id="bj-agent-calls"></pre></details>
+              <pre id="bj-agent-java" class="ai-code-view"></pre>
+              <label class="review-gate"><input type="checkbox" id="bj-agent-approve"><strong>代码与执行安全审查：</strong>已逐行审核上方测试源码，信任两个提交、构建插件和依赖，授权在本机临时副本中运行离线 Maven。</label>
               <button id="bj-agent-execute" class="primary" disabled>双版本 Maven 编译与执行</button>
             </div>
-            <div id="bj-agent-result" hidden>
-              <h4 id="bj-agent-coverage"></h4><pre id="bj-agent-report"></pre>
-              <details><summary>查看实际未命中的位置</summary><pre id="bj-agent-misses"></pre></details>
+            <div id="bj-agent-result" class="ai-stage" hidden>
+              <div class="ai-stage-title"><span>审查关口 3</span>双版本实测结果与覆盖缺口</div>
+              <h4 id="bj-agent-coverage"></h4>
+              <div id="bj-agent-cards" class="ai-outcome-grid"></div>
+              <details open><summary>原始双版本运行明细</summary><pre id="bj-agent-report"></pre></details>
+              <details><summary>查看实际未命中的变更行与分支位置</summary><pre id="bj-agent-misses"></pre></details>
               <div id="bj-agent-next">
-                <label><input type="checkbox" id="bj-agent-again">允许继续按相同范围查询并发送测试文件、编译诊断或覆盖缺口，最多 6 次收费请求。新文件须重新审核。</label>
-                <button id="bj-agent-improve" disabled>继续改进</button>
+                <label class="review-gate"><input type="checkbox" id="bj-agent-again"><strong>迭代反馈审查：</strong>允许继续按相同范围查询并发送测试文件、编译诊断或覆盖缺口（最多 6 次请求），新源码须重新审查。</label>
+                <button id="bj-agent-improve" class="primary" disabled>继续改进</button>
               </div>
             </div>
           </div>

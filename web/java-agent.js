@@ -10,12 +10,40 @@ export function agentPanel({el,action,request,status,impact}){
     el('agent-input').hidden=false;
     el('agent-details').textContent=pretty(view);
   }
+  const statusLabel={REGRESSION:'新增回归',RECOVERED:'失败转通过',PASS:'双侧通过',BOTH_FAIL:'双侧失败',INCONCLUSIVE:'无法判定'};
+  const statusTone={REGRESSION:'fail',RECOVERED:'good',PASS:'good',BOTH_FAIL:'warn',INCONCLUSIVE:'muted'};
   function showRun(record){
     run=record;
     const {base,target,coverage:c,outcomes}=run.result;
     el('agent-result').hidden=false;
     el('agent-coverage').textContent='双版本变更行 '+c.hit+'/'+c.total+' · 分支 '+c.covered+'/'+c.branches+
       ' · 未判定 '+c.unknown+(run.delta?' · 比上轮多 '+run.delta.lines+' 行、'+run.delta.branches+' 个分支':'');
+    const cards=el('agent-cards');
+    if(cards){
+      const items=[];
+      const mk=(tag,text,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+      const cov=mk('div',undefined,'ai-cov-card');
+      const linePct=c.total?Math.round(100*c.hit/c.total):100;
+      const brPct=c.branches?Math.round(100*c.covered/c.branches):100;
+      const bar1=mk('div',undefined,'bj-bar');
+      const p1=document.createElement('progress');p1.max=Math.max(1,c.total);p1.value=c.hit;
+      bar1.append(mk('span','变更行 '+c.hit+'/'+c.total+(c.total?' ('+linePct+'%)':'')),p1);
+      const bar2=mk('div',undefined,'bj-bar');
+      const p2=document.createElement('progress');p2.max=Math.max(1,c.branches);p2.value=c.covered;
+      bar2.append(mk('span','变更分支 '+c.covered+'/'+c.branches+(c.branches?' ('+brPct+'%)':'')),p2);
+      cov.append(bar1,bar2);
+      items.push(cov);
+      for(const o of outcomes){
+        const card=mk('div',undefined,'ai-outcome-item tone-'+(statusTone[o.status]||'muted'));
+        const head=mk('div',undefined,'ai-outcome-head');
+        head.append(mk('code',o.test.split('#').at(-1)),mk('span',statusLabel[o.status]||o.status,'ai-badge tone-'+(statusTone[o.status]||'muted')));
+        const meta=mk('div','基线 '+(o.before??'未知')+' → 目标 '+(o.after??'未知'),'ai-outcome-meta');
+        card.append(head,meta);
+        if(o.detail)card.append(mk('small',o.detail));
+        items.push(card);
+      }
+      cards.replaceChildren(...items);
+    }
     const lines=[base,target].map((v,i)=>(i?'目标':'基线')+' · '+(v.error||v.coverageError||(v.stable?'两次结果一致':'结果不稳定')));
     for(const o of outcomes)lines.push(o.test+' · '+(o.before??'未知')+' → '+(o.after??'未知')+' · '+o.status+' '+(o.detail??''));
     if(run.stop)lines.push(run.stop);

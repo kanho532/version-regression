@@ -49,10 +49,39 @@ code,pre,textarea { font-family:"Cascadia Mono",Consolas,monospace }
 }
 .mast nav :is(button,a) { white-space:nowrap; padding:0 5px; background:transparent; border:none; border-radius:0; text-decoration:none; font-size:15px; font-weight:500; color:#58647c; position:relative }
 .mast nav :is(button:hover,a) { color:var(--accent-text); background:none }
+.mast nav button.nav-ai { color:var(--accent-text); font-weight:600 }
 .mast nav a { font-weight:650 }
 .mast nav a::after { content:''; position:absolute; inset:auto 0 -1px; height:3px; border-radius:5px 5px 0 0; background:var(--accent) }
 #new { white-space:nowrap; padding:8px 17px; font-weight:600 }
-main { padding-block:28px 60px; grid-template-columns:clamp(300px,24vw,346px) minmax(0,1fr); align-items:start; gap:24px }
+.ai-hub {
+  width:min(calc(100% - 2 * clamp(22px,4.25vw,68px)),calc(1520px - 2 * clamp(22px,4.25vw,68px)));
+  margin:20px auto 0; box-sizing:border-box;
+  padding:20px clamp(18px,2.4vw,28px);
+  background:linear-gradient(135deg,#f3f3ff 0%,#ffffff 52%,#eef8ff 100%);
+  border:1px solid #d6d8f7; border-radius:16px; box-shadow:var(--shadow);
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px 28px; align-items:center;
+}
+.ai-hub-kicker {
+  display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:650;
+  letter-spacing:.04em; color:var(--accent-text); background:var(--tint);
+  border:1px solid #d8d9fb; border-radius:999px; padding:3px 11px; margin-bottom:8px;
+}
+.ai-hub h2 { font-size:20px; margin:0 0 6px; color:var(--ink); line-height:1.35 }
+.ai-hub p { margin:0 0 12px; font-size:14px; color:#4b5873; max-width:68ch }
+.ai-hub-steps {
+  display:flex; flex-wrap:wrap; gap:8px 16px; list-style:none; margin:0; padding:0;
+  font-size:13px; color:#3c4a66; font-weight:500;
+}
+.ai-hub-steps li { display:inline-flex; align-items:center; gap:6px }
+.ai-hub-steps span {
+  display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%;
+  background:var(--accent); color:white; font-size:11px; font-weight:700;
+}
+.ai-hub-actions { display:flex; flex-direction:column; gap:8px; align-items:stretch; min-width:210px }
+.ai-hub-actions button { display:flex; align-items:center; justify-content:center; gap:7px; padding:9px 16px; font-size:14px }
+.ai-hub-primary { font-weight:650 }
+.ai-hub-link { text-align:center; font-size:13px; font-weight:550; padding:4px 0 }
+main { padding-block:22px 60px; grid-template-columns:clamp(300px,24vw,346px) minmax(0,1fr); align-items:start; gap:24px }
 #history,.overview,.comparison-tools>details,.test-case,.empty { background:white; border:1px solid var(--line); border-radius:15px; box-shadow:var(--shadow) }
 #history { position:sticky; top:18px; scroll-margin-top:100px; padding:20px 0 10px }
 .history-heading,.filters,#warnings { margin-inline:19px }
@@ -203,6 +232,7 @@ dialog [role=status]:empty { display:none }
 @media(max-width:1100px) {
   main { gap:16px; grid-template-columns:290px minmax(0,1fr) }
   main,.mast { padding-inline:22px }
+  .ai-hub { width:calc(100% - 44px) }
   .overview { padding:18px }
   .metric { padding-left:12px }
   .donut { width:88px }
@@ -226,6 +256,10 @@ dialog [role=status]:empty { display:none }
 @media(max-width:810px) {
   main { grid-template-columns:minmax(0,1fr); padding:16px; gap:16px }
   .mast { padding-inline:16px }
+  .ai-hub { grid-template-columns:minmax(0,1fr); width:calc(100% - 32px); margin-top:14px; padding:16px; gap:14px }
+  .ai-hub-actions { min-width:0; flex-direction:row; flex-wrap:wrap; align-items:center }
+  .ai-hub-actions button { flex:1 1 160px }
+  .ai-hub-link { flex:1 1 100%; text-align:left }
   #history { position:static; padding:12px 0 8px }
   .history-heading { margin-bottom:10px }
   .filters { padding-bottom:10px }
@@ -284,6 +318,8 @@ dialog [role=status]:empty { display:none }
 }
 @media(max-width:375px) {
   main,.mast { padding-inline:10px }
+  .ai-hub { width:calc(100% - 20px); padding:13px }
+  .ai-hub h2 { font-size:17px }
   .donut { width:66px }
   .case-toolbar h3 span { display:none }
   .mast nav :is(a,button) { font-size:11px }

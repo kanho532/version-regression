@@ -34,6 +34,9 @@ export function icon(name) {
 
 export function decorate() {
   for (const node of document.querySelectorAll('[data-icon]')) node.prepend(icon(node.dataset.icon));
+  for (const button of document.querySelectorAll('[data-trigger]')) {
+    button.addEventListener('click', () => document.getElementById(button.dataset.trigger)?.click());
+  }
   for (const button of document.querySelectorAll('dialog > .pair:first-child > button:last-child')) {
     button.setAttribute('aria-label', '关闭');
     button.title = '关闭';
