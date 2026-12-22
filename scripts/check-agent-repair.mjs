@@ -36,5 +36,8 @@ try{
   await assert.rejects(agentAction('improve',{...remote,planId:corrected.planId,runId:failed.runId},options),/不一致/);
   const rerun=await agentAction('execute',{planId:corrected.planId,approvedCode:corrected.codeHash,trustBuild:true});
   assert.equal(rerun.result.outcomes[0].status,'REGRESSION');
+  const listed=await agentAction('list',{analysisId});
+  assert.ok(listed.plans.some(p=>p.planId===corrected.planId&&p.runs.some(r=>r.runId===rerun.runId)));
+  assert.deepEqual(listed.warnings,[]);
   console.log('Native Maven compile diagnosis, revised file, fresh approval and stable comparison passed.');
 }finally{model.close();}

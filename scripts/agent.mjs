@@ -18,6 +18,7 @@ import { requestStatus, runPlan, executionOptions } from './execution-service.mj
 import { comparison, experiments } from './experiment-reader.mjs';
 import { PlanStore } from './plans.mjs';
 import { businessWorker, businessSchemas } from './business-junit-service.mjs';
+import { agentAction, agentSchemas } from './agent-service.mjs';
 
 const server = new McpServer({ name: 'version-regression', version: '0.1.0' });
 const planId = z.string().regex(/^[a-f0-9]{64}$/);
@@ -50,6 +51,14 @@ for (const [action, description] of Object.entries({
     action === 'preflight' ? businessSchemas.review : businessSchemas[action];
   registerTool(action + '_business_junit', description, schema.shape, args => businessWorker(action, args),
     !['draft','supplement','preflight','authorized','reuse'].includes(action));
+}
+for (const [tool, action, description] of [
+  ['preview_java_agent', 'preview', '检查已保存分析对应的 Maven 模块、测试框架及双版本变更方法范围，不调用模型或运行代码'],
+  ['list_java_agent_plans', 'list', '按时间倒序列出已保存的 JUnit Agent 测试计划及其双版本运行摘要'],
+  ['review_java_agent_plan', 'review', '读取指定 JUnit Agent 测试计划的完整 Java 源码、查询步骤与风险依据'],
+  ['inspect_java_agent_run', 'result', '读取指定 JUnit Agent 双版本 Maven 运行的逐用例结论、变更覆盖与缺口']
+]) {
+  registerTool(tool, description, agentSchemas[action].shape, args => agentAction(action, args), true);
 }
 const requestId = z.string().trim().min(1).max(128);
 registerTool('inspect_business_study', '核对并回放合成业务仓库的六个注入故障、模型首稿与漏检情况。数据为离线归档，不触发模型或服务。', {

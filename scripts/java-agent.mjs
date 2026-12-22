@@ -21,8 +21,13 @@ export function checkFile(code){
   return {...meta,codeHash:fingerprint(code)};
 }
 const guard=value=>{
-  if(/-----BEGIN [A-Z ]*PRIVATE KEY|(?:password|secret|api[_-]?key|access[_-]?token)\s*=\s*["']|sk-[a-zA-Z0-9_-]{20,}|gh[pousr]_[a-zA-Z0-9]{30,}/i.test(value))
+  if(/-----BEGIN [A-Z ]*PRIVATE KEY|sk-[a-zA-Z0-9_-]{20,}|gh[pousr]_[a-zA-Z0-9]{30,}/i.test(value))
     throw Error('可能包含敏感信息，已停止外发');
+  const assign=/(?:password|secret|api[_-]?key|access[_-]?token)\s*=\s*["']([^"'\r\n]{12,})["']/ig;
+  for(const match of value.matchAll(assign)){
+    if(!/^(?:example|sample|dummy|placeholder|changeme|test[-_]?|your[-_]?)/i.test(match[1]))
+      throw Error('可能包含敏感信息，已停止外发');
+  }
 };
 const query=z.object({side:z.enum(['base','target']).default('base'),
   tool:z.enum(['find','graph','source']),type:z.string().max(240),method:z.string().max(300).optional(),

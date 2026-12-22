@@ -196,6 +196,7 @@ async function inspect(analysisId) {
   impact=data;
   el('impact').hidden=false;
   showImpact(data);
+  await agent.refresh();
   status('已完成变更分析，请查看匹配结果并选择方法。');
   step(2);
 }

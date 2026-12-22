@@ -207,6 +207,10 @@ try {
     assert.deepEqual(stock.structuredContent.methodChanges, []);
     console.log('Verified archived checkout evidence and selection reasons.');
   }
+  const agentList = await client.callTool({ name: 'list_java_agent_plans', arguments: {} });
+  assert.ok(Array.isArray(agentList.structuredContent.plans));
+  assert.ok(Array.isArray(agentList.structuredContent.warnings));
+  assert.equal(typeof agentList.structuredContent.total, 'number');
   console.log('MCP stdio contract passed.');
 } finally {
   await client.close();

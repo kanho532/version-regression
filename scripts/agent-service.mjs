@@ -1,4 +1,5 @@
 import { join, resolve } from 'node:path';
+import { readdirSync, statSync } from 'node:fs';
 import { execFile } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
@@ -11,7 +12,8 @@ import { nativeRun, changeGoals } from './agent-maven.mjs';
 
 const digest=z.string().regex(/^[a-f0-9]{64}$/);
 const remote={allowRemote:z.literal(true),allowSource:z.literal(true)};
-const schemas={
+export const agentSchemas={
+  list:z.object({analysisId:digest.optional(),limit:z.number().int().min(1).max(100).optional()}).strict(),
   preview:z.object({analysisId:digest}).strict(),
   draft:z.object({analysisId:digest,scopeId:digest,issue:z.string().trim().min(1).max(3000),...remote}).strict(),
   execute:z.object({planId:digest,approvedCode:digest,trustBuild:z.literal(true)}).strict(),
@@ -19,7 +21,40 @@ const schemas={
   review:z.object({planId:digest}).strict(),
   result:z.object({runId:digest}).strict()
 };
+const schemas=agentSchemas;
 const store=kind=>new PlanStore(join(generatedArchive(),'java-agent-'+kind));
+
+function listPlans({analysisId,limit=50}={}){
+  const planStore=store('plans'),runStore=store('runs');
+  const runsByPlan=new Map(),warnings=[];
+  for(const file of readdirSync(runStore.directory)){
+    if(!/^[a-f0-9]{64}\.json$/.test(file))continue;
+    const runId=file.slice(0,-5);
+    try{
+      const run=runStore.read(runId);
+      const savedAt=statSync(join(runStore.directory,file)).mtime.toISOString();
+      const list=runsByPlan.get(run.approvedPlan)??[];
+      list.push({runId,savedAt,outcomes:run.result?.outcomes??[],coverage:run.result?.coverage,
+        next:run.next,stop:run.stop,delta:run.delta,noGain:run.noGain});
+      runsByPlan.set(run.approvedPlan,list);
+    }catch(e){warnings.push({kind:'run',id:runId,message:e.message});}
+  }
+  for(const list of runsByPlan.values())list.sort((a,b)=>b.savedAt.localeCompare(a.savedAt)||a.runId.localeCompare(b.runId));
+  const plans=[];
+  for(const file of readdirSync(planStore.directory)){
+    if(!/^[a-f0-9]{64}\.json$/.test(file))continue;
+    const planId=file.slice(0,-5);
+    try{
+      const plan=planStore.read(planId);
+      if(analysisId&&plan.analysisId!==analysisId)continue;
+      const savedAt=statSync(join(planStore.directory,file)).mtime.toISOString();
+      plans.push({planId,analysisId:plan.analysisId,scopeId:plan.scopeId,round:plan.round,task:plan.task,
+        issue:plan.issue,names:plan.names,codeHash:plan.codeHash,savedAt,runs:runsByPlan.get(planId)??[]});
+    }catch(e){warnings.push({kind:'plan',id:planId,message:e.message});}
+  }
+  plans.sort((a,b)=>(b.runs[0]?.savedAt??b.savedAt).localeCompare(a.runs[0]?.savedAt??a.savedAt)||a.planId.localeCompare(b.planId));
+  return {total:plans.length,plans:plans.slice(0,limit),warnings};
+}
 
 async function context(analysisId){
   const {analysis}=new PlanStore(join(root,'.local/analyses')).read(analysisId);
@@ -28,7 +63,10 @@ async function context(analysisId){
   const repo=resolve(root,project.repo);
   const {baseSha:base,targetSha:target,module=''}=analysis;
   const prefix=module?module+'/':'';
-  const poms=[base,target].map(sha=>git(repo,'--no-replace-objects','cat-file','blob',sha+':'+prefix+'pom.xml'));
+  const poms=[base,target].map(sha=>{
+    try{return git(repo,'--no-replace-objects','cat-file','blob',sha+':'+prefix+'pom.xml');}
+    catch{throw Error('所选提交或模块缺少 '+prefix+'pom.xml，JUnit Agent 仅支持标准 Maven 项目');}
+  });
   const framework=poms.map(p=>/junit-jupiter|spring-boot-starter-test/.test(p)?'JUnit Jupiter':
     /<artifactId>junit<\/artifactId>/.test(p)?'JUnit 4':'unknown, prefer Jupiter');
   const changes=Object.fromEntries(['base','target'].map(side=>[side,changeGoals(analysis,side).goals.slice(0,8)
@@ -57,6 +95,7 @@ function feedback(plan,run){
 export async function agentAction(action,raw,options){
   if(!Object.hasOwn(schemas,action))throw Error('Unknown Agent action');
   const input=schemas[action].parse(raw);
+  if(action==='list')return listPlans(input);
   if(action==='result')return store('runs').read(input.runId);
   const prior=input.planId?store('plans').read(input.planId):undefined;
   if(action==='review')return prior;
