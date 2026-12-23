@@ -39,7 +39,9 @@ export function parseReport(xml) {
       current = undefined;
     }
   });
-  parser.write(xml).close();
+  // Strip XML 1.0 disallowed control chars (e.g. NUL or U+FFFE emitted in assertion messages) before parsing.
+  const sanitized = xml.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g, '\uFFFD');
+  parser.write(sanitized).close();
   return records;
 }
 
